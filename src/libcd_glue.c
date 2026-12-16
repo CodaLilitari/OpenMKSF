@@ -108,3 +108,18 @@ static const psx_libcd_init_layout init_layout = {
 void mksf_libcd_cd_init(psx_cpu *c) {
     psx_libcd_cd_init(c, 0x80084674u, &wait_layout, &cw_layout, &init_layout);
 }
+
+/* CdInit (0x80082C4C) retries the combiner at 0x80082CDC (CD_init plus its volume
+ * tail) and, on success, installs the library's internal callbacks at 0x80082D18,
+ * 0x80082D40 and 0x80082D68; the third goes into the word at 0x800ADA80, with
+ * 0x800ADA84 cleared beside it. */
+static const psx_libcd_cdinit_layout cdinit_layout = {
+    0x80082CDCu,    /* the combiner */
+    0x800ADA80u,    /* third callback word */
+    0x800ADA84u,    /* word cleared beside it */
+    0x80082D18u,    /* internal sync callback */
+    0x80082D40u,    /* internal data callback */
+    0x80082D68u,    /* internal third callback */
+};
+
+void mksf_libcd_cdinit(psx_cpu *c) { psx_libcd_cdinit(c, 0x80082C4Cu, &wait_layout, &cdinit_layout); }
