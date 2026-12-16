@@ -21,7 +21,14 @@
     "0x80064c38": "mksf_p1999_libcd_init_mode",
     "0x80065164": "mksf_p1999_libcd_mix",
     "0x80065184": "mksf_p1999_libcd_dma_sync",
-    "0x800651a4": "mksf_p1999_libcd_dma_async"
+    "0x800651a4": "mksf_p1999_libcd_dma_async",
+    "0x800658e8": "mksf_p1999_libcd_sync",
+    "0x80065b68": "mksf_p1999_libcd_ready",
+    "0x800666b4": "mksf_p1999_libcd_datasync",
+    "0x80065e30": "mksf_p1999_libcd_cw",
+    "0x80064da8": "mksf_p1999_libcd_control",
+    "0x80064ee4": "mksf_p1999_libcd_control_no_result",
+    "0x80065018": "mksf_p1999_libcd_control_blocking"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
@@ -46,6 +53,13 @@
     "0x80064c38": "libcd mode-selected init, by behaviour: mode 2 runs the light init at 0x80066488 alone, other modes run CD_init at 0x800664d4 and the volume tail at 0x80066398 (retail 0x80082dd8's twin). Overridden natively (mksf_p1999_libcd_init_mode)",
     "0x80065164": "libcd CdMix, by behaviour: calls the volume write at 0x8006623c and answers 1 (retail 0x80083304's twin). Overridden natively (mksf_p1999_libcd_mix, the port words at 0x8008f428..)",
     "0x80065184": "libcd synchronous sector DMA entry, by behaviour: calls the set-up at 0x8006681c and answers whether it answered under 1 (retail 0x80083324's twin). Overridden natively (mksf_p1999_libcd_dma_sync)",
-    "0x800651a4": "libcd asynchronous sector DMA entry, by behaviour: calls the set-up at 0x8006691c (retail 0x80083344's twin). Overridden natively (mksf_p1999_libcd_dma_async)"
+    "0x800651a4": "libcd asynchronous sector DMA entry, by behaviour: calls the set-up at 0x8006691c (retail 0x80083344's twin). Overridden natively (mksf_p1999_libcd_dma_async)",
+    "0x800658e8": "libcd CD_sync, by behaviour: stamps the deadline block at 0x800fe828 with its name, waits on the code byte at 0x8008f440 dispatching through the poll at 0x8006538c when the test at 0x80064150 says interrupts are not delivering (retail 0x80083a88's twin). Overridden natively (mksf_p1999_libcd_sync)",
+    "0x80065b68": "libcd CD_ready, by behaviour: the data-code twin of 0x800658e8 over the bytes at 0x8008f441.. (retail 0x80083d08's twin). Overridden natively (mksf_p1999_libcd_ready)",
+    "0x800666b4": "libcd CD_datasync, by behaviour: the DMA-busy wait over the same state (retail 0x80084854's twin). Overridden natively (mksf_p1999_libcd_datasync)",
+    "0x80065e30": "libcd CD_cw, by behaviour: sends a command with the per-command tables at 0x8008f3a8 (counts) and 0x8008f2a8 (second-response flags) and the debug prints retail's copy also has (retail 0x80083fd0's twin). Overridden natively (mksf_p1999_libcd_cw)",
+    "0x80064da8": "libcd plain command send over CD_cw, by behaviour: the status byte at 0x8008f170 and the Setloc-first words at 0x8008f0dc (retail 0x80082f48's twin). Overridden natively (mksf_p1999_libcd_control)",
+    "0x80064ee4": "libcd command send without a result (retail 0x80083084's twin). Overridden natively (mksf_p1999_libcd_control_no_result)",
+    "0x80065018": "libcd blocking command send (retail 0x800831b8's twin). Overridden natively (mksf_p1999_libcd_control_blocking)"
   }
 }

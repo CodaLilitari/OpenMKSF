@@ -22,13 +22,14 @@ void mksf_p1999_libcd_int_to_pos(psx_cpu *c) { psx_libcd_int_to_pos(c, 0x8006520
  * 0x8008F16C, the status byte at 0x8008F170, the saved Setloc bytes at 0x8008F17C
  * with the mode and last-command bytes right after them, the register-address
  * words at 0x8008F428.. (identified by the addresses they hold), the response
- * blocks at 0x800FE810 with the deadline block at 0x800FE828, and the name strings
- * the waits store. Two wait fields are still 0 — the result-code bytes and the
- * live-interrupts test — to be read from the wait bodies when the waits are wired;
- * nothing wired yet reads them. The CD_cw per-command tables are likewise filled
- * when CD_cw is wired. */
+ * blocks at 0x800FE810 with the deadline block at 0x800FE828, the result-code
+ * bytes at 0x8008F440 (the base CD_sync keeps in s2, the data code at +1), the
+ * live-interrupts test at 0x80064150, CD_cw's per-command tables at 0x8008F3A8
+ * (counts, known by the 3 for Setloc) and 0x8008F2A8 (second-response flags,
+ * all 0/1), the control sends' Setloc-first words at 0x8008F0DC, and the name
+ * strings the waits store. */
 static const psx_libcd_wait_layout p1999_wait_layout = {
-    0,              /* result-code bytes: not read yet */
+    0x8008F440u,    /* result-code bytes: command, data-ready, data-end */
     0x800FE810u,    /* response blocks */
     0x800FE828u,    /* {deadline, counter, reason} */
     0x8008F168u,    /* data callback word */
@@ -36,7 +37,7 @@ static const psx_libcd_wait_layout p1999_wait_layout = {
     0x8008F428u,    /* word holding 1F801800h */
     0x8008F46Cu,    /* word holding 1F8010B8h */
     0x80063DECu,    /* VSync */
-    0,              /* live-interrupts test: not read yet */
+    0x80064150u,    /* live-interrupts test */
     0x8006538Cu,    /* controller poll */
     0x800662C4u,    /* timeout interrupt clear */
     0x8001298Cu,    /* "CD_sync" */
@@ -46,8 +47,8 @@ static const psx_libcd_wait_layout p1999_wait_layout = {
 
 static const psx_libcd_cw_layout p1999_cw_layout = {
     0x8008F16Cu,    /* debug level */
-    0,              /* parameter counts: not read yet */
-    0,              /* second-response flags: not read yet */
+    0x8008F3A8u,    /* parameter counts */
+    0x8008F2A8u,    /* second-response flags */
     0x8008F17Cu,    /* saved Setloc bytes */
     0x8008F180u,    /* saved mode byte */
     0x8008F181u,    /* last command */
@@ -59,7 +60,7 @@ static const psx_libcd_cw_layout p1999_cw_layout = {
 
 static const psx_libcd_control_layout p1999_control_layout = {
     0x8008F170u,    /* status byte */
-    0,              /* Setloc-first flag words: not read yet */
+    0x8008F0DCu,    /* Setloc-first flag words */
     0x80065E30u,    /* CD_cw */
     0x800658E8u,    /* CD_sync */
 };
@@ -112,6 +113,24 @@ static const psx_libcd_dma_layout p1999_dma_layout = {
 void mksf_p1999_libcd_dma_sync(psx_cpu *c) { psx_libcd_dma_sync(c, 0x80065184u, &p1999_dma_layout); }
 void mksf_p1999_libcd_dma_async(psx_cpu *c) {
     psx_libcd_dma_async(c, 0x800651A4u, &p1999_dma_layout);
+}
+
+void mksf_p1999_libcd_sync(psx_cpu *c) { psx_libcd_sync(c, 0x800658E8u, &p1999_wait_layout); }
+void mksf_p1999_libcd_ready(psx_cpu *c) { psx_libcd_ready(c, 0x80065B68u, &p1999_wait_layout); }
+void mksf_p1999_libcd_datasync(psx_cpu *c) {
+    psx_libcd_datasync(c, 0x800666B4u, &p1999_wait_layout);
+}
+void mksf_p1999_libcd_cw(psx_cpu *c) {
+    psx_libcd_cw(c, 0x80065E30u, &p1999_wait_layout, &p1999_cw_layout);
+}
+void mksf_p1999_libcd_control(psx_cpu *c) {
+    psx_libcd_control(c, 0x80064DA8u, &p1999_wait_layout, &p1999_control_layout);
+}
+void mksf_p1999_libcd_control_no_result(psx_cpu *c) {
+    psx_libcd_control_no_result(c, 0x80064EE4u, &p1999_wait_layout, &p1999_control_layout);
+}
+void mksf_p1999_libcd_control_blocking(psx_cpu *c) {
+    psx_libcd_control_blocking(c, 0x80065018u, &p1999_wait_layout, &p1999_control_layout);
 }
 
 void mksf_libcd_mix(psx_cpu *c) {
