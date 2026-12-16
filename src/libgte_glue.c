@@ -124,6 +124,18 @@ void mksf_libgte_arctan(psx_cpu *c) { psx_libgte_arctan(c, 0x800892DCu, &atan_la
 void mksf_libgte_subdiv_packet(psx_cpu *c) { psx_libgte_subdiv_packet(c, 0x80089284u); }
 void mksf_libgte_subdiv_quad(psx_cpu *c) { psx_libgte_subdiv_quad(c, 0x80088E64u); }
 
+/* The wrapper at 0x80088C0C runs the four-vertex transform, the depth FIFO
+ * reader and the subdivision at their own addresses. */
+static const psx_libgte_subdiv_layout subdiv_layout = {
+    0x80088DACu,    /* four-vertex transform */
+    0x80088D8Cu,    /* depth FIFO reader */
+    0x80088E64u,    /* quad subdivision */
+};
+
+void mksf_libgte_subdiv_transform(psx_cpu *c) {
+    psx_libgte_subdiv_transform(c, 0x80088C0Cu, &subdiv_layout);
+}
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580

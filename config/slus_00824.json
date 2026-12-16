@@ -75,7 +75,8 @@
     "0x80088dac": "mksf_libgte_rot_trans_pers4",
     "0x800892dc": "mksf_libgte_arctan",
     "0x80089284": "mksf_libgte_subdiv_packet",
-    "0x80088e64": "mksf_libgte_subdiv_quad"
+    "0x80088e64": "mksf_libgte_subdiv_quad",
+    "0x80088c0c": "mksf_libgte_subdiv_transform"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -171,6 +172,7 @@
     "0x800892dc": "libgte arctangent, by behaviour: answers the angle of a0/a1 in 4096ths of a turn; signs come off both arguments, the smaller-over-larger ratio scaled by 1024 (guarded divides, dividing down first past 1FFh) indexes the halfword table at 0x800b2a90, the reciprocal side subtracts from 1024, and the signs fold in the quadrant (2048 minus for a negative a1, negated for a negative a0). Overridden natively (mksf_libgte_arctan)",
     "0x80089284": "libgte subdivision packet leaf, by behaviour: builds one six-word ordering-table packet at a0 (the old head marked as five following words, then the words at +16 in the context at a1 and the vertex structures in t0..t3), links it at the head word a1+20 points to, and leaves a0 past the packet; called by the subdivision at 0x80088e64 with its vertex pointers in t0..t3. Overridden natively (mksf_libgte_subdiv_packet)",
     "0x80088e64": "libgte quad subdivision, by behaviour: over the work area at a3 (source pointers at +120), it answers a0 at once when all four vertices are nearer than half the projection plane (H) or all outside one side of the screen bounds (half-extents at a1+4/a1+8 around OFX/OFY); otherwise it averages the edge midpoints and centre, transforms them in two RTPT runs, and at the depth a1's first word names emits four packets through 0x80089284, else recurses on the four sub-quads in the next 140-byte frame (return address saved at +136). Overridden natively (mksf_libgte_subdiv_quad)",
+    "0x80088c0c": "libgte transform-and-subdivide wrapper, by behaviour: copies the four vectors at a0..a3 (unaligned) into the work structure the stack argument at sp+28 names (its +240 table set to the four structures), transforms them through 0x80088dac with the screen points landing in the structures, and for a front face stores the depths through 0x80088d8c, installs the stack argument at sp+24 at +20 and the word the argument at sp+16 points to at +16, then subdivides through 0x80088e64 from the packet cursor the argument at sp+20 names, answering it advanced. Overridden natively (mksf_libgte_subdiv_transform)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
