@@ -141,3 +141,19 @@ static const psx_libcd_init_mode_layout init_mode_layout = {
 };
 
 void mksf_libcd_init_mode(psx_cpu *c) { psx_libcd_init_mode(c, 0x80082DD8u, &init_mode_layout); }
+
+/* CdSearchFile (0x80084C8C): its cached root is keyed by the word at 0x800ADE34
+ * against the disc id at 0x800ADB2C, and its parsed 24-byte directory records have
+ * their name field at 0x80119B80. The directory machinery stays guest code. */
+static const psx_libcd_search_layout search_layout = {
+    0x800ADB20u,    /* debug level */
+    0x800ADE34u,    /* cached disc id */
+    0x800ADB2Cu,    /* current disc id */
+    0x80119B80u,    /* record name field */
+    0x80084F84u,    /* root loader */
+    0x80085248u,    /* directory descent */
+    0x800852ECu,    /* entry loader */
+    0x80084F64u,    /* 12-character name equality */
+};
+
+void mksf_libcd_search_file(psx_cpu *c) { psx_libcd_search_file(c, 0x80084C8Cu, &search_layout); }

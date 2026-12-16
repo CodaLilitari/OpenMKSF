@@ -24,13 +24,13 @@
       "note": "the title screen is up",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384505,
+        "cycles": 3397384498,
         "sectors_read": 14918,
         "xa_played": 435,
         "macroblocks": 353700,
         "samples_mixed": 4423648,
         "voices_keyed": 135,
-        "frame_sha256": "d7a7ce05117662388c8d61b22fbe1e53d5625ed008abcacb53853cd5a5c251a5"
+        "frame_sha256": "9675aaf511f6c980768217a637a1ad26f31239f28a3238becfef901743765acd"
       }
     },
     {
@@ -48,7 +48,7 @@
         "samples_mixed": 11796576,
         "voices_keyed": 2236,
         "frame_sha256": "9f78db7fb3df3431e46c806af746934564543b00d62f09ae72447c9505a40101",
-        "sound_sha256": "bd385376e219a9bdda18c0bc14b3ba1d47230e8633d9e486f5fb04c95ebabb55"
+        "sound_sha256": "dd9de31564011e4ee805f32efedb11923d239ec4c4c3a01bcd6f71d5c7f4faf4"
       }
     }
   ]

@@ -2,7 +2,7 @@
   "comment": "Recompiler settings for SLUS_008.24 (US). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
   "roots": ["0x80024a0c", "0x8006af0c", "0x8006af4c", "0x8006c8c0", "0x8006ca14", "0x8006ca48", "0x8006d520",
     "0x8009044c", "0x800822f0", "0x8008352c", "0x80084464", "0x80084bbc", "0x80082cdc", "0x80082d18",
-    "0x80082d40", "0x80082d68"],
+    "0x80082d40", "0x80082d68", "0x80084f84", "0x80085248", "0x800852ec", "0x80084f64"],
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
@@ -24,7 +24,8 @@
     "0x80082dcc": "mksf_libcd_get_setloc",
     "0x80082f20": "mksf_libcd_sync_callback",
     "0x80082f34": "mksf_libcd_data_callback",
-    "0x80082dd8": "mksf_libcd_init_mode"
+    "0x80082dd8": "mksf_libcd_init_mode",
+    "0x80084c8c": "mksf_libcd_search_file"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -59,6 +60,10 @@
     "0x80082f34": "libcd data-callback registration, by behaviour: stores a0 into the data callback word at 0x800adb1c and returns the previous word",
     "0x80084628": "libcd light init, by behaviour: clears the callbacks, status and word at 0x800adb28 and installs the CD interrupt handler, without resetting the controller",
     "0x80084538": "libcd volume init tail, by behaviour: sets SPU main/CD volumes and SPUCNT from the current SPU state, then writes the CD volume registers (called by the init combiner and the mode-1 init)",
+    "0x80084f84": "libcd root-directory loader, by behaviour: loads the disc root into the search cache and answers nonzero on success (a root: the native CdSearchFile calls it)",
+    "0x80085248": "libcd directory descent, by behaviour: resolves one path component in the directory cache and answers the next context or -1 (a root: the native CdSearchFile calls it)",
+    "0x800852ec": "libcd directory-entry loader, by behaviour: loads the current directory's parsed 24-byte records for CdSearchFile (a root: the native CdSearchFile calls it)",
+    "0x80084f64": "libcd directory name equality, by behaviour: answers whether two names match over 12 characters (a root: the native CdSearchFile calls it)",
     "0x800843dc": "libcd CD volume write, by behaviour: four bytes from a0 to the CD volume registers (index 2 then 3) through the register-address words at 0x800adddc..",
     "0x80083304": "libcd CdMix, by behaviour: calls the volume write at 0x800843dc and returns 1",
     "0x800833a8": "libcd sector number to BCD position, by behaviour: adds 150, divides by 75 and 60, builds BCD minutes/seconds/frames (CdIntToPos's shape; inverse of 0x800834ac)",
