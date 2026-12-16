@@ -80,6 +80,17 @@ void mksf_libgte_mul_matrix_into_third(psx_cpu *c) {
  * components (split 15/15 around two MVMVAs), long results to a2. */
 void mksf_libgte_apply_matrix_long(psx_cpu *c) { psx_libgte_apply_matrix_long(c, 0x8008782Cu); }
 
+/* The depth-range setup at 0x8008719C, installing through the DQA and DQB
+ * setters at 0x80087DA4 and 0x80087DB0. */
+static const psx_libgte_depth_range_layout depth_range_layout = {
+    0x80087DA4u,    /* DQA setter */
+    0x80087DB0u,    /* DQB setter */
+};
+
+void mksf_libgte_set_depth_range(psx_cpu *c) {
+    psx_libgte_set_depth_range(c, 0x8008719Cu, &depth_range_layout);
+}
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
