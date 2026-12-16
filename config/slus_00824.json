@@ -52,7 +52,11 @@
     "0x8008746c": "mksf_libgte_normalize_long",
     "0x8008749c": "mksf_libgte_normalize_short",
     "0x80087dec": "mksf_libgte_rot_trans_pers",
-    "0x80087e1c": "mksf_libgte_apply_rot_trans"
+    "0x80087e1c": "mksf_libgte_apply_rot_trans",
+    "0x80087da4": "mksf_libgte_set_depth_a",
+    "0x80087db0": "mksf_libgte_set_depth_b",
+    "0x80088d8c": "mksf_libgte_store_depths",
+    "0x80087458": "mksf_libgte_normalize_long_to_short"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -124,6 +128,10 @@
     "0x800874cc": "libgte normalize body, by behaviour: squares and sums the components in the GTE (SQR), scales by the reciprocal root of the sum from the halfword table at 0x800ae904 through GPF and shifts back by the leading-zero count (guest before the normalize entries went native; the native entries run it inline)",
     "0x80087dec": "libgte one-vertex rotate/translate/perspective, by behaviour: loads V0 from a0, runs RTPS, stores SXY2 to a1, IR0 to a2 and the GTE flags to a3, and answers SZ3 shifted down 2 (RotTransPers's shape). Overridden natively (mksf_libgte_rot_trans_pers in src/libgte_glue.c, psyq-recomp's runtime/libgte.c)",
     "0x80087e1c": "libgte apply-matrix, long form, by behaviour: loads V0 from a0, runs MVMVA with the rotation matrix, the translation vector and the 12-bit shift, stores MAC1..3 as words to a1 and the GTE flags to a2, and answers the flags. Overridden natively (mksf_libgte_apply_rot_trans)",
+    "0x80087da4": "libgte depth-queue A setter, by behaviour: writes a0 to GTE control register 27 (DQA). Overridden natively (mksf_libgte_set_depth_a)",
+    "0x80087db0": "libgte depth-queue B setter, by behaviour: writes a0 to GTE control register 28 (DQB). Overridden natively (mksf_libgte_set_depth_b)",
+    "0x80088d8c": "libgte depth FIFO reader, by behaviour: stores SZ0..SZ3 to the four pointers a0..a3. Overridden natively (mksf_libgte_store_depths)",
+    "0x80087458": "libgte vector normalize, long in and short out, by behaviour: loads the three words at a0 and jumps into the short form's tail at 0x800874a8, sharing the body at 0x800874cc. Overridden natively (mksf_libgte_normalize_long_to_short)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

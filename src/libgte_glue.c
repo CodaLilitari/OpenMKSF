@@ -35,6 +35,17 @@ void mksf_libgte_normalize_short(psx_cpu *c) { psx_libgte_normalize_short(c, 0x8
 void mksf_libgte_rot_trans_pers(psx_cpu *c) { psx_libgte_rot_trans_pers(c, 0x80087DECu); }
 void mksf_libgte_apply_rot_trans(psx_cpu *c) { psx_libgte_apply_rot_trans(c, 0x80087E1Cu); }
 
+/* The depth-queue setters at 0x80087DA4 (DQA) and 0x80087DB0 (DQB), the depth
+ * FIFO reader at 0x80088D8C, and retail's long-in/short-out normalize at
+ * 0x80087458, which loads three words and jumps into the short form's tail —
+ * the same split of charges (17, 3, 9) as the 1999 copy. */
+void mksf_libgte_set_depth_a(psx_cpu *c) { psx_libgte_set_depth_a(c, 0x80087DA4u); }
+void mksf_libgte_set_depth_b(psx_cpu *c) { psx_libgte_set_depth_b(c, 0x80087DB0u); }
+void mksf_libgte_store_depths(psx_cpu *c) { psx_libgte_store_depths(c, 0x80088D8Cu); }
+void mksf_libgte_normalize_long_to_short(psx_cpu *c) {
+    psx_libgte_normalize_long_to_short(c, 0x80087458u, &tables_layout);
+}
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
