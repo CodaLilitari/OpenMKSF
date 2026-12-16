@@ -7,7 +7,8 @@
     "0x80016538": "mksf_process_carry_on",
     "0x80081f8c": "mksf_libetc_vsync",
     "0x800834ac": "mksf_libcd_pos_to_int",
-    "0x800833a8": "mksf_libcd_int_to_pos"
+    "0x800833a8": "mksf_libcd_int_to_pos",
+    "0x80083304": "mksf_libcd_mix"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
