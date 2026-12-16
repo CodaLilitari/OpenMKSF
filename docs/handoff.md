@@ -2,6 +2,24 @@
 
 Andrei started OpenMKSF on 15 December 2026. Read [AGENTS.md](../AGENTS.md) before contributing, and [Direction](../AGENTS.md#direction-a-port-not-an-emulation) before anything else.
 
+## Pick up here (end of 15 December 2026)
+
+Andrei paused the work at about 22:00 Eastern. Everything is committed and pushed. The code is as of OpenMKSF `faa45be` and psyq-recomp `0f5b522`; the commits after those add only these notes.
+
+- **The game stops at Midway's process scheduler.** The third run ends when `0x800164C0` jumps to a sleeping process's resume address, in the middle of a function ([third-run.md](third-run.md)). The next job is to run the game's processes on host fibers:
+  1. **psyq-recomp:** a fiber module (`ucontext` on Linux and macOS, Windows fibers), and `psx_stop` made safe inside a fiber (switch to the main fiber first, then leave the run). Add a test with two guest processes that take turns.
+  2. **Here:** native versions of the scheduler `0x800164C0` and its "carry on" entry `0x80016538`, in `src/`, named under `overrides` in [config/slus_00824.json](../config/slus_00824.json). [third-run.md](third-run.md#midways-process-kernel-as-the-code-shows-it) has the process structure, how sleep (`0x80016894`) saves a process, and the plan.
+  3. **Still to read:** how processes are created and killed. Leads are the functions that use the list head at `0x801044F0`: `0x80016844` clears it, and `0x8001699C`, `0x80016A10`, `0x80016A98`, `0x80017344`, `0x80017464` and `0x8001C428` read it. `0x80017394` and `0x800173F0` also jump into the scheduler's carry-on entry.
+  4. **Rerun.** The next stop will probably be the first GTE command or the GPU's drawing.
+- **Waiting for Andrei's go-ahead:** Vespera's Windows check of the second and third runs. Her note is at `E:\OpenMKSF-work\HANDOFF-for-Vespera-2.md`. It also brings the repositories on E: up to date; they are still at the first run's commits (`2f8617c`, `589c7b1`).
+- **Open questions** are listed in [third-run.md](third-run.md#open-questions): `mot_base.ovr` read 23 times after the movies, and the sound files read twice.
+- **Inputs for a new session:** the disc image and the files extracted from it are never in the repositories. On Andrei's PC they are under `E:\OpenMKSF-work\psx-work`:
+  - `disc\Mortal Kombat - Special Forces (USA).bin` and `.cue`;
+  - `extracted\SLUS_008.24`;
+  - and the original archive, `E:\Mortal Kombat - Special Forces (USA).7z`.
+
+  A cloud session copies them in through the device bridge. The bridge's shell on the PC needs about 17 GB free on C:, which it did not have on 15 December, so plan on file copies only.
+
 ## Why this project
 
 Andrei asked whether recomps existed of *Mortal Kombat Mythologies: Sub-Zero*, *Mortal Kombat: Shaolin Monks* or *Mortal Kombat: Special Forces*. *Mythologies* has MythologyKombat (PAumedes, PSXRecomp, PlayStation), *Shaolin Monks* has OpenShao (OAleex, from the Xbox version) and MKSM (lagando, from the PlayStation 2 version), and *Special Forces* had nothing: no recomp, no decompilation, no port that we could find. He took *Special Forces* and asked for the same path as OpenDemolition: the same Git and project setup, "not a glorified emulation", and a true replacement of the PlayStation libraries if nobody had built one. Nobody had, so [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) started the same day ([its prior-art survey](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/prior-art.md)).
