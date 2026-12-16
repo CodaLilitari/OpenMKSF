@@ -205,8 +205,8 @@ static const psx_libcd_read_wait_layout read_wait_layout = {
 void mksf_libcd_read_wait(psx_cpu *c) { psx_libcd_read_wait(c, 0x80085CBCu, &read_wait_layout); }
 
 /* The read set-up (0x80085948) over the same read state. It installs the data
- * callback at 0x800855FC and the sector-count callback at 0x80085874; both
- * stay guest code. */
+ * callback at 0x800855FC (still guest code) and the sector-count callback at
+ * 0x80085874. */
 static const psx_libcd_read_setup_layout read_setup_layout = {
     0x800ADE40u,    /* read state */
     0x800ADA84u,    /* third-callback enable word */
@@ -226,3 +226,17 @@ static const psx_libcd_read_setup_layout read_setup_layout = {
 };
 
 void mksf_libcd_read_setup(psx_cpu *c) { psx_libcd_read_setup(c, 0x80085948u, &read_setup_layout); }
+
+/* The sector-count callback (0x80085874) over the same read state. The
+ * completion callback it calls at the last sector is the word at 0x800ADA80. */
+static const psx_libcd_sector_count_layout sector_count_layout = {
+    0x800ADE40u,    /* read state */
+    0x800ADA84u,    /* third-callback enable word */
+    0x800ADA80u,    /* completion callback word */
+    0x80082F20u,    /* sync-callback registration */
+    0x80082F34u,    /* data-callback registration */
+    0x80083364u,    /* third-callback registration */
+    0x800831B8u,    /* blocking command send */
+};
+
+void mksf_libcd_sector_count(psx_cpu *c) { psx_libcd_sector_count(c, 0x80085874u, &sector_count_layout); }
