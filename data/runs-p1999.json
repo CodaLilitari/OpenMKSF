@@ -50,6 +50,24 @@
         "frame_sha256": "f57cb191d8cb100ab8725c59cd9a7f094d0ed4822d63de48a4ade3ea928a5433",
         "sound_sha256": "223edfbb4243616d7163d112e218331b656cb926850f4f23842f24287036db4b"
       }
+    },
+    {
+      "name": "sonya-16000",
+      "input": "runs/p1999-sonya.txt",
+      "frames": 16000,
+      "sound": true,
+      "note": "Start opens SELECT YOUR SPECIAL FORCES AGENT; Right and Cross pick Sonya: Sonya standing in the first area, with the whole run's sound",
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 9059774558,
+        "sectors_read": 39989,
+        "xa_played": 717,
+        "macroblocks": 74400,
+        "samples_mixed": 11796576,
+        "voices_keyed": 602,
+        "frame_sha256": "d50f09acc94eed28fe8aced9cf5e06dca180e90f1e10dbf6ad93161dfe294339",
+        "sound_sha256": "03b0754429471e8a5149209cfbe276b20b0b493fcb130359d61fdf7ffa70b7c8"
+      }
     }
   ]
 }

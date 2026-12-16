@@ -1,0 +1,22 @@
+# p1999 Sonya case: Start on the title opens SELECT YOUR SPECIAL FORCES
+# AGENT (Jax framed by default); Right moves the frame to Sonya, Cross
+# confirms, and Cross pages through the mission brief. Sonya is standing
+# in the first area by frame 16000.
+#   --input runs/p1999-sonya.txt --frames 16000
+6200 start 10
+6800 right 10
+7400 cross 10
+8000 cross 10
+8600 cross 10
+9200 cross 10
+9800 cross 10
+10400 cross 10
+11000 cross 10
+11600 cross 10
+12200 cross 10
+12800 cross 10
+13400 cross 10
+14000 cross 10
+14600 cross 10
+15200 cross 10
+15800 cross 10
