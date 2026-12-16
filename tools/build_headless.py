@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
-                   "cdrom.c", "spu.c", "sio0.c", "mdec.c", "fiber.c", "headless.c"]
+                   "cdrom.c", "spu.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "headless.c"]
 
 
 def toolkit() -> Path:
@@ -127,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--frames", type=int, default=0, help="with --run: stop after this many frames")
     parser.add_argument("--frame", help="with --run: write the display area as a binary PPM here when the run ends")
     parser.add_argument("--sound", help="with --run: write the SPU mix as a WAV here while the run goes")
+    parser.add_argument("--card", help="with --run: memory card image for slot 1 (created formatted if missing)")
+    parser.add_argument("--card2", help="with --run: memory card image for slot 2")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -190,6 +192,10 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--frame", args.frame]
     if args.sound:
         command += ["--sound", args.sound]
+    if args.card:
+        command += ["--card", args.card]
+    if args.card2:
+        command += ["--card2", args.card2]
     if args.disc:
         command += ["--disc", args.disc]
     if args.input:

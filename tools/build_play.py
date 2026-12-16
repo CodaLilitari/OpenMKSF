@@ -71,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scale", type=int, default=3, help="with --run: the window's initial scale of 320x240")
     parser.add_argument("--mute", action="store_true", help="with --run: no sound")
     parser.add_argument("--unthrottled", action="store_true", help="with --run: no frame pacing (checks)")
+    parser.add_argument("--card", help="with --run: memory card image for slot 1 (created formatted if missing)")
+    parser.add_argument("--card2", help="with --run: memory card image for slot 2")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -149,6 +151,10 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--mute"]
     if args.unthrottled:
         command += ["--unthrottled"]
+    if args.card:
+        command += ["--card", args.card]
+    if args.card2:
+        command += ["--card2", args.card2]
     result = subprocess.run(command)
     return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # as build_headless
 
