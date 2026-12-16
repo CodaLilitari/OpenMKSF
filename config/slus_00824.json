@@ -14,6 +14,8 @@
     "0x80014af4": "game code: graphics set-up, calls ResetGraph",
     "0x80082c4c": "libcd CdInit: references 'CdInit: Init failed', printed after five tries",
     "0x80084c8c": "libcd CdSearchFile, by its string: references 'CdSearchFile: disc error' (named in the eleventh run's identification pass)",
+    "0x80082f48": "libcd command send, by behaviour: (command, params, result) through CD_cw with a Getstat first when the status byte at 0x800adb24 has bit 0x10, a Setloc (command 2) when the per-command word at 0x800ada90+4*command is set, three tries; 0x80083084 is its near-twin (the CdControl pair, blocking and not)",
+    "0x800834ac": "libcd BCD position to sector number, by behaviour: ((minutes*60)+seconds)*75+frames-150 from three BCD bytes (CdPosToInt's shape)",
     "0x80084674": "libcd CD_init: references 'CD_init:' and 'addr=%08x'; resets the controller",
     "0x80083fd0": "libcd CD_cw: references 'CD_cw' and 'CD timeout: '; writes a command and waits for its answer, timeout VSync(-1)+960 or 0x3c0000 tries",
     "0x80081f8c": "libetc VSync, by behaviour: reads GPUSTAT and timer 1 (hblanks); VSync(-1) returns the vblank count. Overridden natively (mksf_libetc_vsync in src/libetc_glue.c, psyq-recomp's runtime/libetc.c): waits on the vblank counter at 0x800ada30, which the guest's handler still increments.",
