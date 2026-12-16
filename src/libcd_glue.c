@@ -123,3 +123,21 @@ static const psx_libcd_cdinit_layout cdinit_layout = {
 };
 
 void mksf_libcd_cdinit(psx_cpu *c) { psx_libcd_cdinit(c, 0x80082C4Cu, &wait_layout, &cdinit_layout); }
+
+/* The small entries: status getter (0x80082D9C), saved-mode getter (0x80082DAC),
+ * saved-Setloc address (0x80082DCC), callback registration (0x80082F20 sync,
+ * 0x80082F34 data), and the mode-selected init (0x80082DD8) over CD_init, the light
+ * init at 0x80084628 and the volume tail at 0x80084538. */
+void mksf_libcd_get_status(psx_cpu *c) { psx_libcd_get_status(c, 0x80082D9Cu, &control_layout); }
+void mksf_libcd_get_mode(psx_cpu *c) { psx_libcd_get_mode(c, 0x80082DACu, &cw_layout); }
+void mksf_libcd_get_setloc(psx_cpu *c) { psx_libcd_get_setloc(c, 0x80082DCCu, &cw_layout); }
+void mksf_libcd_sync_callback(psx_cpu *c) { psx_libcd_sync_callback(c, 0x80082F20u, &wait_layout); }
+void mksf_libcd_data_callback(psx_cpu *c) { psx_libcd_data_callback(c, 0x80082F34u, &wait_layout); }
+
+static const psx_libcd_init_mode_layout init_mode_layout = {
+    0x80084674u,    /* CD_init */
+    0x80084628u,    /* light init */
+    0x80084538u,    /* volume tail */
+};
+
+void mksf_libcd_init_mode(psx_cpu *c) { psx_libcd_init_mode(c, 0x80082DD8u, &init_mode_layout); }
