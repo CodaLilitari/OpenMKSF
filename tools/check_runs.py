@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Run the pinned scripted runs (data/runs-us.json) and compare them with the recorded references.
+"""Run the pinned scripted runs (data/runs-<target>.json) and compare them with the recorded references.
 
     python -B tools/check_runs.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin"
+    python -B tools/check_runs.py --target p1999 --exe ../proto-1999/extracted/PSX.EXE --disc "../proto-1999/disc/Mortal Kombat SF S Prototype.bin"
 
 Builds the headless runner (tools/build_headless.py, without --run), then runs each case straight
 from the built binary into build/check-runs/<case>/. A case passes when the frame (and sound,
@@ -50,12 +51,16 @@ def parse_report(text: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--exe", required=True, help="SLUS_008.24 extracted from your disc")
+    parser.add_argument("--exe", required=True, help="the boot executable extracted from your disc")
     parser.add_argument("--disc", required=True, help="your disc's .bin (raw 2352-byte sectors)")
+    parser.add_argument("--target", default="us",
+                        help="which build's cases to check: us (default) or p1999 (data/runs-<target>.json)")
     parser.add_argument("--case", help="run only this case")
     parser.add_argument("--update", action="store_true", help="record the produced values as the references")
     args = parser.parse_args()
 
+    global MANIFEST
+    MANIFEST = ROOT / "data" / f"runs-{args.target}.json"
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     cases = manifest["cases"]
     if args.case:
@@ -65,17 +70,20 @@ def main() -> int:
             return 2
 
     build = subprocess.run([sys.executable, "-B", str(ROOT / "tools" / "build_headless.py"),
-                            "--exe", args.exe, "--disc", args.disc])
+                            "--target", args.target, "--exe", args.exe, "--disc", args.disc])
     if build.returncode != 0:
         return build.returncode
 
-    binary = ROOT / "build" / ("mksf-headless.exe" if platform.system() == "Windows" else "mksf-headless")
-    disc = json.loads((ROOT / "data" / "disc-us.json").read_text(encoding="utf-8"))
-    stack = "0x" + disc["system_cnf"]["STACK"]
+    suffix = "" if args.target == "us" else f"-{args.target}"
+    binary = ROOT / "build" / (f"mksf-headless{suffix}.exe" if platform.system() == "Windows"
+                                else f"mksf-headless{suffix}")
+    disc = json.loads((ROOT / "data" / f"disc-{args.target}.json").read_text(encoding="utf-8"))
+    stack = "0x" + ((disc.get("system_cnf") or {}).get("STACK")
+                    or f"{int(disc['boot']['s_addr'], 16) - 0xF0:08x}")
 
     failures = 0
     for case in cases:
-        out = ROOT / "build" / "check-runs" / case["name"]
+        out = ROOT / "build" / f"check-runs{suffix}" / case["name"]
         out.mkdir(parents=True, exist_ok=True)
         command = [str(binary), args.exe, "--stack", stack, "--disc", args.disc,
                    "--frames", str(case["frames"]), "--frame", str(out / "frame.ppm"),

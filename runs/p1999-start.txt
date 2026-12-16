@@ -1,0 +1,20 @@
+# p1999 first game case: start the game from the title screen, then page
+# through the mission brief with Cross every 600 frames. Jax is standing
+# in the first area by frame 16000.
+#   --input runs/p1999-start.txt --frames 16000
+6200 start 10
+7000 cross 10
+7600 cross 10
+8200 cross 10
+8800 cross 10
+9400 cross 10
+10000 cross 10
+10600 cross 10
+11200 cross 10
+11800 cross 10
+12400 cross 10
+13000 cross 10
+13600 cross 10
+14200 cross 10
+14800 cross 10
+15400 cross 10
