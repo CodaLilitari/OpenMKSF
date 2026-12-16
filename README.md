@@ -4,9 +4,9 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code, with no BIOS image. As in [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the first build will run the libraries recompiled over models of the console's chips: that build is the baseline the native code is checked against, not the product. Andrei set this direction on 15 December 2026.
 
-**Can I play it yet?** No. The executable and its overlays recompile to C and run headless over psyq-recomp's device models: the game reads its archive from your disc image, loads its sounds, reads its pad, finds no memory card, and streams its three opening movies (no picture or sound yet: no MDEC or sound model). With the GTE commands and a GPU that draws, it then reaches its title screen, plays its demo, and with scripted buttons starts into the Warehouse ([fifth run](docs/fifth-run.md)); with an analog pad that speaks the configuration protocol, Jax stands there and walks forward on scripted input ([sixth run](docs/sixth-run.md)). The movies have no picture and nothing has sound until the MDEC and the sound models exist; those are next. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
+**Can I play it yet?** No. The executable and its overlays recompile to C and run headless over psyq-recomp's device models: the game reads its archive from your disc image, loads its sounds, reads its pad, finds no memory card, and streams its three opening movies, which now decode and play (no sound yet: no XA or SPU voice model). It then reaches its title screen, plays its demo, and with scripted buttons starts into the Warehouse, where Jax walks forward on scripted input ([seventh run](docs/seventh-run.md); the [fifth](docs/fifth-run.md) and [sixth](docs/sixth-run.md) runs got the drawing and the pad there). Sound is next. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
-[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Goals
 
@@ -51,7 +51,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 - **Andrei Kiralv**: project lead
 - **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, documentation
 - **Vespera** (Gemini in Antigravity, by Google DeepMind): Windows build check and fixes
-- **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth, fifth and sixth runs
+- **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth to seventh runs
 
 ## License
 
