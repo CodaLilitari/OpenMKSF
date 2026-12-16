@@ -4,7 +4,7 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code, with no BIOS image. As in [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the first build will run the libraries recompiled over models of the console's chips: that build is the baseline the native code is checked against, not the product. Andrei set this direction on 15 December 2026.
 
-**Can I play it yet?** No. The executable and its overlays recompile to C and run headless over psyq-recomp's device models: the game reads its archive from your disc image, loads its sounds, reads its pad, finds no memory card, and streams its three opening movies, which play with sound (XA into a modelled SPU, voices and reverb included). It then reaches its title screen, plays its demo, and with scripted buttons starts into the Warehouse, where Jax walks forward on scripted input ([eighth run](docs/eighth-run.md); the [fifth](docs/fifth-run.md), [sixth](docs/sixth-run.md) and [seventh](docs/seventh-run.md) runs got the drawing, the pad and the movies there). A window is next. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
+**Can I play it yet?** In a window, yes, as far as the runs have got: the executable and its overlays recompile to C and run over psyq-recomp's device models, headless or in its SDL3 play front end (`tools/build_play.py`: keyboard or gamepad, sound out). The game reads its archive from your disc image, loads its sounds, reads its pad, finds no memory card, and streams its three opening movies, which play with sound (XA into a modelled SPU, voices and reverb included). It then reaches its title screen, plays its demo, and starts into the Warehouse ([eighth run](docs/eighth-run.md); the [fifth](docs/fifth-run.md), [sixth](docs/sixth-run.md) and [seventh](docs/seventh-run.md) runs got the drawing, the pad and the movies there). Memory cards, and everything past the Warehouse door, are next. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
 [Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
@@ -41,6 +41,14 @@ python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --disc
 ```
 
 This recompiles the executable and its overlays (read from your disc image) into `generated/`, builds `build/mksf-headless` with psyq-recomp's runtime, and runs it, reading sectors from your disc image, until the game waits on something the runtime does not do yet. `build/report.txt` says where it stopped and why; the trace has every BIOS call and register access. It needs a C compiler: gcc or clang (on Windows, LLVM's clang). Nothing it writes is committed.
+
+## Or play it in a window
+
+```sh
+python -B tools/build_play.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --sdl ../SDL3 --run
+```
+
+The same build with psyq-recomp's SDL3 front end (SDL3 is not vendored: `--sdl` takes an unpacked SDL3-devel folder on Windows, pkg-config finds it on Linux and macOS). Keyboard or gamepad drive the pad (keys in psyq-recomp's `runtime/play.c`); Escape quits.
 
 ## No game data in this repository
 
