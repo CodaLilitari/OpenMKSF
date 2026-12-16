@@ -27,6 +27,15 @@
     "0x8006af4c": "a root the analysis misses: level1.ovr calls it directly (jal at 0x80123414 and one more site).",
     "0x8006ca48": "a root the analysis misses: level11.ovr calls it directly (jal at 0x80122F40 and two more sites). A small getter: it returns the word at 0x800B4700.",
     "0x8006d520": "a root the analysis misses: level11.ovr (jal at 0x80122D0C) and level2.ovr (jal at 0x80122E08) call it directly.",
-    "0x8006c8c0": "a root the analysis misses: reached by a register jump from 0x8001A874; without it the run stops there (fourth run, with the GTE in)."
+    "0x8006c8c0": "a root the analysis misses: reached by a register jump from 0x8001A874; without it the run stops there (fourth run, with the GTE in).",
+    "0x80021f04": "archive reader: (re)opens the SF.CDF member table (called with 'sf.cdf'), through libcd. Guest code.",
+    "0x80021e6c": "archive member size(name): walks the 20-byte member entries comparing names, returns the size at entry+16 or -1. Guest code.",
+    "0x80021c34": "archive read member(name, dest): finds the member, seeks, and reads it to dest through 0x80021ae8. Guest code.",
+    "0x80021ae8": "sector read(loc, sectors, dest) with position checking: each sector lands in the buffer at 0x8010f120, its header position must match the expected LBA or the whole read restarts (20 tries, then 0x80021a5c resets the mode). Copies 2048 bytes per sector from buffer+12. This retry is why files are sometimes read twice. Guest code.",
+    "0x80021a5c": "drive repair after failed reads: Setmode A0h (double speed, whole sector), SeekL, Pause. Guest code.",
+    "0x8002203c": "load overlay to the movilib region: reads the named member to the address stored at 0x80011870 (0x80127674). Called with 'movilib.ovr' and, for gameplay, 'mot_base.ovr'. Guest code.",
+    "0x800220bc": "load level overlay(name): reads it into an allocated buffer, copies it to the address stored at 0x80011878 (0x80122600), frees the buffer. Every level overlay lands there. Guest code.",
+    "0x800719d8": "load the current level: indexes the {data ptr, name} table at 0x800abba8 by the halfword at 0x801195d0, loads that overlay (0x800220bc), then copies fields out of the per-level structure inside it. Guest code.",
+    "0x80020da0": "sound set-up: stores 'mkmsf.wmd' and 'mkmsf.wsd' for the sound library (0x80098xxx) and starts it. Guest code."
   }
 }

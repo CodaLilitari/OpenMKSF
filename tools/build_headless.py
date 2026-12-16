@@ -68,7 +68,8 @@ def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path) -> l
     extracted SF.CDF the first time, and checked against data/overlays-us.tsv."""
     with open(ROOT / "data" / "overlays-us.tsv", encoding="utf-8", newline="") as handle:
         wanted = {r["name"]: (r["sha256"], int(r["load_address"], 16))
-                  for r in csv.DictReader(handle, delimiter="\t") if r["load_address"]}
+                  for r in csv.DictReader(handle, delimiter="\t")
+                  if r["load_address"] and "data" not in r["status"]}
     def ready(name: str) -> bool:
         path = out / name
         return path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == wanted[name][0]

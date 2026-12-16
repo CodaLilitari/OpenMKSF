@@ -9,8 +9,8 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 ## Phase 1: the code, all of it (started)
 
 - Done, 15 December: the executable and its libraries recompiled to C by psyq-recomp (2,131 functions), compiling cleanly with gcc and clang and running headless ([first-run.md](first-run.md), [second-run.md](second-run.md)).
-- Done, 15 December: the 20 overlays with code recompiled with it, each called while it is the one in memory ([third-run.md](third-run.md)).
-- The overlay loader found and the "probable" and "assumed" load addresses confirmed.
+- Done, 15 December: the overlays with code recompiled with it, each called while it is the one in memory ([third-run.md](third-run.md)).
+- Done, 16 December: the overlay loader followed and every load address confirmed from it ([disc-notes.md](disc-notes.md#overlays)); 19 overlays recompile now (`level21.ovr` is never loaded, `mot_base.ovr` is data).
 - Done, 16 December: Midway's process kernel on host fibers, with the scheduler and its carry-on entry native in `src/` ([fourth-run.md](fourth-run.md)).
 
 ## Phase 2: the baseline (started)
