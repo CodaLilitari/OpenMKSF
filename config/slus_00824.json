@@ -5,7 +5,9 @@
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
-    "0x80081f8c": "mksf_libetc_vsync"
+    "0x80081f8c": "mksf_libetc_vsync",
+    "0x800834ac": "mksf_libcd_pos_to_int",
+    "0x800833a8": "mksf_libcd_int_to_pos"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -14,7 +16,9 @@
     "0x80014af4": "game code: graphics set-up, calls ResetGraph",
     "0x80082c4c": "libcd CdInit: references 'CdInit: Init failed', printed after five tries",
     "0x80084c8c": "libcd CdSearchFile, by its string: references 'CdSearchFile: disc error' (named in the eleventh run's identification pass)",
-    "0x80082f48": "libcd command send, by behaviour: (command, params, result) through CD_cw with a Getstat first when the status byte at 0x800adb24 has bit 0x10, a Setloc (command 2) when the per-command word at 0x800ada90+4*command is set, three tries; 0x80083084 is its near-twin (the CdControl pair, blocking and not)",
+    "0x80082f48": "libcd command send, by behaviour: (command, params, result) through CD_cw with a Getstat first when the status byte at 0x800adb24 has bit 0x10, a Setloc (command 2) when the per-command word at 0x800ada90+4*command is set, three tries, no sync after (the CdControl family's plain send)",
+    "0x80083084": "libcd command send without a result pointer, by behaviour: 0x80082f48's twin passing 1 as CD_cw's fourth argument and dropping a2",
+    "0x800831b8": "libcd blocking command send, by behaviour: the same send, then CD_sync(0, result), returning whether the sync code was 2 (the CdControl family's blocking form)",
     "0x800834ac": "libcd BCD position to sector number, by behaviour: ((minutes*60)+seconds)*75+frames-150 from three BCD bytes (CdPosToInt's shape)",
     "0x80083a88": "libcd CD_sync, by its timeout text: waits on VSync(-1)+960 for the pending command to complete, prints 'CD timeout: ' with 'CD_sync'",
     "0x80082ee0": "libcd CdSync, by behaviour: passes (mode, result) straight to CD_sync at 0x80083a88",
