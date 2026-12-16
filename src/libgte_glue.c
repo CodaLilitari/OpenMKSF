@@ -1,0 +1,29 @@
+/* OpenMKSF: this game's data for psyq-recomp's native libgte entries (Phase 4).
+ *
+ * The matrix and geometry setters need no game data: the rotation setter at 0x80087C5C
+ * copies a matrix's five packed words to GTE control registers 0..4, the translation
+ * setter at 0x80087C8C copies the three words at matrix+20 to control registers 5..7,
+ * the geometry-offset setter at 0x80087DBC shifts its two arguments up 16 bits into
+ * OFX/OFY, and the projection-plane setter at 0x80087DDC writes H.
+ *
+ * The square root at 0x8008767C and the vector normalize entries at 0x8008746C (long)
+ * and 0x8008749C (short), through their shared body at 0x800874CC, scale by two
+ * halfword tables the guest code indexes from 0x800B0000: the square-root table whose
+ * zero entry the -6288 displacement names (0x800AE770) and the reciprocal-root table
+ * whose zero entry the -5884 displacement names (0x800AE904).
+ */
+#include "runtime.h"
+
+void mksf_libgte_set_rot_matrix(psx_cpu *c) { psx_libgte_set_rot_matrix(c, 0x80087C5Cu); }
+void mksf_libgte_set_trans_matrix(psx_cpu *c) { psx_libgte_set_trans_matrix(c, 0x80087C8Cu); }
+void mksf_libgte_set_geom_offset(psx_cpu *c) { psx_libgte_set_geom_offset(c, 0x80087DBCu); }
+void mksf_libgte_set_geom_screen(psx_cpu *c) { psx_libgte_set_geom_screen(c, 0x80087DDCu); }
+
+static const psx_libgte_tables_layout tables_layout = {
+    0x800AE770u,    /* square-root table */
+    0x800AE904u,    /* reciprocal-root table */
+};
+
+void mksf_libgte_square_root0(psx_cpu *c) { psx_libgte_square_root0(c, 0x8008767Cu, &tables_layout); }
+void mksf_libgte_normalize_long(psx_cpu *c) { psx_libgte_normalize_long(c, 0x8008746Cu, &tables_layout); }
+void mksf_libgte_normalize_short(psx_cpu *c) { psx_libgte_normalize_short(c, 0x8008749Cu, &tables_layout); }
