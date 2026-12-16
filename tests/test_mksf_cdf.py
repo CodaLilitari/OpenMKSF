@@ -24,7 +24,7 @@ def archive(name: bytes, members: list[tuple[bytes, bytes]]) -> bytes:
         body += data
         body += b"\x00" * (-len(body) % 2048)
     total = offset + len(body)
-    out = bytearray(struct.pack("<12sII", name, len(members) + 1, total))
+    out = bytearray(struct.pack("<12sII", name, len(members), total))   # the count leaves out record 0
     for member_name, member_offset, size in records:
         out += struct.pack("<12sII", member_name, member_offset, size)
     out += b"\x00" * (offset - len(out))
@@ -50,9 +50,16 @@ class CdfTest(unittest.TestCase):
         self.assertEqual(len(nested), 1)
         self.assertEqual(self.data[nested[0].offset:nested[0].offset + 3], b"\x01\x02\x03")
 
+    def test_last_member(self) -> None:
+        # The count is the number of members: reading it as including record 0 lost the last one.
+        name, members = mksf_cdf.read_table(archive(b"one.cdf", [(b"only.rgb", b"\x00\x80" * 4)]))
+        self.assertEqual([m.name for m in members], ["only.rgb"])
+
     def test_rejects_bad_header(self) -> None:
         with self.assertRaises(mksf_cdf.CdfError):
             mksf_cdf.read_table(struct.pack("<12sII", b"x", 0, 20))
+        with self.assertRaises(mksf_cdf.CdfError):   # one member needs two records
+            mksf_cdf.read_table(struct.pack("<12sII", b"x", 1, 20) + bytes(20))
 
     def test_extract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

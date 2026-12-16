@@ -10,7 +10,9 @@
 4. with --run, runs it with the stack SYSTEM.CNF names, writing build/report.txt and, with
    --trace, every BIOS call and register access.
 
-Needs Python 3.10+ and a C11 compiler (gcc or clang; on Windows, MSYS2's mingw-w64 gcc).
+Needs Python 3.10+ and a C11 compiler: gcc or clang. On Windows, LLVM's clang works (Vespera's check
+of 15 December 2026, clang 20.1.8 for the MSVC target), as does MSYS2's mingw-w64 gcc. Without --cc
+or $CC the script takes the first of gcc and clang that compiles C11, then LLVM's default install.
 """
 from __future__ import annotations
 
@@ -20,12 +22,15 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "headless.c"]
+RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
+                   "cdrom.c", "spu.c", "headless.c"]
 
 
 def toolkit() -> Path:
@@ -35,25 +40,49 @@ def toolkit() -> Path:
     raise SystemExit("psyq-recomp not found: run `git submodule update --init`, or put it next to OpenMKSF")
 
 
+def find_cc() -> str | None:
+    """$CC, else the first of gcc and clang that compiles C11 (a gcc that cannot, such as the gcc 2.95 Free
+    Pascal puts on PATH, is skipped), else LLVM's default install on Windows."""
+    if os.environ.get("CC"):
+        return os.environ["CC"]
+    candidates = [shutil.which("gcc"), shutil.which("clang")]
+    if platform.system() == "Windows":
+        candidates.append(r"C:\Program Files\LLVM\bin\clang.exe")
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = Path(tmp) / "probe.c"
+        probe.write_text("#include <stdint.h>\n#include <string.h>\nint main(void) { uint32_t x = 0; return (int)x; }\n")
+        for cc in candidates:
+            if cc and Path(cc).exists():
+                result = subprocess.run([cc, "-std=c11", "-c", str(probe), "-o", str(Path(tmp) / "probe.o")],
+                                        capture_output=True)
+                if result.returncode == 0:
+                    return cc
+    return None
+
+
 def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_header: float) -> str | None:
     if obj.exists() and obj.stat().st_mtime >= max(source.stat().st_mtime, newest_header):
         return None
     result = subprocess.run([cc, *flags, "-c", str(source), "-o", str(obj)], capture_output=True, text=True)
     if result.returncode:
-        return f"{source.name}:\n{result.stderr}"
+        return f"error: {source.name}:\n{result.stderr}"
+    if result.stderr.strip() and "-w" not in flags:
+        return f"warning: {source.name}:\n{result.stderr}"
     return None
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--exe", required=True, help="SLUS_008.24 extracted from your disc (tools/mksf_disc.py)")
-    parser.add_argument("--cc", default=os.environ.get("CC", "gcc"))
+    parser.add_argument("--disc", help="with --run: your disc's .bin (raw 2352-byte sectors), for the CD-ROM model")
+    parser.add_argument("--cc", help="the C compiler (default: $CC, else gcc or clang, whichever compiles C11)")
     parser.add_argument("--opt", default="-O1", help="optimisation for the generated C (default -O1)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     parser.add_argument("--run", action="store_true", help="run it after building")
     parser.add_argument("--trace", help="with --run: write every BIOS call and register access here")
     parser.add_argument("--waits", type=int, default=0, help="with --run: waits to log and run past before stopping")
-    parser.add_argument("--budget", type=int, default=0, help="with --run: stop after this many backward branches")
+    parser.add_argument("--budget", type=int, default=0, help="with --run: stop after this many cycles")
+    parser.add_argument("--frames", type=int, default=0, help="with --run: stop after this many frames")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -69,10 +98,16 @@ def main(argv: list[str] | None = None) -> int:
     objects_dir = build / "obj"
     objects_dir.mkdir(parents=True, exist_ok=True)
 
+    sys.stdout.flush()
     subprocess.run([sys.executable, "-B", str(kit / "recomp" / "psxrecomp.py"), str(exe), "--out", str(generated),
                     "--config", str(ROOT / "config" / "slus_00824.json")], check=True)
 
+    cc = args.cc or find_cc()
+    if not cc:
+        raise SystemExit("no C11 compiler found: install gcc or clang, or give --cc")
     flags = ["-std=c11", "-fwrapv", "-fno-strict-aliasing", "-g", "-I", str(kit / "runtime"), "-I", str(generated)]
+    if platform.system() == "Windows":
+        flags.append("-D_CRT_SECURE_NO_WARNINGS")       # the C11 library calls are fine as they are
     jobs = [(source, objects_dir / f"gen_{source.stem}.o", flags + [args.opt, "-w"])
             for source in sorted(generated.glob("recomp_*.c"))]
     jobs += [(kit / "runtime" / name, objects_dir / f"rt_{Path(name).stem}.o", flags + ["-O2", "-Wall"])
@@ -82,16 +117,17 @@ def main(argv: list[str] | None = None) -> int:
     headers = [*(kit / "runtime").glob("*.h"), *generated.glob("*.h")]
     newest_header = max(h.stat().st_mtime for h in headers)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        errors = [e for e in pool.map(lambda j: compile_one(args.cc, j[2], j[0], j[1], newest_header), jobs) if e]
-    if errors:
-        print("\n".join(errors), file=sys.stderr)
+        messages = [m for m in pool.map(lambda j: compile_one(cc, j[2], j[0], j[1], newest_header), jobs) if m]
+    if messages:
+        print("\n".join(messages), file=sys.stderr, flush=True)
+    if any(m.startswith("error:") for m in messages):
         return 1
     binary = build / ("mksf-headless.exe" if platform.system() == "Windows" else "mksf-headless")
-    link = [args.cc, *[str(obj) for _, obj, _ in jobs], "-o", str(binary)]
+    link = [cc, *[str(obj) for _, obj, _ in jobs], "-o", str(binary)]
     if platform.system() == "Linux":
         link.append("-rdynamic")       # lets a stop name the recompiled functions on the stack
     subprocess.run(link, check=True)
-    print(f"built {binary.relative_to(ROOT)} from {len(jobs)} sources")
+    print(f"built {binary.relative_to(ROOT)} from {len(jobs)} sources with {cc}", flush=True)
     if not args.run:
         return 0
 
@@ -101,8 +137,12 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--trace", args.trace]
     if args.budget:
         command += ["--budget", str(args.budget)]
+    if args.frames:
+        command += ["--frames", str(args.frames)]
+    if args.disc:
+        command += ["--disc", args.disc]
     result = subprocess.run(command)
-    print(f"report: {(build / 'report.txt').relative_to(ROOT)}")
+    print(f"report: {(build / 'report.txt').relative_to(ROOT)}", flush=True)
     return 0 if result.returncode in (1, 2, 5) else result.returncode   # a wait, a spin or an exit is a result
 
 

@@ -4,9 +4,9 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code, with no BIOS image. As in [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the first build will run the libraries recompiled over models of the console's chips: that build is the baseline the native code is checked against, not the product. Andrei set this direction on 15 December 2026.
 
-**Can I play it yet?** No. The executable recompiles to C and runs headless from its entry point through PSY-Q's start-up to its first wait on a device, the CD controller ([first run](docs/first-run.md)). There are no device models yet, so nothing is drawn or heard. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
+**Can I play it yet?** No. The executable recompiles to C and runs headless over psyq-recomp's first device models: it initialises the CD drive and the GPU, reads its archive from your disc image, puts its `loading...` picture into video memory, loads its sounds and stops in its controller set-up, the next device to model ([second run](docs/second-run.md)). Nothing is drawn on a screen or heard yet. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
-[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Goals
 
@@ -15,9 +15,9 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 ## What is known today
 
 - **The disc.** One Mode 2 data track, 17 files: the executable `SLUS_008.24`, one 21 MB archive `SF.CDF` holding everything else, thirteen STR movies and 30 MB of padding. Hashes in [data/disc-us.json](data/disc-us.json), the file list in [data/disc-files-us.tsv](data/disc-files-us.tsv).
-- **The archive.** `SF.CDF` is Midway's own format: a table of 20-byte records, with archives inside archives, 1,387 members in all ([disc notes](docs/disc-notes.md#sfcdf), [data/cdf-us.tsv](data/cdf-us.tsv)). `tools/mksf_cdf.py` lists and extracts it.
+- **The archive.** `SF.CDF` is Midway's own format: a table of 20-byte records, with archives inside archives, 1,405 members in all ([disc notes](docs/disc-notes.md#sfcdf), [data/cdf-us.tsv](data/cdf-us.tsv)). `tools/mksf_cdf.py` lists and extracts it.
 - **Code in three places.** The executable (loaded at `0x80010000`), the level overlays, which load at `0x80122600`, and a movie overlay at `0x80127674`. Both addresses were worked out from the code; [data/overlays-us.tsv](data/overlays-us.tsv) has the evidence for each file.
-- **A clean library boundary.** By the survey's count, no function of the game's own touches an I/O register; everything goes through PSY-Q. 159 library functions are called from game code ([data/library-boundary-us.tsv](data/library-boundary-us.tsv)). The game does its 3D maths inline on the GTE (1,264 instructions in 58 functions), which the recompiler handles as CPU instructions.
+- **A clean library boundary.** By the survey's count, no function of the game's own touches an I/O register; everything goes through PSY-Q. 160 library functions are called from game code ([data/library-boundary-us.tsv](data/library-boundary-us.tsv)). The game does its 3D maths inline on the GTE (1,764 instructions in 66 functions), which the recompiler handles as CPU instructions.
 
 ## Use your own disc
 
@@ -37,10 +37,10 @@ python -B psyq-recomp/tools/psxscan.py ../psx-work/extracted/SLUS_008.24 --lib-s
 ## Recompile and run headless
 
 ```sh
-python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --run --trace build/trace.txt
+python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --run --trace build/trace.txt
 ```
 
-This recompiles the executable into `generated/`, builds `build/mksf-headless` with psyq-recomp's runtime, and runs it until the game waits on a device the runtime does not model yet. `build/report.txt` says where it stopped and why; the trace has every BIOS call and register access. It needs a C compiler: gcc or clang, or on Windows MSYS2's mingw-w64 gcc. Nothing it writes is committed.
+This recompiles the executable into `generated/`, builds `build/mksf-headless` with psyq-recomp's runtime, and runs it, reading sectors from your disc image, until the game waits on a device the runtime does not model yet. `build/report.txt` says where it stopped and why; the trace has every BIOS call and register access. It needs a C compiler: gcc or clang (on Windows, LLVM's clang). Nothing it writes is committed.
 
 ## No game data in this repository
 
@@ -49,7 +49,8 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 ## Credits
 
 - **Andrei Kiralv**: project lead
-- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script and first run, documentation
+- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, first and second runs, documentation
+- **Vespera** (Gemini in Antigravity, by Google DeepMind): Windows build check and fixes
 
 ## License
 

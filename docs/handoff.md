@@ -19,24 +19,33 @@ Later that evening Andrei set two things. **The goals** are OpenDemolition's: HD
 ## Where things stand
 
 - **The disc** is identified and hashed ([disc-notes.md](disc-notes.md#the-image)); `tools/mksf_disc.py check` compares an image with [data/disc-us.json](../data/disc-us.json).
-- **The archive.** `SF.CDF`'s format is worked out and `tools/mksf_cdf.py` lists and extracts it, nested archives included ([disc-notes.md](disc-notes.md#sfcdf)).
+- **The archive.** `SF.CDF`'s format is worked out and `tools/mksf_cdf.py` lists and extracts it, nested archives included, 1,405 members ([disc-notes.md](disc-notes.md#sfcdf)). Until the second run it took the member count for the number of records, header included, and missed the last member of each archive.
 - **The overlays.** 22 `.ovr` members; the level region at `0x80122600` and the movie overlay at `0x80127674`, with the evidence per file ([data/overlays-us.tsv](../data/overlays-us.tsv)). Part of PSY-Q (the MDEC library) lives in `movilib.ovr`.
-- **The survey of the executable** ([disc-notes.md](disc-notes.md#the-executable)): no game function touches an I/O register; 159 library functions are called from game code ([data/library-boundary-us.tsv](../data/library-boundary-us.tsv)); the game uses the GTE inline in 58 functions.
+- **The survey of the executable** ([disc-notes.md](disc-notes.md#the-executable)): no game function touches an I/O register; 160 library functions are called from game code ([data/library-boundary-us.tsv](../data/library-boundary-us.tsv)); the game uses the GTE inline in 66 functions.
 - **The first run** (15 December, evening): `SLUS_008.24` recompiled to C and run headless, with every BIOS call and register access traced, from its entry point through PSY-Q's start-up to its first wait on a device: `CdInit` waiting for the CD controller to answer `CdlNop`, timed in vblanks that never come ([first-run.md](first-run.md)). `tools/build_headless.py` does the recompile, build and run in one step; `config/slus_00824.json` holds the recompiler settings and the names established so far; `src/` holds the game's native code, empty for now.
-- **On GitHub, public, since 15 December 2026**: [CodaLilitari/OpenMKSF](https://github.com/CodaLilitari/OpenMKSF) and [CodaLilitari/psyq-recomp](https://github.com/CodaLilitari/psyq-recomp), pushed from the cloud workspace. Andrei's PC also has the history as Git bundles in `E:\OpenMKSF-work\git`, with the files unpacked beside them in `E:\OpenMKSF-work\OpenMKSF`; the remote file tools may not write `.git` or `.gitmodules`, so that folder is not a clone ([The copy on Andrei's PC](#the-copy-on-andreis-pc)).
+- **The second run** (the same night), over psyq-recomp's new interrupts, virtual time and first device models, with the disc image: `CdInit` and `ResetGraph` pass, the game finds `SF.CDF`, reads its table, its last member `loadscrn.rgb` (a `loading...` picture, which our archive tool had missed), its sound files and `PERMSFX.LCD`, loads 247 KB into sound RAM, and stops waiting on the controller port in its pad set-up, after 229 frames ([second-run.md](second-run.md)).
+- **Windows.** Vespera (Gemini in Antigravity) checked the first run on Andrei's PC with LLVM clang: tests and run matched Linux. Her fixes are in `tools/build_headless.py` (it now finds gcc or clang itself, skips a gcc that cannot compile C11, prints warnings, and flushes its output) and in psyq-recomp. The second run has not been built on Windows yet.
+- **On GitHub, public, since 15 December 2026**: [CodaLilitari/OpenMKSF](https://github.com/CodaLilitari/OpenMKSF) and [CodaLilitari/psyq-recomp](https://github.com/CodaLilitari/psyq-recomp), pushed from the cloud workspace. Andrei's PC also has the history as Git bundles in `E:\OpenMKSF-work\git`, and Git repositories made from them in `E:\OpenMKSF-work\OpenMKSF` ([The copy on Andrei's PC](#the-copy-on-andreis-pc)).
 
 ## The copy on Andrei's PC
 
-`E:\OpenMKSF-work` holds Git bundles of both repositories (`git\`) and their files unpacked (`OpenMKSF\`, with the toolkit in `OpenMKSF\psyq-recomp\`), replaced at the end of each session that changes them. To work from Git there:
+`E:\OpenMKSF-work` holds Git bundles of both repositories (`git\`), replaced at the end of each session that changes them, and the two repositories themselves (`OpenMKSF\`, with the toolkit in `OpenMKSF\psyq-recomp\`), which Vespera made from the bundles on 15 December. The remote file tools cannot write inside `.git`, so the cloud workspace delivers bundles, not commits. To bring the repositories up to date, offline, from `E:\OpenMKSF-work\OpenMKSF`:
 
-- **A fresh clone** is simplest: `git clone --recursive https://github.com/CodaLilitari/OpenMKSF.git` into a new folder.
-- **Or turn the unpacked folders into repositories** from the bundles, offline: in `E:\OpenMKSF-work\OpenMKSF`, `git init -b main`, `git fetch ..\git\OpenMKSF.bundle main`, `git reset --hard FETCH_HEAD`; in its `psyq-recomp` folder the same with `..\..\git\psyq-recomp.bundle`. `git remote add origin` with the GitHub address then connects each one.
+```bat
+git fetch ..\git\OpenMKSF.bundle main
+git merge --ff-only FETCH_HEAD
+cd psyq-recomp
+git fetch ..\..\git\psyq-recomp.bundle main
+git merge --ff-only FETCH_HEAD
+```
+
+Or connect them to GitHub once (`git remote add origin https://github.com/CodaLilitari/OpenMKSF.git`, and the same with `psyq-recomp.git` in `psyq-recomp\`) and `git pull origin main` in each. A fresh `git clone --recursive https://github.com/CodaLilitari/OpenMKSF.git` elsewhere works too. Vespera's unpacked disc and extracted executable are in `E:\OpenMKSF-work\psx-work`.
 
 ## Open threads, roughly in order
 
-1. **Past `CdInit`**: interrupts, the CD controller and the vblank in psyq-recomp ([first-run.md](first-run.md#what-this-asks-for-next)), then the GPU for `ResetGraph`.
+1. **The controller port** in psyq-recomp: a digital pad on port 1, nothing else plugged in. The game waits for it in its pad set-up ([second-run.md](second-run.md#what-this-asks-for-next)). After it, the GTE commands and the GPU's drawing, as the game asks.
 2. **The process kernel.** Midway's scheduler at `0x800164C0` (and `0x80016538`, where it carries on after a process sleeps) switches stacks and jumps into the middle of functions. Find the sleep, create and kill functions that go with it, then give each process a host fiber and answer those functions natively (`overrides` in the config, code in `src/`).
-3. **The loader.** Find the function that reads overlays from `SF.CDF` (the executable references `level1.ovr`, `movilib.ovr` and `mot_base.ovr` by name) to confirm the load addresses of the "probable" and "assumed" overlays, and how the executable chooses its calls into the level region.
+3. **The loader.** The second run shows the archive reader at work: `0x80021F04` given `sf.cdf`, then members looked up by name (`0x80021E6C` gives the size) and read into a buffer (`0x80021C34`), each sector going through a buffer at `0x8010F120` ([second-run.md](second-run.md#the-loading-picture)). Follow it from the overlays' names (the executable references `level1.ovr`, `movilib.ovr` and `mot_base.ovr`) to confirm the load addresses of the "probable" and "assumed" overlays, and how the executable chooses its calls into the level region. Also why it reads `MKMSF.WMD` and `MKMSF.WSD` twice each.
 4. **The baseline** (psyq-recomp's phase 3), then `SLUS_008.24` on it: movies, title screen, the Warehouse ([roadmap](roadmap.md#phase-2-the-baseline)).
 5. **Names for the boundary**, starting with libetc, libcd and libgpu, in a symbol map under `symbols/` (the format OpenOutwars and OpenDemolition use).
 6. **The goals** once the baseline runs: texture packs, keyboard and mouse, widescreen and resolution, save states ([roadmap](roadmap.md#phase-4-andreis-goals)).
@@ -46,5 +55,5 @@ Later that evening Andrei set two things. **The goals** are OpenDemolition's: HD
 
 - Clone with `--recursive`, or run `git submodule update --init`, to get `psyq-recomp/`.
 - Verify your disc with `python -B tools/mksf_disc.py check game.cue` (track SHA-256 `3d954700…7e8925ab`). Keep game files and everything extracted from them outside the checkout.
-- `python -B -m unittest discover tests` runs the tests here; `python -B -m unittest discover psyq-recomp/tests` runs the toolkit's (its `test_emit.py` needs gcc).
-- `python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --run --trace build/trace.txt` recompiles, builds and runs the game headless. It needs gcc or clang (on Windows, MSYS2's mingw-w64 gcc) and writes only under `generated/` and `build/`, which are never committed.
+- `python -B -m unittest discover tests` runs the tests here; `python -B -m unittest discover psyq-recomp/tests` runs the toolkit's (two of them compile C: they need gcc or clang, or the compiler `CC` names).
+- `python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --run --trace build/trace.txt` recompiles, builds and runs the game headless; without `--disc` the CD drive has no disc. It needs gcc or clang (on Windows, LLVM's clang; `--cc` or `CC` picks one) and writes only under `generated/` and `build/`, which are never committed.

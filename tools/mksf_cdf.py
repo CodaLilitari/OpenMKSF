@@ -9,13 +9,17 @@ Read-only; standard library only; Python 3.10 or newer.
 
 Format, as read from the US disc (see docs/disc-notes.md): a table of 20-byte
 records at the start of the archive. Record 0 holds the archive's own name
-(12 bytes, NUL-padded), the number of records including itself, and the
-archive's total size. Every other record holds a name (12 bytes, NUL-padded
+(12 bytes, NUL-padded), the number of members (the records that follow it), and
+the archive's total size. Every other record holds a name (12 bytes, NUL-padded
 unless the name fills all 12), a byte offset from the start of the archive and
-a size. Offsets are multiples of 2048, one CD sector. Archives nest: a record
-can be another .cdf in the same format. A few nested archives list the same
-name twice (with the same contents on the US disc); `extract` writes the second
-copy as `name~2.ext`.
+a size. In SF.CDF the offsets are multiples of 2048, one CD sector; in the
+archives inside it, members are packed from the end of the table. Archives
+nest: a record can be another .cdf in the same format. A few nested archives
+list the same name twice (with the same contents on the US disc); `extract`
+writes the second copy as `name~2.ext`.
+
+The count was first read as including record 0, which dropped the last member
+of every archive; the game's own reader showed otherwise (docs/second-run.md).
 """
 from __future__ import annotations
 
@@ -47,10 +51,10 @@ def read_table(data: bytes, base: int = 0, prefix: str = "") -> tuple[str, list[
         raise CdfError("too short for a CDF header")
     raw_name, count, total = RECORD.unpack_from(data, base)
     name = raw_name.split(b"\x00", 1)[0].decode("ascii", "replace")
-    if not 1 <= count <= 65536 or count * RECORD.size > total or base + total > len(data):
+    if not 1 <= count <= 65536 or (count + 1) * RECORD.size > total or base + total > len(data):
         raise CdfError(f"{prefix or 'archive'}: implausible header (count {count}, size {total})")
     members = []
-    for index in range(1, count):
+    for index in range(1, count + 1):
         raw, offset, size = RECORD.unpack_from(data, base + index * RECORD.size)
         member_name = raw.split(b"\x00", 1)[0].decode("ascii", "replace")
         if offset + size > total:

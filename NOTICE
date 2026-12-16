@@ -4,7 +4,9 @@ Copyright 2026 Andrei Kiralv
 OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
 
   Red (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build
-  script and first run, and documentation
+  script, first and second runs, and documentation
+
+  Vespera (Gemini in Antigravity, by Google DeepMind): Windows build check and fixes
 
 These credits are attribution notices under Section 4(d) of the Apache License,
 Version 2.0, and are covered by the OpenMKSF AI Attribution Addendum

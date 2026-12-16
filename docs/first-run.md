@@ -1,6 +1,6 @@
 # The first run, 15 December 2026
 
-`SLUS_008.24` recompiled to C by psyq-recomp and run headless, with no device models and no interrupts, from its entry point until it waited on a device. The goal Andrei set for the evening: get that far, with every BIOS call and register access logged.
+`SLUS_008.24` recompiled to C by psyq-recomp and run headless, with no device models and no interrupts, from its entry point until it waited on a device. The goal Andrei set for the evening: get that far, with every BIOS call and register access logged. The figures here are those of that run; the [second run](second-run.md), later the same night, found more code and got further.
 
 To repeat it with your own disc:
 
@@ -49,3 +49,5 @@ In psyq-recomp, in this order:
 3. **The GPU**, for `ResetGraph` and everything after it.
 
 Before the game's own code gets far, its **process kernel** at `0x800164C0` needs host fibers (psyq-recomp's architecture, section 1), and its first GTE command needs psyq-recomp's GTE commands.
+
+Interrupts, the CD controller and the vblank came the same night: [second-run.md](second-run.md).

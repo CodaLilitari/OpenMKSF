@@ -8,13 +8,14 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 
 ## Phase 1: the code, all of it (started)
 
-- Done, 15 December: the executable and its libraries recompiled to C by psyq-recomp (2,060 functions), compiling cleanly and running headless to the first device wait ([first-run.md](first-run.md)).
+- Done, 15 December: the executable and its libraries recompiled to C by psyq-recomp (2,131 functions), compiling cleanly with gcc and clang and running headless ([first-run.md](first-run.md), [second-run.md](second-run.md)).
 - The overlay loader found and every overlay's load address confirmed.
 - Function lists for each overlay, with the calls between them and the executable; the overlays recompiled.
 - Midway's process kernel on host fibers, so the game's processes can run.
 
-## Phase 2: the baseline
+## Phase 2: the baseline (started)
 
+- Started, 15 December: on psyq-recomp's first device models the game passes `CdInit` and `ResetGraph`, finds and reads its archive, puts its `loading...` picture on screen, loads its sounds and waits on the controller port ([second-run.md](second-run.md)).
 - Headless first: `SLUS_008.24` from its entry point through the Midway and legal movies to the title screen, then into the Warehouse, on psyq-recomp's device models.
 - Scripted runs pinned as references (frames, RAM at safe points, library calls), the same on Windows and Linux, as OpenDemolition's 21 cases are.
 - Then in a window, with katana-recomp's front end brought across to psyq-recomp: controller input, sound, saves.
