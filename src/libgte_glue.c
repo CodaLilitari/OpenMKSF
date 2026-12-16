@@ -91,6 +91,14 @@ void mksf_libgte_set_depth_range(psx_cpu *c) {
     psx_libgte_set_depth_range(c, 0x8008719Cu, &depth_range_layout);
 }
 
+/* The rotation-matrix builder at 0x80087E4C reads its packed sine/cosine
+ * table at 0x800AEA90. */
+static const psx_libgte_trig_layout trig_layout = {
+    0x800AEA90u,    /* packed sine/cosine words */
+};
+
+void mksf_libgte_rot_matrix(psx_cpu *c) { psx_libgte_rot_matrix(c, 0x80087E4Cu, &trig_layout); }
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
