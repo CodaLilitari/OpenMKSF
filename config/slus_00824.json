@@ -1,7 +1,7 @@
 {
   "comment": "Recompiler settings for SLUS_008.24 (US). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
   "roots": ["0x80024a0c", "0x8006af0c", "0x8006af4c", "0x8006c8c0", "0x8006ca14", "0x8006ca48", "0x8006d520",
-    "0x8009044c", "0x800822f0", "0x8008352c", "0x80084464"],
+    "0x8009044c", "0x800822f0", "0x8008352c", "0x80084464", "0x80084bbc"],
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
@@ -15,7 +15,8 @@
     "0x80083fd0": "mksf_libcd_cw",
     "0x80082f48": "mksf_libcd_control",
     "0x80083084": "mksf_libcd_control_no_result",
-    "0x800831b8": "mksf_libcd_control_blocking"
+    "0x800831b8": "mksf_libcd_control_blocking",
+    "0x80084674": "mksf_libcd_cd_init"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -37,6 +38,7 @@
     "0x800822f0": "libcd live-interrupts test, by behaviour: returns the halfword at 0x800ac96a; the waits dispatch callbacks by hand while it is nonzero (a root: the native waits call it)",
     "0x8008352c": "libcd controller poll, by behaviour: reads the controller interrupt flags into the library's result state and returns the interrupt bits (a root: the native waits call it)",
     "0x80084464": "libcd interrupt clear, by behaviour: acknowledges pending CD interrupts through index 1; the waits run it after a timeout (a root: the native waits call it)",
+    "0x80084bbc": "libcd CD interrupt handler, by behaviour: installed by CD_init through the helper at 0x800821cc with (2, this address) and called by the interrupt dispatcher (a root: only the native CD_init names it now)",
     "0x800843dc": "libcd CD volume write, by behaviour: four bytes from a0 to the CD volume registers (index 2 then 3) through the register-address words at 0x800adddc..",
     "0x80083304": "libcd CdMix, by behaviour: calls the volume write at 0x800843dc and returns 1",
     "0x800833a8": "libcd sector number to BCD position, by behaviour: adds 150, divides by 75 and 60, builds BCD minutes/seconds/frames (CdIntToPos's shape; inverse of 0x800834ac)",

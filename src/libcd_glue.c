@@ -89,3 +89,22 @@ void mksf_libcd_control_no_result(psx_cpu *c) {
 void mksf_libcd_control_blocking(psx_cpu *c) {
     psx_libcd_control_blocking(c, 0x800831B8u, &wait_layout, &control_layout);
 }
+
+/* CD_init (0x80084674), the reset under CdInit: it clears the word at 0x800ADB28
+ * beside the status byte, installs the handler at 0x80084BBC through the library's
+ * own helpers at 0x8008219C and 0x800821CC, and primes COM_DELAY through the word
+ * at 0x800ADDEC (which holds 1F801020h). */
+static const psx_libcd_init_layout init_layout = {
+    0x800ADB24u,    /* status byte */
+    0x800ADB28u,    /* word cleared beside it */
+    0x800ADDD8u,    /* word holding 1F801803h */
+    0x800ADDECu,    /* word holding 1F801020h */
+    0x8008219Cu,    /* helper called before installing */
+    0x800821CCu,    /* install helper */
+    0x80084BBCu,    /* the CD interrupt handler */
+    0x80083FD0u,    /* CD_cw */
+};
+
+void mksf_libcd_cd_init(psx_cpu *c) {
+    psx_libcd_cd_init(c, 0x80084674u, &wait_layout, &cw_layout, &init_layout);
+}

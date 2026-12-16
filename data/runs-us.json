@@ -8,7 +8,7 @@
       "note": "a close-up from the comic-panel intro (seventh run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437282,
+        "cycles": 679437281,
         "sectors_read": 2936,
         "xa_played": 128,
         "macroblocks": 59400,
@@ -24,13 +24,13 @@
       "note": "the title screen is up",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384491,
+        "cycles": 3397384505,
         "sectors_read": 14918,
         "xa_played": 435,
         "macroblocks": 353700,
         "samples_mixed": 4423648,
         "voices_keyed": 135,
-        "frame_sha256": "1f12270f2b59adf6f877c7d494114ac35bc13b4960c7050bd4a0a2d99df36887"
+        "frame_sha256": "d7a7ce05117662388c8d61b22fbe1e53d5625ed008abcacb53853cd5a5c251a5"
       }
     },
     {
@@ -48,7 +48,7 @@
         "samples_mixed": 11796576,
         "voices_keyed": 2236,
         "frame_sha256": "9f78db7fb3df3431e46c806af746934564543b00d62f09ae72447c9505a40101",
-        "sound_sha256": "d55248c7c9af9a29b6f2ca009c04e114fea8e92e5e165f058dd4303e72b87f7c"
+        "sound_sha256": "bd385376e219a9bdda18c0bc14b3ba1d47230e8633d9e486f5fb04c95ebabb55"
       }
     }
   ]
