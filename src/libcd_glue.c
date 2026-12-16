@@ -292,6 +292,105 @@ void mksf_p1999_libcd_read_data(psx_cpu *c) {
     psx_libcd_read_data(c, 0x8006745Cu, &p1999_read_data_layout);
 }
 
+/* The 1999 build's streaming family, read the same way: the ring state is at
+ * 0x800FE7C8 (the search records sit at its +0x88), the start's mode flag word
+ * at 0x800FE840, and the caller's callback block at 0x80100CA8 beside the static
+ * file record. The start (0x80067C0C) installs the sector-count callback at
+ * 0x80067FEC and the data wrapper at 0x80067C90, which calls the handler at
+ * 0x8006833C. The stop (0x80067F6C) selects its callback pair by the word at
+ * 0x8008F184. The handler's status word is at 0x8008F594, its CD and DMA
+ * port-address words are the table at 0x8008F54C.., and its DMA start helper
+ * stays guest code at 0x80068C84. */
+static const psx_libcd_stream_start_layout p1999_stream_start_layout = {
+    0x800FE840u,    /* mode flag word */
+    0x80064DA8u,    /* plain command send */
+    0x800651C4u,    /* third-callback registration */
+    0x80064D94u,    /* data-callback registration */
+    0x80067FECu,    /* streaming sector-count callback */
+    0x80067C90u,    /* streaming data wrapper */
+};
+
+void mksf_p1999_libcd_stream_start(psx_cpu *c) {
+    psx_libcd_stream_start(c, 0x80067C0Cu, &p1999_stream_start_layout);
+}
+
+static const psx_libcd_stream_setup_layout p1999_stream_setup_layout = {
+    0x800FE7C8u,    /* streaming state */
+    0x80100CA8u,    /* user callback and fifth argument */
+    0x8006831Cu,    /* three-argument store helper */
+};
+
+void mksf_p1999_libcd_stream_setup(psx_cpu *c) {
+    psx_libcd_stream_setup(c, 0x800680DCu, &p1999_stream_setup_layout);
+}
+
+static const psx_libcd_stream_ring_layout p1999_stream_ring_layout = {
+    0x800FE7C8u,    /* streaming state */
+};
+
+void mksf_p1999_libcd_stream_release(psx_cpu *c) {
+    psx_libcd_stream_release(c, 0x8006816Cu, &p1999_stream_ring_layout);
+}
+void mksf_p1999_libcd_stream_read(psx_cpu *c) {
+    psx_libcd_stream_read(c, 0x8006825Cu, &p1999_stream_ring_layout);
+}
+
+static const psx_libcd_stream_stop_layout p1999_stream_stop_layout = {
+    0x8008F184u,    /* callback-pair mode word */
+    0x8008F4DCu,    /* word holding 1F801800h */
+    0x8008F4E8u,    /* word holding 1F801803h */
+    0x800703DCu,    /* EnterCriticalSection */
+    0x800703ECu,    /* ExitCriticalSection */
+    0x800651C4u,    /* third-callback registration */
+    0x80064D94u,    /* data-callback registration */
+    0x80068E68u,    /* mode-selected third-callback registration */
+    0x80068E40u,    /* mode-selected data-callback store */
+};
+
+void mksf_p1999_libcd_stream_stop(psx_cpu *c) {
+    psx_libcd_stream_stop(c, 0x80067F6Cu, &p1999_stream_stop_layout);
+}
+
+static const psx_libcd_stream_sector_count_layout p1999_stream_sector_count_layout = {
+    0x800FE7C8u,    /* streaming state */
+    0x80100CA8u,    /* copied fields and user callback */
+};
+
+void mksf_p1999_libcd_stream_sector_count(psx_cpu *c) {
+    psx_libcd_stream_sector_count(c, 0x80067FECu, &p1999_stream_sector_count_layout);
+}
+
+static const psx_libcd_stream_reset_layout p1999_stream_reset_layout = {
+    0x800FE7C8u,    /* streaming state */
+    0x8006821Cu,    /* ring-entry clear helper */
+};
+
+void mksf_p1999_libcd_stream_reset(psx_cpu *c) {
+    psx_libcd_stream_reset(c, 0x80067F0Cu, &p1999_stream_reset_layout);
+}
+
+static const psx_libcd_stream_handler_layout p1999_stream_handler_layout = {
+    0x800FE7C8u,    /* streaming state */
+    0x800FE840u,    /* streaming start flag word */
+    0x80100CC0u,    /* current ring entry pointer word */
+    0x80100CBCu,    /* user callback word */
+    0x8008F594u,    /* status word */
+    0x8008F54Cu,    /* word holding 1F801800h */
+    0x8008F554u,    /* word holding 1F801802h */
+    0x8008F558u,    /* word holding 1F801803h */
+    0x8008F55Cu,    /* first delay register word */
+    0x8008F560u,    /* second delay register word */
+    0x8008F56Cu,    /* CD DMA channel control word */
+    0x8008F57Cu,    /* DMA completion poll word */
+    0x80064D60u,    /* CdReady */
+    0x80068C84u,    /* DMA start helper */
+    0x80067FECu,    /* streaming sector-count callback */
+};
+
+void mksf_p1999_libcd_stream_handler(psx_cpu *c) {
+    psx_libcd_stream_handler(c, 0x8006833Cu, &p1999_stream_handler_layout);
+}
+
 void mksf_libcd_mix(psx_cpu *c) {
     /* The four words at 0x800ADDDC.. hold 1F801800h..03h in this game's library data,
      * in the helper's read order: index port, command port, then the two data ports. */
