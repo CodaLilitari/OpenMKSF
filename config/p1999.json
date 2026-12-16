@@ -10,7 +10,9 @@
     "0x800692cc": "mksf_p1999_libgte_normalize_long",
     "0x800692fc": "mksf_p1999_libgte_normalize_short",
     "0x800692b8": "mksf_p1999_libgte_normalize_long_to_short",
-    "0x80063dec": "mksf_p1999_libetc_vsync"
+    "0x80063dec": "mksf_p1999_libetc_vsync",
+    "0x80065208": "mksf_p1999_libcd_int_to_pos",
+    "0x8006530c": "mksf_p1999_libcd_pos_to_int"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
@@ -24,6 +26,8 @@
     "0x800692b8": "libgte vector normalize, long in and short out, by behaviour: word loads into the short form's tail at 0x80069308; retail's copy has no such entry. Overridden natively (mksf_p1999_libgte_normalize_long_to_short)",
     "0x8006932c": "libgte normalize body, by behaviour: SQR sum, reciprocal root from the halfword table at 0x8008ff50 through GPF, shift back (guest before the normalize entries went native; the native entries run it inline)",
     "0x80063dec": "libetc VSync, named by strings (its wait helper prints 'VSync: timeout' at 0x800126e8) and matched by behaviour: elapsed from the timer word at 0x8008df48, the counter at 0x8008f07c, two waits through the helper at 0x80063f64, the interlace flip through the GPUSTAT word at 0x8008df44. Overridden natively (mksf_p1999_libetc_vsync in src/libetc_glue.c, psyq-recomp's runtime/libetc.c)",
-    "0x80063f64": "libetc wait-until-counter helper, by behaviour: waits until the counter at 0x8008f07c reaches a0, giving up after a1<<15 passes with the 'VSync: timeout' print (guest; the native VSync waits on events instead)"
+    "0x80063f64": "libetc wait-until-counter helper, by behaviour: waits until the counter at 0x8008f07c reaches a0, giving up after a1<<15 passes with the 'VSync: timeout' print (guest; the native VSync waits on events instead)",
+    "0x80065208": "libcd sector-to-position conversion, by behaviour: adds 150, divides by 75 and 60 by the magic multiply, stores three BCD bytes (retail 0x800833a8's twin). Overridden natively (mksf_p1999_libcd_int_to_pos in src/libcd_glue.c, psyq-recomp's runtime/libcd.c)",
+    "0x8006530c": "libcd position-to-sector conversion, by behaviour: decodes three BCD bytes and answers (minutes*60+seconds)*75+frames-150 (retail 0x800834ac's twin). Overridden natively (mksf_p1999_libcd_pos_to_int)"
   }
 }

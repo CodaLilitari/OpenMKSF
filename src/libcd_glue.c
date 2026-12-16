@@ -12,6 +12,11 @@
 void mksf_libcd_pos_to_int(psx_cpu *c) { psx_libcd_pos_to_int(c, 0x800834ACu); }
 void mksf_libcd_int_to_pos(psx_cpu *c) { psx_libcd_int_to_pos(c, 0x800833A8u); }
 
+/* The May 1999 build's copies, matched by size, order and shape in its generated code
+ * (the same magic-number divide and nibble math, the same 108/44 cycle charges). */
+void mksf_p1999_libcd_pos_to_int(psx_cpu *c) { psx_libcd_pos_to_int(c, 0x8006530Cu); }
+void mksf_p1999_libcd_int_to_pos(psx_cpu *c) { psx_libcd_int_to_pos(c, 0x80065208u); }
+
 void mksf_libcd_mix(psx_cpu *c) {
     /* The four words at 0x800ADDDC.. hold 1F801800h..03h in this game's library data,
      * in the helper's read order: index port, command port, then the two data ports. */
