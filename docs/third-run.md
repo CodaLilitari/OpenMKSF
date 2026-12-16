@@ -60,7 +60,7 @@ This is what the next step works from (addresses in `SLUS_008.24`).
   1. It pushes its caller's registers and saves `sp` at `0x800B4C28`.
   2. For each runnable process, it loads the saved registers and jumps to the process's address. A process that is starting also gets `a0` to `a3` from `s0` to `s3`, and `ra` from `s7`.
   3. At the end of the list, it restores its caller's registers and returns.
-- **`0x80016894`, sleep(frames)**, is called from 120 functions:
+- **`0x80016894`, sleep(frames)**, is called from 120 functions in the executable (195 calls) and from 45 in the level overlays (92 calls), so a process can also sleep inside overlay code:
   1. It records the frames, its caller's return address (`0x800166CC` reads it from its own frame) and its caller's stack pointer.
   2. It saves `s0` to `s7`, `fp` and `gp` (`0x800166E4`) and keeps some timing.
   3. It goes on with the list through `0x80016538`, which is also reached from `0x80017394` and `0x800173F0`.

@@ -62,8 +62,9 @@ The movies: `MIDWAY`, `LEGAL`, `TITLE`, `INTRO`, `TRANS1` to `TRANS4`, `BOSSROOM
 
 | Range | What |
 | --- | --- |
-| `0x80010000`–`0x800B5000` | `SLUS_008.24` |
-| from `0x800B5000` | addressed by the executable and the overlays: presumably its uninitialised data (guess) |
+| `0x80010000`–`0x800B5000` | `SLUS_008.24`; its last 1,160 bytes, from `0x800B4B78`, are zeros |
+| `0x800B4B78`–`0x80122600` | uninitialised data (BSS), which PSY-Q's start-up clears ([first run](first-run.md#what-ran)); the head of Midway's process list (`0x801044F0`) and the loader's sector buffer (`0x8010F120`) are in it |
 | `0x80122600`–`0x80127674` | level overlay region (the size of `level1.ovr`) |
 | `0x80127674`–`0x80139224` | `movilib.ovr` |
+| `0x80122604`–`0x801F8004` | the BIOS heap, as the start-up's `InitHeap(0x80122604, 0xD5A00)` sets it. The overlay regions lie inside it, and in the third run the game calls `malloc` once, for 4 bytes, so it presumably manages this memory itself (a guess) |
 | up to `0x801FFF00` | stack (`SYSTEM.CNF`) |

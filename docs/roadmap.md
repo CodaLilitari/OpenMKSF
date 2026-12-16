@@ -15,7 +15,7 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 
 ## Phase 2: the baseline (started)
 
-- Started, 15 December: on psyq-recomp's first device models the game passes `CdInit` and `ResetGraph`, finds and reads its archive, puts its `loading...` picture on screen and loads its sounds ([second-run.md](second-run.md)); with the controller port, no memory cards and the overlays, it streams its three opening movies and enters its game loop ([third-run.md](third-run.md)).
+- Started, 15 December: on psyq-recomp's first device models the game passes `CdInit` and `ResetGraph`, finds and reads its archive, puts its `loading...` picture into video memory and loads its sounds ([second-run.md](second-run.md)); with the controller port, no memory cards and the overlays, it streams its three opening movies and enters its game loop ([third-run.md](third-run.md)).
 - Headless first: `SLUS_008.24` from its entry point through the Midway and legal movies to the title screen, then into the Warehouse, on psyq-recomp's device models.
 - Scripted runs pinned as references (frames, RAM at safe points, library calls), the same on Windows and Linux, as OpenDemolition's 21 cases are.
 - Then in a window, with katana-recomp's front end brought across to psyq-recomp: controller input, sound, saves.

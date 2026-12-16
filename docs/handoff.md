@@ -4,12 +4,17 @@ Andrei started OpenMKSF on 15 December 2026. Read [AGENTS.md](../AGENTS.md) befo
 
 ## Pick up here (end of 15 December 2026)
 
-Andrei paused the work at about 22:00 Eastern. Everything is committed and pushed. The code is as of OpenMKSF `faa45be` and psyq-recomp `0f5b522`; the commits after those add only these notes.
+Andrei paused the work at about 22:00 Eastern. Everything is committed and pushed. The code is as of OpenMKSF `faa45be` and psyq-recomp `0f5b522`; the commits after those change only the documentation.
 
 - **The game stops at Midway's process scheduler.** The third run ends when `0x800164C0` jumps to a sleeping process's resume address, in the middle of a function ([third-run.md](third-run.md)). The next job is to run the game's processes on host fibers:
   1. **psyq-recomp:** a fiber module (`ucontext` on Linux and macOS, Windows fibers), and `psx_stop` made safe inside a fiber (switch to the main fiber first, then leave the run). Add a test with two guest processes that take turns.
   2. **Here:** native versions of the scheduler `0x800164C0` and its "carry on" entry `0x80016538`, in `src/`, named under `overrides` in [config/slus_00824.json](../config/slus_00824.json). [third-run.md](third-run.md#midways-process-kernel-as-the-code-shows-it) has the process structure, how sleep (`0x80016894`) saves a process, and the plan.
-  3. **Still to read:** how processes are created and killed. Leads are the functions that use the list head at `0x801044F0`: `0x80016844` clears it, and `0x8001699C`, `0x80016A10`, `0x80016A98`, `0x80017344`, `0x80017464` and `0x8001C428` read it. `0x80017394` and `0x800173F0` also jump into the scheduler's carry-on entry.
+  3. **Still to read:** how processes are created and killed. Leads are the code that uses the list head at `0x801044F0`, found by a scan for `lui 0x8010` with the offset `0x44F0` and checked against the recompiled functions:
+     - `0x80016844` clears it;
+     - `0x8001699C`, `0x80016A10`, `0x80016A98`, `0x80017344`, `0x80017464`, `0x8001C428` and `level1.ovr 0x80124330` read it, as the scheduler does;
+     - `0x800145B4` (which calls the scheduler), `0x80017EF4` and `0x8001CA68` take its address.
+
+     Besides sleep, `0x80017394` and `0x800173F0` call the carry-on entry.
   4. **Rerun.** The next stop will probably be the first GTE command or the GPU's drawing.
 - **Waiting for Andrei's go-ahead:** Vespera's Windows check of the second and third runs. Her note is at `E:\OpenMKSF-work\HANDOFF-for-Vespera-2.md`. It also brings the repositories on E: up to date; they are still at the first run's commits (`2f8617c`, `589c7b1`).
 - **Open questions** are listed in [third-run.md](third-run.md#open-questions): `mot_base.ovr` read 23 times after the movies, and the sound files read twice.
