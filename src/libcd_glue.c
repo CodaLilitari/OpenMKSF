@@ -314,3 +314,31 @@ static const psx_libcd_stream_ring_layout stream_ring_layout = {
 
 void mksf_libcd_stream_release(psx_cpu *c) { psx_libcd_stream_release(c, 0x8008630Cu, &stream_ring_layout); }
 void mksf_libcd_stream_read(psx_cpu *c) { psx_libcd_stream_read(c, 0x800863FCu, &stream_ring_layout); }
+
+/* The streaming stop (0x8008610C): the word at 0x800ADB38 selects between the
+ * callback pair at 0x80087008 and 0x80086FE0 and the usual registrations.
+ * Its CD port-address words are at 0x800ADE90 and 0x800ADE9C. */
+static const psx_libcd_stream_stop_layout stream_stop_layout = {
+    0x800ADB38u,    /* callback-pair mode word */
+    0x800ADE90u,    /* word holding 1F801800h */
+    0x800ADE9Cu,    /* word holding 1F801803h */
+    0x8008DFFCu,    /* EnterCriticalSection */
+    0x8008E00Cu,    /* ExitCriticalSection */
+    0x80083364u,    /* third-callback registration */
+    0x80082F34u,    /* data-callback registration */
+    0x80087008u,    /* mode-selected third-callback registration */
+    0x80086FE0u,    /* mode-selected data-callback store */
+};
+
+void mksf_libcd_stream_stop(psx_cpu *c) { psx_libcd_stream_stop(c, 0x8008610Cu, &stream_stop_layout); }
+
+/* The streaming sector-count callback (0x8008618C) over the streaming state
+ * at 0x80119AF8 and the copied fields and user callback at 0x8011BFD8. */
+static const psx_libcd_stream_sector_count_layout stream_sector_count_layout = {
+    0x80119AF8u,    /* streaming state */
+    0x8011BFD8u,    /* copied fields and user callback */
+};
+
+void mksf_libcd_stream_sector_count(psx_cpu *c) {
+    psx_libcd_stream_sector_count(c, 0x8008618Cu, &stream_sector_count_layout);
+}

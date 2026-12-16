@@ -3,7 +3,7 @@
   "roots": ["0x80024a0c", "0x8006af0c", "0x8006af4c", "0x8006c8c0", "0x8006ca14", "0x8006ca48", "0x8006d520",
     "0x8009044c", "0x800822f0", "0x8008352c", "0x80084464", "0x80084bbc", "0x80082cdc", "0x80082d18",
     "0x80082d40", "0x80082d68", "0x80084f84", "0x80085248", "0x800852ec", "0x80084f64", "0x80083364",
-    "0x80082e44", "0x80085e30", "0x8008618c", "0x800864bc"],
+    "0x80082e44", "0x80085e30", "0x800864bc", "0x80087008", "0x80086fe0"],
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
@@ -38,7 +38,9 @@
     "0x80085dac": "mksf_libcd_stream_start",
     "0x8008627c": "mksf_libcd_stream_setup",
     "0x8008630c": "mksf_libcd_stream_release",
-    "0x800863fc": "mksf_libcd_stream_read"
+    "0x800863fc": "mksf_libcd_stream_read",
+    "0x8008610c": "mksf_libcd_stream_stop",
+    "0x8008618c": "mksf_libcd_stream_sector_count"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -93,7 +95,9 @@
     "0x80085874": "libcd sector-count callback, by behaviour: advances the current destination and sector, counts the remaining sectors down, and at zero restores the callbacks, pauses and calls the completion callback",
     "0x80085dac": "libcd streaming start, by behaviour: Setmode (command 14), registers the callbacks at 0x8008618c and 0x80085e30 when the mode asks for streaming, then ReadS (command 27)",
     "0x80085e30": "libcd streaming data wrapper, by behaviour: calls the streaming handler at 0x800864dc with its arguments unchanged and returns its answer (a root: the native streaming start installs it)",
-    "0x8008618c": "libcd streaming sector-count callback, by behaviour: marks the current 32-byte ring entry in the streaming state at 0x80119b00.., copies its trailing fields to the state at 0x8011bfd8.., advances the ring index, calls the callback word at 0x8011bfe8 when set and clears the pending word (a root: the native streaming start installs it)",
+    "0x8008618c": "libcd streaming sector-count callback, by behaviour: marks the current 32-byte ring entry in the streaming state at 0x80119b00.., copies its trailing fields to the state at 0x8011bfd8.., advances the ring index, calls the callback word at 0x8011bfe8 when set and clears the pending word",
+    "0x80087008": "mode-selected third-callback registration, by behaviour: passes (3, callback) through the helper at 0x800821fc and returns its answer (a root: the native streaming stop calls it)",
+    "0x80086fe0": "mode-selected data-callback store, by behaviour: returns the word at 0x8011c004 and stores its argument there (a root: the native streaming stop calls it)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
