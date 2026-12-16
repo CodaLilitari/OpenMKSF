@@ -28,6 +28,13 @@ void mksf_libgte_square_root0(psx_cpu *c) { psx_libgte_square_root0(c, 0x8008767
 void mksf_libgte_normalize_long(psx_cpu *c) { psx_libgte_normalize_long(c, 0x8008746Cu, &tables_layout); }
 void mksf_libgte_normalize_short(psx_cpu *c) { psx_libgte_normalize_short(c, 0x8008749Cu, &tables_layout); }
 
+/* The one-vertex perspective entry at 0x80087DEC and the apply-matrix entry at
+ * 0x80087E1C: branch-free wrappers that load V0 from a0, run one GTE command
+ * (RTPS, or MVMVA with the rotation matrix and translation) and store the
+ * results and flags through the other argument registers. No game data. */
+void mksf_libgte_rot_trans_pers(psx_cpu *c) { psx_libgte_rot_trans_pers(c, 0x80087DECu); }
+void mksf_libgte_apply_rot_trans(psx_cpu *c) { psx_libgte_apply_rot_trans(c, 0x80087E1Cu); }
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
