@@ -23,29 +23,24 @@ Later that evening Andrei set two things. **The goals** are OpenDemolition's: HD
 - **The overlays.** 22 `.ovr` members; the level region at `0x80122600` and the movie overlay at `0x80127674`, with the evidence per file ([data/overlays-us.tsv](../data/overlays-us.tsv)). Part of PSY-Q (the MDEC library) lives in `movilib.ovr`.
 - **The survey of the executable** ([disc-notes.md](disc-notes.md#the-executable)): no game function touches an I/O register; 159 library functions are called from game code ([data/library-boundary-us.tsv](../data/library-boundary-us.tsv)); the game uses the GTE inline in 58 functions.
 - **The first run** (15 December, evening): `SLUS_008.24` recompiled to C and run headless, with every BIOS call and register access traced, from its entry point through PSY-Q's start-up to its first wait on a device: `CdInit` waiting for the CD controller to answer `CdlNop`, timed in vblanks that never come ([first-run.md](first-run.md)). `tools/build_headless.py` does the recompile, build and run in one step; `config/slus_00824.json` holds the recompiler settings and the names established so far; `src/` holds the game's native code, empty for now.
-- **Not yet on GitHub.** The first session had no GitHub credentials in the cloud workspace, the shell on Andrei's PC would not start (not enough free space on C:), and the remote file tools may not write `.git` or `.gitmodules`. So both repositories reached Andrei's PC as Git bundles in `E:\OpenMKSF-work\git`, with their files unpacked beside them in `E:\OpenMKSF-work\OpenMKSF` (see [Publishing](#publishing)). The bundles hold each repository's whole history and are replaced at the end of each session.
+- **On GitHub, public, since 15 December 2026**: [CodaLilitari/OpenMKSF](https://github.com/CodaLilitari/OpenMKSF) and [CodaLilitari/psyq-recomp](https://github.com/CodaLilitari/psyq-recomp), pushed from the cloud workspace. Andrei's PC also has the history as Git bundles in `E:\OpenMKSF-work\git`, with the files unpacked beside them in `E:\OpenMKSF-work\OpenMKSF`; the remote file tools may not write `.git` or `.gitmodules`, so that folder is not a clone ([The copy on Andrei's PC](#the-copy-on-andreis-pc)).
 
-## Publishing
+## The copy on Andrei's PC
 
-For Coda, or whoever holds the CodaLilitari account. Each repository has its first commits and no remote.
+`E:\OpenMKSF-work` holds Git bundles of both repositories (`git\`) and their files unpacked (`OpenMKSF\`, with the toolkit in `OpenMKSF\psyq-recomp\`), replaced at the end of each session that changes them. To work from Git there:
 
-1. Turn the unpacked folders into the repositories (the files are already there; this adds the history and restores `.gitmodules`):
-   - in `E:\OpenMKSF-work\OpenMKSF`: `git init -b main`, `git fetch ..\git\OpenMKSF.bundle main`, `git reset --hard FETCH_HEAD`;
-   - in `E:\OpenMKSF-work\OpenMKSF\psyq-recomp`: the same with `..\..\git\psyq-recomp.bundle`.
-2. Create `CodaLilitari/psyq-recomp` and `CodaLilitari/OpenMKSF` on GitHub, public and empty (no README or licence from GitHub).
-3. In the toolkit folder: `git remote add origin https://github.com/CodaLilitari/psyq-recomp.git`, then `git push -u origin main`. In the game folder: the same with `OpenMKSF.git`, then `git submodule init` (it takes the toolkit's address from `.gitmodules`, relative to the new remote) and, if you like, `git submodule absorbgitdirs`.
-4. Mirror both to GitLab as OpenDemolition and katana-recomp are, if wanted.
+- **A fresh clone** is simplest: `git clone --recursive https://github.com/CodaLilitari/OpenMKSF.git` into a new folder.
+- **Or turn the unpacked folders into repositories** from the bundles, offline: in `E:\OpenMKSF-work\OpenMKSF`, `git init -b main`, `git fetch ..\git\OpenMKSF.bundle main`, `git reset --hard FETCH_HEAD`; in its `psyq-recomp` folder the same with `..\..\git\psyq-recomp.bundle`. `git remote add origin` with the GitHub address then connects each one.
 
 ## Open threads, roughly in order
 
-1. **Publish** (above).
-2. **Past `CdInit`**: interrupts, the CD controller and the vblank in psyq-recomp ([first-run.md](first-run.md#what-this-asks-for-next)), then the GPU for `ResetGraph`.
-3. **The process kernel.** Midway's scheduler at `0x800164C0` (and `0x80016538`, where it carries on after a process sleeps) switches stacks and jumps into the middle of functions. Find the sleep, create and kill functions that go with it, then give each process a host fiber and answer those functions natively (`overrides` in the config, code in `src/`).
-4. **The loader.** Find the function that reads overlays from `SF.CDF` (the executable references `level1.ovr`, `movilib.ovr` and `mot_base.ovr` by name) to confirm the load addresses of the "probable" and "assumed" overlays, and how the executable chooses its calls into the level region.
-5. **The baseline** (psyq-recomp's phase 3), then `SLUS_008.24` on it: movies, title screen, the Warehouse ([roadmap](roadmap.md#phase-2-the-baseline)).
-6. **Names for the boundary**, starting with libetc, libcd and libgpu, in a symbol map under `symbols/` (the format OpenOutwars and OpenDemolition use).
-7. **The goals** once the baseline runs: texture packs, keyboard and mouse, widescreen and resolution, save states ([roadmap](roadmap.md#phase-4-andreis-goals)).
-8. **Co-op with Stryker**, parked: it needs the player code understood first ([roadmap](roadmap.md#phase-5-co-op-with-stryker-parked)).
+1. **Past `CdInit`**: interrupts, the CD controller and the vblank in psyq-recomp ([first-run.md](first-run.md#what-this-asks-for-next)), then the GPU for `ResetGraph`.
+2. **The process kernel.** Midway's scheduler at `0x800164C0` (and `0x80016538`, where it carries on after a process sleeps) switches stacks and jumps into the middle of functions. Find the sleep, create and kill functions that go with it, then give each process a host fiber and answer those functions natively (`overrides` in the config, code in `src/`).
+3. **The loader.** Find the function that reads overlays from `SF.CDF` (the executable references `level1.ovr`, `movilib.ovr` and `mot_base.ovr` by name) to confirm the load addresses of the "probable" and "assumed" overlays, and how the executable chooses its calls into the level region.
+4. **The baseline** (psyq-recomp's phase 3), then `SLUS_008.24` on it: movies, title screen, the Warehouse ([roadmap](roadmap.md#phase-2-the-baseline)).
+5. **Names for the boundary**, starting with libetc, libcd and libgpu, in a symbol map under `symbols/` (the format OpenOutwars and OpenDemolition use).
+6. **The goals** once the baseline runs: texture packs, keyboard and mouse, widescreen and resolution, save states ([roadmap](roadmap.md#phase-4-andreis-goals)).
+7. **Co-op with Stryker**, parked: it needs the player code understood first ([roadmap](roadmap.md#phase-5-co-op-with-stryker-parked)).
 
 ## Setting up
 
