@@ -110,6 +110,9 @@ void mksf_libgte_rot_matrix_gte_second_neg(psx_cpu *c) {
 void mksf_libgte_rot_matrix_gte_second(psx_cpu *c) {
     psx_libgte_rot_matrix_gte_second(c, 0x800887FCu, &trig_layout);
 }
+void mksf_libgte_rot_matrix_gte_first_neg(psx_cpu *c) {
+    psx_libgte_rot_matrix_gte_first_neg(c, 0x80088A0Cu, &trig_layout);
+}
 
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
