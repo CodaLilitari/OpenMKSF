@@ -66,7 +66,8 @@
     "0x8008771c": "mksf_libgte_mul_matrix_into_third",
     "0x8008782c": "mksf_libgte_apply_matrix_long",
     "0x8008719c": "mksf_libgte_set_depth_range",
-    "0x80087e4c": "mksf_libgte_rot_matrix"
+    "0x80087e4c": "mksf_libgte_rot_matrix",
+    "0x8008836c": "mksf_libgte_rot_matrix_first"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -153,6 +154,7 @@
     "0x8008782c": "libgte apply-matrix for a long vector, by behaviour: installs a0's rotation matrix, splits a1's three long components into high and low 15-bit parts, multiplies the highs unshifted and the lows with the 12-bit shift (MVMVA over the IR vector, no translation), and stores the recombined long results to a2, answering a2 (ApplyMatrixLV's shape). Overridden natively (mksf_libgte_apply_matrix_long)",
     "0x8008719c": "libgte depth-range setup, by behaviour: when a1 - a0 is at least 100 (signed) it derives DQA (clamped to -32768..32767) and DQB from its three scalar arguments by guarded truncating divisions and installs them through the setters at 0x80087da4 and 0x80087db0; under 100 it does nothing. Overridden natively (mksf_libgte_set_depth_range)",
     "0x80087e4c": "libgte rotation-matrix builder, by behaviour: reads three halfword angles at a0, takes each angle's sine and cosine from the packed table at 0x800aea90 (sine low, cosine high, indexed by |angle| masked to 12 bits, the sine negated for a negative angle), and writes the nine halfword elements to a1, answering a1 (RotMatrix's shape). Overridden natively (mksf_libgte_rot_matrix)",
+    "0x8008836c": "libgte second rotation-matrix builder, by behaviour: the same table and product web with the first angle in the middle role (its sine stands alone at offset 14, the negated cos(first)*sin(second) at 12). Overridden natively (mksf_libgte_rot_matrix_first)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
