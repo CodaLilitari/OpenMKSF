@@ -3,7 +3,8 @@
   "roots": ["0x80024a0c", "0x8006af0c", "0x8006af4c", "0x8006c8c0", "0x8006ca14", "0x8006ca48", "0x8006d520",
     "0x8009044c", "0x800822f0", "0x8008352c", "0x80084464", "0x80084bbc", "0x80082cdc", "0x80082d18",
     "0x80082d40", "0x80082d68", "0x80084f84", "0x80085248", "0x800852ec", "0x80084f64", "0x80083364",
-    "0x80082e44", "0x80085e30", "0x800864bc", "0x80087008", "0x80086fe0"],
+    "0x80082e44", "0x80085e30", "0x800864bc", "0x80087008", "0x80086fe0", "0x80086e24",
+    "0x800863bc"],
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
@@ -41,7 +42,8 @@
     "0x800863fc": "mksf_libcd_stream_read",
     "0x8008610c": "mksf_libcd_stream_stop",
     "0x8008618c": "mksf_libcd_stream_sector_count",
-    "0x800860ac": "mksf_libcd_stream_reset"
+    "0x800860ac": "mksf_libcd_stream_reset",
+    "0x800864dc": "mksf_libcd_stream_handler"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -100,14 +102,16 @@
     "0x80087008": "mode-selected third-callback registration, by behaviour: passes (3, callback) through the helper at 0x800821fc and returns its answer (a root: the native streaming stop calls it)",
     "0x80086fe0": "mode-selected data-callback store, by behaviour: returns the word at 0x8011c004 and stores its argument there (a root: the native streaming stop calls it)",
     "0x800860ac": "libcd streaming reset, by behaviour: clears the read, current and next indexes and pending word in the streaming state at 0x80119af8.., clears the saved count of ring entries through 0x800863bc, then clears the remaining state words and halfword",
-    "0x800863bc": "libcd streaming entry clear, by behaviour: clears the first word of count 32-byte ring entries starting at its first argument, using the ring base in the streaming state",
+    "0x800863bc": "libcd streaming entry clear, by behaviour: clears the first word of count 32-byte ring entries starting at its first argument, using the ring base in the streaming state (a root: the native streaming reset calls it)",
+    "0x80086e24": "libcd DMA start helper, by behaviour: waits out the channel, sets its DMA interest bit from the stack flag byte, programs the channel address and count from its arguments, waits for the CD FIFO and writes the stack control word to start it (a root: the native streaming handler calls it)",
+    "0x80086df8": "libcd word copy, by behaviour: copies a2 words from a1 to a0 (guest before the handler went native; the native handler copies inline)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
     "0x80085cbc": "libcd read-completion wait, by behaviour: polls the remaining sector count in the read state at 0x800ade40.., reruns the read set-up at 0x80085948 when the count is negative or the activity stamp is 60 vblanks old, answers -1 after 1200 vblanks from the start stamp, and finishes through CdReady",
     "0x8008627c": "libcd streaming set-up, by behaviour: clears the streaming state words around 0x80119b00 and stores the two buffer arguments (a ring set-up)",
     "0x8008610c": "libcd streaming stop, by behaviour: enters a critical section, uninstalls the two streaming callbacks and clears their pointers",
-    "0x800864dc": "libcd streaming handler, by behaviour: the large poll that checks CdReady results and sector headers over the ring state at 0x80119b00.. (the streaming callback's shape)",
+    "0x800864dc": "libcd streaming data handler, by behaviour: on each streamed sector it waits through CdReady, brings the 8-word header into the current ring entry (DMA through 0x80086e24, or a word copy from the state pointer at 0x80119b28), checks the header against the streaming state at 0x80119af8.., then brings the 504 data words in the same way and marks the entry; status codes land at 0x800adf48. Overridden natively (mksf_libcd_stream_handler in src/libcd_glue.c, psyq-recomp's runtime/libcd.c)",
     "0x80084674": "libcd CD_init: references 'CD_init:' and 'addr=%08x'; resets the controller",
     "0x80083fd0": "libcd CD_cw: references 'CD_cw' and 'CD timeout: '; writes a command and waits for its answer, timeout VSync(-1)+960 or 0x3c0000 tries. Its state words, for a future native replacement: 0x800adb20 debug level, 0x800adb3c per-command name pointers, 0x800add5c per-command parameter counts, 0x800adc5c per-command second-response flags, 0x800adb30 saved Setloc bytes, 0x800adb34 saved mode byte, 0x800adb35 last command, 0x800addec/0x800added sync result bytes set by the CD interrupt handler, 0x800adddc..0x800adde8 the port-address words (1F801800h..03h), 0x80119b58 the wait deadline and 0x80119b60 its reason string",
     "0x80081f8c": "libetc VSync, by behaviour: reads GPUSTAT and timer 1 (hblanks); VSync(-1) returns the vblank count. Overridden natively (mksf_libetc_vsync in src/libetc_glue.c, psyq-recomp's runtime/libetc.c): waits on the vblank counter at 0x800ada30, which the guest's handler still increments.",

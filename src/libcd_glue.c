@@ -351,3 +351,32 @@ static const psx_libcd_stream_reset_layout stream_reset_layout = {
 };
 
 void mksf_libcd_stream_reset(psx_cpu *c) { psx_libcd_stream_reset(c, 0x800860ACu, &stream_reset_layout); }
+
+/* The streaming data handler (0x800864DC), reached through the data
+ * wrapper at 0x80085E30: the ring state is at 0x80119AF8, the streaming
+ * start's flag word at 0x80119B70, and the current entry pointer and user
+ * callback words at 0x8011BFF0 and 0x8011BFEC. Its status codes land in
+ * the word at 0x800ADF48, its CD and DMA port-address words are the table
+ * at 0x800ADF00.., and its DMA start helper stays guest code at
+ * 0x80086E24. */
+static const psx_libcd_stream_handler_layout stream_handler_layout = {
+    0x80119AF8u,    /* streaming state */
+    0x80119B70u,    /* streaming start flag word */
+    0x8011BFF0u,    /* current ring entry pointer word */
+    0x8011BFECu,    /* user callback word */
+    0x800ADF48u,    /* status word */
+    0x800ADF00u,    /* word holding 1F801800h */
+    0x800ADF08u,    /* word holding 1F801802h */
+    0x800ADF0Cu,    /* word holding 1F801803h */
+    0x800ADF10u,    /* first delay register word */
+    0x800ADF14u,    /* second delay register word */
+    0x800ADF20u,    /* CD DMA channel control word */
+    0x800ADF30u,    /* DMA completion poll word */
+    0x80082F00u,    /* CdReady */
+    0x80086E24u,    /* DMA start helper */
+    0x8008618Cu,    /* streaming sector-count callback */
+};
+
+void mksf_libcd_stream_handler(psx_cpu *c) {
+    psx_libcd_stream_handler(c, 0x800864DCu, &stream_handler_layout);
+}
