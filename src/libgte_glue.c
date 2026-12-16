@@ -121,6 +121,7 @@ static const psx_libgte_atan_layout atan_layout = {
 };
 
 void mksf_libgte_arctan(psx_cpu *c) { psx_libgte_arctan(c, 0x800892DCu, &atan_layout); }
+void mksf_libgte_subdiv_packet(psx_cpu *c) { psx_libgte_subdiv_packet(c, 0x80089284u); }
 
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
