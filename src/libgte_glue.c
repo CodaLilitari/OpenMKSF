@@ -46,6 +46,12 @@ void mksf_libgte_normalize_long_to_short(psx_cpu *c) {
     psx_libgte_normalize_long_to_short(c, 0x80087458u, &tables_layout);
 }
 
+/* The matrix getter at 0x8008798C (control registers 0..7 out to a0) and the
+ * given-matrix apply at 0x80087BFC (a0's matrix installed, a1's vector
+ * multiplied with no translation, halfword results to a2). */
+void mksf_libgte_get_matrix(psx_cpu *c) { psx_libgte_get_matrix(c, 0x8008798Cu); }
+void mksf_libgte_apply_matrix_short(psx_cpu *c) { psx_libgte_apply_matrix_short(c, 0x80087BFCu); }
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
