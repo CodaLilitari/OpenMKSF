@@ -72,6 +72,9 @@ void mksf_libgte_mul_matrix(psx_cpu *c) { psx_libgte_mul_matrix(c, 0x800879DCu);
 void mksf_libgte_mul_matrix_into_second(psx_cpu *c) {
     psx_libgte_mul_matrix_into_second(c, 0x80087AECu);
 }
+void mksf_libgte_mul_matrix_into_third(psx_cpu *c) {
+    psx_libgte_mul_matrix_into_third(c, 0x8008771Cu);
+}
 
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
