@@ -241,7 +241,7 @@ static const psx_libcd_sector_count_layout sector_count_layout = {
 void mksf_libcd_sector_count(psx_cpu *c) { psx_libcd_sector_count(c, 0x80085874u, &sector_count_layout); }
 
 /* The read data callback (0x800855FC) over the same read state and callback
- * words. It works over the guest DMA entries at 0x80083324 (synchronous) and
+ * words. It works over the DMA entries at 0x80083324 (synchronous) and
  * 0x80083344 (asynchronous), CdDataSync at 0x80083388 and the read set-up. */
 static const psx_libcd_read_data_layout read_data_layout = {
     0x800ADE40u,    /* read state */
@@ -261,3 +261,21 @@ static const psx_libcd_read_data_layout read_data_layout = {
 };
 
 void mksf_libcd_read_data(psx_cpu *c) { psx_libcd_read_data(c, 0x800855FCu, &read_data_layout); }
+
+/* The sector DMA entries (0x80083324 synchronous, 0x80083344 asynchronous)
+ * over the game's register-address words: the CD ports at 0x800ADDDC and
+ * 0x800ADDE8, CDROM_DELAY at 0x800ADE10, COM_DELAY at 0x800ADDEC, DPCR at
+ * 0x800ADE14, and DMA3's MADR, BCR and CHCR at 0x800ADE18.. */
+static const psx_libcd_dma_layout dma_layout = {
+    0x800ADDDCu,    /* word holding 1F801800h */
+    0x800ADDE8u,    /* word holding 1F801803h */
+    0x800ADE10u,    /* word holding 1F801018h */
+    0x800ADDECu,    /* word holding 1F801020h */
+    0x800ADE14u,    /* word holding 1F8010F0h */
+    0x800ADE18u,    /* word holding 1F8010B0h */
+    0x800ADE1Cu,    /* word holding 1F8010B4h */
+    0x800ADE20u,    /* word holding 1F8010B8h */
+};
+
+void mksf_libcd_dma_sync(psx_cpu *c) { psx_libcd_dma_sync(c, 0x80083324u, &dma_layout); }
+void mksf_libcd_dma_async(psx_cpu *c) { psx_libcd_dma_async(c, 0x80083344u, &dma_layout); }
