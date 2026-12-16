@@ -1,6 +1,6 @@
 {
   "comment": "Recompiler settings for SLUS_008.24 (US). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
-  "roots": [],
+  "roots": ["0x80024a0c", "0x8006af0c", "0x8006af4c", "0x8006c8c0", "0x8006ca14", "0x8006ca48", "0x8006d520"],
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on"
@@ -20,6 +20,13 @@
     "0x80016894": "process sleep(frames): saves the return address, stack and s registers into the process structure, sets the continuation word, then goes through the carry-on entry. Guest code, not overridden.",
     "0x80016cbc": "process create(id, entry, stack words, args...): state -1, saved pc, stack in the block after the structure, s7 = 0x800173f0 (the return address: the process exit function). Guest code.",
     "0x80017464": "per-frame tick: each process the mask at 0x800b4c08 passes has its state counted down toward 0. Guest code.",
-    "0x800173f0": "process exit: disposes of the current process and goes through the carry-on entry. Guest code; the native scheduler calls it when a process's function returns, as its ra would on hardware."
+    "0x800173f0": "process exit: disposes of the current process and goes through the carry-on entry. Guest code; the native scheduler calls it when a process's function returns, as its ra would on hardware.",
+    "0x8006ca14": "a root the analysis misses: level1.ovr calls it directly (jal at 0x80123B38). It calls 0x80067CC8 with a1 from the word at 0x800B5248 (offset 8, plus 36) and returns whether the result fits in 16 bits.",
+    "0x80024a0c": "a root the analysis misses: level1.ovr calls it directly (jal at 0x80123DA4 and three more sites in that overlay).",
+    "0x8006af0c": "a root the analysis misses: level1.ovr calls it directly (jal at 0x801233F8 and two more sites).",
+    "0x8006af4c": "a root the analysis misses: level1.ovr calls it directly (jal at 0x80123414 and one more site).",
+    "0x8006ca48": "a root the analysis misses: level11.ovr calls it directly (jal at 0x80122F40 and two more sites). A small getter: it returns the word at 0x800B4700.",
+    "0x8006d520": "a root the analysis misses: level11.ovr (jal at 0x80122D0C) and level2.ovr (jal at 0x80122E08) call it directly.",
+    "0x8006c8c0": "a root the analysis misses: reached by a register jump from 0x8001A874; without it the run stops there (fourth run, with the GTE in)."
   }
 }

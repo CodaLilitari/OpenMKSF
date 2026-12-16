@@ -1,0 +1,5 @@
+# Fifth run: the title screen is up by frame 18000. Start, then confirm
+# "start game"; the run is in the Warehouse by frame 26000.
+#   --input runs/title-to-warehouse.txt --frames 26000
+18100 start 10
+18300 cross 10

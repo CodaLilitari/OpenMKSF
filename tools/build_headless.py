@@ -124,6 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--waits", type=int, default=0, help="with --run: waits to log and run past before stopping")
     parser.add_argument("--budget", type=int, default=0, help="with --run: stop after this many cycles")
     parser.add_argument("--frames", type=int, default=0, help="with --run: stop after this many frames")
+    parser.add_argument("--frame", help="with --run: write the display area as a binary PPM here when the run ends")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -183,6 +184,8 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--budget", str(args.budget)]
     if args.frames:
         command += ["--frames", str(args.frames)]
+    if args.frame:
+        command += ["--frame", args.frame]
     if args.disc:
         command += ["--disc", args.disc]
     if args.input:
