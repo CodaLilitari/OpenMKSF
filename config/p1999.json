@@ -1,8 +1,13 @@
 {
-  "comment": "Recompiler settings for the May 11, 1999 prototype's PSX.EXE (target p1999; see docs/prototypes.md and data/disc-p1999.json). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data. Empty for now: the baseline comes first, names arrive by matching functions against the retail build.",
+  "comment": "Recompiler settings for the May 11, 1999 prototype's PSX.EXE (target p1999; see docs/prototypes.md and data/disc-p1999.json). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
   "roots": [],
-  "overrides": {},
+  "overrides": {
+    "0x800151b0": "mksf_p1999_process_dispatch",
+    "0x80015228": "mksf_p1999_process_carry_on"
+  },
   "known": {
-    "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE"
+    "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
+    "0x800151b0": "Midway process kernel, the loop that runs each process: saves the caller's s0..s7/fp/gp/ra on its stack, reads the stamp at 0x80095f04 and the process list head at 0x800ef400, and for each process whose flags at struct+8 pass the mask at 0x80095dc8 restores its registers (struct+20..60) and jumps to its saved pc (struct+16). Overridden natively (mksf_p1999_process_dispatch in src/process_kernel.c, the retail kernel with this build's layout): each process runs on a host fiber",
+    "0x80015228": "Midway process kernel carry-on: continues the loop from 0x80015238 with the stamp at 0x80095dd4 and the next process at 0x80095dd8. Overridden natively (mksf_p1999_process_carry_on): yields the process's fiber back to the dispatcher"
   }
 }
