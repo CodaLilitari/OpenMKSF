@@ -10,17 +10,22 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 
 - The overlay loader found and every overlay's load address confirmed.
 - Function lists for the executable and each overlay, with the calls between them.
-- The executable and the overlays recompiled to C by psyq-recomp, compiling cleanly.
+- The executable, its libraries and the overlays recompiled to C by psyq-recomp, compiling cleanly.
 
-## Phase 2: first run, no device models
+## Phase 2: the baseline
 
-- Headless: `SLUS_008.24` runs from its entry point to its first library call; every boundary call is logged and answered by a stub.
-- Then libetc and libapi (VSync, callbacks, events), libcd (reads from the image, `SF.CDF` members and overlays) and libgpu with the GTE: the Midway logo movie skipped or decoded, the title screen drawn.
+- Headless first: `SLUS_008.24` from its entry point through the Midway and legal movies to the title screen, then into the Warehouse, on psyq-recomp's device models.
+- Scripted runs pinned as references (frames, RAM at safe points, library calls), the same on Windows and Linux, as OpenDemolition's 21 cases are.
+- Then in a window, with katana-recomp's front end brought across to psyq-recomp: controller input, sound, saves.
 
-## Phase 3: play
+## Phase 3: replacements
 
-Controllers, sound (the `MKMSF.WMD`/`.WSD` set through libspu or libsnd), memory-card saves, the STR movies through the MDEC library in `movilib.ovr`.
+Each library family replaced natively and checked against the baseline, in psyq-recomp's order: libetc and libapi, libcd (the `SF.CDF` reads and the overlays), libgpu with the GTE functions, libpad, libspu or libsnd (the `MKMSF.WMD`/`.WSD` set), libcard and libmcrd, and the MDEC library in `movilib.ovr` with the STR movies.
 
-## Phase 4: features
+## Phase 4: Andrei's goals
 
-Andrei's to choose. Candidates the library boundary makes possible: higher resolution, widescreen, precise vertices, texture packs, keyboard and mouse, analog movement.
+The OpenDemolition set: HD texture packs (dump, upscale, replace), keyboard and mouse with mouse aiming for the guns and the sniper zoom, widescreen, higher resolution, save states and shorter loads.
+
+## Phase 5: co-op with Stryker (parked)
+
+The game is single-player. Co-op means a second player in the game's own code (spawning, control, camera, damage, the level scripts) and Kurtis Stryker as that player: a new model, textures and motions, since the disc has none of him. Parked until the player code is understood well enough to plan it.

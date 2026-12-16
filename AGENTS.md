@@ -6,21 +6,21 @@ Where the work stands and what to pick up next: [docs/handoff.md](docs/handoff.m
 
 ## Direction: a port, not an emulation
 
-Andrei set this on 15 December 2026, as for OpenDemolition: "not a glorified emulation". The game's own code is recompiled; the PSY-Q library functions it calls ([data/library-boundary-us.tsv](data/library-boundary-us.tsv) is the first list) are replaced with native code. No BIOS image and no model of the GPU, SPU, CD controller, MDEC, DMA, timers or interrupt controller. The survey found no game function that touches an I/O register outside the libraries, so nothing here should need register-level handling; if something does, the commit names the game function.
+Andrei set this on 15 December 2026, as for OpenDemolition: "not a glorified emulation", with OpenDemolition's baseline. OpenMKSF replaces the PSY-Q library functions the game calls with native code ([data/library-boundary-us.tsv](data/library-boundary-us.tsv) is the first list). The first build to boot will run those libraries recompiled over psyq-recomp's models of the console's devices. That build is the baseline and the reference to check native code against. It is not the product, and work that makes the device models more faithful is off the path unless a fault in the baseline stops it serving as a reference. The rules are psyq-recomp's ([its AGENTS.md](https://github.com/CodaLilitari/psyq-recomp/blob/main/AGENTS.md#direction-replace-libraries-device-models-only-as-the-reference)).
 
-How replacements get checked without a device-model baseline is an open question for Andrei ([psyq-recomp's architecture](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/architecture.md#reference-behaviour-an-open-question)). Until he decides, write no device model.
+The survey found no game function that touches an I/O register outside the libraries, so the product should need no register-level handling at all; if something does, the commit names the game function.
 
 ## Generic or game-specific
 
-Anything every PSY-Q game can use goes to [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp), a submodule here: the recompiler, the runtime, the library replacements and the generic tools. Its own rules are in `psyq-recomp/AGENTS.md`. This repository keeps what is *Special Forces*' own: hashes, the overlay table, the archive tool, notes, config, symbol names, patches and feature glue. Change the toolkit in its own repository, then update the submodule here.
+Anything every PSY-Q game can use goes to [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp), a submodule here: the recompiler, the runtime, the baseline's device models, the library replacements and the generic tools. Its own rules are in `psyq-recomp/AGENTS.md`. This repository keeps what is *Special Forces*' own: hashes, the overlay table, the archive tool, notes, config, symbol names, patches and feature glue. Change the toolkit in its own repository, then update the submodule here.
 
 ## Never commit game files
 
-No retail game data: no disc images, no files extracted from the disc or from `SF.CDF` (executables, overlays, movies, levels, models, textures, sound banks), and nothing converted from them (a texture saved as a PNG is still the texture). Screenshots of our build running are documentation, not game data, and are welcome; keep them in `docs/screenshots/` with a note of how each was made. **Recompiler output is derived from the game's code: generate it locally under `generated/` and never commit it.** Code, documentation, hashes, addresses, sizes, member names and short identifying strings are fine. `.gitignore` blocks the common extensions, but check what you stage anyway.
+No retail game data: no disc images, no files extracted from the disc or from `SF.CDF` (executables, overlays, movies, levels, models, textures, sound banks), and nothing converted from them (a texture saved as a PNG is still the texture). Screenshots of our build running are documentation, not game data, and are welcome; keep them in `docs/screenshots/` with a note of how each was made. **Recompiler output is derived from the game's code: generate it locally under `generated/` and never commit it.** Code, documentation, hashes, addresses, sizes, member names and short identifying strings are fine. New assets made for the project, such as a Stryker model for co-op, are not game data, but anything traced or converted from the game's own models is. `.gitignore` blocks the common extensions, but check what you stage anyway.
 
 ## Clean room
 
-The project is Apache-2.0 with an attribution addendum. Follow psyq-recomp's clean-room rules: no code from Sony's or SN Systems' kits (decompiled library code included), and none from copyleft or non-commercial projects such as PS1Recomp, PSXRecomp, sotn-decomp or PlayStation emulators. Work from psx-spx and the game binary itself, and cite what you used in `docs/`.
+The project is Apache-2.0 with an attribution addendum. Follow psyq-recomp's clean-room rules: no code from Sony's or SN Systems' kits (decompiled library code and dumps of library code included), none from copyleft or non-commercial projects such as PS1Recomp, PSXRecomp, sotn-decomp or PlayStation emulators, and RecompOne only file by file after review. Work from psx-spx and the game binary itself, and cite what you used in `docs/`.
 
 ## Addresses
 

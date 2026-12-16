@@ -2,11 +2,15 @@
 
 OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** (Midway, 2000) for the PlayStation. You will build it locally from your own US disc (SLUS-00824). [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) will translate the game's MIPS code into C ahead of time and replace Sony's PSY-Q libraries with native code.
 
-**A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code. No BIOS, and no model of the console's chips. Andrei set this direction on 15 December 2026, as for [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition).
+**A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code, with no BIOS image. As in [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the first build will run the libraries recompiled over models of the console's chips: that build is the baseline the native code is checked against, not the product. Andrei set this direction on 15 December 2026.
 
 **Can I play it yet?** No. This is day one: the disc is identified and surveyed, the plan is written, and nothing is recompiled yet. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
 [Disc notes](docs/disc-notes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+
+## Goals
+
+Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keyboard and mouse, and general quality of life (widescreen, higher resolution, save states, shorter loads). Mouse aiming will need glue of its own for the guns and the sniper zoom, as mouse steering did in OpenDemolition. Online play is different here: the game is single-player, so it means a new co-op mode, with Kurtis Stryker as the second player. That waits until the game's player code is understood; the disc has no Stryker model, so he needs a new model, textures and motions.
 
 ## What is known today
 
