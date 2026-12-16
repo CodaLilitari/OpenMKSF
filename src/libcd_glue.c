@@ -177,8 +177,7 @@ static const psx_libcd_read_layout read_layout = {
 void mksf_libcd_read_file(psx_cpu *c) { psx_libcd_read_file(c, 0x80085E5Cu, &read_layout); }
 
 /* The sector-read start (0x80085BBC): its read state is at 0x800ADE40, and the
- * word at 0x800ADA84 gates the third callback it clears through 0x80083364.
- * The read set-up at 0x80085948 stays guest code. */
+ * word at 0x800ADA84 gates the third callback it clears through 0x80083364. */
 static const psx_libcd_read_start_layout read_start_layout = {
     0x800ADE40u,    /* read state */
     0x800ADA84u,    /* third-callback enable word */
@@ -194,7 +193,7 @@ static const psx_libcd_read_start_layout read_start_layout = {
 void mksf_libcd_read_start(psx_cpu *c) { psx_libcd_read_start(c, 0x80085BBCu, &read_start_layout); }
 
 /* The read-completion wait (0x80085CBC) over the same read state: it reruns
- * the guest read set-up at 0x80085948 on a stalled read and finishes through
+ * the read set-up at 0x80085948 on a stalled read and finishes through
  * CdReady at 0x80082F00. */
 static const psx_libcd_read_wait_layout read_wait_layout = {
     0x800ADE40u,    /* read state */
@@ -204,3 +203,26 @@ static const psx_libcd_read_wait_layout read_wait_layout = {
 };
 
 void mksf_libcd_read_wait(psx_cpu *c) { psx_libcd_read_wait(c, 0x80085CBCu, &read_wait_layout); }
+
+/* The read set-up (0x80085948) over the same read state. It installs the data
+ * callback at 0x800855FC and the sector-count callback at 0x80085874; both
+ * stay guest code. */
+static const psx_libcd_read_setup_layout read_setup_layout = {
+    0x800ADE40u,    /* read state */
+    0x800ADA84u,    /* third-callback enable word */
+    0x80082F20u,    /* sync-callback registration */
+    0x80082F34u,    /* data-callback registration */
+    0x80083364u,    /* third-callback registration */
+    0x80081F8Cu,    /* VSync */
+    0x80082D9Cu,    /* status getter */
+    0x80082DACu,    /* saved-mode getter */
+    0x80082DCCu,    /* saved-Setloc address */
+    0x80082F48u,    /* plain command send */
+    0x80083084u,    /* command send without a result */
+    0x800834ACu,    /* position to sector */
+    0x80082E44u,    /* interrupt-clear wrapper */
+    0x800855FCu,    /* read data callback */
+    0x80085874u,    /* sector-count callback */
+};
+
+void mksf_libcd_read_setup(psx_cpu *c) { psx_libcd_read_setup(c, 0x80085948u, &read_setup_layout); }
