@@ -38,7 +38,7 @@ static const psx_libcd_wait_layout wait_layout = {
     0x80119B58u,    /* {deadline, counter, reason} */
     0x800ADB1Cu,    /* data callback word */
     0x800ADB18u,    /* command callback word */
-    0x800ADDCCu,    /* word holding 1F801800h */
+    0x800ADDDCu,    /* word holding 1F801800h */
     0x800ADE20u,    /* word holding the DMA-busy register address */
     0x80081F8Cu,    /* VSync */
     0x800822F0u,    /* live-interrupts test */
@@ -52,3 +52,22 @@ static const psx_libcd_wait_layout wait_layout = {
 void mksf_libcd_sync(psx_cpu *c) { psx_libcd_sync(c, 0x80083A88u, &wait_layout); }
 void mksf_libcd_ready(psx_cpu *c) { psx_libcd_ready(c, 0x80083D08u, &wait_layout); }
 void mksf_libcd_datasync(psx_cpu *c) { psx_libcd_datasync(c, 0x80084854u, &wait_layout); }
+
+/* CD_cw (0x80083FD0) sends through the same state, plus its own: the debug level at
+ * 0x800ADB20, per-command parameter counts at 0x800ADD5C and second-response flags
+ * at 0x800ADC5C, the saved Setloc bytes at 0x800ADB30, mode byte at 0x800ADB34 and
+ * last command at 0x800ADB35. Its name string is what it stores in the deadline. */
+static const psx_libcd_cw_layout cw_layout = {
+    0x800ADB20u,    /* debug level */
+    0x800ADD5Cu,    /* parameter counts */
+    0x800ADC5Cu,    /* second-response flags */
+    0x800ADB30u,    /* saved Setloc bytes */
+    0x800ADB34u,    /* saved mode byte */
+    0x800ADB35u,    /* last command */
+    0x800ADDE0u,    /* word holding 1F801801h */
+    0x800ADDE4u,    /* word holding 1F801802h */
+    0x80083A88u,    /* CD_sync */
+    0x80013798u,    /* "CD_cw" */
+};
+
+void mksf_libcd_cw(psx_cpu *c) { psx_libcd_cw(c, 0x80083FD0u, &wait_layout, &cw_layout); }
