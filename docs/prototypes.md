@@ -2,7 +2,7 @@
 
 The US retail disc ([disc-notes.md](disc-notes.md), SLUS-00824, its executable dated 12 June 2000) is OpenMKSF's target and the reference for everything else. Two prototypes of the PlayStation game are known. One of them, the May 1999 build, is planned as a second target, after the retail game runs ([roadmap, phase 6](roadmap.md#phase-6-the-may-1999-build-a-second-target-later)).
 
-Nothing has been read from either prototype here: no hashes, no file list, no executable. Every line below about their contents comes from the sources named, or is marked as a guess.
+That was true until 16 December 2026, when Andrei pointed at his own copies of both prototypes. The May 1999 copy has now been read (kept outside the checkout, like the retail disc): its hashes and file list are in [disc-p1999.json](../data/disc-p1999.json), and the first facts sit under "Read on 16 December 2026" below. The older text is kept where it still holds; where the disc settled a guess, the guess says so.
 
 ## The May 1999 build: one engine, two games
 
@@ -26,6 +26,16 @@ All of this is unverified until a copy is read.
 - **The PSY-Q libraries.** The retail executable links libraries with RCS dates from 1997 and early 1998 ([disc-notes.md](disc-notes.md#the-executable)), so the prototype may well link the same versions (a guess). psyq-recomp's replacements are generic, but each piece of glue here that names game words (VSync's counter at `0x800ADA30` in `src/libetc_glue.c`, for one) needs the prototype's own.
 - **The movies and the disc layout.** Any of the thirteen STR movies may be missing, unfinished or different.
 - **A prototype disc.** Prototypes are often burnt on CD-R (Hidden Palace notes that the 2000 one was) and may keep debug output that the release drops, which would help the analysis (a guess).
+
+### Read on 16 December 2026: the disc itself
+
+The build's short name is `p1999`. The disc is one MODE2/2352 track of 138,045 sectors, and its volume creation field says 11 May 1999, 01:06:36, matching its name. Hashes for the image, the executable and the archive are in [disc-p1999.json](../data/disc-p1999.json).
+
+- **The executable is `PSX.EXE` and there is no `SYSTEM.CNF`**: the BIOS boots `PSX.EXE` because no `SYSTEM.CNF` names anything else. It is 550,912 bytes (retail: 677,888), loads at `0x80010000` with its stack word at the same `0x801FFFF0`, and enters at `0x8005F3F0`.
+- **The same archive.** `SF.CDF` is there, in the retail format: `tools/mksf_cdf.py` reads it as it stands: 198 members, none nested, against retail's 344 records and 1,405 members in all. Only two members are overlays: `mot_base.ovr` (data on retail) and `movilib.ovr`. There are no `level*.ovr` files; the level data is `.LSD`/`.LCD` members, and Sonya's are there beside Jax's (`SFJAXS..`/`SFSYAS..`/`SFSNYA..`).
+- **The movies changed entirely.** Eight STR files: `MIDWAY`, `TITLE` and six named `SONYA` to `SONYA6`. None of retail's `LEGAL`, `INTRO`, `TRANS*`, `BOSSROOM`, `ENDING`, `CREDITS` or `JAXSPCH*` files is on this disc.
+- **The same PSY-Q libraries.** The four RCS/`Library Programs` strings in the executable match retail's, word for word. The guess above holds.
+- **It recompiles with no help.** psyq-recomp with no roots and no overrides finds 1,668 functions and 100,671 instructions (retail: 2,141 and 133,977), with no load-delay hazards. Five calls leave the image for `0x801071F0`..`0x80107A00`, where an overlay must land; the loader will say. Nothing has been run yet: no config, no overlay table, no pinned runs. Those are the next steps, in the phase 0-2 order, and the tools still need the build taken as an option.
 
 ### How it fits the repository
 

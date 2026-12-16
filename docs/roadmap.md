@@ -38,7 +38,9 @@ The OpenDemolition set: HD texture packs (dump, upscale, replace), keyboard and 
 
 The game is single-player. Co-op means a second player in the game's own code (spawning, control, camera, damage, the level scripts) and Kurtis Stryker as that player: a new model, textures and motions, since the disc has none of him. Parked until the player code is understood well enough to plan it. The May 1999 build, which lets you play as Jax or Sonya, may show how the engine handles more than one player character ([prototypes.md](prototypes.md#restoring-sonya-and-the-cut-levels), a guess).
 
-## Phase 6: the May 1999 build, a second target (later)
+## Phase 6: the May 1999 build, a second target (started, 16 December 2026)
+
+Started the same day this phase was written, at Andrei's word, beside the retail work rather than after it: the disc is read and its code recompiles; the facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json). Nothing has run yet.
 
 Andrei agreed to this on 16 December 2026: one engine, two games. Midway's May 10, 1999 prototype has Sonya playable and is, in his words, "practically a whole different game", from a design that Ed Kirk describes as seven levels and two playable characters, where the release has five and one. It becomes a build target in its own right, beside the retail game, rather than only a source to mine for it. OpenMK4 does something similar with Mortal Kombat 4's two PC executables. The retail release stays the primary target and the reference. What is known about the build, what will likely differ and how it fits the repository are in [prototypes.md](prototypes.md).
 

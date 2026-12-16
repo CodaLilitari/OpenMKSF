@@ -1,0 +1,62 @@
+{
+  "title": "Mortal Kombat: Special Forces (May 11, 1999 prototype)",
+  "target": "p1999",
+  "region": "USA (prototype, no serial on the disc)",
+  "serial": null,
+  "archive_7z_sha256": "3aa37bda9ef315ffcf575aeae35c36949e5986a33f840a0e75125d3113f8b67a",
+  "image": {
+    "tracks": 1,
+    "mode": "MODE2/2352",
+    "sectors": 138045,
+    "bytes": 324681840,
+    "crc32": "aae1199e",
+    "md5": "e8a24effe0151044078ae84019bbb656",
+    "sha1": "8ccfedb4f73b82d5665dd57dc94c1e3af693b66f",
+    "sha256": "9382c3b8d12eecbd361eb6c6c5365635ee762844324403c1398056be7fe1a333"
+  },
+  "volume": {
+    "system_id": "PLAYSTATION",
+    "volume_id": "",
+    "blocks": 138045,
+    "created_field": "1999051101063615"
+  },
+  "licence_text": "Licensed by Sony Computer Entertainment Amer ica",
+  "system_cnf": null,
+  "boot": {
+    "path": "/PSX.EXE",
+    "lba": 122977,
+    "bytes": 550912,
+    "sha256": "4c41376d3dc207845530623ecf82c05296fd44a13881a8b0f4c9acca6b249445",
+    "date": "1999-05-11 01:06:36",
+    "pc0": "0x8005f3f0",
+    "gp0": "0x00000000",
+    "t_addr": "0x80010000",
+    "t_size": "0x00086000",
+    "s_addr": "0x801ffff0",
+    "marker": "Sony Computer Entertainment Inc. for North America area"
+  },
+  "library_ids": [
+    "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $",
+    "$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $",
+    "$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $",
+    "Library Programs (c) 1993-1997 Sony Computer Entertainment Inc., All Rights Reserved."
+  ],
+  "archive": {
+    "path": "/SF.CDF",
+    "lba": 113559,
+    "bytes": 19288064,
+    "sha256": "2b421952ce9af63e1fa09c6148cc7600d5f1eb3f7fb8869a309a37bbcf63448c",
+    "records": 198,
+    "members_including_nested": 198
+  },
+  "movies": ["MIDWAY.STR", "TITLE.STR", "SONYA.STR", "SONYA2.STR", "SONYA3.STR",
+             "SONYA4.STR", "SONYA5.STR", "SONYA6.STR"],
+  "recompilation": {
+    "functions": 1668,
+    "instructions": 100671,
+    "switch_tables": 29,
+    "bios_stubs": 41,
+    "load_delay_hazards": 0,
+    "note": "psyq-recomp with no roots or overrides, 16 December 2026 run of the tool; calls leaving the image go to 0x801071f0..0x80107a00 (overlay range, to be read from the loader)"
+  }
+}
