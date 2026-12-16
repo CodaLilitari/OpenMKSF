@@ -175,3 +175,20 @@ static const psx_libcd_read_layout read_layout = {
 };
 
 void mksf_libcd_read_file(psx_cpu *c) { psx_libcd_read_file(c, 0x80085E5Cu, &read_layout); }
+
+/* The sector-read start (0x80085BBC): its read state is at 0x800ADE40, and the
+ * word at 0x800ADA84 gates the third callback it clears through 0x80083364.
+ * The read set-up at 0x80085948 stays guest code. */
+static const psx_libcd_read_start_layout read_start_layout = {
+    0x800ADE40u,    /* read state */
+    0x800ADA84u,    /* third-callback enable word */
+    0x80082F20u,    /* sync-callback registration */
+    0x80082F34u,    /* data-callback registration */
+    0x80083364u,    /* third-callback registration */
+    0x80081F8Cu,    /* VSync */
+    0x80082D9Cu,    /* status getter */
+    0x800831B8u,    /* blocking command send */
+    0x80085948u,    /* read set-up */
+};
+
+void mksf_libcd_read_start(psx_cpu *c) { psx_libcd_read_start(c, 0x80085BBCu, &read_start_layout); }
