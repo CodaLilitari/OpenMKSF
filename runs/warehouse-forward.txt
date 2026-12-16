@@ -1,0 +1,6 @@
+# Sixth run: start the game from the title screen, then walk forward.
+# Jax reaches the Warehouse gate by frame 28000.
+#   --input runs/warehouse-forward.txt --frames 28000
+18100 start 10
+18300 cross 10
+26500 up 900
