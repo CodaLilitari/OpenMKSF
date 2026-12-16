@@ -8,7 +8,7 @@
       "note": "inside the first streamed movie",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437300,
+        "cycles": 679437286,
         "sectors_read": 2963,
         "xa_played": 269,
         "macroblocks": 64200,
@@ -24,7 +24,7 @@
       "note": "the title screen is up (START GAME)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384483,
+        "cycles": 3397384493,
         "sectors_read": 14946,
         "xa_played": 312,
         "macroblocks": 74400,
@@ -41,14 +41,14 @@
       "note": "past START GAME and the mission brief: Jax standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774498,
+        "cycles": 9059774532,
         "sectors_read": 39989,
         "xa_played": 719,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 623,
-        "frame_sha256": "6ec76f5d838efad2e582e8f12ac14675ed17d0aeafe2171721a77c2a2a9c32ac",
-        "sound_sha256": "a19419befb8cf81c171829a4035e632333b5035534a37a4a80239db1322ef835"
+        "frame_sha256": "69833f010c326384fb83f32da023a1a42026058a28ea17668e76aca1dbf5e226",
+        "sound_sha256": "1740343f811846b0285aebc108829ff3ae3217db3969b487605dae62ec762a5f"
       }
     }
   ]

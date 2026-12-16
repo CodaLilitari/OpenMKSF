@@ -19,3 +19,19 @@ void mksf_libetc_vsync(psx_cpu *c) {
     };
     psx_libetc_vsync(c, 0x80081F8Cu, &layout);
 }
+
+/* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
+ * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
+ * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
+ * and the words at 0x8008DF44 and 0x8008DF48 hold the GPUSTAT and timer 1
+ * addresses. Its handler stays guest code, as retail's does. */
+void mksf_p1999_libetc_vsync(psx_cpu *c) {
+    static const psx_libetc_vsync_layout layout = {
+        0x8008F07Cu,    /* counter */
+        0x8008DF50u,    /* last_counter */
+        0x8008DF4Cu,    /* last_timer */
+        0x8008DF44u,    /* gpustat_ptr */
+        0x8008DF48u,    /* timer_ptr */
+    };
+    psx_libetc_vsync(c, 0x80063DECu, &layout);
+}
