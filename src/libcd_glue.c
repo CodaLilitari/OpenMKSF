@@ -304,3 +304,13 @@ static const psx_libcd_stream_setup_layout stream_setup_layout = {
 };
 
 void mksf_libcd_stream_setup(psx_cpu *c) { psx_libcd_stream_setup(c, 0x8008627Cu, &stream_setup_layout); }
+
+/* The streaming ring entries (release at 0x8008630C, read at 0x800863FC)
+ * over the same streaming state: its read index, flag word, ring base and
+ * base index are the words at 0x80119B24.. */
+static const psx_libcd_stream_ring_layout stream_ring_layout = {
+    0x80119AF8u,    /* streaming state */
+};
+
+void mksf_libcd_stream_release(psx_cpu *c) { psx_libcd_stream_release(c, 0x8008630Cu, &stream_ring_layout); }
+void mksf_libcd_stream_read(psx_cpu *c) { psx_libcd_stream_read(c, 0x800863FCu, &stream_ring_layout); }
