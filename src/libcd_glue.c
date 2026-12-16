@@ -342,3 +342,12 @@ static const psx_libcd_stream_sector_count_layout stream_sector_count_layout = {
 void mksf_libcd_stream_sector_count(psx_cpu *c) {
     psx_libcd_stream_sector_count(c, 0x8008618Cu, &stream_sector_count_layout);
 }
+
+/* The streaming reset (0x800860AC) over the same streaming state. Its ring
+ * entries are cleared by the helper at 0x800863BC with the saved count. */
+static const psx_libcd_stream_reset_layout stream_reset_layout = {
+    0x80119AF8u,    /* streaming state */
+    0x800863BCu,    /* ring-entry clear helper */
+};
+
+void mksf_libcd_stream_reset(psx_cpu *c) { psx_libcd_stream_reset(c, 0x800860ACu, &stream_reset_layout); }
