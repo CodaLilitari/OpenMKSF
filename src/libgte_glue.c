@@ -69,6 +69,9 @@ void mksf_libgte_init_geom(psx_cpu *c) { psx_libgte_init_geom(c, 0x800872B4u, &i
 /* The matrix composition at 0x800879DC: a0's rotation matrix times a1's,
  * packed back over a0's rotation words. */
 void mksf_libgte_mul_matrix(psx_cpu *c) { psx_libgte_mul_matrix(c, 0x800879DCu); }
+void mksf_libgte_mul_matrix_into_second(psx_cpu *c) {
+    psx_libgte_mul_matrix_into_second(c, 0x80087AECu);
+}
 
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
