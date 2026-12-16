@@ -63,7 +63,8 @@
     "0x800872b4": "mksf_libgte_init_geom",
     "0x800879dc": "mksf_libgte_mul_matrix",
     "0x80087aec": "mksf_libgte_mul_matrix_into_second",
-    "0x8008771c": "mksf_libgte_mul_matrix_into_third"
+    "0x8008771c": "mksf_libgte_mul_matrix_into_third",
+    "0x8008782c": "mksf_libgte_apply_matrix_long"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -147,6 +148,7 @@
     "0x800879dc": "libgte matrix composition, by behaviour: installs a0's rotation matrix, multiplies each column of a1's matrix by it (MVMVA, no translation), writes the packed product over a0's rotation words and answers a0 (MulMatrix's shape). Overridden natively (mksf_libgte_mul_matrix)",
     "0x80087aec": "libgte matrix composition into the second matrix, by behaviour: the twin of 0x800879dc writing the packed product over a1's rotation words and answering a1. Overridden natively (mksf_libgte_mul_matrix_into_second)",
     "0x8008771c": "libgte matrix composition into a third matrix, by behaviour: the third twin, writing the packed product over a2's rotation words and answering a2. Overridden natively (mksf_libgte_mul_matrix_into_third)",
+    "0x8008782c": "libgte apply-matrix for a long vector, by behaviour: installs a0's rotation matrix, splits a1's three long components into high and low 15-bit parts, multiplies the highs unshifted and the lows with the 12-bit shift (MVMVA over the IR vector, no translation), and stores the recombined long results to a2, answering a2 (ApplyMatrixLV's shape). Overridden natively (mksf_libgte_apply_matrix_long)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

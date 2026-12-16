@@ -76,6 +76,10 @@ void mksf_libgte_mul_matrix_into_third(psx_cpu *c) {
     psx_libgte_mul_matrix_into_third(c, 0x8008771Cu);
 }
 
+/* The long-vector apply at 0x8008782C: a0's matrix over a1's three long
+ * components (split 15/15 around two MVMVAs), long results to a2. */
+void mksf_libgte_apply_matrix_long(psx_cpu *c) { psx_libgte_apply_matrix_long(c, 0x8008782Cu); }
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
