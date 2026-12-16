@@ -115,6 +115,13 @@ void mksf_libgte_rot_matrix_gte_first_neg(psx_cpu *c) {
 }
 void mksf_libgte_rot_trans_pers4(psx_cpu *c) { psx_libgte_rot_trans_pers4(c, 0x80088DACu); }
 
+/* The arctangent at 0x800892DC reads its halfword table at 0x800B2A90. */
+static const psx_libgte_atan_layout atan_layout = {
+    0x800B2A90u,    /* first-quadrant angles by scaled ratio */
+};
+
+void mksf_libgte_arctan(psx_cpu *c) { psx_libgte_arctan(c, 0x800892DCu, &atan_layout); }
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
