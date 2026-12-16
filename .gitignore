@@ -1,0 +1,39 @@
+# Never commit game files. Point the tools at your own disc image instead.
+*.[bB][iI][nN]
+*.[cC][uU][eE]
+*.[iI][sS][oO]
+*.[iI][mM][gG]
+*.[cC][hH][dD]
+*.[eE][cC][mM]
+*.[pP][bB][pP]
+*.7[zZ]
+*.[sS][tT][rR]
+*.[cC][dD][fF]
+*.[pP][aA][dD]
+*.[oO][vV][rR]
+*.[lL][cC][dD]
+*.[lL][sS][dD]
+*.[lL][vV][lL]
+*.[sS][kK][nN]
+*.[mM][bB]
+*.[bB][sS][pP]
+*.[tT][sS][qQ]
+*.[tT][xX][dD]
+*.[wW][mM][dD]
+*.[wW][sS][dD]
+*.[rR][gG][bB]
+*.[wW][aA][vV]
+SLUS_008.24
+/disc/
+/extracted/
+/cdf/
+/game/
+/psx-work/
+
+# Output of the recompiler is derived from the game's code: generate it locally, never commit it.
+/generated/
+
+# Build and tool output
+/build/
+__pycache__/
+*.pyc

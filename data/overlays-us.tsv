@@ -1,0 +1,23 @@
+name	bytes	sha256	load_address	status	evidence
+mot_base.ovr	90128	4b28594f28b63bafcaaa3fcaea83957f549bd0226b6dda2e420ac450798cd378		data (guess)	starts with the words 0xABCD0123 and 0x00015EE0; no code found
+movilib.ovr	72624	95d6fb88507e432e985f5860bebac3e16df09c47f940f124a16dd0b53ffbcd00	0x80127674	confirmed	= 0x80122600 + the size of level1.ovr, the largest level overlay; all 15 jal targets inside it land on function starts at this base; the main program calls 0x801276c4, 0x80127828, 0x801278a4, 0x80127960, 0x80127ed4
+level1.ovr	20596	c2fd80d9dac98ecd7ffdce892aee5ab829677c90644906e9311cfe47c4a9ecc0	0x80122600	confirmed	9 of 13 jal targets inside it land on function starts at this base; the main program calls 0x80122860, 0x80122a80, 0x80123c5c; 8 absolute addresses point at string starts in it
+level1b.ovr	1268	0e94fb7af5bde3382dd5f7b182467d1c72398bd052a0f209a8cd4d62d28b5f93	0x80122600	probable	3 absolute addresses point at string starts in it at this base
+level2.ovr	7416	033d94f524ecdb734430d1ff9716485ded3a72664e126ce837f7c349bcbc594f	0x80122600	probable	4 absolute addresses point at string starts in it at this base
+level3.ovr	5944	e7da6c52c935b0000a27a4cb92585b9684cdb59f920d23d6e97ed226e7211eec	0x80122600	assumed	level overlays share one region; no self-reference found yet
+level4.ovr	5368	d3174ec222bbca98a1c4ba5305033bb571dc972aec44b1ce7dd7fe12c38d5995	0x80122600	assumed	level overlays share one region; no self-reference found yet
+level4b.ovr	1624	21f752e90bbbc5aeeab6bc4592594a6be08beda54cd6c792b9c4faca32731091	0x80122600	probable	3 absolute addresses point at string starts in it at this base
+level5.ovr	5448	256ce1d2dca70aed38d8303b8733c3160f11265c6f6a2172a506373ed04622cf	0x80122600	assumed	level overlays share one region; no self-reference found yet
+level6.ovr	4000	a95538ca1b9eea973b3bb3ba568cd05af341fd86339467a2a4fe2e0deba18fdd	0x80122600	assumed	level overlays share one region; no self-reference found yet
+level7.ovr	2868	137a414f7f009ccf38f7872145b8200d7b87874f67ebceb912dcaaf865b0f601	0x80122600	probable	3 absolute addresses point at string starts in it at this base
+level7b.ovr	1100	9951781a2f3cedaafefc008ee6f9de685778ea732bab1f519cb165bb8fb82f11	0x80122600	probable	4 absolute addresses point at string starts in it at this base
+level8.ovr	1504	c1cc143eb59447df31dc72e4a3c9c11816ce627034f0e46c3920041e1bfd7175	0x80122600	assumed	level overlays share one region; no self-reference found yet
+level9.ovr	4924	1b9b2de497808aaff23e7804a7b497f9de2bfec3ce4c89e0f7127176eee06eb7	0x80122600	probable	3 absolute addresses point at string starts in it at this base
+level10.ovr	3652	548b4275d523d9a75ffc59f73f7043ea2d2834f8843310ad8c6bc59676d0e598	0x80122600	assumed	level overlays share one region; no self-reference found yet
+level10b.ovr	936	dab30eea30d4d37b8568078d6dcded65d7109cd1b18f64b9c2274b39108d24c3	0x80122600	probable	3 absolute addresses point at string starts in it at this base
+level11.ovr	7676	b1061ce8f0bbf616d7461d7b6180f1a4bb9aafe15fcec7146df25d9a237d7c8a	0x80122600	probable	1 absolute address points at string starts in it at this base
+level12.ovr	5700	87bacd16371b2d655e3e735f8697541803b05d0991951928bf8306844c64d884	0x80122600	probable	1 absolute address points at string starts in it at this base
+level13.ovr	3072	56b6dd1ca32ce62c96e038b345eab637e6109a7f4eff50702d193f09952886c0	0x80122600	probable	1 absolute address points at string starts in it at this base
+level13b.ovr	940	e9e8293d8368a742f4edceeb92d6c89babf2286d12ee28c2d4e7791cd04d1810	0x80122600	probable	3 absolute addresses point at string starts in it at this base
+level21.ovr	248	00098ee46df45496b622206eb561926f6a16886d76394265da1c7c5544661e8a	0x80122600	assumed	level overlays share one region; no self-reference found yet
+level22.ovr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855		empty	0 bytes

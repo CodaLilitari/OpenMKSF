@@ -1,0 +1,46 @@
+# OpenMKSF
+
+OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** (Midway, 2000) for the PlayStation. You will build it locally from your own US disc (SLUS-00824). [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) will translate the game's MIPS code into C ahead of time and replace Sony's PSY-Q libraries with native code.
+
+**A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code. No BIOS, and no model of the console's chips. Andrei set this direction on 15 December 2026, as for [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition).
+
+**Can I play it yet?** No. This is day one: the disc is identified and surveyed, the plan is written, and nothing is recompiled yet. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
+
+[Disc notes](docs/disc-notes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+
+## What is known today
+
+- **The disc.** One Mode 2 data track, 17 files: the executable `SLUS_008.24`, one 21 MB archive `SF.CDF` holding everything else, thirteen STR movies and 30 MB of padding. Hashes in [data/disc-us.json](data/disc-us.json), the file list in [data/disc-files-us.tsv](data/disc-files-us.tsv).
+- **The archive.** `SF.CDF` is Midway's own format: a table of 20-byte records, with archives inside archives, 1,387 members in all ([disc notes](docs/disc-notes.md#sfcdf), [data/cdf-us.tsv](data/cdf-us.tsv)). `tools/mksf_cdf.py` lists and extracts it.
+- **Code in three places.** The executable (loaded at `0x80010000`), the level overlays, which load at `0x80122600`, and a movie overlay at `0x80127674`. Both addresses were worked out from the code; [data/overlays-us.tsv](data/overlays-us.tsv) has the evidence for each file.
+- **A clean library boundary.** By the survey's count, no function of the game's own touches an I/O register; everything goes through PSY-Q. 159 library functions are called from game code ([data/library-boundary-us.tsv](data/library-boundary-us.tsv)). The game does its 3D maths inline on the GTE (1,264 instructions in 58 functions), which the recompiler handles as CPU instructions.
+
+## Use your own disc
+
+The tools never write to your image. Keep the image and everything extracted from it outside the checkout (here `../psx-work`).
+
+```sh
+git clone --recursive https://github.com/CodaLilitari/OpenMKSF.git
+cd OpenMKSF
+python -B tools/mksf_disc.py check "../psx-work/Mortal Kombat - Special Forces (USA).cue"
+python -B psyq-recomp/tools/psxdisc.py extract "../psx-work/Mortal Kombat - Special Forces (USA).cue" ../psx-work/extracted /SLUS_008.24 /SF.CDF
+python -B tools/mksf_cdf.py extract ../psx-work/extracted/SF.CDF ../psx-work/cdf
+python -B psyq-recomp/tools/psxscan.py ../psx-work/extracted/SLUS_008.24 --lib-start 0x8007d590 --tsv ../psx-work/functions.tsv
+```
+
+`check` compares your image with the hashes in `data/disc-us.json`. Python 3.10 or newer; standard library only.
+
+## No game data in this repository
+
+No disc images, no files from the disc, nothing converted from them, no recompiled code. Hashes, addresses, sizes and short identifying strings are fine. Screenshots of the port running will be welcome once there is something to show. Details in [AGENTS.md](AGENTS.md).
+
+## Credits
+
+- **Andrei Kiralv**: project lead
+- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, documentation
+
+## License
+
+[Apache License 2.0](LICENSE) with the [AI Attribution Addendum](LICENSE-ADDENDUM.md). Redistributions, modified or not, must keep the credits in [NOTICE](NOTICE), including those for the project's AI collaborators.
+
+Mortal Kombat is a trademark of Warner Bros. Entertainment Inc. This project is not affiliated with or endorsed by Warner Bros., NetherRealm Studios, Midway or Sony, and it contains no game data.

@@ -1,0 +1,54 @@
+{
+  "title": "Mortal Kombat: Special Forces",
+  "region": "USA",
+  "serial": "SLUS-00824",
+  "image": {
+    "tracks": 1,
+    "mode": "MODE2/2352",
+    "sectors": 135963,
+    "bytes": 319784976,
+    "crc32": "fb8acac5",
+    "md5": "143dd30cd0412f1d25e06204f6a1d2b5",
+    "sha1": "f6158493b87c456543853754366ce665ca6f28e0",
+    "sha256": "3d95470061b3ad660a3d3f7c5f8c3e19805fa7cb0625a08ffd2ad1be7e8925ab"
+  },
+  "volume": {
+    "system_id": "PLAYSTATION",
+    "volume_id": "",
+    "publisher": "MIDWAY HOME ENTERTAINMENT, INC.",
+    "blocks": 135963,
+    "created_field": "0000061310005800 (time zone byte 0x24)"
+  },
+  "licence_text": "Licensed by Sony Computer Entertainment Amer ica",
+  "system_cnf": {
+    "BOOT": "cdrom:\\SLUS_008.24;1",
+    "TCB": "4",
+    "EVENT": "10",
+    "STACK": "801fff00"
+  },
+  "boot": {
+    "path": "/SLUS_008.24",
+    "lba": 24,
+    "bytes": 677888,
+    "sha256": "cf4410711ed39bb9384f2ff489b357d85d7fa0e7cdd7781d689fbc94a4c3e9d8",
+    "pc0": "0x8007d590",
+    "gp0": "0x00000000",
+    "t_addr": "0x80010000",
+    "t_size": "0x000a5000",
+    "s_addr": "0x801ffff0",
+    "marker": "Sony Computer Entertainment Inc. for North America area"
+  },
+  "library_ids": [
+    "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $",
+    "$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $",
+    "$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $",
+    "Library Programs (c) 1993-1997 Sony Computer Entertainment Inc., All Rights Reserved."
+  ],
+  "archive": {
+    "path": "/SF.CDF",
+    "bytes": 21067776,
+    "sha256": "3db82a36f701fcc8a61c2de04a97c08a307cfa1cfaa9c204aaefec50247e97db",
+    "records": 344,
+    "members_including_nested": 1387
+  }
+}
