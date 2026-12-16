@@ -9,13 +9,13 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 ## Phase 1: the code, all of it (started)
 
 - Done, 15 December: the executable and its libraries recompiled to C by psyq-recomp (2,131 functions), compiling cleanly with gcc and clang and running headless ([first-run.md](first-run.md), [second-run.md](second-run.md)).
-- The overlay loader found and every overlay's load address confirmed.
-- Function lists for each overlay, with the calls between them and the executable; the overlays recompiled.
-- Midway's process kernel on host fibers, so the game's processes can run.
+- Done, 15 December: the 20 overlays with code recompiled with it, each called while it is the one in memory ([third-run.md](third-run.md)).
+- The overlay loader found and the "probable" and "assumed" load addresses confirmed.
+- Midway's process kernel on host fibers, so the game's processes can run (next; [third-run.md](third-run.md#midways-process-kernel-as-the-code-shows-it) has the plan).
 
 ## Phase 2: the baseline (started)
 
-- Started, 15 December: on psyq-recomp's first device models the game passes `CdInit` and `ResetGraph`, finds and reads its archive, puts its `loading...` picture on screen, loads its sounds and waits on the controller port ([second-run.md](second-run.md)).
+- Started, 15 December: on psyq-recomp's first device models the game passes `CdInit` and `ResetGraph`, finds and reads its archive, puts its `loading...` picture on screen and loads its sounds ([second-run.md](second-run.md)); with the controller port, no memory cards and the overlays, it streams its three opening movies and enters its game loop ([third-run.md](third-run.md)).
 - Headless first: `SLUS_008.24` from its entry point through the Midway and legal movies to the title screen, then into the Warehouse, on psyq-recomp's device models.
 - Scripted runs pinned as references (frames, RAM at safe points, library calls), the same on Windows and Linux, as OpenDemolition's 21 cases are.
 - Then in a window, with katana-recomp's front end brought across to psyq-recomp: controller input, sound, saves.
@@ -26,7 +26,7 @@ Each library family replaced natively and checked against the baseline, in psyq-
 
 ## Phase 4: Andrei's goals
 
-The OpenDemolition set: HD texture packs (dump, upscale, replace), keyboard and mouse with mouse aiming for the guns and the sniper zoom, widescreen, higher resolution, save states and shorter loads.
+The OpenDemolition set: HD texture packs (dump, upscale, replace), keyboard and mouse with mouse aiming for the guns and the sniper zoom, widescreen, higher resolution, save states and shorter loads. The keyboard can reach the baseline early, through the pad model's buttons (`psx_pad_buttons`); the mouse needs the native pad library and glue in the game's own aiming code.
 
 ## Phase 5: co-op with Stryker (parked)
 

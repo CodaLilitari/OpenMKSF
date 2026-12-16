@@ -5,7 +5,9 @@
 
 1. checks the executable against data/disc-us.json (the US disc's SLUS_008.24);
 2. recompiles it with psyq-recomp into generated/slus_00824/ (never committed: it is derived
-   from the game), using config/slus_00824.json;
+   from the game), using config/slus_00824.json, with the overlays data/overlays-us.tsv gives a
+   load address for, read from your disc image (--disc) or an extracted SF.CDF (--cdf) into
+   build/overlays/ and checked against their hashes;
 3. compiles the generated C, psyq-recomp's runtime and src/ into build/mksf-headless;
 4. with --run, runs it with the stack SYSTEM.CNF names, writing build/report.txt and, with
    --trace, every BIOS call and register access.
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import csv
 import hashlib
 import json
 import os
@@ -30,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
-                   "cdrom.c", "spu.c", "headless.c"]
+                   "cdrom.c", "spu.c", "sio0.c", "headless.c"]
 
 
 def toolkit() -> Path:
@@ -60,6 +63,40 @@ def find_cc() -> str | None:
     return None
 
 
+def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path) -> list[tuple[str, Path, int]]:
+    """The overlays with a known load address, as files under `out`: read from the disc image or an
+    extracted SF.CDF the first time, and checked against data/overlays-us.tsv."""
+    with open(ROOT / "data" / "overlays-us.tsv", encoding="utf-8", newline="") as handle:
+        wanted = {r["name"]: (r["sha256"], int(r["load_address"], 16))
+                  for r in csv.DictReader(handle, delimiter="\t") if r["load_address"]}
+    def ready(name: str) -> bool:
+        path = out / name
+        return path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == wanted[name][0]
+    if not all(ready(name) for name in wanted):
+        if cdf:
+            archive = Path(cdf).read_bytes()
+        elif disc_image:
+            sys.path.insert(0, str(kit / "tools"))
+            import psxdisc  # noqa: E402  (psyq-recomp's disc reader)
+            with psxdisc.Disc(disc_image) as disc:
+                archive = disc.read_file(disc.find("/SF.CDF"))
+        else:
+            print("no --disc or --cdf: building without the overlays", flush=True)
+            return []
+        sys.path.insert(0, str(ROOT / "tools"))
+        import mksf_cdf  # noqa: E402
+        _, members = mksf_cdf.read_table(archive)
+        by_name = {m.name: m for m in members}
+        out.mkdir(parents=True, exist_ok=True)
+        for name, (digest, _) in wanted.items():
+            member = by_name.get(name)
+            blob = archive[member.offset:member.offset + member.size] if member else b""
+            if hashlib.sha256(blob).hexdigest() != digest:
+                raise SystemExit(f"{name}: not the US disc's (sha256 {hashlib.sha256(blob).hexdigest()})")
+            (out / name).write_bytes(blob)
+    return [(name, out / name, base) for name, (_, base) in sorted(wanted.items(), key=lambda kv: kv[1][1])]
+
+
 def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_header: float) -> str | None:
     if obj.exists() and obj.stat().st_mtime >= max(source.stat().st_mtime, newest_header):
         return None
@@ -74,7 +111,11 @@ def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_heade
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--exe", required=True, help="SLUS_008.24 extracted from your disc (tools/mksf_disc.py)")
-    parser.add_argument("--disc", help="with --run: your disc's .bin (raw 2352-byte sectors), for the CD-ROM model")
+    parser.add_argument("--disc", help="your disc's .bin (raw 2352-byte sectors): the overlays are read from it, "
+                                       "and with --run the CD-ROM model reads it")
+    parser.add_argument("--cdf", help="SF.CDF extracted from your disc, to read the overlays from without --disc")
+    parser.add_argument("--input", help="with --run: buttons for the pad in slot 1, by frame (see psyq-recomp's "
+                                        "runtime/headless.c); runs/*.txt hold the scripts used in docs/")
     parser.add_argument("--cc", help="the C compiler (default: $CC, else gcc or clang, whichever compiles C11)")
     parser.add_argument("--opt", default="-O1", help="optimisation for the generated C (default -O1)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
@@ -98,9 +139,12 @@ def main(argv: list[str] | None = None) -> int:
     objects_dir = build / "obj"
     objects_dir.mkdir(parents=True, exist_ok=True)
 
+    recompile = [sys.executable, "-B", str(kit / "recomp" / "psxrecomp.py"), str(exe), "--out", str(generated),
+                 "--config", str(ROOT / "config" / "slus_00824.json")]
+    for name, path, base in overlays(kit, args.disc, args.cdf, build / "overlays"):
+        recompile += ["--overlay", f"{name}={path}@{base:#x}"]
     sys.stdout.flush()
-    subprocess.run([sys.executable, "-B", str(kit / "recomp" / "psxrecomp.py"), str(exe), "--out", str(generated),
-                    "--config", str(ROOT / "config" / "slus_00824.json")], check=True)
+    subprocess.run(recompile, check=True)
 
     cc = args.cc or find_cc()
     if not cc:
@@ -109,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     if platform.system() == "Windows":
         flags.append("-D_CRT_SECURE_NO_WARNINGS")       # the C11 library calls are fine as they are
     jobs = [(source, objects_dir / f"gen_{source.stem}.o", flags + [args.opt, "-w"])
-            for source in sorted(generated.glob("recomp_*.c"))]
+            for source in sorted([*generated.glob("recomp_*.c"), *generated.glob("ovl_*.c")])]
     jobs += [(kit / "runtime" / name, objects_dir / f"rt_{Path(name).stem}.o", flags + ["-O2", "-Wall"])
              for name in RUNTIME_SOURCES]
     jobs += [(source, objects_dir / f"src_{source.stem}.o", flags + ["-O2", "-Wall"])
@@ -141,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--frames", str(args.frames)]
     if args.disc:
         command += ["--disc", args.disc]
+    if args.input:
+        command += ["--input", args.input]
     result = subprocess.run(command)
     print(f"report: {(build / 'report.txt').relative_to(ROOT)}", flush=True)
     return 0 if result.returncode in (1, 2, 5) else result.returncode   # a wait, a spin or an exit is a result

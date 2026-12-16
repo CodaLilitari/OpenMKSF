@@ -78,3 +78,5 @@ In psyq-recomp, in this order:
 4. **The GPU's drawing**, starting with VRAM and the display area, so a headless run can write frames: the loading picture is the first test.
 
 Here: why the sound files are read twice; and the archive reader the loading picture goes through (`0x80021F04`, given `sf.cdf` first, then `0x80021E6C` and `0x80021C34`) is the lead for the loader thread in the [handoff](handoff.md#open-threads-roughly-in-order).
+
+The controller port, empty memory card slots and the overlays came the same night: [third-run.md](third-run.md).
