@@ -279,3 +279,17 @@ static const psx_libcd_dma_layout dma_layout = {
 
 void mksf_libcd_dma_sync(psx_cpu *c) { psx_libcd_dma_sync(c, 0x80083324u, &dma_layout); }
 void mksf_libcd_dma_async(psx_cpu *c) { psx_libcd_dma_async(c, 0x80083344u, &dma_layout); }
+
+/* The streaming start (0x80085DAC): its mode flag word is at 0x80119B70. For a
+ * streaming mode it installs the sector-count callback at 0x8008618C and the
+ * data wrapper at 0x80085E30, which calls the streaming handler. */
+static const psx_libcd_stream_start_layout stream_start_layout = {
+    0x80119B70u,    /* mode flag word */
+    0x80082F48u,    /* plain command send */
+    0x80083364u,    /* third-callback registration */
+    0x80082F34u,    /* data-callback registration */
+    0x8008618Cu,    /* streaming sector-count callback */
+    0x80085E30u,    /* streaming data wrapper */
+};
+
+void mksf_libcd_stream_start(psx_cpu *c) { psx_libcd_stream_start(c, 0x80085DACu, &stream_start_layout); }
