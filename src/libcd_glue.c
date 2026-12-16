@@ -157,3 +157,21 @@ static const psx_libcd_search_layout search_layout = {
 };
 
 void mksf_libcd_search_file(psx_cpu *c) { psx_libcd_search_file(c, 0x80084C8Cu, &search_layout); }
+
+/* CdReadFile (0x80085E5C): its static file record is at 0x8011BF78, and the ";1"
+ * suffix it appends is at 0x80013A48. It works over the guest string routines,
+ * CdSearchFile, the plain command send, the sector reader at 0x80085BBC and the
+ * two position conversions. */
+static const psx_libcd_read_layout read_layout = {
+    0x8011BF78u,    /* static file record */
+    0x80013A48u,    /* ";1" */
+    0x8008D53Cu,    /* string copy */
+    0x8008D50Cu,    /* string append */
+    0x80084C8Cu,    /* CdSearchFile */
+    0x80082F48u,    /* plain command send */
+    0x80085BBCu,    /* sector reader */
+    0x800834ACu,    /* position to sector */
+    0x800833A8u,    /* sector to position */
+};
+
+void mksf_libcd_read_file(psx_cpu *c) { psx_libcd_read_file(c, 0x80085E5Cu, &read_layout); }
