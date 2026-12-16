@@ -52,6 +52,20 @@ void mksf_libgte_normalize_long_to_short(psx_cpu *c) {
 void mksf_libgte_get_matrix(psx_cpu *c) { psx_libgte_get_matrix(c, 0x8008798Cu); }
 void mksf_libgte_apply_matrix_short(psx_cpu *c) { psx_libgte_apply_matrix_short(c, 0x80087BFCu); }
 
+/* The scaled square root at 0x8008733C (same table as the plain one) and the
+ * geometry init at 0x800872B4, which parks its return address at 0x800AE760
+ * while it runs the set-up helper at 0x8008945C. */
+void mksf_libgte_square_root_scaled(psx_cpu *c) {
+    psx_libgte_square_root_scaled(c, 0x8008733Cu, &tables_layout);
+}
+
+static const psx_libgte_init_layout init_layout = {
+    0x800AE760u,    /* parked return address */
+    0x8008945Cu,    /* set-up helper */
+};
+
+void mksf_libgte_init_geom(psx_cpu *c) { psx_libgte_init_geom(c, 0x800872B4u, &init_layout); }
+
 /* The May 1999 build's copies of the same entries, matched by their shapes in its
  * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
  * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
