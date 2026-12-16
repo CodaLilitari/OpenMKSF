@@ -293,3 +293,14 @@ static const psx_libcd_stream_start_layout stream_start_layout = {
 };
 
 void mksf_libcd_stream_start(psx_cpu *c) { psx_libcd_stream_start(c, 0x80085DACu, &stream_start_layout); }
+
+/* The streaming set-up (0x8008627C): the ring state starts at 0x80119AF8,
+ * and the caller's callback and fifth argument go at 0x8011BFE8 and
+ * 0x8011BFEC. Its first arguments are stored by the helper at 0x800864BC. */
+static const psx_libcd_stream_setup_layout stream_setup_layout = {
+    0x80119AF8u,    /* streaming state */
+    0x8011BFD8u,    /* user callback and fifth argument */
+    0x800864BCu,    /* three-argument store helper */
+};
+
+void mksf_libcd_stream_setup(psx_cpu *c) { psx_libcd_stream_setup(c, 0x8008627Cu, &stream_setup_layout); }
