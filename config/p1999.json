@@ -12,7 +12,16 @@
     "0x800692b8": "mksf_p1999_libgte_normalize_long_to_short",
     "0x80063dec": "mksf_p1999_libetc_vsync",
     "0x80065208": "mksf_p1999_libcd_int_to_pos",
-    "0x8006530c": "mksf_p1999_libcd_pos_to_int"
+    "0x8006530c": "mksf_p1999_libcd_pos_to_int",
+    "0x80064bfc": "mksf_p1999_libcd_get_status",
+    "0x80064c0c": "mksf_p1999_libcd_get_mode",
+    "0x80064c2c": "mksf_p1999_libcd_get_setloc",
+    "0x80064d80": "mksf_p1999_libcd_sync_callback",
+    "0x80064d94": "mksf_p1999_libcd_data_callback",
+    "0x80064c38": "mksf_p1999_libcd_init_mode",
+    "0x80065164": "mksf_p1999_libcd_mix",
+    "0x80065184": "mksf_p1999_libcd_dma_sync",
+    "0x800651a4": "mksf_p1999_libcd_dma_async"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
@@ -28,6 +37,15 @@
     "0x80063dec": "libetc VSync, named by strings (its wait helper prints 'VSync: timeout' at 0x800126e8) and matched by behaviour: elapsed from the timer word at 0x8008df48, the counter at 0x8008f07c, two waits through the helper at 0x80063f64, the interlace flip through the GPUSTAT word at 0x8008df44. Overridden natively (mksf_p1999_libetc_vsync in src/libetc_glue.c, psyq-recomp's runtime/libetc.c)",
     "0x80063f64": "libetc wait-until-counter helper, by behaviour: waits until the counter at 0x8008f07c reaches a0, giving up after a1<<15 passes with the 'VSync: timeout' print (guest; the native VSync waits on events instead)",
     "0x80065208": "libcd sector-to-position conversion, by behaviour: adds 150, divides by 75 and 60 by the magic multiply, stores three BCD bytes (retail 0x800833a8's twin). Overridden natively (mksf_p1999_libcd_int_to_pos in src/libcd_glue.c, psyq-recomp's runtime/libcd.c)",
-    "0x8006530c": "libcd position-to-sector conversion, by behaviour: decodes three BCD bytes and answers (minutes*60+seconds)*75+frames-150 (retail 0x800834ac's twin). Overridden natively (mksf_p1999_libcd_pos_to_int)"
+    "0x8006530c": "libcd position-to-sector conversion, by behaviour: decodes three BCD bytes and answers (minutes*60+seconds)*75+frames-150 (retail 0x800834ac's twin). Overridden natively (mksf_p1999_libcd_pos_to_int)",
+    "0x80064bfc": "libcd status getter, by behaviour: answers the byte at 0x8008f170 (retail 0x80082d9c's twin). Overridden natively (mksf_p1999_libcd_get_status)",
+    "0x80064c0c": "libcd saved-mode getter, by behaviour: answers the byte at 0x8008f180 (retail 0x80082dac's twin). Overridden natively (mksf_p1999_libcd_get_mode)",
+    "0x80064c2c": "libcd saved-Setloc address, by behaviour: answers 0x8008f17c (retail 0x80082dcc's twin). Overridden natively (mksf_p1999_libcd_get_setloc)",
+    "0x80064d80": "libcd sync-callback registration, by behaviour: swaps the word at 0x8008f164 and answers the old (retail 0x80082f20's twin). Overridden natively (mksf_p1999_libcd_sync_callback)",
+    "0x80064d94": "libcd data-callback registration, by behaviour: swaps the word at 0x8008f168 (retail 0x80082f34's twin). Overridden natively (mksf_p1999_libcd_data_callback)",
+    "0x80064c38": "libcd mode-selected init, by behaviour: mode 2 runs the light init at 0x80066488 alone, other modes run CD_init at 0x800664d4 and the volume tail at 0x80066398 (retail 0x80082dd8's twin). Overridden natively (mksf_p1999_libcd_init_mode)",
+    "0x80065164": "libcd CdMix, by behaviour: calls the volume write at 0x8006623c and answers 1 (retail 0x80083304's twin). Overridden natively (mksf_p1999_libcd_mix, the port words at 0x8008f428..)",
+    "0x80065184": "libcd synchronous sector DMA entry, by behaviour: calls the set-up at 0x8006681c and answers whether it answered under 1 (retail 0x80083324's twin). Overridden natively (mksf_p1999_libcd_dma_sync)",
+    "0x800651a4": "libcd asynchronous sector DMA entry, by behaviour: calls the set-up at 0x8006691c (retail 0x80083344's twin). Overridden natively (mksf_p1999_libcd_dma_async)"
   }
 }

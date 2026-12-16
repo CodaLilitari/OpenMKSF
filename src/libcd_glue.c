@@ -17,6 +17,103 @@ void mksf_libcd_int_to_pos(psx_cpu *c) { psx_libcd_int_to_pos(c, 0x800833A8u); }
 void mksf_p1999_libcd_pos_to_int(psx_cpu *c) { psx_libcd_pos_to_int(c, 0x8006530Cu); }
 void mksf_p1999_libcd_int_to_pos(psx_cpu *c) { psx_libcd_int_to_pos(c, 0x80065208u); }
 
+/* The May 1999 build's CD state, read from its generated bodies the same way: the
+ * callback words at 0x8008F164 (sync) and 0x8008F168 (data), the debug word at
+ * 0x8008F16C, the status byte at 0x8008F170, the saved Setloc bytes at 0x8008F17C
+ * with the mode and last-command bytes right after them, the register-address
+ * words at 0x8008F428.. (identified by the addresses they hold), the response
+ * blocks at 0x800FE810 with the deadline block at 0x800FE828, and the name strings
+ * the waits store. Two wait fields are still 0 — the result-code bytes and the
+ * live-interrupts test — to be read from the wait bodies when the waits are wired;
+ * nothing wired yet reads them. The CD_cw per-command tables are likewise filled
+ * when CD_cw is wired. */
+static const psx_libcd_wait_layout p1999_wait_layout = {
+    0,              /* result-code bytes: not read yet */
+    0x800FE810u,    /* response blocks */
+    0x800FE828u,    /* {deadline, counter, reason} */
+    0x8008F168u,    /* data callback word */
+    0x8008F164u,    /* command callback word */
+    0x8008F428u,    /* word holding 1F801800h */
+    0x8008F46Cu,    /* word holding 1F8010B8h */
+    0x80063DECu,    /* VSync */
+    0,              /* live-interrupts test: not read yet */
+    0x8006538Cu,    /* controller poll */
+    0x800662C4u,    /* timeout interrupt clear */
+    0x8001298Cu,    /* "CD_sync" */
+    0x80012994u,    /* "CD_ready" */
+    0x80012A10u,    /* "CD_datasync" */
+};
+
+static const psx_libcd_cw_layout p1999_cw_layout = {
+    0x8008F16Cu,    /* debug level */
+    0,              /* parameter counts: not read yet */
+    0,              /* second-response flags: not read yet */
+    0x8008F17Cu,    /* saved Setloc bytes */
+    0x8008F180u,    /* saved mode byte */
+    0x8008F181u,    /* last command */
+    0x8008F42Cu,    /* word holding 1F801801h */
+    0x8008F430u,    /* word holding 1F801802h */
+    0x800658E8u,    /* CD_sync */
+    0x800129B8u,    /* "CD_cw" */
+};
+
+static const psx_libcd_control_layout p1999_control_layout = {
+    0x8008F170u,    /* status byte */
+    0,              /* Setloc-first flag words: not read yet */
+    0x80065E30u,    /* CD_cw */
+    0x800658E8u,    /* CD_sync */
+};
+
+void mksf_p1999_libcd_get_status(psx_cpu *c) {
+    psx_libcd_get_status(c, 0x80064BFCu, &p1999_control_layout);
+}
+void mksf_p1999_libcd_get_mode(psx_cpu *c) { psx_libcd_get_mode(c, 0x80064C0Cu, &p1999_cw_layout); }
+void mksf_p1999_libcd_get_setloc(psx_cpu *c) {
+    psx_libcd_get_setloc(c, 0x80064C2Cu, &p1999_cw_layout);
+}
+void mksf_p1999_libcd_sync_callback(psx_cpu *c) {
+    psx_libcd_sync_callback(c, 0x80064D80u, &p1999_wait_layout);
+}
+void mksf_p1999_libcd_data_callback(psx_cpu *c) {
+    psx_libcd_data_callback(c, 0x80064D94u, &p1999_wait_layout);
+}
+
+static const psx_libcd_init_mode_layout p1999_init_mode_layout = {
+    0x800664D4u,    /* CD_init */
+    0x80066488u,    /* light init */
+    0x80066398u,    /* volume tail */
+};
+
+void mksf_p1999_libcd_init_mode(psx_cpu *c) {
+    psx_libcd_init_mode(c, 0x80064C38u, &p1999_init_mode_layout);
+}
+
+void mksf_p1999_libcd_mix(psx_cpu *c) {
+    static const psx_libcd_mix_layout layout = {
+        0x8008F428u,    /* holds 1F801800h */
+        0x8008F42Cu,    /* holds 1F801801h */
+        0x8008F430u,    /* holds 1F801802h */
+        0x8008F434u,    /* holds 1F801803h */
+    };
+    psx_libcd_mix(c, 0x80065164u, &layout);
+}
+
+static const psx_libcd_dma_layout p1999_dma_layout = {
+    0x8008F428u,    /* word holding 1F801800h */
+    0x8008F434u,    /* word holding 1F801803h */
+    0x8008F45Cu,    /* word holding 1F801018h */
+    0x8008F438u,    /* word holding 1F801020h */
+    0x8008F460u,    /* word holding 1F8010F0h */
+    0x8008F464u,    /* word holding 1F8010B0h */
+    0x8008F468u,    /* word holding 1F8010B4h */
+    0x8008F46Cu,    /* word holding 1F8010B8h */
+};
+
+void mksf_p1999_libcd_dma_sync(psx_cpu *c) { psx_libcd_dma_sync(c, 0x80065184u, &p1999_dma_layout); }
+void mksf_p1999_libcd_dma_async(psx_cpu *c) {
+    psx_libcd_dma_async(c, 0x800651A4u, &p1999_dma_layout);
+}
+
 void mksf_libcd_mix(psx_cpu *c) {
     /* The four words at 0x800ADDDC.. hold 1F801800h..03h in this game's library data,
      * in the helper's read order: index port, command port, then the two data ports. */
