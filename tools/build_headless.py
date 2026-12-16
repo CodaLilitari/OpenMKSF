@@ -127,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--frames", type=int, default=0, help="with --run: stop after this many frames")
     parser.add_argument("--frame", help="with --run: write the display area as a binary PPM here when the run ends")
     parser.add_argument("--sound", help="with --run: write the SPU mix as a WAV here while the run goes")
+    parser.add_argument("--ram", help="with --run: write the 2 MB of guest RAM here when the run ends")
+    parser.add_argument("--watch", help="with --run: log RAM words per frame (FILE:ADDR[,ADDR...])")
     parser.add_argument("--card", help="with --run: memory card image for slot 1 (created formatted if missing)")
     parser.add_argument("--card2", help="with --run: memory card image for slot 2")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
@@ -192,6 +194,10 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--frame", args.frame]
     if args.sound:
         command += ["--sound", args.sound]
+    if args.ram:
+        command += ["--ram", args.ram]
+    if args.watch:
+        command += ["--watch", args.watch]
     if args.card:
         command += ["--card", args.card]
     if args.card2:

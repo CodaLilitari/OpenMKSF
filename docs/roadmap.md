@@ -23,6 +23,7 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 - Done, 16 December: in a window, with katana-recomp's front end brought across to psyq-recomp (`tools/build_play.py`, SDL3): controller input and sound; a run through it is frame-identical to headless (checked against the pinned references, on Windows and in WSL).
 - Done, 16 December: saves — memory cards in psyq-recomp, a 128 KB image per slot behind the BIOS card calls and the `bu00:`/`bu10:` file functions (`--card`); the game's boot checks find the card and look for `BASLUS-00824` ([ninth-run.md](ninth-run.md)).
 - Done, 16 December: the libraries named by behaviour ([libraries-us.tsv](../data/libraries-us.tsv)), and the first one native: libetc's VSync runs on psyq-recomp's `runtime/libetc.c` with this game's counter and register-pointer words, its own vblank handler still recompiled ([tenth-run.md](tenth-run.md)).
+- Done, 16 December: the first fight won and the first Warehouse area mapped in the game's own coordinates (position and experience words found by diffing `--ram` dumps, paths proven with `--watch`); its exit is still unfound ([eleventh-run.md](eleventh-run.md)).
 
 ## Phase 3: replacements
 
