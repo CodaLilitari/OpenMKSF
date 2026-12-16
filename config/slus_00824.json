@@ -1,0 +1,18 @@
+{
+  "comment": "Recompiler settings for SLUS_008.24 (US). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
+  "roots": [],
+  "overrides": {},
+  "known": {
+    "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
+    "0x80014144": "main, by position: what the start-up code calls after InitHeap",
+    "0x80014ad4": "game code: calls CdInit (8 instructions)",
+    "0x80014af4": "game code: graphics set-up, calls ResetGraph",
+    "0x80082c4c": "libcd CdInit: references 'CdInit: Init failed', printed after five tries",
+    "0x80084674": "libcd CD_init: references 'CD_init:' and 'addr=%08x'; resets the controller",
+    "0x80083fd0": "libcd CD_cw: references 'CD_cw' and 'CD timeout: '; writes a command and waits for its answer, timeout VSync(-1)+960 or 0x3c0000 tries",
+    "0x80081f8c": "libetc VSync, by behaviour: reads GPUSTAT and timer 1 (hblanks); VSync(-1) returns the vblank count",
+    "0x8008a28c": "libgpu ResetGraph: references 'ResetGraph:jtb=%08x,env=%08x' and 'ResetGraph(%d)...'",
+    "0x800164c0": "Midway process kernel, the loop that runs each process: restores its registers and stack and jumps to its saved pc. Needs host fibers before the game's processes can run; not overridden yet.",
+    "0x80016538": "Midway process kernel: continues the process loop after a process sleeps."
+  }
+}

@@ -37,7 +37,7 @@ Every claim in `docs/` should point at something checkable: an address, a string
 
 - Python tools target Python 3.10+ and prefer the standard library; name any extra dependency at the top of the script.
 - Tools that read game files must be read-only.
-- Game-specific code (config, patches, feature glue) is C11, built against psyq-recomp.
+- Game-specific code (config, patches, feature glue) is C11, built against psyq-recomp: native code in `src/`, linked in through `psx_game_init`; recompiler settings and the names established so far in `config/slus_00824.json`. `tools/build_headless.py` recompiles, builds and runs; its output under `generated/` and `build/` is never committed.
 
 ## Credits
 

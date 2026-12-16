@@ -4,9 +4,9 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code, with no BIOS image. As in [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the first build will run the libraries recompiled over models of the console's chips: that build is the baseline the native code is checked against, not the product. Andrei set this direction on 15 December 2026.
 
-**Can I play it yet?** No. This is day one: the disc is identified and surveyed, the plan is written, and nothing is recompiled yet. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
+**Can I play it yet?** No. The executable recompiles to C and runs headless from its entry point through PSY-Q's start-up to its first wait on a device, the CD controller ([first run](docs/first-run.md)). There are no device models yet, so nothing is drawn or heard. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
-[Disc notes](docs/disc-notes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Goals
 
@@ -34,6 +34,14 @@ python -B psyq-recomp/tools/psxscan.py ../psx-work/extracted/SLUS_008.24 --lib-s
 
 `check` compares your image with the hashes in `data/disc-us.json`. Python 3.10 or newer; standard library only.
 
+## Recompile and run headless
+
+```sh
+python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --run --trace build/trace.txt
+```
+
+This recompiles the executable into `generated/`, builds `build/mksf-headless` with psyq-recomp's runtime, and runs it until the game waits on a device the runtime does not model yet. `build/report.txt` says where it stopped and why; the trace has every BIOS call and register access. It needs a C compiler: gcc or clang, or on Windows MSYS2's mingw-w64 gcc. Nothing it writes is committed.
+
 ## No game data in this repository
 
 No disc images, no files from the disc, nothing converted from them, no recompiled code. Hashes, addresses, sizes and short identifying strings are fine. Screenshots of the port running will be welcome once there is something to show. Details in [AGENTS.md](AGENTS.md).
@@ -41,7 +49,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 ## Credits
 
 - **Andrei Kiralv**: project lead
-- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, documentation
+- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script and first run, documentation
 
 ## License
 

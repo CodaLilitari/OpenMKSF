@@ -22,8 +22,8 @@ Later that evening Andrei set two things. **The goals** are OpenDemolition's: HD
 - **The archive.** `SF.CDF`'s format is worked out and `tools/mksf_cdf.py` lists and extracts it, nested archives included ([disc-notes.md](disc-notes.md#sfcdf)).
 - **The overlays.** 22 `.ovr` members; the level region at `0x80122600` and the movie overlay at `0x80127674`, with the evidence per file ([data/overlays-us.tsv](../data/overlays-us.tsv)). Part of PSY-Q (the MDEC library) lives in `movilib.ovr`.
 - **The survey of the executable** ([disc-notes.md](disc-notes.md#the-executable)): no game function touches an I/O register; 159 library functions are called from game code ([data/library-boundary-us.tsv](../data/library-boundary-us.tsv)); the game uses the GTE inline in 58 functions.
-- **Not yet on GitHub.** The first session had no GitHub credentials in the cloud workspace, the shell on Andrei's PC would not start (not enough free space on C:), and the remote file tools may not write `.git` or `.gitmodules`. So both repositories reached Andrei's PC as Git bundles in `E:\OpenMKSF-work\git`, with their files unpacked beside them in `E:\OpenMKSF-work\OpenMKSF` (see [Publishing](#publishing)).
-- Nothing is recompiled yet.
+- **The first run** (15 December, evening): `SLUS_008.24` recompiled to C and run headless, with every BIOS call and register access traced, from its entry point through PSY-Q's start-up to its first wait on a device: `CdInit` waiting for the CD controller to answer `CdlNop`, timed in vblanks that never come ([first-run.md](first-run.md)). `tools/build_headless.py` does the recompile, build and run in one step; `config/slus_00824.json` holds the recompiler settings and the names established so far; `src/` holds the game's native code, empty for now.
+- **Not yet on GitHub.** The first session had no GitHub credentials in the cloud workspace, the shell on Andrei's PC would not start (not enough free space on C:), and the remote file tools may not write `.git` or `.gitmodules`. So both repositories reached Andrei's PC as Git bundles in `E:\OpenMKSF-work\git`, with their files unpacked beside them in `E:\OpenMKSF-work\OpenMKSF` (see [Publishing](#publishing)). The bundles hold each repository's whole history and are replaced at the end of each session.
 
 ## Publishing
 
@@ -39,14 +39,17 @@ For Coda, or whoever holds the CodaLilitari account. Each repository has its fir
 ## Open threads, roughly in order
 
 1. **Publish** (above).
-2. **The loader.** Find the function that reads overlays from `SF.CDF` (the executable references `level1.ovr`, `movilib.ovr` and `mot_base.ovr` by name) to confirm the load addresses of the "probable" and "assumed" overlays, and how the executable chooses its calls into the level region.
-3. **The recompiler and the baseline** (psyq-recomp's phases 1 to 3), then `SLUS_008.24` on the baseline: movies, title screen, the Warehouse ([roadmap](roadmap.md#phase-2-the-baseline)).
-4. **Names for the boundary**, starting with libetc, libcd and libgpu, in a symbol map under `symbols/` (the format OpenOutwars and OpenDemolition use).
-5. **The goals** once the baseline runs: texture packs, keyboard and mouse, widescreen and resolution, save states ([roadmap](roadmap.md#phase-4-andreis-goals)).
-6. **Co-op with Stryker**, parked: it needs the player code understood first ([roadmap](roadmap.md#phase-5-co-op-with-stryker-parked)).
+2. **Past `CdInit`**: interrupts, the CD controller and the vblank in psyq-recomp ([first-run.md](first-run.md#what-this-asks-for-next)), then the GPU for `ResetGraph`.
+3. **The process kernel.** Midway's scheduler at `0x800164C0` (and `0x80016538`, where it carries on after a process sleeps) switches stacks and jumps into the middle of functions. Find the sleep, create and kill functions that go with it, then give each process a host fiber and answer those functions natively (`overrides` in the config, code in `src/`).
+4. **The loader.** Find the function that reads overlays from `SF.CDF` (the executable references `level1.ovr`, `movilib.ovr` and `mot_base.ovr` by name) to confirm the load addresses of the "probable" and "assumed" overlays, and how the executable chooses its calls into the level region.
+5. **The baseline** (psyq-recomp's phase 3), then `SLUS_008.24` on it: movies, title screen, the Warehouse ([roadmap](roadmap.md#phase-2-the-baseline)).
+6. **Names for the boundary**, starting with libetc, libcd and libgpu, in a symbol map under `symbols/` (the format OpenOutwars and OpenDemolition use).
+7. **The goals** once the baseline runs: texture packs, keyboard and mouse, widescreen and resolution, save states ([roadmap](roadmap.md#phase-4-andreis-goals)).
+8. **Co-op with Stryker**, parked: it needs the player code understood first ([roadmap](roadmap.md#phase-5-co-op-with-stryker-parked)).
 
 ## Setting up
 
 - Clone with `--recursive`, or run `git submodule update --init`, to get `psyq-recomp/`.
 - Verify your disc with `python -B tools/mksf_disc.py check game.cue` (track SHA-256 `3d954700…7e8925ab`). Keep game files and everything extracted from them outside the checkout.
-- `python -B -m unittest discover tests` runs the tests here; `python -B -m unittest discover psyq-recomp/tests` runs the toolkit's.
+- `python -B -m unittest discover tests` runs the tests here; `python -B -m unittest discover psyq-recomp/tests` runs the toolkit's (its `test_emit.py` needs gcc).
+- `python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --run --trace build/trace.txt` recompiles, builds and runs the game headless. It needs gcc or clang (on Windows, MSYS2's mingw-w64 gcc) and writes only under `generated/` and `build/`, which are never committed.

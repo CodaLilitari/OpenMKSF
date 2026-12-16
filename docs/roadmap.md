@@ -6,11 +6,12 @@ The generic work happens in [psyq-recomp](https://github.com/CodaLilitari/psyq-r
 
 Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the first library survey and boundary. [disc-notes.md](disc-notes.md).
 
-## Phase 1: the code, all of it
+## Phase 1: the code, all of it (started)
 
+- Done, 15 December: the executable and its libraries recompiled to C by psyq-recomp (2,060 functions), compiling cleanly and running headless to the first device wait ([first-run.md](first-run.md)).
 - The overlay loader found and every overlay's load address confirmed.
-- Function lists for the executable and each overlay, with the calls between them.
-- The executable, its libraries and the overlays recompiled to C by psyq-recomp, compiling cleanly.
+- Function lists for each overlay, with the calls between them and the executable; the overlays recompiled.
+- Midway's process kernel on host fibers, so the game's processes can run.
 
 ## Phase 2: the baseline
 
