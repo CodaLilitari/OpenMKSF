@@ -12,7 +12,10 @@
     "0x80083a88": "mksf_libcd_sync",
     "0x80083d08": "mksf_libcd_ready",
     "0x80084854": "mksf_libcd_datasync",
-    "0x80083fd0": "mksf_libcd_cw"
+    "0x80083fd0": "mksf_libcd_cw",
+    "0x80082f48": "mksf_libcd_control",
+    "0x80083084": "mksf_libcd_control_no_result",
+    "0x800831b8": "mksf_libcd_control_blocking"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",

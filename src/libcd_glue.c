@@ -71,3 +71,21 @@ static const psx_libcd_cw_layout cw_layout = {
 };
 
 void mksf_libcd_cw(psx_cpu *c) { psx_libcd_cw(c, 0x80083FD0u, &wait_layout, &cw_layout); }
+
+/* The CdControl sends over CD_cw (0x80082F48 plain, 0x80083084 without a result,
+ * 0x800831B8 blocking): the status byte whose 0x10 bit asks for a Getstat first is
+ * at 0x800ADB24, and the per-command "Setloc first" words are at 0x800ADA90. */
+static const psx_libcd_control_layout control_layout = {
+    0x800ADB24u,    /* status byte */
+    0x800ADA90u,    /* Setloc-first flag words */
+    0x80083FD0u,    /* CD_cw */
+    0x80083A88u,    /* CD_sync */
+};
+
+void mksf_libcd_control(psx_cpu *c) { psx_libcd_control(c, 0x80082F48u, &wait_layout, &control_layout); }
+void mksf_libcd_control_no_result(psx_cpu *c) {
+    psx_libcd_control_no_result(c, 0x80083084u, &wait_layout, &control_layout);
+}
+void mksf_libcd_control_blocking(psx_cpu *c) {
+    psx_libcd_control_blocking(c, 0x800831B8u, &wait_layout, &control_layout);
+}
