@@ -3,7 +3,7 @@
   "roots": ["0x80024a0c", "0x8006af0c", "0x8006af4c", "0x8006c8c0", "0x8006ca14", "0x8006ca48", "0x8006d520",
     "0x8009044c", "0x800822f0", "0x8008352c", "0x80084464", "0x80084bbc", "0x80082cdc", "0x80082d18",
     "0x80082d40", "0x80082d68", "0x80084f84", "0x80085248", "0x800852ec", "0x80084f64", "0x80083364",
-    "0x80082e44", "0x800855fc"],
+    "0x80082e44", "0x80083344"],
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
@@ -31,7 +31,8 @@
     "0x80085bbc": "mksf_libcd_read_start",
     "0x80085cbc": "mksf_libcd_read_wait",
     "0x80085948": "mksf_libcd_read_setup",
-    "0x80085874": "mksf_libcd_sector_count"
+    "0x80085874": "mksf_libcd_sector_count",
+    "0x800855fc": "mksf_libcd_read_data"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -78,7 +79,9 @@
     "0x80085e5c": "libcd CdReadFile, by behaviour: uppercases the name, appends the ';1' version when missing, searches (CdSearchFile), converts the position and reads through the command send at 0x80082f48",
     "0x80085bbc": "libcd sector-read start, by behaviour: stores the sector count, destination and mode in the read state at 0x800ade40.., picks the sector word count from the mode bits, clears the callbacks and starts the read",
     "0x80085948": "libcd read set-up, by behaviour: clears the callbacks, handles a busy status, restores the mode and Setloc when asked, installs the read callbacks at 0x800855fc and 0x80085874, sends ReadN (command 6), sets the remaining sectors and activity stamp in the read state at 0x800ade40.., and answers the remaining count or -1",
-    "0x800855fc": "libcd read data callback, by behaviour: handles a data-ready result for the sector read in the read state at 0x800ade40.., starts its transfer, and restarts or finishes the read as its state requires (a root: the native read set-up installs it)",
+    "0x800855fc": "libcd read data callback, by behaviour: handles a data-ready result for the sector read in the read state at 0x800ade40.., starts its transfer, and restarts or finishes the read as its state requires",
+    "0x80083324": "libcd synchronous sector DMA, by behaviour: calls the DMA set-up at 0x800849bc with (dest, words) and returns whether its answer was 0",
+    "0x80083344": "libcd asynchronous sector DMA, by behaviour: calls the DMA set-up at 0x80084abc with (dest, words) and returns whether its answer was 0 (a root: the native read data callback calls it)",
     "0x80085874": "libcd sector-count callback, by behaviour: advances the current destination and sector, counts the remaining sectors down, and at zero restores the callbacks, pauses and calls the completion callback",
     "0x80085dac": "libcd streaming start, by behaviour: Setmode (command 14), registers the callbacks at 0x80086194 and 0x80085e30 when the mode asks for streaming, then ReadS (command 27)",
     "0x80085cbc": "libcd read-completion wait, by behaviour: polls the remaining sector count in the read state at 0x800ade40.., reruns the read set-up at 0x80085948 when the count is negative or the activity stamp is 60 vblanks old, answers -1 after 1200 vblanks from the start stamp, and finishes through CdReady",
