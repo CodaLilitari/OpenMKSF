@@ -1,9 +1,11 @@
-/* OpenMKSF: this game's entries for psyq-recomp's native libcd conversions (Phase 4).
+/* OpenMKSF: this game's entries for psyq-recomp's native libcd replacements (Phase 4).
  *
  * The guest functions at 0x800834AC and 0x800833A8 are pure BCD position arithmetic
  * (named in config/slus_00824.json by their behaviour). They take their arguments the
  * usual way (a0 the bytes or the sector, a1 the output) and keep no state, so the
- * generic replacements in psyq-recomp's runtime/libcd.c answer them directly.
+ * generic replacements in psyq-recomp's runtime/libcd.c answer them directly. CdMix
+ * and the three completion waits work on this game's library state instead, named
+ * below from the addresses the guest bodies themselves use.
  */
 #include "runtime.h"
 
@@ -21,3 +23,32 @@ void mksf_libcd_mix(psx_cpu *c) {
     };
     psx_libcd_mix(c, 0x80083304u, &layout);
 }
+
+/* CD_sync (0x80083A88), CD_ready (0x80083D08) and CD_datasync (0x80084854) share one
+ * wait over the state the game's CD interrupt handler maintains: three result-code
+ * bytes at 0x800ADDF4, three 8-byte response blocks at 0x80119B40 with the deadline
+ * block right after them. The callbacks they dispatch by hand while interrupts are
+ * not delivering are the words at 0x800ADB18 (command) and 0x800ADB1C (data); the
+ * helpers are the game's own VSync, its live-interrupts test at 0x800822F0, its
+ * controller poll at 0x8008352C, and the interrupt clear at 0x80084464 that a timeout
+ * runs. The name strings are what each body stores into the deadline block. */
+static const psx_libcd_wait_layout wait_layout = {
+    0x800ADDF4u,    /* result-code bytes: command, data-ready, data-end */
+    0x80119B40u,    /* response blocks, same order */
+    0x80119B58u,    /* {deadline, counter, reason} */
+    0x800ADB1Cu,    /* data callback word */
+    0x800ADB18u,    /* command callback word */
+    0x800ADDCCu,    /* word holding 1F801800h */
+    0x800ADE20u,    /* word holding the DMA-busy register address */
+    0x80081F8Cu,    /* VSync */
+    0x800822F0u,    /* live-interrupts test */
+    0x8008352Cu,    /* controller poll */
+    0x80084464u,    /* timeout interrupt clear */
+    0x8001376Cu,    /* "CD_sync" */
+    0x80013774u,    /* "CD_ready" */
+    0x800137F0u,    /* "CD_datasync" */
+};
+
+void mksf_libcd_sync(psx_cpu *c) { psx_libcd_sync(c, 0x80083A88u, &wait_layout); }
+void mksf_libcd_ready(psx_cpu *c) { psx_libcd_ready(c, 0x80083D08u, &wait_layout); }
+void mksf_libcd_datasync(psx_cpu *c) { psx_libcd_datasync(c, 0x80084854u, &wait_layout); }
