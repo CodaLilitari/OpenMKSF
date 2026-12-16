@@ -167,6 +167,131 @@ void mksf_p1999_libcd_cdinit(psx_cpu *c) {
     psx_libcd_cdinit(c, 0x80064AACu, &p1999_wait_layout, &p1999_cdinit_layout);
 }
 
+/* The 1999 build's search and read group, read from its generated bodies the same
+ * way: CdSearchFile (0x80066AEC) keys its cached root by the word at 0x8008F480
+ * against the disc id at 0x8008F178, scans the 24-byte records whose name field
+ * starts at 0x800FE850, and works over the root loader at 0x80066DE4, the descent
+ * at 0x800670A8, the entry loader at 0x8006714C and the name equality at
+ * 0x80066DC4. CdReadFile (0x80067CBC) keeps its static file record at 0x80100C48
+ * and its ";1" suffix at 0x80012C68. The read state is at 0x8008F48C; the word at
+ * 0x8008F0D0 gates the third callback, registered through 0x800651C4, and the
+ * completion callback word is at 0x8008F0CC. The read set-up (0x800677A8) installs
+ * the data callback at 0x8006745C and the sector-count callback at 0x800676D4. */
+static const psx_libcd_search_layout p1999_search_layout = {
+    0x8008F16Cu,    /* debug level */
+    0x8008F480u,    /* cached disc id */
+    0x8008F178u,    /* current disc id */
+    0x800FE850u,    /* record name field */
+    0x80066DE4u,    /* root loader */
+    0x800670A8u,    /* directory descent */
+    0x8006714Cu,    /* entry loader */
+    0x80066DC4u,    /* 12-character name equality */
+};
+
+void mksf_p1999_libcd_search_file(psx_cpu *c) {
+    psx_libcd_search_file(c, 0x80066AECu, &p1999_search_layout);
+}
+
+static const psx_libcd_read_layout p1999_read_layout = {
+    0x80100C48u,    /* static file record */
+    0x80012C68u,    /* ";1" */
+    0x8006F90Cu,    /* string copy */
+    0x8006F8DCu,    /* string append */
+    0x80066AECu,    /* CdSearchFile */
+    0x80064DA8u,    /* plain command send */
+    0x80067A1Cu,    /* sector reader */
+    0x8006530Cu,    /* position to sector */
+    0x80065208u,    /* sector to position */
+};
+
+void mksf_p1999_libcd_read_file(psx_cpu *c) {
+    psx_libcd_read_file(c, 0x80067CBCu, &p1999_read_layout);
+}
+
+static const psx_libcd_read_start_layout p1999_read_start_layout = {
+    0x8008F48Cu,    /* read state */
+    0x8008F0D0u,    /* third-callback enable word */
+    0x80064D80u,    /* sync-callback registration */
+    0x80064D94u,    /* data-callback registration */
+    0x800651C4u,    /* third-callback registration */
+    0x80063DECu,    /* VSync */
+    0x80064BFCu,    /* status getter */
+    0x80065018u,    /* blocking command send */
+    0x800677A8u,    /* read set-up */
+};
+
+void mksf_p1999_libcd_read_start(psx_cpu *c) {
+    psx_libcd_read_start(c, 0x80067A1Cu, &p1999_read_start_layout);
+}
+
+static const psx_libcd_read_wait_layout p1999_read_wait_layout = {
+    0x8008F48Cu,    /* read state */
+    0x80063DECu,    /* VSync */
+    0x800677A8u,    /* read set-up */
+    0x80064D60u,    /* CdReady */
+};
+
+void mksf_p1999_libcd_read_wait(psx_cpu *c) {
+    psx_libcd_read_wait(c, 0x80067B1Cu, &p1999_read_wait_layout);
+}
+
+static const psx_libcd_read_setup_layout p1999_read_setup_layout = {
+    0x8008F48Cu,    /* read state */
+    0x8008F0D0u,    /* third-callback enable word */
+    0x80064D80u,    /* sync-callback registration */
+    0x80064D94u,    /* data-callback registration */
+    0x800651C4u,    /* third-callback registration */
+    0x80063DECu,    /* VSync */
+    0x80064BFCu,    /* status getter */
+    0x80064C0Cu,    /* saved-mode getter */
+    0x80064C2Cu,    /* saved-Setloc address */
+    0x80064DA8u,    /* plain command send */
+    0x80064EE4u,    /* command send without a result */
+    0x8006530Cu,    /* position to sector */
+    0x80064CA4u,    /* interrupt-clear wrapper */
+    0x8006745Cu,    /* read data callback */
+    0x800676D4u,    /* sector-count callback */
+};
+
+void mksf_p1999_libcd_read_setup(psx_cpu *c) {
+    psx_libcd_read_setup(c, 0x800677A8u, &p1999_read_setup_layout);
+}
+
+static const psx_libcd_sector_count_layout p1999_sector_count_layout = {
+    0x8008F48Cu,    /* read state */
+    0x8008F0D0u,    /* third-callback enable word */
+    0x8008F0CCu,    /* completion callback word */
+    0x80064D80u,    /* sync-callback registration */
+    0x80064D94u,    /* data-callback registration */
+    0x800651C4u,    /* third-callback registration */
+    0x80065018u,    /* blocking command send */
+};
+
+void mksf_p1999_libcd_sector_count(psx_cpu *c) {
+    psx_libcd_sector_count(c, 0x800676D4u, &p1999_sector_count_layout);
+}
+
+static const psx_libcd_read_data_layout p1999_read_data_layout = {
+    0x8008F48Cu,    /* read state */
+    0x8008F0D0u,    /* third-callback enable word */
+    0x8008F0CCu,    /* completion callback word */
+    0x80064D80u,    /* sync-callback registration */
+    0x80064D94u,    /* data-callback registration */
+    0x800651C4u,    /* third-callback registration */
+    0x80063DECu,    /* VSync */
+    0x80065018u,    /* blocking command send */
+    0x800677A8u,    /* read set-up */
+    0x8006530Cu,    /* position to sector */
+    0x80065184u,    /* synchronous sector DMA */
+    0x800651A4u,    /* asynchronous sector DMA */
+    0x800651E8u,    /* CdDataSync */
+    0x800676D4u,    /* sector-count callback */
+};
+
+void mksf_p1999_libcd_read_data(psx_cpu *c) {
+    psx_libcd_read_data(c, 0x8006745Cu, &p1999_read_data_layout);
+}
+
 void mksf_libcd_mix(psx_cpu *c) {
     /* The four words at 0x800ADDDC.. hold 1F801800h..03h in this game's library data,
      * in the helper's read order: index port, command port, then the two data ports. */

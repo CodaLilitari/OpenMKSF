@@ -1,7 +1,8 @@
 {
   "comment": "Recompiler settings for the May 11, 1999 prototype's PSX.EXE (target p1999; see docs/prototypes.md and data/disc-p1999.json). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
   "roots": ["0x80066a14", "0x80064b3c", "0x80064b78", "0x80064ba0", "0x80064bc8", "0x80063ffc",
-    "0x8006402c"],
+    "0x8006402c", "0x80066de4", "0x800670a8", "0x8006714c", "0x80066dc4", "0x8006f90c",
+    "0x8006f8dc", "0x800651c4", "0x80064ca4", "0x80064d60", "0x800651e8"],
   "overrides": {
     "0x800151b0": "mksf_p1999_process_dispatch",
     "0x80015228": "mksf_p1999_process_carry_on",
@@ -31,7 +32,14 @@
     "0x80064ee4": "mksf_p1999_libcd_control_no_result",
     "0x80065018": "mksf_p1999_libcd_control_blocking",
     "0x800664d4": "mksf_p1999_libcd_cd_init",
-    "0x80064aac": "mksf_p1999_libcd_cdinit"
+    "0x80064aac": "mksf_p1999_libcd_cdinit",
+    "0x80066aec": "mksf_p1999_libcd_search_file",
+    "0x80067cbc": "mksf_p1999_libcd_read_file",
+    "0x80067a1c": "mksf_p1999_libcd_read_start",
+    "0x80067b1c": "mksf_p1999_libcd_read_wait",
+    "0x800677a8": "mksf_p1999_libcd_read_setup",
+    "0x800676d4": "mksf_p1999_libcd_sector_count",
+    "0x8006745c": "mksf_p1999_libcd_read_data"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
@@ -70,6 +78,23 @@
     "0x80064b3c": "libcd init combiner, by behaviour: calls CD_init at 0x800664d4 then the volume tail at 0x80066398 (a root: the native CdInit calls it)",
     "0x80064b78": "libcd internal command-completion callback, installed by CdInit at 0x80064aac (a root: the native CdInit stores it)",
     "0x80064ba0": "libcd internal data callback, installed by CdInit at 0x80064aac (a root as above)",
-    "0x80064bc8": "libcd internal third callback, installed by CdInit at 0x80064aac (a root as above)"
+    "0x80064bc8": "libcd internal third callback, installed by CdInit at 0x80064aac (a root as above)",
+    "0x80066aec": "libcd CdSearchFile, by behaviour: refreshes the cached root when the word at 0x8008f480 differs from the disc id at 0x8008f178, walks the backslash path through the descent at 0x800670a8, then scans the 24-byte records (name field at 0x800fe850) with the equality at 0x80066dc4 (retail 0x80084c8c's twin). Overridden natively (mksf_p1999_libcd_search_file in src/libcd_glue.c, psyq-recomp's runtime/libcd.c)",
+    "0x80066de4": "libcd directory root loader, called by CdSearchFile on a disc change (a root: the native search calls it)",
+    "0x800670a8": "libcd directory descent over one path component (a root as above)",
+    "0x8006714c": "libcd directory entry loader (a root as above)",
+    "0x80066dc4": "libcd 12-character record-name equality (a root as above)",
+    "0x80067cbc": "libcd CdReadFile, by behaviour: uppercases the name, appends the ';1' at 0x80012c68 when missing, searches into the static record at 0x80100c48, sends Setloc and reads whole sectors through 0x80067a1c (retail 0x80085e5c's twin). Overridden natively (mksf_p1999_libcd_read_file)",
+    "0x8006f90c": "string copy used by CdReadFile (a root: the native read calls it)",
+    "0x8006f8dc": "string append used by CdReadFile (a root as above)",
+    "0x80067a1c": "libcd sector-read start, by behaviour: records the request in the read state at 0x8008f48c, picks 512/585/582 words from the mode, clears the callbacks saving the old ones, then runs the set-up at 0x800677a8 (retail 0x80085bbc's twin). Overridden natively (mksf_p1999_libcd_read_start)",
+    "0x80067b1c": "libcd read-completion wait over the same read state, finishing through CdReady at 0x80064d60 (retail 0x80085cbc's twin). Overridden natively (mksf_p1999_libcd_read_wait)",
+    "0x800677a8": "libcd read set-up, by behaviour: clears the callbacks, resends Setmode when the saved mode differs, installs the data callback at 0x8006745c and the sector-count callback at 0x800676d4, then sends ReadN (retail 0x80085948's twin). Overridden natively (mksf_p1999_libcd_read_setup)",
+    "0x800676d4": "libcd sector-count callback over the read state; at the last sector it restores the saved callbacks and calls the completion callback in the word at 0x8008f0cc (retail 0x80085874's twin). Overridden natively (mksf_p1999_libcd_sector_count)",
+    "0x8006745c": "libcd read data callback over the read state and the sector DMA entries, checking the three header words of a 512-word sector (retail 0x800855fc's twin). Overridden natively (mksf_p1999_libcd_read_data)",
+    "0x800651c4": "libcd third-callback registration, called by the read group when the word at 0x8008f0d0 has its low bit set (a root: the native read group calls it)",
+    "0x800651e8": "libcd CdDataSync entry the read data callback calls (a root as above)",
+    "0x80064ca4": "libcd interrupt-clear wrapper the read set-up calls (a root as above)",
+    "0x80064d60": "libcd CdReady entry the read-completion wait finishes through (a root as above)"
   }
 }
