@@ -1,6 +1,7 @@
 {
   "comment": "Recompiler settings for the May 11, 1999 prototype's PSX.EXE (target p1999; see docs/prototypes.md and data/disc-p1999.json). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
-  "roots": [],
+  "roots": ["0x80066a14", "0x80064b3c", "0x80064b78", "0x80064ba0", "0x80064bc8", "0x80063ffc",
+    "0x8006402c"],
   "overrides": {
     "0x800151b0": "mksf_p1999_process_dispatch",
     "0x80015228": "mksf_p1999_process_carry_on",
@@ -28,7 +29,9 @@
     "0x80065e30": "mksf_p1999_libcd_cw",
     "0x80064da8": "mksf_p1999_libcd_control",
     "0x80064ee4": "mksf_p1999_libcd_control_no_result",
-    "0x80065018": "mksf_p1999_libcd_control_blocking"
+    "0x80065018": "mksf_p1999_libcd_control_blocking",
+    "0x800664d4": "mksf_p1999_libcd_cd_init",
+    "0x80064aac": "mksf_p1999_libcd_cdinit"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
@@ -60,6 +63,13 @@
     "0x80065e30": "libcd CD_cw, by behaviour: sends a command with the per-command tables at 0x8008f3a8 (counts) and 0x8008f2a8 (second-response flags) and the debug prints retail's copy also has (retail 0x80083fd0's twin). Overridden natively (mksf_p1999_libcd_cw)",
     "0x80064da8": "libcd plain command send over CD_cw, by behaviour: the status byte at 0x8008f170 and the Setloc-first words at 0x8008f0dc (retail 0x80082f48's twin). Overridden natively (mksf_p1999_libcd_control)",
     "0x80064ee4": "libcd command send without a result (retail 0x80083084's twin). Overridden natively (mksf_p1999_libcd_control_no_result)",
-    "0x80065018": "libcd blocking command send (retail 0x800831b8's twin). Overridden natively (mksf_p1999_libcd_control_blocking)"
+    "0x80065018": "libcd blocking command send (retail 0x800831b8's twin). Overridden natively (mksf_p1999_libcd_control_blocking)",
+    "0x800664d4": "libcd CD_init, by behaviour: clears state, installs the handler at 0x80066a14 through 0x80063ffc/0x8006402c, primes the codes and COM_DELAY, sends Getstat/Init/Demute through CD_cw (retail 0x80084674's twin). Overridden natively (mksf_p1999_libcd_cd_init)",
+    "0x80064aac": "libcd CdInit, by behaviour: retries the combiner at 0x80064b3c and installs the internal callbacks at 0x80064b78, 0x80064ba0, 0x80064bc8, the third into 0x8008f0cc (retail 0x80082c4c's twin). Overridden natively (mksf_p1999_libcd_cdinit)",
+    "0x80066a14": "libcd CD interrupt handler, installed by CD_init at 0x800664d4 (a root: the native CD_init passes it to the install helper)",
+    "0x80064b3c": "libcd init combiner, by behaviour: calls CD_init at 0x800664d4 then the volume tail at 0x80066398 (a root: the native CdInit calls it)",
+    "0x80064b78": "libcd internal command-completion callback, installed by CdInit at 0x80064aac (a root: the native CdInit stores it)",
+    "0x80064ba0": "libcd internal data callback, installed by CdInit at 0x80064aac (a root as above)",
+    "0x80064bc8": "libcd internal third callback, installed by CdInit at 0x80064aac (a root as above)"
   }
 }

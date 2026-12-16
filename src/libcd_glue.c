@@ -133,6 +133,40 @@ void mksf_p1999_libcd_control_blocking(psx_cpu *c) {
     psx_libcd_control_blocking(c, 0x80065018u, &p1999_wait_layout, &p1999_control_layout);
 }
 
+/* CD_init (0x800664D4) for the 1999 build: clears the word at 0x8008F174 beside
+ * the status byte, installs the handler at 0x80066A14 through the helpers at
+ * 0x80063FFC and 0x8006402C, and primes COM_DELAY through the word at
+ * 0x8008F438. CdInit (0x80064AAC) retries the combiner at 0x80064B3C and
+ * installs the internal callbacks at 0x80064B78, 0x80064BA0 and 0x80064BC8,
+ * the third into 0x8008F0CC with 0x8008F0D0 cleared beside it. */
+static const psx_libcd_init_layout p1999_init_layout = {
+    0x8008F170u,    /* status byte */
+    0x8008F174u,    /* word cleared beside it */
+    0x8008F434u,    /* word holding 1F801803h */
+    0x8008F438u,    /* word holding 1F801020h */
+    0x80063FFCu,    /* helper called before installing */
+    0x8006402Cu,    /* install helper */
+    0x80066A14u,    /* the CD interrupt handler */
+    0x80065E30u,    /* CD_cw */
+};
+
+void mksf_p1999_libcd_cd_init(psx_cpu *c) {
+    psx_libcd_cd_init(c, 0x800664D4u, &p1999_wait_layout, &p1999_cw_layout, &p1999_init_layout);
+}
+
+static const psx_libcd_cdinit_layout p1999_cdinit_layout = {
+    0x80064B3Cu,    /* the combiner */
+    0x8008F0CCu,    /* third callback word */
+    0x8008F0D0u,    /* word cleared beside it */
+    0x80064B78u,    /* internal sync callback */
+    0x80064BA0u,    /* internal data callback */
+    0x80064BC8u,    /* internal third callback */
+};
+
+void mksf_p1999_libcd_cdinit(psx_cpu *c) {
+    psx_libcd_cdinit(c, 0x80064AACu, &p1999_wait_layout, &p1999_cdinit_layout);
+}
+
 void mksf_libcd_mix(psx_cpu *c) {
     /* The four words at 0x800ADDDC.. hold 1F801800h..03h in this game's library data,
      * in the helper's read order: index port, command port, then the two data ports. */
