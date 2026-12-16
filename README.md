@@ -6,11 +6,13 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **Can I play it yet?** In a window, yes, as far as the runs have got: the executable and its overlays recompile to C and run over psyq-recomp's device models, headless or in its SDL3 play front end (`tools/build_play.py`: keyboard or gamepad, sound out). The game reads its archive from your disc image, loads its sounds, reads its pad, checks its memory card (give `--card` an image; [ninth run](docs/ninth-run.md)), and streams its three opening movies, which play with sound (XA into a modelled SPU, voices and reverb included). It then reaches its title screen, plays its demo, and starts into the Warehouse ([eighth run](docs/eighth-run.md); the [fifth](docs/fifth-run.md), [sixth](docs/sixth-run.md) and [seventh](docs/seventh-run.md) runs got the drawing, the pad and the movies there). Everything past the Warehouse door is next. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
-[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Goals
 
 Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keyboard and mouse, and general quality of life (widescreen, higher resolution, save states, shorter loads). Mouse aiming will need glue of its own for the guns and the sniper zoom, as mouse steering did in OpenDemolition. Online play is different here: the game is single-player, so it means a new co-op mode, with Kurtis Stryker as the second player. That waits until the game's player code is understood; the disc has no Stryker model, so he needs a new model, textures and motions.
+
+**A second game, later.** On 16 December 2026 Andrei agreed to Midway's May 10, 1999 prototype as a second target on the same engine. It has Sonya playable and is, in his words, "practically a whole different game", from the design Ed Kirk describes as seven levels and two playable characters before the release was cut to five and one. The 2000 release stays the target and the reference; the 1999 build follows once the retail game runs, with its own copy supplied by you, like the disc. What is known and what will differ: [Prototypes](docs/prototypes.md).
 
 ## What is known today
 
@@ -52,7 +54,7 @@ The same build with psyq-recomp's SDL3 front end (SDL3 is not vendored: `--sdl` 
 
 ## No game data in this repository
 
-No disc images, no files from the disc, nothing converted from them, no recompiled code. Hashes, addresses, sizes and short identifying strings are fine. Screenshots of the port running will be welcome once there is something to show. Details in [AGENTS.md](AGENTS.md).
+No disc images, no files from the disc, nothing converted from them, no recompiled code; the same goes for the prototypes. Hashes, addresses, sizes and short identifying strings are fine. Screenshots of the port running will be welcome once there is something to show. Details in [AGENTS.md](AGENTS.md).
 
 ## Credits
 

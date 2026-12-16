@@ -16,7 +16,7 @@ Anything every PSY-Q game can use goes to [psyq-recomp](https://github.com/CodaL
 
 ## Never commit game files
 
-No retail game data: no disc images, no files extracted from the disc or from `SF.CDF` (executables, overlays, movies, levels, models, textures, sound banks), and nothing converted from them (a texture saved as a PNG is still the texture). Screenshots of our build running are documentation, not game data, and are welcome; keep them in `docs/screenshots/` with a note of how each was made. **Recompiler output is derived from the game's code: generate it locally under `generated/` and never commit it.** Code, documentation, hashes, addresses, sizes, member names and short identifying strings are fine. New assets made for the project, such as a Stryker model for co-op, are not game data, but anything traced or converted from the game's own models is. `.gitignore` blocks the common extensions, but check what you stage anyway.
+No retail game data: no disc images, no files extracted from the disc or from `SF.CDF` (executables, overlays, movies, levels, models, textures, sound banks), and nothing converted from them (a texture saved as a PNG is still the texture). Screenshots of our build running are documentation, not game data, and are welcome; keep them in `docs/screenshots/` with a note of how each was made. **Recompiler output is derived from the game's code: generate it locally under `generated/` and never commit it.** Code, documentation, hashes, addresses, sizes, member names and short identifying strings are fine. New assets made for the project, such as a Stryker model for co-op, are not game data, but anything traced or converted from the game's own models is. Prototype builds are game data too: the May 1999 build, a later second target ([docs/prototypes.md](docs/prototypes.md)), and any other, under the same rules. `.gitignore` blocks the common extensions, but check what you stage anyway.
 
 ## Clean room
 
@@ -28,6 +28,7 @@ The project is Apache-2.0 with an attribution addendum. Follow psyq-recomp's cle
 - Overlay addresses are virtual addresses at the overlay's load address in [data/overlays-us.tsv](data/overlays-us.tsv), with the file named: `movilib.ovr 0x801276c4`. Where the load address is not confirmed, use the file offset: `level3.ovr+0x120`.
 - Members of `SF.CDF` are named by their path in the archive, as in [data/cdf-us.tsv](data/cdf-us.tsv): `sewer1.cdf/sewer.map`.
 - Disc positions are sectors (LBAs) of the US disc ([data/disc-files-us.tsv](data/disc-files-us.tsv)).
+- Plain addresses, member paths and sectors always mean the US retail disc. Addresses in another build, such as the May 1999 prototype, name the build first, with the short name that build's notes give it.
 
 ## Evidence
 

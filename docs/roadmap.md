@@ -2,6 +2,8 @@
 
 The generic work happens in [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/roadmap.md); this page orders what *Special Forces* needs from it.
 
+Phases 0 to 5 are about the US retail disc, the target and the reference. Phase 6 adds a second game on the same engine, Midway's May 1999 prototype, once the retail game runs.
+
 ## Phase 0: know the disc (done, 15 December 2026)
 
 Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the first library survey and boundary. [disc-notes.md](disc-notes.md).
@@ -32,4 +34,13 @@ The OpenDemolition set: HD texture packs (dump, upscale, replace), keyboard and 
 
 ## Phase 5: co-op with Stryker (parked)
 
-The game is single-player. Co-op means a second player in the game's own code (spawning, control, camera, damage, the level scripts) and Kurtis Stryker as that player: a new model, textures and motions, since the disc has none of him. Parked until the player code is understood well enough to plan it.
+The game is single-player. Co-op means a second player in the game's own code (spawning, control, camera, damage, the level scripts) and Kurtis Stryker as that player: a new model, textures and motions, since the disc has none of him. Parked until the player code is understood well enough to plan it. The May 1999 build, which lets you play as Jax or Sonya, may show how the engine handles more than one player character ([prototypes.md](prototypes.md#restoring-sonya-and-the-cut-levels), a guess).
+
+## Phase 6: the May 1999 build, a second target (later)
+
+Andrei agreed to this on 16 December 2026: one engine, two games. Midway's May 10, 1999 prototype has Sonya playable and is, in his words, "practically a whole different game", from a design that Ed Kirk describes as seven levels and two playable characters, where the release has five and one. It becomes a build target in its own right, beside the retail game, rather than only a source to mine for it. OpenMK4 does something similar with Mortal Kombat 4's two PC executables. The retail release stays the primary target and the reference. What is known about the build, what will likely differ and how it fits the repository are in [prototypes.md](prototypes.md).
+
+- **When.** Later, after the retail game runs. Much of the work it needs is the same work again: disc and archive, overlay loader, process kernel, roots and names, the game's own glue in `src/` with the prototype's addresses.
+- **The order.** Know the disc (as in phase 0), recompile the code (phase 1) and run it on the baseline (phase 2), then reuse phase 3's replacements and phase 4's goals through per-build glue, without writing them twice.
+- **Restoring Sonya and the cut levels** follows from it: in the 1999 target they come with the build; bringing them into the retail game waits until both builds run.
+- **No game data.** The prototype is game data like the retail disc; players supply their own copy ([AGENTS.md](../AGENTS.md#never-commit-game-files)).
