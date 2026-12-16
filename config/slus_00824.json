@@ -28,7 +28,8 @@
     "0x80082dd8": "mksf_libcd_init_mode",
     "0x80084c8c": "mksf_libcd_search_file",
     "0x80085e5c": "mksf_libcd_read_file",
-    "0x80085bbc": "mksf_libcd_read_start"
+    "0x80085bbc": "mksf_libcd_read_start",
+    "0x80085cbc": "mksf_libcd_read_wait"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -75,7 +76,7 @@
     "0x80085bbc": "libcd sector-read start, by behaviour: stores the sector count, destination and mode in the read state at 0x800ade40.., picks the sector word count from the mode bits, clears the callbacks and starts the read",
     "0x80085948": "libcd read set-up, by behaviour: clears the callbacks, handles a busy status, restores the mode and Setloc when asked, installs the read callbacks at 0x800855fc and 0x80085874, sends ReadN (command 6), sets the remaining sectors and activity stamp in the read state at 0x800ade40.., and answers the remaining count or -1 (a root: the native sector-read start calls it)",
     "0x80085dac": "libcd streaming start, by behaviour: Setmode (command 14), registers the callbacks at 0x80086194 and 0x80085e30 when the mode asks for streaming, then ReadS (command 27)",
-    "0x80085cbc": "libcd disc-ready wait, by behaviour: polls state words against VSync(-1) deadlines (1200, then 60) and finishes through CdReady",
+    "0x80085cbc": "libcd read-completion wait, by behaviour: polls the remaining sector count in the read state at 0x800ade40.., reruns the read set-up at 0x80085948 when the count is negative or the activity stamp is 60 vblanks old, answers -1 after 1200 vblanks from the start stamp, and finishes through CdReady",
     "0x8008627c": "libcd streaming set-up, by behaviour: clears the streaming state words around 0x80119b00 and stores the two buffer arguments (a ring set-up)",
     "0x8008610c": "libcd streaming stop, by behaviour: enters a critical section, uninstalls the two streaming callbacks and clears their pointers",
     "0x800864dc": "libcd streaming handler, by behaviour: the large poll that checks CdReady results and sector headers over the ring state at 0x80119b00.. (the streaming callback's shape)",

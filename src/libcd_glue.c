@@ -192,3 +192,15 @@ static const psx_libcd_read_start_layout read_start_layout = {
 };
 
 void mksf_libcd_read_start(psx_cpu *c) { psx_libcd_read_start(c, 0x80085BBCu, &read_start_layout); }
+
+/* The read-completion wait (0x80085CBC) over the same read state: it reruns
+ * the guest read set-up at 0x80085948 on a stalled read and finishes through
+ * CdReady at 0x80082F00. */
+static const psx_libcd_read_wait_layout read_wait_layout = {
+    0x800ADE40u,    /* read state */
+    0x80081F8Cu,    /* VSync */
+    0x80085948u,    /* read set-up */
+    0x80082F00u,    /* CdReady */
+};
+
+void mksf_libcd_read_wait(psx_cpu *c) { psx_libcd_read_wait(c, 0x80085CBCu, &read_wait_layout); }
