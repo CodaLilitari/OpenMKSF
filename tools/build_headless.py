@@ -64,10 +64,12 @@ def find_cc() -> str | None:
     return None
 
 
-def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path) -> list[tuple[str, Path, int]]:
+def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path,
+             table: Path | None = None) -> list[tuple[str, Path, int]]:
     """The overlays with a known load address, as files under `out`: read from the disc image or an
-    extracted SF.CDF the first time, and checked against data/overlays-us.tsv."""
-    with open(ROOT / "data" / "overlays-us.tsv", encoding="utf-8", newline="") as handle:
+    extracted SF.CDF the first time, and checked against the target's overlay table
+    (data/overlays-us.tsv unless one is given)."""
+    with open(table or ROOT / "data" / "overlays-us.tsv", encoding="utf-8", newline="") as handle:
         wanted = {r["name"]: (r["sha256"], int(r["load_address"], 16))
                   for r in csv.DictReader(handle, delimiter="\t")
                   if r["load_address"] and "data" not in r["status"]}
@@ -94,7 +96,8 @@ def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path) -> l
             member = by_name.get(name)
             blob = archive[member.offset:member.offset + member.size] if member else b""
             if hashlib.sha256(blob).hexdigest() != digest:
-                raise SystemExit(f"{name}: not the US disc's (sha256 {hashlib.sha256(blob).hexdigest()})")
+                raise SystemExit(f"{name}: sha256 {hashlib.sha256(blob).hexdigest()} "
+                                 "does not match the overlay table")
             (out / name).write_bytes(blob)
     return [(name, out / name, base) for name, (_, base) in sorted(wanted.items(), key=lambda kv: kv[1][1])]
 
@@ -112,7 +115,12 @@ def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_heade
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--exe", required=True, help="SLUS_008.24 extracted from your disc (tools/mksf_disc.py)")
+    parser.add_argument("--exe", required=True, help="the boot executable extracted from your disc "
+                                                      "(SLUS_008.24 for --target us, PSX.EXE for --target p1999)")
+    parser.add_argument("--target", default="us",
+                        help="which build of the game: us (the retail SLUS-00824, default) or p1999 "
+                             "(the May 11, 1999 prototype). Names the data/disc-<target>.json record, "
+                             "the overlay table and the config, generated and build outputs beside them")
     parser.add_argument("--disc", help="your disc's .bin (raw 2352-byte sectors): the overlays are read from it, "
                                        "and with --run the CD-ROM model reads it")
     parser.add_argument("--cdf", help="SF.CDF extracted from your disc, to read the overlays from without --disc")
@@ -135,21 +143,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
-    disc = json.loads((ROOT / "data" / "disc-us.json").read_text(encoding="utf-8"))
+    target = args.target
+    disc = json.loads((ROOT / "data" / f"disc-{target}.json").read_text(encoding="utf-8"))
     exe = Path(args.exe)
     digest = hashlib.sha256(exe.read_bytes()).hexdigest()
     if digest != disc["boot"]["sha256"] and not args.force:
-        raise SystemExit(f"{exe}: sha256 {digest} is not the US SLUS_008.24 ({disc['boot']['sha256']}); "
-                         "use --force to build anyway")
+        raise SystemExit(f"{exe}: sha256 {digest} is not the {target} boot executable "
+                         f"({disc['boot']['sha256']}); use --force to build anyway")
     kit = toolkit()
-    generated = ROOT / "generated" / "slus_00824"
+    generated = ROOT / "generated" / ("slus_00824" if target == "us" else target)
+    config = ROOT / "config" / ("slus_00824.json" if target == "us" else f"{target}.json")
     build = ROOT / "build"
-    objects_dir = build / "obj"
+    suffix = "" if target == "us" else f"-{target}"
+    objects_dir = build / f"obj{suffix}"
     objects_dir.mkdir(parents=True, exist_ok=True)
 
     recompile = [sys.executable, "-B", str(kit / "recomp" / "psxrecomp.py"), str(exe), "--out", str(generated),
-                 "--config", str(ROOT / "config" / "slus_00824.json")]
-    for name, path, base in overlays(kit, args.disc, args.cdf, build / "overlays"):
+                 "--config", str(config)]
+    for name, path, base in overlays(kit, args.disc, args.cdf, build / f"overlays{suffix}",
+                                     ROOT / "data" / f"overlays-{target}.tsv"):
         recompile += ["--overlay", f"{name}={path}@{base:#x}"]
     sys.stdout.flush()
     subprocess.run(recompile, check=True)
@@ -174,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(messages), file=sys.stderr, flush=True)
     if any(m.startswith("error:") for m in messages):
         return 1
-    binary = build / ("mksf-headless.exe" if platform.system() == "Windows" else "mksf-headless")
+    binary = build / (f"mksf-headless{suffix}.exe" if platform.system() == "Windows" else f"mksf-headless{suffix}")
     link = [cc, *[str(obj) for _, obj, _ in jobs], "-o", str(binary)]
     if platform.system() == "Linux":
         link.append("-rdynamic")       # lets a stop name the recompiled functions on the stack
@@ -183,8 +195,10 @@ def main(argv: list[str] | None = None) -> int:
     if not args.run:
         return 0
 
-    command = [str(binary), str(exe), "--stack", "0x" + disc["system_cnf"]["STACK"], "--report",
-               str(build / "report.txt"), "--waits", str(args.waits)]
+    stack = (disc.get("system_cnf") or {}).get("STACK") or f"{int(disc['boot']['s_addr'], 16) - 0xF0:08x}"
+    report = build / f"report{suffix}.txt"
+    command = [str(binary), str(exe), "--stack", "0x" + stack, "--report",
+               str(report), "--waits", str(args.waits)]
     if args.trace:
         command += ["--trace", args.trace]
     if args.budget:
@@ -208,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.input:
         command += ["--input", args.input]
     result = subprocess.run(command)
-    print(f"report: {(build / 'report.txt').relative_to(ROOT)}", flush=True)
+    print(f"report: {report.relative_to(ROOT)}", flush=True)
     return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # a wait, a spin, an exit or the budget is a result
 
 

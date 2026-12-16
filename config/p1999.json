@@ -1,0 +1,8 @@
+{
+  "comment": "Recompiler settings for the May 11, 1999 prototype's PSX.EXE (target p1999; see docs/prototypes.md and data/disc-p1999.json). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data. Empty for now: the baseline comes first, names arrive by matching functions against the retail build.",
+  "roots": [],
+  "overrides": {},
+  "known": {
+    "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE"
+  }
+}
