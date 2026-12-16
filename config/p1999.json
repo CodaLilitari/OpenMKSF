@@ -3,11 +3,24 @@
   "roots": [],
   "overrides": {
     "0x800151b0": "mksf_p1999_process_dispatch",
-    "0x80015228": "mksf_p1999_process_carry_on"
+    "0x80015228": "mksf_p1999_process_carry_on",
+    "0x80069b2c": "mksf_p1999_libgte_set_geom_offset",
+    "0x80069b4c": "mksf_p1999_libgte_set_geom_screen",
+    "0x800694dc": "mksf_p1999_libgte_square_root0",
+    "0x800692cc": "mksf_p1999_libgte_normalize_long",
+    "0x800692fc": "mksf_p1999_libgte_normalize_short",
+    "0x800692b8": "mksf_p1999_libgte_normalize_long_to_short"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
     "0x800151b0": "Midway process kernel, the loop that runs each process: saves the caller's s0..s7/fp/gp/ra on its stack, reads the stamp at 0x80095f04 and the process list head at 0x800ef400, and for each process whose flags at struct+8 pass the mask at 0x80095dc8 restores its registers (struct+20..60) and jumps to its saved pc (struct+16). Overridden natively (mksf_p1999_process_dispatch in src/process_kernel.c, the retail kernel with this build's layout): each process runs on a host fiber",
-    "0x80015228": "Midway process kernel carry-on: continues the loop from 0x80015238 with the stamp at 0x80095dd4 and the next process at 0x80095dd8. Overridden natively (mksf_p1999_process_carry_on): yields the process's fiber back to the dispatcher"
+    "0x80015228": "Midway process kernel carry-on: continues the loop from 0x80015238 with the stamp at 0x80095dd4 and the next process at 0x80095dd8. Overridden natively (mksf_p1999_process_carry_on): yields the process's fiber back to the dispatcher",
+    "0x80069b2c": "libgte geometry-offset setter, by behaviour: writes a0 and a1 shifted up 16 bits to OFX/OFY (retail 0x80087dbc's twin). Overridden natively (mksf_p1999_libgte_set_geom_offset in src/libgte_glue.c, psyq-recomp's runtime/libgte.c)",
+    "0x80069b4c": "libgte projection-plane setter, by behaviour: writes a0 to H (retail 0x80087ddc's twin). Overridden natively (mksf_p1999_libgte_set_geom_screen)",
+    "0x800694dc": "libgte square root, by behaviour: leading-zero count, halfword table at 0x8008fdbc, shift back (retail 0x8008767c's twin). Overridden natively (mksf_p1999_libgte_square_root0)",
+    "0x800692cc": "libgte vector normalize, long form, by behaviour: word loads, the shared body at 0x8006932c, word stores (retail 0x8008746c's twin). Overridden natively (mksf_p1999_libgte_normalize_long)",
+    "0x800692fc": "libgte vector normalize, short form (retail 0x8008749c's twin). Overridden natively (mksf_p1999_libgte_normalize_short)",
+    "0x800692b8": "libgte vector normalize, long in and short out, by behaviour: word loads into the short form's tail at 0x80069308; retail's copy has no such entry. Overridden natively (mksf_p1999_libgte_normalize_long_to_short)",
+    "0x8006932c": "libgte normalize body, by behaviour: SQR sum, reciprocal root from the halfword table at 0x8008ff50 through GPF, shift back (guest before the normalize entries went native; the native entries run it inline)"
   }
 }

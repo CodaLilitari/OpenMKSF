@@ -27,3 +27,32 @@ static const psx_libgte_tables_layout tables_layout = {
 void mksf_libgte_square_root0(psx_cpu *c) { psx_libgte_square_root0(c, 0x8008767Cu, &tables_layout); }
 void mksf_libgte_normalize_long(psx_cpu *c) { psx_libgte_normalize_long(c, 0x8008746Cu, &tables_layout); }
 void mksf_libgte_normalize_short(psx_cpu *c) { psx_libgte_normalize_short(c, 0x8008749Cu, &tables_layout); }
+
+/* The May 1999 build's copies of the same entries, matched by their shapes in its
+ * generated code: the geometry setters at 0x80069B2C and 0x80069B4C are retail's six-
+ * and three-cycle bodies, the square root at 0x800694DC scales by the table its -580
+ * displacement names (0x8008FDBC), and the normalize entries at 0x800692CC (long),
+ * 0x800692FC (short) and the extra long-in/short-out at 0x800692B8 share the body at
+ * 0x8006932C with its table at 0x8008FF50 (the -176 displacement). This build has no
+ * plain rotation/translation setters as separate entries: the functions that write
+ * control registers 0..4 all do further work. */
+void mksf_p1999_libgte_set_geom_offset(psx_cpu *c) { psx_libgte_set_geom_offset(c, 0x80069B2Cu); }
+void mksf_p1999_libgte_set_geom_screen(psx_cpu *c) { psx_libgte_set_geom_screen(c, 0x80069B4Cu); }
+
+static const psx_libgte_tables_layout p1999_tables_layout = {
+    0x8008FDBCu,    /* square-root table */
+    0x8008FF50u,    /* reciprocal-root table */
+};
+
+void mksf_p1999_libgte_square_root0(psx_cpu *c) {
+    psx_libgte_square_root0(c, 0x800694DCu, &p1999_tables_layout);
+}
+void mksf_p1999_libgte_normalize_long(psx_cpu *c) {
+    psx_libgte_normalize_long(c, 0x800692CCu, &p1999_tables_layout);
+}
+void mksf_p1999_libgte_normalize_short(psx_cpu *c) {
+    psx_libgte_normalize_short(c, 0x800692FCu, &p1999_tables_layout);
+}
+void mksf_p1999_libgte_normalize_long_to_short(psx_cpu *c) {
+    psx_libgte_normalize_long_to_short(c, 0x800692B8u, &p1999_tables_layout);
+}
