@@ -4,9 +4,9 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code, with no BIOS image. As in [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the first build will run the libraries recompiled over models of the console's chips: that build is the baseline the native code is checked against, not the product. Andrei set this direction on 15 December 2026.
 
-**Can I play it yet?** No. The executable and its overlays recompile to C and run headless over psyq-recomp's first device models: the game reads its archive from your disc image, puts its `loading...` picture into video memory, loads its sounds, reads its pad, finds no memory card, streams its three opening movies and enters its game loop. There it stops at Midway's process scheduler, which needs host fibers, the next piece of work ([third run](docs/third-run.md)). Nothing is drawn on a screen or heard yet. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
+**Can I play it yet?** No. The executable and its overlays recompile to C and run headless over psyq-recomp's first device models: the game reads its archive from your disc image, puts its `loading...` picture into video memory, loads its sounds, reads its pad, finds no memory card, streams its three opening movies and enters its game loop. Its processes now run on host fibers under a native scheduler, and the run stops at the first GTE command, the next piece of work ([fourth run](docs/fourth-run.md)). Nothing is drawn on a screen or heard yet. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
-[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Goals
 
@@ -51,6 +51,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 - **Andrei Kiralv**: project lead
 - **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, documentation
 - **Vespera** (Gemini in Antigravity, by Google DeepMind): Windows build check and fixes
+- **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth run
 
 ## License
 

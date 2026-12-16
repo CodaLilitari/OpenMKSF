@@ -1,7 +1,10 @@
 {
   "comment": "Recompiler settings for SLUS_008.24 (US). roots: function starts the analysis misses; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
   "roots": [],
-  "overrides": {},
+  "overrides": {
+    "0x800164c0": "mksf_process_dispatch",
+    "0x80016538": "mksf_process_carry_on"
+  },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
     "0x80014144": "main, by position: what the start-up code calls after InitHeap",
@@ -12,7 +15,11 @@
     "0x80083fd0": "libcd CD_cw: references 'CD_cw' and 'CD timeout: '; writes a command and waits for its answer, timeout VSync(-1)+960 or 0x3c0000 tries",
     "0x80081f8c": "libetc VSync, by behaviour: reads GPUSTAT and timer 1 (hblanks); VSync(-1) returns the vblank count",
     "0x8008a28c": "libgpu ResetGraph: references 'ResetGraph:jtb=%08x,env=%08x' and 'ResetGraph(%d)...'",
-    "0x800164c0": "Midway process kernel, the loop that runs each process: restores its registers and stack and jumps to its saved pc. Needs host fibers before the game's processes can run; not overridden yet.",
-    "0x80016538": "Midway process kernel: continues the process loop after a process sleeps."
+    "0x800164c0": "Midway process kernel, the loop that runs each process: restores its registers and stack and jumps to its saved pc. Overridden natively (mksf_process_dispatch in src/process_kernel.c): each process runs on a host fiber.",
+    "0x80016538": "Midway process kernel: continues the process loop after a process sleeps. Overridden natively (mksf_process_carry_on): yields the process's fiber back to the dispatcher.",
+    "0x80016894": "process sleep(frames): saves the return address, stack and s registers into the process structure, sets the continuation word, then goes through the carry-on entry. Guest code, not overridden.",
+    "0x80016cbc": "process create(id, entry, stack words, args...): state -1, saved pc, stack in the block after the structure, s7 = 0x800173f0 (the return address: the process exit function). Guest code.",
+    "0x80017464": "per-frame tick: each process the mask at 0x800b4c08 passes has its state counted down toward 0. Guest code.",
+    "0x800173f0": "process exit: disposes of the current process and goes through the carry-on entry. Guest code; the native scheduler calls it when a process's function returns, as its ra would on hardware."
   }
 }
