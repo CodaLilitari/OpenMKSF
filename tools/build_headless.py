@@ -125,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--budget", type=int, default=0, help="with --run: stop after this many cycles")
     parser.add_argument("--frames", type=int, default=0, help="with --run: stop after this many frames")
     parser.add_argument("--frame", help="with --run: write the display area as a binary PPM here when the run ends")
+    parser.add_argument("--sound", help="with --run: write the SPU mix as a WAV here while the run goes")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -186,13 +187,15 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--frames", str(args.frames)]
     if args.frame:
         command += ["--frame", args.frame]
+    if args.sound:
+        command += ["--sound", args.sound]
     if args.disc:
         command += ["--disc", args.disc]
     if args.input:
         command += ["--input", args.input]
     result = subprocess.run(command)
     print(f"report: {(build / 'report.txt').relative_to(ROOT)}", flush=True)
-    return 0 if result.returncode in (1, 2, 5) else result.returncode   # a wait, a spin or an exit is a result
+    return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # a wait, a spin, an exit or the budget is a result
 
 
 if __name__ == "__main__":
