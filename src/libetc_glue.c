@@ -416,6 +416,14 @@ void mksf_libetc_check_patch(psx_cpu *c) {
     psx_libetc_check_patch(c, 0x8008945Cu, &layout);
 }
 
+/* The state confirm at 0x80081E3C over the words at
+ * 0x800AC188, 0x800AC14C and 0x800AC180, through 0x8008DF8C. */
+void mksf_libetc_state_confirm(psx_cpu *c) {
+    static const psx_libetc_confirm_layout layout = {
+        0x800AC188u, 0x800AC14Cu, 0x800AC180u, 0x8008DF8Cu, 0x80081E8Cu, 0x80081EACu};
+    psx_libetc_state_confirm(c, 0x80081E3Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

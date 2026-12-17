@@ -933,3 +933,10 @@ void mksf_libcd_indexed_swap(psx_cpu *c) {
     static const psx_libcd_swap_layout layout = {0x800ADA44u, 0x800ADA40u};
     psx_libcd_indexed_swap(c, 0x80082B48u, &layout);
 }
+
+/* The entry search at 0x80085248 over the table at 0x8011A17C,
+ * matching through 0x8008D51C. */
+void mksf_libcd_entry_search(psx_cpu *c) {
+    static const psx_libcd_entrysearch_layout layout = {0x8011A17Cu, 0x8008D51Cu, 0x800852A4u};
+    psx_libcd_entry_search(c, 0x80085248u, &layout);
+}
