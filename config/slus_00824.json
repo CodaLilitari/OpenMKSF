@@ -260,7 +260,9 @@
     "0x80080f0c": "mksf_libetc_state_reset",
     "0x80085fd4": "mksf_libcd_double_read",
     "0x8008f29c": "mksf_libetc_slot_state_a",
-    "0x8008f4bc": "mksf_libetc_slot_state_b"
+    "0x8008f4bc": "mksf_libetc_slot_state_b",
+    "0x8008f184": "mksf_libetc_args_claim_a",
+    "0x8008f3a4": "mksf_libetc_args_claim_b"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -521,6 +523,8 @@
     "0x80085fd4": "double read, by behaviour: reads into a 0x800 stack buffer through 0x80085e5c and waits through 0x80085cbc, reads again at the buffer word +0x18 and waits, answering 0 on any failure; then copies the buffer's fifteen words at +0x20 to 0x8011c090, zeroes the words at +0x20 and +0x24 there and answers the destination. Overridden natively (mksf_libcd_double_read)",
     "0x8008f29c": "slot state machine, by behaviour: drives the word at a0 — 0 clears 0x800b4030, claims under the name at 0x8008e760 through 0x8009034c, becomes 10 and answers 0; 10 answers 1 while the word at 0x80121dcc is set, else opens through 0x8008ff8c on (state+0x1c, 0x8001) keeping its answer at state+0xc (a negative answer plants 5 and answers 1, else it falls into 11); 11 claims under the name at 0x8008ee54, becomes 20 and answers 0; 20 closes the word at 0x80121dd8 through 0x8008ffcc, plants -1 there and answers 1; anything else answers 0. Overridden natively (mksf_libetc_slot_state_a)",
     "0x8008f4bc": "slot state machine, by behaviour: the twin of 0x8008f29c clearing 0x800b4034 and opening under the name at 0x8008f048. Overridden natively (mksf_libetc_slot_state_b)",
+    "0x8008f184": "argument claim, by behaviour: reports through 0x8008d5cc and answers 0 when the word at 0x80121dcc reads above zero (text at 0x80013f68), when the word at state+0x10 reads nonnegative (0x80013ec0), or when the stack fifth argument (0x80013f0c) or a3 (0x80013f38) carries low-seven bits; else it formats a0 at state+0x20 through 0x8008ff30, copies it to a1 through 0x8008d50c, marks the state 3, clears its next two words, keeps a0, a3, the fifth argument and a2 at +0xc, +0x14, +0x18 and +0x1c, runs 0x8009034c on the name at 0x8008f29c and answers 1. Overridden natively (mksf_libetc_args_claim_a)",
+    "0x8008f3a4": "argument claim, by behaviour: the twin of 0x8008f184 with mark 4 and the name at 0x8008f4bc. Overridden natively (mksf_libetc_args_claim_b)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

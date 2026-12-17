@@ -567,6 +567,27 @@ void mksf_libetc_slot_state_b(psx_cpu *c) {
     psx_libetc_slot_state(c, 0x8008F4BCu, &layout);
 }
 
+/* The argument claims at 0x8008F184 (mark 3, its name at
+ * 0x8008F29C) and 0x8008F3A4 (mark 4, name at 0x8008F4BC)
+ * over the state at 0x80121DCC, formatting through
+ * 0x8008FF30, copying through 0x8008D50C and claiming
+ * through 0x8009034C. */
+void mksf_libetc_args_claim_a(psx_cpu *c) {
+    static const psx_libetc_argsclaim_layout layout = {
+        0x80121DCCu, 3u, 0x8008F29Cu, 0x8009034Cu, 0x8008F258u, 0x8008FF30u, 0x8008F220u,
+        0x8008D50Cu, 0x8008F22Cu, 0x8008D5CCu, 0x8008F270u,
+        0x80013F68u, 0x80013EC0u, 0x80013F0Cu, 0x80013F38u};
+    psx_libetc_args_claim(c, 0x8008F184u, &layout);
+}
+
+void mksf_libetc_args_claim_b(psx_cpu *c) {
+    static const psx_libetc_argsclaim_layout layout = {
+        0x80121DCCu, 4u, 0x8008F4BCu, 0x8009034Cu, 0x8008F478u, 0x8008FF30u, 0x8008F440u,
+        0x8008D50Cu, 0x8008F44Cu, 0x8008D5CCu, 0x8008F490u,
+        0x80013F68u, 0x80013EC0u, 0x80013F0Cu, 0x80013F38u};
+    psx_libetc_args_claim(c, 0x8008F3A4u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
