@@ -297,3 +297,19 @@ static const psx_libgpu_draw_env_layout draw_env_layout = {
 };
 
 void mksf_libgpu_set_draw_env(psx_cpu *c) { psx_libgpu_set_draw_env(c, 0x8008AE38u, &draw_env_layout); }
+
+/* The font load at 0x8008984C: font-info block at 0x800B3438, the
+ * identifier halfwords at 0x80120420, the streams at 0x800B32B0 with
+ * their count at 0x800B3430, the loads at 0x80089688 and 0x8008953C,
+ * and the clear through the BIOS stub at 0x8008D58C. */
+static const psx_libgpu_font_load_layout font_load_layout = {
+    0x800B3438u,    /* the font-info block */
+    0x80120420u,    /* the identifier word */
+    0x800B32B0u,    /* the stream array */
+    0x800B3430u,    /* the stream-count word */
+    0x80089688u,    /* the CLUT load */
+    0x8008953Cu,    /* the texture load */
+    0x8008D58Cu,    /* the clear entry */
+};
+
+void mksf_libgpu_font_load(psx_cpu *c) { psx_libgpu_font_load(c, 0x8008984Cu, &font_load_layout); }
