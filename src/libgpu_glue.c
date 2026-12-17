@@ -469,3 +469,18 @@ static const psx_libgpu_reset_mode_layout mode_worker_layout = {
 };
 
 void mksf_libgpu_mode_worker(psx_cpu *c) { psx_libgpu_mode_worker(c, 0x8008C98Cu, &mode_worker_layout); }
+
+/* The deadline check at 0x8008CC4C reads the deadline at 0x800B3FCC,
+ * counts polls at 0x800B3FD0, asks the time of 0x80081F8C and on
+ * timeout prints under 0x80013CF8 through 0x8008D5CC. */
+static const psx_libgpu_deadline_check_layout deadline_check_layout = {
+    0x800B3FB8u,    /* in, out (deadline at +20, counter at +24) */
+    0x800B3F94u,    /* the five port-pointer words */
+    0x800B3FB4u,    /* the extra control pointer word */
+    0x80013CF8u,    /* the timeout message */
+    0x80081F8Cu,    /* the tick entry */
+    0x8008D5CCu,    /* the print entry */
+    0x80082318u,    /* the mode entry */
+};
+
+void mksf_libgpu_deadline_check(psx_cpu *c) { psx_libgpu_deadline_check(c, 0x8008CC4Cu, &deadline_check_layout); }
