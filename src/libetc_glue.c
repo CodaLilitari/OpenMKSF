@@ -535,6 +535,16 @@ void mksf_libetc_buffer_retry(psx_cpu *c) {
     psx_libetc_buffer_retry(c, 0x8008FDA4u, &layout);
 }
 
+/* The state reset at 0x80080F0C over the base at 0x800AC100,
+ * through 0x8008219C, 0x800803CC, the one-shot at 0x80080FF4
+ * and 0x80080CD8, keeping the word at 0x800AC608. */
+void mksf_libetc_state_reset(psx_cpu *c) {
+    static const psx_libetc_reset_layout layout = {
+        0x8008219Cu, 0x80080F20u, 0x800803CCu, 0x80080F28u, 0x80080FF4u, 0x80080F54u,
+        0x800AC100u, 0x800AC608u, 0x80080CD8u, 0x80080F9Cu};
+    psx_libetc_state_reset(c, 0x80080F0Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

@@ -984,3 +984,13 @@ void mksf_libcd_volume_tail(psx_cpu *c) {
         0x800ADDF0u, 0x800ADDDCu, 0x800ADDE4u, 0x800ADDE8u, 0x800ADDE0u};
     psx_libcd_volume_tail(c, 0x80084538u, &layout);
 }
+
+/* The double read at 0x80085FD4 through the read start at
+ * 0x80085E5C and the wait at 0x80085CBC, copying out to
+ * 0x8011C090. */
+void mksf_libcd_double_read(psx_cpu *c) {
+    static const psx_libcd_dread_layout layout = {
+        0x80085E5Cu, 0x80085FF0u, 0x80086018u, 0x80085CBCu, 0x80086000u, 0x80086028u,
+        0x8011C090u};
+    psx_libcd_double_read(c, 0x80085FD4u, &layout);
+}

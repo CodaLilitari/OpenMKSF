@@ -256,7 +256,9 @@
     "0x80084abc": "mksf_libcd_channel_kick",
     "0x80084bbc": "mksf_libcd_handler_body",
     "0x800849bc": "mksf_libcd_channel_kick_wait",
-    "0x80084538": "mksf_libcd_volume_tail"
+    "0x80084538": "mksf_libcd_volume_tail",
+    "0x80080f0c": "mksf_libetc_state_reset",
+    "0x80085fd4": "mksf_libcd_double_read"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -513,6 +515,8 @@
     "0x8008ef90": "marked claim, by behaviour: the twin of 0x8008ed9c with mark 6 and the name at 0x8008f048. Overridden natively (mksf_libetc_marked_claim_b)",
     "0x800802fc": "mode bit, by behaviour: answers the mode word at 0x800ac18c; on a0 of 0 it clears bit 7 of the halfword at base+0x1aa (base through 0x800ac118) and the mode word, on 1 it sets both when the flag word at 0x800ac190 reads 1 or the range search at 0x8008111c on the value at 0x800ac194 answers 0, else clears both; any other a0 only reads back. Overridden natively (mksf_libetc_mode_bit)",
     "0x8008fda4": "buffer retry, by behaviour: with the state word at 0x80121dc8 set it reports the text at 0x80013f68 through 0x8008d5cc and answers -1; else it fills a 128-byte stack buffer with 0xff and tries up to 15 times (0x800907cc, 0x800902ec, 0x800902dc on (a0, attempt, buffer), 0x800909ac), a nonzero answer from the last answering 0 and fifteen failures answering 1. Overridden natively (mksf_libetc_buffer_retry)",
+    "0x80080f0c": "state reset, by behaviour: runs 0x8008219c and 0x800803cc on its kept argument; on a zero argument fills the 24 halfwords ending at 0x800ac1e2 with 0xc000; runs the one-shot at 0x80080ff4, zeroes the words at 0x800ac18c and +90 and the block at 0x800ac19c, plants the word at 0x800ac608 at 0x800ac194, runs 0x80080cd8 on (0xd1, that word, 0) and zeroes nine more words across 0x800ac134..200. Overridden natively (mksf_libetc_state_reset)",
+    "0x80085fd4": "double read, by behaviour: reads into a 0x800 stack buffer through 0x80085e5c and waits through 0x80085cbc, reads again at the buffer word +0x18 and waits, answering 0 on any failure; then copies the buffer's fifteen words at +0x20 to 0x8011c090, zeroes the words at +0x20 and +0x24 there and answers the destination. Overridden natively (mksf_libcd_double_read)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
