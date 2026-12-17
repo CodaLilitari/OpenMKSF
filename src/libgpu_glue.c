@@ -401,3 +401,16 @@ void mksf_libgpu_set_offset(psx_cpu *c) { psx_libgpu_set_offset(c, 0x8008B44Cu, 
 void mksf_libgpu_set_window(psx_cpu *c) { psx_libgpu_set_window(c, 0x8008B394u, &window_layout); }
 void mksf_libgpu_set_mode_packet(psx_cpu *c) { psx_libgpu_set_mode_packet(c, 0x8008B4DCu, &mode_packet_layout); }
 void mksf_libgpu_register_callback(psx_cpu *c) { psx_libgpu_register_callback(c, 0x8008D248u, &register_layout); }
+
+/* The image load worker at 0x8008BEAC (the queue table's +32 word,
+ * passed to the +8 runner by the image loads) clamps against the
+ * halfwords at 0x800B3E94, arms through 0x8008CC18, waits through
+ * 0x8008CC4C and drives the port pointers at 0x800B3F94. */
+static const psx_libgpu_transfer_layout transfer_layout = {
+    0x800B3E94u,    /* the two limit halfwords */
+    0x800B3F94u,    /* the five port-pointer words */
+    0x8008CC18u,    /* the deadline arm */
+    0x8008CC4Cu,    /* the wait entry */
+};
+
+void mksf_libgpu_load_worker(psx_cpu *c) { psx_libgpu_load_image_worker(c, 0x8008BEACu, &transfer_layout); }
