@@ -644,6 +644,33 @@ void mksf_libetc_pending_dispatch(psx_cpu *c) {
     psx_libetc_pending_dispatch(c, 0x800829C8u, &layout);
 }
 
+/* The DMA channel start at 0x80086E24: pointer words at
+ * 0x800ADF1C (flags byte at +2), 0x800ADF18 (enable
+ * word) and 0x800ADF00 (status byte), reporting a busy
+ * timeout through 0x8008D5CC with the text at
+ * 0x80013A58. */
+void mksf_libetc_dma_start(psx_cpu *c) {
+    static const psx_libetc_dmastart_layout layout = {
+        0x800ADF1Cu, 0x800ADF18u, 0x800ADF00u,
+        0x8008D5CCu, 0x80086EDCu, 0x80013A58u};
+    psx_libetc_dma_start(c, 0x80086E24u, &layout);
+}
+
+/* The slot claim driver at 0x8008EBD0 over the slot at
+ * 0x80121DD8, claiming under the handler address
+ * 0x8008E99C and syncing through 0x8008F838. */
+void mksf_libetc_slot_claim(psx_cpu *c) {
+    static const psx_libetc_slotclaim_layout layout = {
+        0x80121DD8u, 0x8008E99Cu,
+        0x8008D5CCu, 0x8008EC28u, 0x8008ECA0u,
+        0x8008FF30u, 0x8008EC40u, 0x8008D50Cu, 0x8008EC4Cu,
+        0x800907CCu, 0x8008EC68u, 0x8008FF8Cu, 0x8008EC74u,
+        0x8008F824u, 0x8008EC84u, 0x8008ECE8u,
+        0x8009034Cu, 0x8008ECC8u, 0x8008F838u, 0x8008ECD8u,
+        0x80013EC0u, 0x80013E18u};
+    psx_libetc_slot_claim(c, 0x8008EBD0u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
