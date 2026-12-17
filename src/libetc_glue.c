@@ -435,6 +435,27 @@ void mksf_libetc_drain_finish(psx_cpu *c) {
     psx_libetc_drain_finish(c, 0x8008080Cu, &layout);
 }
 
+/* The plant-and-clear at 0x8008E534: the return address at
+ * scratchpad 0x80121D90, the pointers planted at 0x80121D98
+ * and 0x80121D9C across the stub at 0x8008DFFC and the B0
+ * call number 0x57, closing through 0x8008DEFC. */
+void mksf_libetc_plant_and_clear(psx_cpu *c) {
+    static const psx_libetc_plantclear_layout layout = {
+        0x80121D90u, 0x8008DFFCu, 0x8008E544u, 0xB0u, 0x57u, 0x8008E554u,
+        0x80121D98u, 0x80121D9Cu, 0x8008DEFCu, 0x8008E590u};
+    psx_libetc_plant_and_clear(c, 0x8008E534u, &layout);
+}
+
+/* The table clear at 0x8008E5AC: the return address at
+ * scratchpad 0x80121DA0, closing through 0x8008DEFC and
+ * 0x8008E00C. */
+void mksf_libetc_table_clear(psx_cpu *c) {
+    static const psx_libetc_tableclear_layout layout = {
+        0x80121DA0u, 0x8008DFFCu, 0x8008E5BCu, 0xB0u, 0x57u, 0x8008E5CCu,
+        0x8008DEFCu, 0x8008E5F8u, 0x8008E00Cu, 0x8008E600u};
+    psx_libetc_table_clear(c, 0x8008E5ACu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

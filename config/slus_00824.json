@@ -242,7 +242,9 @@
     "0x80085248": "mksf_libcd_entry_search",
     "0x80081e3c": "mksf_libetc_state_confirm",
     "0x80084464": "mksf_libcd_port_cycle",
-    "0x8008080c": "mksf_libetc_drain_finish"
+    "0x8008080c": "mksf_libetc_drain_finish",
+    "0x8008e534": "mksf_libetc_plant_and_clear",
+    "0x8008e5ac": "mksf_libetc_table_clear"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -489,6 +491,8 @@
     "0x80081e3c": "state confirm, by behaviour: answers 1 at once when the word at 0x800ac188 or at 0x800ac14c reads 1; else runs 0x8008df8c on the value at 0x800ac180: with a0 other than 1 an answer of 1 is stored to 0x800ac14c and any other passes through; with a0 at 1 it retries while the answer is 0, then stores 1 and answers 1. Overridden natively (mksf_libetc_state_confirm)",
     "0x80084464": "port cycle, by behaviour: selects index 1 through the port word at 0x800adddc and, while the status byte through 0x800adde8 reads nonzero in its low three bits, sends 7 through 0x800adde8 and 0x800adde4 and re-reads; then clears the state bytes at 0x800addf4, marks the state 2, idles the ports and stores 0x1325 through 0x800addec. Overridden natively (mksf_libcd_port_cycle)",
     "0x8008080c": "drain and finish, by behaviour: with the gate word at 0x800ac168 clear it runs the busy delay at 0x80080ea4; clears bits 4-5 of the halfword at base+0x1aa (base through 0x800ac118) and spins while they read back set, up to 0xf01 laps; then runs the function in the word at 0x800ac150 on 0xf0000000 when set, else 0x8008df4c on (0xf0000009, 0x20). Overridden natively (mksf_libetc_drain_finish)",
+    "0x8008e534": "plant and clear, by behaviour: keeps the return address at scratchpad 0x80121d90, runs the stub at 0x8008dffc and BIOS vector 0xb0 number 0x57; from the base at the answer's word +0x16c it plants base+0x884 at 0x80121d98 and base+0x894 at 0x80121d9c, zeroes the eleven words at base+0x594 and runs 0x8008defc. Overridden natively (mksf_libetc_plant_and_clear)",
+    "0x8008e5ac": "table clear, by behaviour: keeps the return address at scratchpad 0x80121da0, runs the stub at 0x8008dffc and BIOS vector 0xb0 number 0x57, zeroes the nine words at the answer's +0x16c word plus 0x62c, then runs 0x8008defc and 0x8008e00c. Overridden natively (mksf_libetc_table_clear)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
