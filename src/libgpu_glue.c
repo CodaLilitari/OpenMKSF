@@ -484,3 +484,14 @@ static const psx_libgpu_deadline_check_layout deadline_check_layout = {
 };
 
 void mksf_libgpu_deadline_check(psx_cpu *c) { psx_libgpu_deadline_check(c, 0x8008CC4Cu, &deadline_check_layout); }
+
+/* The list DMA start at 0x8008BB9C (the table's +44 word) drives the
+ * second channel's pointers past the port base and polls the
+ * deadline check. */
+static const psx_libgpu_list_dma_layout list_dma_layout = {
+    0x800B3F94u,    /* the port-pointer words (channel at +20..+32) */
+    0x8008CC18u,    /* the deadline arm */
+    0x8008CC4Cu,    /* the deadline check */
+};
+
+void mksf_libgpu_list_dma(psx_cpu *c) { psx_libgpu_list_dma_start(c, 0x8008BB9Cu, &list_dma_layout); }
