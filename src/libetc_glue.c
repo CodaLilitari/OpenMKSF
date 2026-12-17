@@ -671,6 +671,31 @@ void mksf_libetc_slot_claim(psx_cpu *c) {
     psx_libetc_slot_claim(c, 0x8008EBD0u, &layout);
 }
 
+/* The chunked range walk at 0x80081BDC over the table at
+ * 0x800AC608 with the shift word at 0x800AC140, checking
+ * entries through 0x8008111C and walking through
+ * 0x80080970 and 0x8008DF7C. */
+void mksf_libetc_range_walk(psx_cpu *c) {
+    static const psx_libetc_rangewalk_layout layout = {
+        0x800AC608u, 0x800AC140u, 0x800AC134u, 0x800AC150u, 0x800AC208u, 0x800AC180u,
+        0x8008111Cu, 0x80081C2Cu, 0x80080970u, 0x80081CE4u, 0x80081CECu, 0x80081D00u,
+        0x8008DF7Cu, 0x80081D14u};
+    psx_libetc_range_walk(c, 0x80081BDCu, &layout);
+}
+
+/* The halfword data write at 0x8008064C over the register
+ * block behind the pointer word at 0x800AC118, waiting
+ * through 0x80080EA4 and reporting timeouts through
+ * 0x8008D5CC. */
+void mksf_libetc_data_write(psx_cpu *c) {
+    static const psx_libetc_datawrite_layout layout = {
+        0x800AC118u, 0x800AC130u,
+        0x80080EA4u, 0x8008068Cu, 0x800806F0u, 0x80080764u, 0x8008076Cu,
+        0x8008D5CCu, 0x80080734u, 0x800807C8u,
+        0x80013478u, 0x80013498u, 0x800134ACu};
+    psx_libetc_data_write(c, 0x8008064Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
