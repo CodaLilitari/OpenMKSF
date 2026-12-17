@@ -253,6 +253,39 @@ void mksf_libetc_flush_word(psx_cpu *c) {
     psx_libetc_flush_word(c, 0x8008ED58u, &layout);
 }
 
+/* The clamped call at 0x80081D7C: a1 clamped at 0x7EFF0 into
+ * the body at 0x80080BF0; the word at 0x800AC14C clears when
+ * the word at 0x800AC150 reads zero. */
+void mksf_libetc_clamp_call(psx_cpu *c) {
+    static const psx_libetc_clamp_layout layout = {
+        0x80080BF0u, 0x80081DACu, 0x800AC150u, 0x800AC14Cu, 0x7EFF0u};
+    psx_libetc_clamp_call(c, 0x80081D7Cu, &layout);
+}
+
+/* The delay at 0x8008E420 clears the halfword at block+10 (the
+ * block from the word at 0x800B4014) before counting down. */
+void mksf_libetc_clear_half_delay(psx_cpu *c) {
+    static const psx_libetc_flag_layout layout = {0x800B4014u};
+    psx_libetc_clear_half_delay(c, 0x8008E420u, &layout);
+}
+
+/* The reset chain at 0x8008E668: two service bodies around a
+ * state clear at 0x80121DC8, then the +20 table entry with
+ * (7, 0x8008FEAC). */
+void mksf_libetc_reset_chain(psx_cpu *c) {
+    static const psx_libetc_chain3_layout layout = {
+        0x8009033Cu, 0x8008E678u, 0x80121DC8u,
+        0x8009051Cu, 0x8008E698u, 0x80082260u, 0x8008E6A8u, 7u, 0x8008FEACu};
+    psx_libetc_reset_chain(c, 0x8008E668u, &layout);
+}
+
+/* The formatter at 0x8008FF30 copies the six template bytes at
+ * 0x80013F88 to a1 and writes a0's nibbles into it. */
+void mksf_libetc_format_code(psx_cpu *c) {
+    static const psx_libetc_format_layout layout = {0x80013F88u};
+    psx_libetc_format_code(c, 0x8008FF30u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

@@ -210,7 +210,11 @@
     "0x80081ddc": "mksf_libetc_adjust_range",
     "0x8008e488": "mksf_libetc_flag_pair",
     "0x8008e6b8": "mksf_libetc_wait_call2",
-    "0x8008ed58": "mksf_libetc_flush_word"
+    "0x8008ed58": "mksf_libetc_flush_word",
+    "0x80081d7c": "mksf_libetc_clamp_call",
+    "0x8008e420": "mksf_libetc_clear_half_delay",
+    "0x8008e668": "mksf_libetc_reset_chain",
+    "0x8008ff30": "mksf_libetc_format_code"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -426,6 +430,10 @@
     "0x8008e488": "flag test, by behaviour: answers 1 only when bit 0 of the word at block+4 and of the word at block+0 are both set, the block pointer read from 0x800b4018. Overridden natively (mksf_libetc_flag_pair)",
     "0x8008e6b8": "wait and call, by behaviour: spins while the word at 0x80121dc8 is nonzero, then runs the +20 table entry (through 0x80082260) with (7, 0) and the body at 0x80090718. Overridden natively (mksf_libetc_wait_call2)",
     "0x8008ed58": "pending-word flush, by behaviour: when the word at 0x80121dd8 is not negative, runs the service stub at 0x8008ffcc on it and marks the word -1. Overridden natively (mksf_libetc_flush_word)",
+    "0x80081d7c": "clamped call, by behaviour: clamps a1 at 0x7eff0 (unsigned), runs the body at 0x80080bf0 on (a0, clamped), answers the clamped value, and clears the word at 0x800ac14c when the word at 0x800ac150 reads zero. Overridden natively (mksf_libetc_clamp_call)",
+    "0x8008e420": "clear and delay, by behaviour: zeroes the halfword at block+10 (block pointer at 0x800b4014), then counts down from 10 on the stack. Overridden natively (mksf_libetc_clear_half_delay)",
+    "0x8008e668": "reset chain, by behaviour: runs 0x8009033c, clears three words at 0x80121dc8 and sets -1 at 0x80121dd8, runs 0x8009051c, then the +20 table entry (through 0x80082260) with (7, 0x8008feac). Overridden natively (mksf_libetc_reset_chain)",
+    "0x8008ff30": "code formatter, by behaviour: copies the six template bytes at 0x80013f88 to a1 (unaligned), then writes a0's high and low nibbles as '0'-based digits at a1+2 and a1+3. Overridden natively (mksf_libetc_format_code)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
