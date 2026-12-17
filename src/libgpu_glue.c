@@ -547,3 +547,17 @@ static const psx_libgpu_draw_env_direct_layout draw_env_direct_layout = {
 };
 
 void mksf_libgpu_put_draw_env_direct(psx_cpu *c) { psx_libgpu_put_draw_env_direct(c, 0x8008BC7Cu, &draw_env_direct_layout); }
+
+/* The draw-environment packet builder at 0x8008B530 composes the
+ * clip words 0x8008B9B8 and 0x8008BA50, the offset word 0x8008BAE8,
+ * the draw-mode word 0x8008B998 and the window word 0x8008BB04. */
+static const psx_libgpu_draw_env_packet_layout draw_env_packet_layout = {
+    0x800B3E94u,    /* the two limit halfwords */
+    0x8008B9B8u,    /* the E3 entry */
+    0x8008BA50u,    /* the E4 entry */
+    0x8008BAE8u,    /* the offset word */
+    0x8008B998u,    /* the draw-mode word */
+    0x8008BB04u,    /* the window word */
+};
+
+void mksf_libgpu_set_draw_env_packet(psx_cpu *c) { psx_libgpu_set_draw_env_packet(c, 0x8008B530u, &draw_env_packet_layout); }
