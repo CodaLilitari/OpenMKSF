@@ -97,6 +97,27 @@ void mksf_libetc_adjust_value(psx_cpu *c) {
 
 void mksf_libetc_busy_delay(psx_cpu *c) { psx_libetc_busy_delay(c, 0x80080EA4u); }
 
+/* The entry at 0x80081F60 passes its arguments straight to the
+ * body at 0x8008E338 and answers as it does. */
+void mksf_libetc_forward_e338(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x8008E338u, 0x80081F70u, 0, 0, 0};
+    psx_libetc_call_plain(c, 0x80081F60u, &layout);
+}
+
+/* The entry at 0x8008106C passes (4, its own a0) through the
+ * table forwarder at 0x800821FC and answers as it does. */
+void mksf_libetc_indexed_call4(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x800821FCu, 0x80081080u, 4u, 0, 0};
+    psx_libetc_call_shifted(c, 0x8008106Cu, &layout);
+}
+
+/* The entry at 0x80081F38 runs the service stub at 0x8008DFBC,
+ * then answers the inverted word at 0x80119AE0. */
+void mksf_libetc_invert_word(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x8008DFBCu, 0x80081F48u, 0, 0, 0x80119AE0u};
+    psx_libetc_call_invert_word(c, 0x80081F38u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

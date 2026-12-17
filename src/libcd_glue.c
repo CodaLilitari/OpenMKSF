@@ -759,3 +759,59 @@ static const psx_libcd_stream_handler_layout stream_handler_layout = {
 void mksf_libcd_stream_handler(psx_cpu *c) {
     psx_libcd_stream_handler(c, 0x800864DCu, &stream_handler_layout);
 }
+
+/* The public waits at 0x80082EE0/0x80082F00/0x80083388 pass
+ * (mode, result) straight to the internal bodies above them and
+ * answer as they do; the entry at 0x80082E44 does the same for
+ * the guest interrupt clear. */
+void mksf_libcd_cd_sync(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x80083A88u, 0x80082EF0u, 0, 0, 0};
+    psx_libetc_call_plain(c, 0x80082EE0u, &layout);
+}
+
+void mksf_libcd_cd_ready(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x80083D08u, 0x80082F10u, 0, 0, 0};
+    psx_libetc_call_plain(c, 0x80082F00u, &layout);
+}
+
+void mksf_libcd_cd_data_sync(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x80084854u, 0x80083398u, 0, 0, 0};
+    psx_libetc_call_plain(c, 0x80083388u, &layout);
+}
+
+void mksf_libcd_int_clear(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x80084464u, 0x80082E54u, 0, 0, 0};
+    psx_libetc_call_plain(c, 0x80082E44u, &layout);
+}
+
+/* The internal callbacks CdInit installs at 0x80082D18/40/68 each
+ * run the service stub at 0x8008DF4C with (0xF0000003, a flag). */
+void mksf_libcd_cb_sync(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x8008DF4Cu, 0x80082D30u, 0xF0000003u, 0x20u, 0};
+    psx_libetc_call_fixed(c, 0x80082D18u, &layout);
+}
+
+void mksf_libcd_cb_data(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x8008DF4Cu, 0x80082D58u, 0xF0000003u, 0x40u, 0};
+    psx_libetc_call_fixed(c, 0x80082D40u, &layout);
+}
+
+void mksf_libcd_cb_third(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x8008DF4Cu, 0x80082D80u, 0xF0000003u, 0x40u, 0};
+    psx_libetc_call_fixed(c, 0x80082D68u, &layout);
+}
+
+/* The third-callback registration at 0x80083364 passes
+ * (3, callback) through the table forwarder at 0x800821FC. */
+void mksf_libcd_third_callback(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x800821FCu, 0x80083378u, 3u, 0, 0};
+    psx_libetc_call_shifted(c, 0x80083364u, &layout);
+}
+
+/* The entry at 0x80082C1C records its two arguments in the
+ * streaming state at 0x80119B38 and 0x80119B3C, then runs the
+ * streaming reset at 0x800860AC. */
+void mksf_libcd_stream_ring(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x800860ACu, 0x80082C38u, 0, 0, 0x80119B38u};
+    psx_libetc_call_store_pair(c, 0x80082C1Cu, &layout);
+}
