@@ -255,3 +255,17 @@ static const psx_libgpu_move_layout move_layout = {
 };
 
 void mksf_libgpu_move_dispatch(psx_cpu *c) { psx_libgpu_move_dispatch(c, 0x8008A974u, &move_layout); }
+
+/* The font flush at 0x80089BA4 renders the 48-byte streams at 0x800B32B0
+ * (count at 0x800B3430, current index at 0x800B3434), sets packets up
+ * through 0x8008D33C and 0x8008D2FC, and flushes through 0x8008ABFC. */
+static const psx_libgpu_font_layout font_layout = {
+    0x800B32B0u,    /* the stream array */
+    0x800B3430u,    /* the stream-count word */
+    0x800B3434u,    /* the current-index word */
+    0x8008D33Cu,    /* the prim set-up entry */
+    0x8008D2FCu,    /* the prim entry */
+    0x8008ABFCu,    /* the flush entry */
+};
+
+void mksf_libgpu_font_flush(psx_cpu *c) { psx_libgpu_font_flush(c, 0x80089BA4u, &font_layout); }
