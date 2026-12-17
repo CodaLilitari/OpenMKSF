@@ -437,3 +437,18 @@ static const psx_libgpu_submit_layout submit_layout = {
 };
 
 void mksf_libgpu_queue_submit(psx_cpu *c) { psx_libgpu_queue_submit(c, 0x8008C47Cu, &submit_layout); }
+
+/* The queue drain at 0x8008C72C (the table's +36 word): the
+ * completion flag word is 0x800B3E98 (its callback at 0x800B3E9C),
+ * its saved mode sits at 0x800B3FC4, and it runs the mode entry
+ * 0x80082318 and the sync entry 0x800821FC. */
+static const psx_libgpu_drain_layout drain_layout = {
+    0x800B3E98u,    /* the completion flag and callback */
+    0x800B3FB8u,    /* in, out (saved mode at +12) */
+    0x800B3F94u,    /* the five port-pointer words */
+    0x80120580u,    /* the queue slots */
+    0x80082318u,    /* the mode entry */
+    0x800821FCu,    /* the sync entry */
+};
+
+void mksf_libgpu_queue_drain(psx_cpu *c) { psx_libgpu_queue_drain(c, 0x8008C72Cu, &drain_layout); }
