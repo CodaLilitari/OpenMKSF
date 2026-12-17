@@ -340,6 +340,26 @@ void mksf_libetc_block_open(psx_cpu *c) {
     psx_libetc_block_open(c, 0x800827C0u, &layout);
 }
 
+/* The one-shot init at 0x80080FF4 behind the guard word at
+ * 0x800AC1E8; the open stub's answer is kept at 0x800AC180. */
+void mksf_libetc_once_init(psx_cpu *c) {
+    static const psx_libetc_once_layout layout = {
+        0x800AC1E8u, 0x8008DFFCu, 0x80081018u,
+        0x8008106Cu, 0x8008080Cu, 0x80081024u,
+        0x8008DF5Cu, 0xF0000009u, 0x20u, 0x2000u, 0x8008103Cu,
+        0x800AC180u, 0x8008DF9Cu, 0x8008104Cu, 0x8008E00Cu, 0x80081054u};
+    psx_libetc_once_init(c, 0x80080FF4u, &layout);
+}
+
+/* The set-up at 0x8008E370 plants the delay and flag bodies
+ * in the block at 0x80121D80 and registers it twice. */
+void mksf_libetc_block_setup(psx_cpu *c) {
+    static const psx_libetc_bsetup_layout layout = {
+        0x80121D80u, 0x8008DFFCu, 0x8008E380u, 0x8008E420u, 0x8008E488u,
+        0x8008E03Cu, 0x8008E3C0u, 0x8008E02Cu, 0x8008E3CCu, 0x8008E00Cu, 0x8008E3D4u};
+    psx_libetc_block_setup(c, 0x8008E370u, &layout);
+}
+
 void mksf_libetc_block_start(psx_cpu *c) {
     static const psx_libetc_blockstart_layout layout = {
         0x800AC9A4u, 0x80082408u, 0x800823A8u, 0x8008DFECu, 0x800823C0u,

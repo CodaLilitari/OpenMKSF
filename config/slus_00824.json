@@ -226,7 +226,9 @@
     "0x800843dc": "mksf_libcd_volume_write",
     "0x80082330": "mksf_libetc_block_init",
     "0x800827c0": "mksf_libetc_block_open",
-    "0x80082398": "mksf_libetc_block_start"
+    "0x80082398": "mksf_libetc_block_start",
+    "0x80080ff4": "mksf_libetc_once_init",
+    "0x8008e370": "mksf_libetc_block_setup"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -457,6 +459,8 @@
     "0x80082330": "block init, by behaviour: when the guard halfword at 0x800ac968 is set, answers 0; otherwise zeroes through the word at 0x800ad9f8, copies that halfword through 0x800ad9f4, writes 0x33333333 through 0x800ad9fc, clears 0x41a words at the block through 0x80082838, runs the stub at 0x8008d4fc on block+56, then falls into 0x80082398 with its frame left in place. Overridden natively (mksf_libetc_block_init)",
     "0x800827c0": "block open, by behaviour: when the guard halfword at 0x800ac968 is set, answers 0; otherwise runs the stub at 0x8008dfec on block+56, raises the guard, copies the halfword at block+0x32 through 0x800ad9f8 and the word at block+0x34 through 0x800ad9fc, runs the stub at 0x8008e00c and answers the block. Overridden natively (mksf_libetc_block_open)",
     "0x80082398": "block start (the init's second half, also enterable directly), by behaviour: runs 0x80082408 when v0 is nonzero; stores block2+0xfdc at block2 (0x800ac9a4) and runs the stub at 0x8008dfec on block2-4; raises the guard at block2-0x3c; runs the installs at 0x8008285c and 0x8008297c keeping each answer in the dispatch table (word at 0x800ad9f0) at +0x14 then +4; runs the stubs at 0x8008df24 and 0x8008e00c; answers block2-0x3c and tears down the caller's 24-byte frame. Overridden natively (mksf_libetc_block_start)",
+    "0x80080ff4": "one-shot init, by behaviour: when the guard word at 0x800ac1e8 is already set, answers its value at once; otherwise sets it to 1, runs the stub at 0x8008dffc, registers 0x8008080c through 0x8008106c, opens (0xf0000009, 0x20, 0x2000, 0) through the stub at 0x8008df5c keeping the answer at 0x800ac180, hands it to the stub at 0x8008df9c and runs the stub at 0x8008e00c. Overridden natively (mksf_libetc_once_init)",
+    "0x8008e370": "block set-up, by behaviour: runs the stub at 0x8008dffc, plants 0x8008e420 at block+4 and 0x8008e488 at block+8 of the block at 0x80121d80, clears block+0 and block+12, registers (1, block) through the stubs at 0x8008e03c and 0x8008e02c, runs the stub at 0x8008e00c and answers 1. Overridden natively (mksf_libetc_block_setup)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
