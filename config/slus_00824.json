@@ -161,7 +161,10 @@
     "0x80082920": "mksf_libetc_store_changed",
     "0x80082838": "mksf_libetc_clear_words_838",
     "0x8008294c": "mksf_libetc_clear_words_94c",
-    "0x80082bf4": "mksf_libetc_clear_words_bf4"
+    "0x80082bf4": "mksf_libetc_clear_words_bf4",
+    "0x80080130": "mksf_libetc_state_tick",
+    "0x80080d1c": "mksf_libetc_adjust_value",
+    "0x80080ea4": "mksf_libetc_busy_delay"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -346,6 +349,9 @@
     "0x80082838": "word clear, by behaviour: zeroes a1 words at a0. Overridden natively (mksf_libetc_clear_words_838)",
     "0x8008294c": "word clear, by behaviour: as 0x80082838. Overridden natively (mksf_libetc_clear_words_94c)",
     "0x80082bf4": "word clear, by behaviour: as 0x80082838. Overridden natively (mksf_libetc_clear_words_bf4)",
+    "0x80080130": "channel state tick, by behaviour: bumps the counter word at a0+76, then runs the state byte at +70 and sub-count at +74 (state 1 counts to 2 then sets +73 to 2 and the state to 255; other nonzero states count to 4 then call the pointer at 0x800ac074 with the struct when +73 is set); afterwards, unless the byte at the word at +60 is 243, it writes 255 and 0 through the word at +48 and clears the byte at +232. Overridden natively (mksf_libetc_state_tick)",
+    "0x80080d1c": "value adjust, by behaviour: when the word at 0x800ac13c is set, a1 rounds up by the modulus at 0x800ac144 and is masked by the inverse of 0x800ac148 unless it divides evenly (a zero modulus breaks); the result shifts down by 0x800ac140; a0 -2 answers it unshifted, -1 answers it shifted to 16 bits, and any other a0 stores the shifted halfword at table[a0] (table pointer at 0x800ac118) and answers the unshifted value. Overridden natively (mksf_libetc_adjust_value)",
+    "0x80080ea4": "busy delay, by behaviour: sixty rounds of a multiply-by-13 kept on the stack; no arguments and no answer. Overridden natively (mksf_libetc_busy_delay)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

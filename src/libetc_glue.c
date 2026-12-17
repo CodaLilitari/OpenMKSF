@@ -81,6 +81,22 @@ void mksf_libetc_clear_words_838(psx_cpu *c) { psx_libetc_clear_words(c, 0x80082
 void mksf_libetc_clear_words_94c(psx_cpu *c) { psx_libetc_clear_words(c, 0x8008294Cu); }
 void mksf_libetc_clear_words_bf4(psx_cpu *c) { psx_libetc_clear_words(c, 0x80082BF4u); }
 
+/* The state tick at 0x80080130 runs the callback held in the word
+ * at 0x800AC074. */
+void mksf_libetc_state_tick(psx_cpu *c) {
+    static const psx_libetc_tick_layout layout = {0x800AC074u};
+    psx_libetc_state_tick(c, 0x80080130u, &layout);
+}
+
+/* The value adjust at 0x80080D1C works over the parameter block
+ * whose first word (the table pointer) sits at 0x800AC118. */
+void mksf_libetc_adjust_value(psx_cpu *c) {
+    static const psx_libetc_adjust_layout layout = {0x800AC118u};
+    psx_libetc_adjust_value(c, 0x80080D1Cu, &layout);
+}
+
+void mksf_libetc_busy_delay(psx_cpu *c) { psx_libetc_busy_delay(c, 0x80080EA4u); }
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
