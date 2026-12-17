@@ -143,3 +143,28 @@ static const psx_libgpu_mode_layout mode_layout = {
 };
 
 void mksf_libgpu_set_mode_byte(psx_cpu *c) { psx_libgpu_set_mode_byte(c, 0x8008A45Cu, &mode_layout); }
+
+/* The flagged fill at 0x8008A81C guards under the name at 0x80013C38. */
+static const psx_libgpu_queue_layout fill_flagged_layout = {
+    0x8008A670u,    /* debug guard */
+    0x80013C38u,    /* the guard's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+};
+
+void mksf_libgpu_fill_rect_flagged(psx_cpu *c) { psx_libgpu_fill_rect_flagged(c, 0x8008A81Cu, &fill_flagged_layout); }
+
+/* The pair dispatch at 0x8008ABA0 needs only the queue-table word. */
+static const psx_libgpu_table_layout table_layout = {
+    0x800B3E88u,    /* word holding the queue-table pointer */
+};
+
+void mksf_libgpu_dispatch_pair(psx_cpu *c) { psx_libgpu_dispatch_pair(c, 0x8008ABA0u, &table_layout); }
+
+/* The state copy at 0x8008AE04 copies 92 bytes from 0x800B3EA0 through the
+ * BIOS-stub entry at 0x8008D57C. */
+static const psx_libgpu_copy_layout copy_layout = {
+    0x8008D57Cu,    /* the copy entry */
+    0x800B3EA0u,    /* the fixed source */
+};
+
+void mksf_libgpu_copy_state(psx_cpu *c) { psx_libgpu_copy_state(c, 0x8008AE04u, &copy_layout); }
