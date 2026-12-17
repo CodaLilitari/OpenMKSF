@@ -724,6 +724,36 @@ void mksf_libetc_state_claim(psx_cpu *c) {
     psx_libetc_state_claim(c, 0x8008FB5Cu, &layout);
 }
 
+/* The code-word stepper at 0x8008E760 over the kept word
+ * at 0x80121DB4, the counter at 0x80121DB0, the field at
+ * 0x80121DD4, the mask at 0x80121DC4 and the result at
+ * 0x80121DCC. */
+void mksf_libetc_code_step(psx_cpu *c) {
+    static const psx_libetc_codestep_layout layout = {
+        0x80121DB4u, 0x80121DB0u, 0x80121DD4u, 0x80121DC4u, 0x80121DCCu,
+        0x800907CCu, 0x8008E7C0u, 0x800902BCu, 0x8008E7D0u,
+        0x80090A84u, 0x8008E7ECu, 0x800908D4u, 0x8008E7FCu,
+        0x8008FE58u, 0x8008E840u, 0x8008E890u, 0x8008E90Cu};
+    psx_libetc_code_step(c, 0x8008E760u, &layout);
+}
+
+/* The state drive driver at 0x8008F954 over the block at
+ * 0x80121DC8, claiming under the handler address
+ * 0x8008E99C with leading and loop opens through
+ * 0x8008FF8C. */
+void mksf_libetc_state_drive(psx_cpu *c) {
+    static const psx_libetc_statedrive_layout layout = {
+        0x80121DC8u, 0x8008E99Cu,
+        0x8008D5CCu, 0x8008F9A0u, 0x8008FA4Cu,
+        0x8008FF30u, 0x8008F9B4u, 0x8008D50Cu, 0x8008F9C0u,
+        0x8008FF8Cu, 0x8008F9ECu, 0x8008FA20u,
+        0x8008FFCCu, 0x8008F9FCu, 0x8008FB38u,
+        0x8008F824u, 0x8008FA30u, 0x8008FAE8u,
+        0x8009034Cu, 0x8008FA74u,
+        0x80013F68u, 0x80013E18u};
+    psx_libetc_state_drive(c, 0x8008F954u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
