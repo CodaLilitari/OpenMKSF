@@ -352,6 +352,7 @@ void mksf_libgpu_read_byte(psx_cpu *c) { psx_libgpu_read_byte(c, 0x8008C38Cu, &p
 void mksf_libgpu_send_list(psx_cpu *c) { psx_libgpu_send_list(c, 0x8008C3A0u, &port_layout); }
 void mksf_libgpu_setup_transfer(psx_cpu *c) { psx_libgpu_setup_transfer(c, 0x8008C3E0u, &port_layout); }
 void mksf_libgpu_read_start(psx_cpu *c) { psx_libgpu_read_start(c, 0x8008C428u, &port_layout); }
+void mksf_libgpu_get_gpu_mode(psx_cpu *c) { psx_libgpu_get_gpu_mode(c, 0x8008CD90u, &port_layout); }
 
 /* The forwarder at 0x8008C458 calls into 0x8008C47C; the deadline arm
  * at 0x8008CC18 takes its clock from the sync entry at 0x80081F8C and
