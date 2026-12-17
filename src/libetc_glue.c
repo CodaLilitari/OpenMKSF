@@ -515,6 +515,26 @@ void mksf_libetc_marked_claim_b(psx_cpu *c) {
     psx_libetc_marked_claim(c, 0x8008EF90u, &layout);
 }
 
+/* The mode bit at 0x800802FC: the base through 0x800AC118,
+ * the mode word at 0x800AC18C, the flag and value words at
+ * 0x800AC190 and 0x800AC194, checked through the range
+ * search at 0x8008111C. */
+void mksf_libetc_mode_bit(psx_cpu *c) {
+    static const psx_libetc_modebit_layout layout = {
+        0x800AC118u, 0x800AC18Cu, 0x800AC190u, 0x800AC194u, 0x8008111Cu, 0x80080368u};
+    psx_libetc_mode_bit(c, 0x800802FCu, &layout);
+}
+
+/* The buffer retry at 0x8008FDA4 over the state at
+ * 0x80121DC8, its attempts through 0x800907CC, 0x800902EC,
+ * 0x800902DC and 0x800909AC. */
+void mksf_libetc_buffer_retry(psx_cpu *c) {
+    static const psx_libetc_retry_layout layout = {
+        0x80121DC8u, 0x8008D5CCu, 0x80013F68u, 0x8008FDD8u, 0x800907CCu, 0x8008FE10u,
+        0x800902ECu, 0x8008FE18u, 0x800902DCu, 0x8008FE28u, 0x800909ACu, 0x8008FE30u};
+    psx_libetc_buffer_retry(c, 0x8008FDA4u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
