@@ -452,3 +452,20 @@ static const psx_libgpu_drain_layout drain_layout = {
 };
 
 void mksf_libgpu_queue_drain(psx_cpu *c) { psx_libgpu_queue_drain(c, 0x8008C72Cu, &drain_layout); }
+
+/* The mode worker at 0x8008C98C (the table's +52 word): its saved
+ * mode sits at 0x800B3FC8, the extra control pointer word is the one
+ * at 0x800B3FB4, and it runs the mode entry 0x80082318, the byte fill
+ * 0x8008D270 and the get-mode entry 0x8008CD90. */
+static const psx_libgpu_reset_mode_layout mode_worker_layout = {
+    0x800B3FB8u,    /* in, out (saved mode at +16) */
+    0x800B3F94u,    /* the five port-pointer words */
+    0x800B3FB4u,    /* the extra control pointer word */
+    0x80120478u,    /* the byte mirror */
+    0x80120580u,    /* the queue slots */
+    0x80082318u,    /* the mode entry */
+    0x8008D270u,    /* the byte fill */
+    0x8008CD90u,    /* the get-mode entry */
+};
+
+void mksf_libgpu_mode_worker(psx_cpu *c) { psx_libgpu_mode_worker(c, 0x8008C98Cu, &mode_worker_layout); }
