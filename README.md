@@ -6,7 +6,23 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **Can I play it yet?** In a window, yes—hardware-accelerated at native HD resolution and true expanded-FOV 16:9 widescreen with HD texture replacement packs and keyboard (WASD) + direct mouse aiming/sniper zoom on Vulkan (Linux/Windows) and Direct3D 12 (Windows), for both the retail US disc (`--target us`) and Midway's May 11, 1999 prototype with playable Jax and Sonya (`--target p1999`). The executables and overlays recompile to C and run headless (`tools/build_headless.py`) or in psyq-recomp's SDL3 window (`tools/build_play.py`: keyboard/gamepad/mouse, sound out, `--renderer gpu --res-scale 4 --widescreen --mouse`, `--dump-textures DIR` / `--texture-pack DIR`, live `F1`–`F6` hotkeys, optional `--instant-cd`). Six of the eight PlayStation hardware device models are now retired natively and switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma` pinned in `data/runs-us.json` and `data/runs-p1999.json`): `libpad` (SIO0 off), direct-disc `libcd` (CD-ROM & DMA3 off), `libmcrd` (direct saves over `card.c` with `--card`, zero BIOS card polling), direct `libgpu` (GPU MMIO, DMA2, and DMA6 OTC off), direct `libpress` in `movilib.ovr` (MDEC, DMA0, and DMA1 off), direct `libspu` (SPU MMIO and DMA4 off), and callback DMA-register skipping (DMA controller off)—leaving only VBlank IRQ and timers active. Both builds play their intro movies with XA audio, reach the title screen, and enter playable gameplay (Jax in the Warehouse; Jax and Sonya in the 1999 build). As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
-[Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [Screenshots](docs/screenshots/README.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+
+## Screenshots
+
+Captured from OpenMKSF's native Windows Direct3D 12 (`4x` internal HD scale) builds with six of eight PS1 hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`). Reproduction commands and details live in [docs/screenshots/README.md](docs/screenshots/README.md).
+
+| 4:3 Baseline (`--res-scale 4 --aspect 4:3`) | Expanded-FOV 16:9 Widescreen (`--res-scale 4 --widescreen`) |
+| :---: | :---: |
+| ![US Warehouse 4:3 at 4x HD](docs/screenshots/us-warehouse-4x-43.png) | ![US Warehouse 16:9-wide at 4x HD](docs/screenshots/us-warehouse-4x-wide.png) |
+
+| 4x HD Texture Pack (`--widescreen --texture-pack`) | First-Person Direct Mouse Aim (`--widescreen --mouse`) |
+| :---: | :---: |
+| ![US Warehouse with 4x HD Texture Pack](docs/screenshots/us-warehouse-4x-wide-hdpack.png) | ![US First-Person Mouse Aiming](docs/screenshots/us-firstperson-mouse-wide.png) |
+
+| US Retail Title Screen (`4x` HD) | May 11, 1999 Prototype — Playable Sonya (`--target p1999 --widescreen`) |
+| :---: | :---: |
+| ![US Title Screen at 4x HD](docs/screenshots/us-title-4x.png) | ![May 1999 Prototype Sonya 16:9-wide](docs/screenshots/p1999-sonya-4x-wide.png) |
 
 ## Goals
 
@@ -57,7 +73,7 @@ Add `--target p1999` (with `--exe ../proto-1999/extracted/PSX.EXE --disc "...Pro
 
 ## No game data in this repository
 
-No disc images, no files from the disc, nothing converted from them, no recompiled code; the same goes for the prototypes. Hashes, addresses, sizes and short identifying strings are fine. Screenshots of the port running will be welcome once there is something to show. Details in [AGENTS.md](AGENTS.md).
+No disc images, no files from the disc, nothing converted from them, no recompiled code; the same goes for the prototypes. Hashes, addresses, sizes and short identifying strings are fine. Screenshots of the port running live in [docs/screenshots/](docs/screenshots/README.md). Details in [AGENTS.md](AGENTS.md).
 
 ## Credits
 
