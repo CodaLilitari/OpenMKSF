@@ -313,3 +313,47 @@ static const psx_libgpu_font_load_layout font_load_layout = {
 };
 
 void mksf_libgpu_font_load(psx_cpu *c) { psx_libgpu_font_load(c, 0x8008984Cu, &font_load_layout); }
+
+/* The packet leaves: the tag swap at 0x8008D2FC, the terminator at
+ * 0x8008D33C, the semi-transparency setter at 0x8008D35C, the packet
+ * headers (0x8008D38C (7,36), 0x8008D3AC (5,40), 0x8008D3CC (9,44),
+ * 0x8008D3EC (8,56), 0x8008D44C (3,64)), and the draw-mode and
+ * offset words at 0x8008B998 and 0x8008BAE8. */
+void mksf_libgpu_tag_swap(psx_cpu *c) { psx_libgpu_tag_swap(c, 0x8008D2FCu); }
+void mksf_libgpu_tag_terminate(psx_cpu *c) { psx_libgpu_tag_terminate(c, 0x8008D33Cu); }
+void mksf_libgpu_prim_semi_trans(psx_cpu *c) { psx_libgpu_prim_semi_trans(c, 0x8008D35Cu); }
+void mksf_libgpu_prim_header7(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D38Cu, 7, 36); }
+void mksf_libgpu_prim_header5(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D3ACu, 5, 40); }
+void mksf_libgpu_prim_header9(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D3CCu, 9, 44); }
+void mksf_libgpu_prim_header8(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D3ECu, 8, 56); }
+void mksf_libgpu_prim_header3(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D44Cu, 3, 64); }
+void mksf_libgpu_draw_mode_word(psx_cpu *c) { psx_libgpu_draw_mode_word(c, 0x8008B998u); }
+void mksf_libgpu_offset_word(psx_cpu *c) { psx_libgpu_offset_word(c, 0x8008BAE8u); }
+
+/* The direct port layer: the five port-pointer words at 0x800B3F94
+ * and the byte mirror at 0x80120478 (index by top byte). */
+static const psx_libgpu_port_layout port_layout = {
+    0x800B3F94u,    /* the port-pointer words */
+    0x80120478u,    /* the byte mirror base */
+};
+
+void mksf_libgpu_gpu_status(psx_cpu *c) { psx_libgpu_gpu_status(c, 0x8008BB84u, &port_layout); }
+void mksf_libgpu_send_word(psx_cpu *c) { psx_libgpu_send_word(c, 0x8008C368u, &port_layout); }
+void mksf_libgpu_read_byte(psx_cpu *c) { psx_libgpu_read_byte(c, 0x8008C38Cu, &port_layout); }
+void mksf_libgpu_send_list(psx_cpu *c) { psx_libgpu_send_list(c, 0x8008C3A0u, &port_layout); }
+void mksf_libgpu_setup_transfer(psx_cpu *c) { psx_libgpu_setup_transfer(c, 0x8008C3E0u, &port_layout); }
+void mksf_libgpu_read_start(psx_cpu *c) { psx_libgpu_read_start(c, 0x8008C428u, &port_layout); }
+
+/* The forwarder at 0x8008C458 calls into 0x8008C47C; the deadline arm
+ * at 0x8008CC18 takes its clock from the sync entry at 0x80081F8C and
+ * writes to 0x800B3FCC. */
+static const psx_libgpu_entry_layout forward3_layout = {
+    0x8008C47Cu,    /* the entry forwarded to */
+};
+static const psx_libgpu_deadline_layout deadline_layout = {
+    0x80081F8Cu,    /* the sync entry */
+    0x800B3FCCu,    /* the deadline word */
+};
+
+void mksf_libgpu_forward3(psx_cpu *c) { psx_libgpu_forward3(c, 0x8008C458u, &forward3_layout); }
+void mksf_libgpu_arm_deadline(psx_cpu *c) { psx_libgpu_arm_deadline(c, 0x8008CC18u, &deadline_layout); }
