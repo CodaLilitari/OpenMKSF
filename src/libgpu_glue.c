@@ -418,3 +418,22 @@ void mksf_libgpu_load_worker(psx_cpu *c) { psx_libgpu_load_image_worker(c, 0x800
 /* The store worker at 0x8008C0E8 (the queue table's +28 word) is the
  * load worker's mirror over the same layout. */
 void mksf_libgpu_store_worker(psx_cpu *c) { psx_libgpu_store_image_worker(c, 0x8008C0E8u, &transfer_layout); }
+
+/* The queue submission at 0x8008C47C (the table's +8 word): the state
+ * base is 0x800B3E90, the ring words sit at 0x800B3FB8, the 64 slots
+ * at 0x80120580, and it runs the arm 0x8008CC18, the wait 0x8008CC4C,
+ * the drain 0x8008C72C, the mode entry 0x80082318 and the sync entry
+ * 0x800821FC. */
+static const psx_libgpu_submit_layout submit_layout = {
+    0x800B3E90u,    /* the state base */
+    0x800B3FB8u,    /* in, out, saved mode */
+    0x800B3F94u,    /* the five port-pointer words */
+    0x80120580u,    /* the queue slots */
+    0x8008CC18u,    /* the deadline arm */
+    0x8008CC4Cu,    /* the wait entry */
+    0x8008C72Cu,    /* the drain */
+    0x80082318u,    /* the mode entry */
+    0x800821FCu,    /* the sync entry */
+};
+
+void mksf_libgpu_queue_submit(psx_cpu *c) { psx_libgpu_queue_submit(c, 0x8008C47Cu, &submit_layout); }
