@@ -926,3 +926,10 @@ void mksf_libcd_wait_count(psx_cpu *c) {
         0x8008E01Cu, 0x80082160u, 0x8008E04Cu, 0x8008216Cu};
     psx_libcd_wait_count(c, 0x80082104u, &layout);
 }
+
+/* The indexed swap at 0x80082B48 over the table at 0x800ADA44,
+ * its control pointer at 0x800ADA40. */
+void mksf_libcd_indexed_swap(psx_cpu *c) {
+    static const psx_libcd_swap_layout layout = {0x800ADA44u, 0x800ADA40u};
+    psx_libcd_indexed_swap(c, 0x80082B48u, &layout);
+}

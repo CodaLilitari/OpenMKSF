@@ -179,3 +179,9 @@ void mksf_libgte_sine_quadrant(psx_cpu *c) {
     static const psx_libgte_sine_layout layout = {0x800ADF50u};
     psx_libgte_sine_quadrant(c, 0x80087068u, &layout);
 }
+
+/* The quadrant cosine at 0x800870FC over the same table. */
+void mksf_libgte_cosine_quadrant(psx_cpu *c) {
+    static const psx_libgte_sine_layout layout = {0x800ADF50u};
+    psx_libgte_cosine_quadrant(c, 0x800870FCu, &layout);
+}
