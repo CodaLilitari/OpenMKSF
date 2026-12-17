@@ -246,7 +246,9 @@
     "0x8008e534": "mksf_libetc_plant_and_clear",
     "0x8008e5ac": "mksf_libetc_table_clear",
     "0x8008e1e8": "mksf_libetc_init_sequence_a",
-    "0x8008e278": "mksf_libetc_init_sequence_b"
+    "0x8008e278": "mksf_libetc_init_sequence_b",
+    "0x8008e05c": "mksf_libetc_entry_mode",
+    "0x8008fd18": "mksf_libetc_code_claim"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -497,6 +499,8 @@
     "0x8008e5ac": "table clear, by behaviour: keeps the return address at scratchpad 0x80121da0, runs the stub at 0x8008dffc and BIOS vector 0xb0 number 0x57, zeroes the nine words at the answer's +0x16c word plus 0x62c, then runs 0x8008defc and 0x8008e00c. Overridden natively (mksf_libetc_table_clear)",
     "0x8008e1e8": "init sequence, by behaviour: keeps its four arguments across 0x8008e5ac, the stub at 0x8008dffc, 0x8008e534, the stubs at 0x8008e00c and 0x8008e01c (on 0) and the block set-up at 0x8008e370, then runs 0x8008e4fc on them, stores 1 at 0x800b4010 and answers 1. Overridden natively (mksf_libetc_init_sequence_a)",
     "0x8008e278": "init sequence, by behaviour: the twin of 0x8008e1e8 ending in 0x8008e4cc. Overridden natively (mksf_libetc_init_sequence_b)",
+    "0x8008e05c": "entry mode builder, by behaviour: with a0's low halfword at 3 or above it answers 0; else it clears the entry's halfword at +4 (table through 0x800b3ff4, entries stride 16), stores a1 at +8, builds a mode from a2's bits 0, 4 and 12 and stores it at +4, answering 1. Overridden natively (mksf_libetc_entry_mode)",
+    "0x8008fd18": "code claim, by behaviour: with the state word at 0x80121dc8 set it reports the text at 0x80013f68 through 0x8008d5cc and answers -1; else it sets the bit named by state+0xc in the mask at 0x80121dc4, formats a0 into a stack buffer through 0x8008ff30, runs 0x800907cc, 0x8008ffdc (on the buffer) and 0x800909ac, maps its answer through 0x8008fe58 and answers that. Overridden natively (mksf_libetc_code_claim)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

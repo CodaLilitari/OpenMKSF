@@ -477,6 +477,26 @@ void mksf_libetc_init_sequence_b(psx_cpu *c) {
     psx_libetc_init_sequence(c, 0x8008E278u, &layout);
 }
 
+/* The entry mode builder at 0x8008E05C over the table word
+ * at 0x800B3FF4. */
+void mksf_libetc_entry_mode(psx_cpu *c) {
+    static const psx_libetc_entrymode_layout layout = {0x800B3FF4u};
+    psx_libetc_entry_mode(c, 0x8008E05Cu, &layout);
+}
+
+/* The code claim at 0x8008FD18 over the state at 0x80121DC8
+ * and its mask at 0x80121DC4: the formatter at 0x8008FF30,
+ * the chain through 0x800907CC, 0x8008FFDC and 0x800909AC,
+ * the mapper at 0x8008FE58, and the busy report through
+ * 0x8008D5CC on the text at 0x80013F68. */
+void mksf_libetc_code_claim(psx_cpu *c) {
+    static const psx_libetc_codeclaim_layout layout = {
+        0x80121DC8u, 0x80121DC4u, 0x8008FF30u, 0x8008FD5Cu, 0x800907CCu, 0x8008FD64u,
+        0x8008FFDCu, 0x8008FD6Cu, 0x800909ACu, 0x8008FD74u, 0x8008FE58u, 0x8008FD7Cu,
+        0x8008D5CCu, 0x80013F68u, 0x8008FD90u};
+    psx_libetc_code_claim(c, 0x8008FD18u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
