@@ -4,7 +4,9 @@
     "sio0",
     "cdrom",
     "gpu",
-    "mdec"
+    "mdec",
+    "spu",
+    "dma"
   ],
   "cases": [
     {
@@ -16,11 +18,11 @@
         "stop": "budget used up",
         "cycles": 679437281,
         "sectors_read": 2979,
-        "xa_played": 272,
-        "macroblocks": 64800,
+        "xa_played": 273,
+        "macroblocks": 65100,
         "samples_mixed": 884672,
         "voices_keyed": 0,
-        "frame_sha256": "0ee7031ea097d7ad39ccc4daf54ea0ae5f916d82470828ac9218b1ac8e68fc62"
+        "frame_sha256": "aab16b31957ef9ab9587e8a9dc1555213ccd12b8ac53659f74aea043d3090ff1"
       }
     },
     {
@@ -30,7 +32,7 @@
       "note": "the title screen is up (START GAME)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384509,
+        "cycles": 3397384506,
         "sectors_read": 14957,
         "xa_played": 312,
         "macroblocks": 74400,
@@ -47,14 +49,14 @@
       "note": "past START GAME and the mission brief: Jax standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774508,
+        "cycles": 9059774644,
         "sectors_read": 40013,
-        "xa_played": 723,
+        "xa_played": 722,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 623,
-        "frame_sha256": "0f0482481f45aa1562d7b0a114241271a5591cca67849bc1c2f74390e802744e",
-        "sound_sha256": "3c2971eb4087192630e2754a79c0bbf07142a1e13ce6098fede58a0c433c6302"
+        "frame_sha256": "1423c271ac308d45b8eac3c833887e284c4a77c8884ac154266d9559686db4e8",
+        "sound_sha256": "781980163a3145be2e02e5f7a8934cafa36a8409fa89dc3c863e06cd77f4ec54"
       }
     },
     {
@@ -65,14 +67,14 @@
       "note": "Start opens SELECT YOUR SPECIAL FORCES AGENT; Right and Cross pick Sonya: Sonya standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774496,
+        "cycles": 9059774526,
         "sectors_read": 40013,
         "xa_played": 722,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 603,
-        "frame_sha256": "61336cfb062d3a04f5a3182ab57e8ffa77e21d2e31ca129c4701c8825ff4d057",
-        "sound_sha256": "55d2d64494a07b96695dc85ea28444070ddf4f963075848dafd7d2157739bb82"
+        "frame_sha256": "e339fbe13361118ce31fc76a363c2daee11ffb88dc4f523ce818c94b9a5203b1",
+        "sound_sha256": "1ff770f1a29e6f4013cc7638202cfe7f1fbda442f52db507f187fbc5fac3fac5"
       }
     }
   ]

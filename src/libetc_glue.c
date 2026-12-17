@@ -769,3 +769,28 @@ void mksf_p1999_libetc_vsync(psx_cpu *c) {
     };
     psx_libetc_vsync(c, 0x80063DECu, &layout);
 }
+
+/* The May 1999 build's callback block init/close/open (ResetCallback, StopCallback,
+ * RestartCallback) over the block at 0x8008DFB4 and register pointer words at
+ * 0x8008F040/44/48 (I_STAT, I_MASK, DPCR). Overriding them lets psyq-recomp skip
+ * the one-time DPCR write when the DMA hardware model is switched off. */
+void mksf_p1999_libetc_block_init(psx_cpu *c) {
+    static const psx_libetc_blockinit_layout layout = {
+        0x8008DFB4u, 0x8008F040u, 0x8008F044u, 0x8008F048u,
+        0x80064698u, 0x41Au, 0x800641F0u, 0x8006F8CCu, 0x800641F8u, 0x800641F8u};
+    psx_libetc_block_init(c, 0x80064190u, &layout);
+}
+
+void mksf_p1999_libetc_block_close(psx_cpu *c) {
+    static const psx_libetc_blockclose_layout layout = {
+        0x8008DFB4u, 0x8008F040u, 0x8008F044u, 0x8008F048u,
+        0x800703DCu, 0x800645ACu, 0x800703BCu, 0x80064608u};
+    psx_libetc_block_close(c, 0x80064580u, &layout);
+}
+
+void mksf_p1999_libetc_block_open(psx_cpu *c) {
+    static const psx_libetc_blockopen_layout layout = {
+        0x8008DFB4u, 0x800703CCu, 0x8006464Cu, 0x8008F044u, 0x8008F048u,
+        0x800703ECu, 0x8006467Cu};
+    psx_libetc_block_open(c, 0x80064620u, &layout);
+}

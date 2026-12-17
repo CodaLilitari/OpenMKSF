@@ -391,6 +391,17 @@ void mksf_p1999_libcd_stream_handler(psx_cpu *c) {
     psx_libcd_stream_handler(c, 0x8006833Cu, &p1999_stream_handler_layout);
 }
 
+/* The May 1999 build's DMA interrupt installer (startIntrDMA at 0x800647DC, retail
+ * 0x8008297C's twin): clears eight words at 0x8008F090 through 0x80064A54, zeroes
+ * DICR through the pointer word at 0x8008F08C (skipped when DMA is disabled),
+ * registers (3, 0x80064828) through 0x8006402C, and answers 0x800649A8. */
+void mksf_p1999_libcd_install_handler(psx_cpu *c) {
+    static const psx_libcd_install_layout layout = {
+        0x80064A54u, 0x8008F090u, 8u, 0x800647F4u,
+        0x8008F08Cu, 0x8006402Cu, 3u, 0x80064828u, 0x80064810u, 0x800649A8u};
+    psx_libcd_install_handler(c, 0x800647DCu, &layout);
+}
+
 void mksf_libcd_mix(psx_cpu *c) {
     /* The four words at 0x800ADDDC.. hold 1F801800h..03h in this game's library data,
      * in the helper's read order: index port, command port, then the two data ports. */

@@ -4,7 +4,9 @@
     "sio0",
     "cdrom",
     "gpu",
-    "mdec"
+    "mdec",
+    "spu",
+    "dma"
   ],
   "cases": [
     {
@@ -14,7 +16,7 @@
       "note": "a close-up from the comic-panel intro (seventh run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437286,
+        "cycles": 679437284,
         "sectors_read": 2956,
         "xa_played": 130,
         "macroblocks": 61200,
@@ -30,13 +32,13 @@
       "note": "the title screen is up",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384496,
+        "cycles": 3397384506,
         "sectors_read": 14932,
         "xa_played": 435,
         "macroblocks": 353700,
         "samples_mixed": 4423648,
         "voices_keyed": 140,
-        "frame_sha256": "493110778ff038c55b6b8cef6db8ce93962a0576f5b7b48dcc589bd66f8fe359"
+        "frame_sha256": "27c1c90d2c574b3fbaad4dbd937b711c41ef9c98759f0de34719e8f235367ae8"
       }
     },
     {
@@ -47,14 +49,14 @@
       "note": "Jax at the Warehouse gate, with the whole run's sound (eighth run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774498,
-        "sectors_read": 16701,
+        "cycles": 9059774528,
+        "sectors_read": 16699,
         "xa_played": 444,
         "macroblocks": 362400,
         "samples_mixed": 11796576,
         "voices_keyed": 2244,
-        "frame_sha256": "44cb2386aec37f151e294e51ef82b23a3efa1c73302312550046434d075c08b0",
-        "sound_sha256": "1abecabaf275c768b9f6da050f80398c91c6c5a49b4c96c6ba6677136ffe0555"
+        "frame_sha256": "07da4c28e98a0a5f728898e938bc90072dee6c77af9da6dbcb89433cabd9506d",
+        "sound_sha256": "61a4c545a37d51e55317cdc181f7d2dece045b668c1d8531c30e949ae82b7243"
       }
     }
   ]
