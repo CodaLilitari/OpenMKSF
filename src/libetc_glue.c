@@ -619,6 +619,31 @@ void mksf_libetc_code_state_b(psx_cpu *c) {
     psx_libetc_code_state(c, 0x8008F048u, &layout);
 }
 
+/* The guarded indexed toggle at 0x800825D8 over the
+ * block at 0x800AC968, with the mask pointer word at
+ * 0x800AD9F8 and the service stubs at 0x8008E01C and
+ * 0x8008E04C. */
+void mksf_libetc_index_toggle(psx_cpu *c) {
+    static const psx_libetc_idxtoggle_layout layout = {
+        0x800AC968u, 0x800AD9F8u,
+        0x8008E01Cu, 0x8008269Cu, 0x8008E04Cu,
+        0x800826A8u, 0x800826C0u, 0x800826D8u, 0x800826ECu};
+    psx_libetc_index_toggle(c, 0x800825D8u, &layout);
+}
+
+/* The pending-bit dispatcher at 0x800829C8: control
+ * pointer word at 0x800ADA40, handler table at
+ * 0x800ADA44, report list pointer word at 0x800ADA64,
+ * reporting through 0x8008D5CC with the texts at
+ * 0x80013548 and 0x80013564. */
+void mksf_libetc_pending_dispatch(psx_cpu *c) {
+    static const psx_libetc_dispatch_layout layout = {
+        0x800ADA40u, 0x800ADA44u, 0x800ADA64u, 0x80082A70u,
+        0x8008D5CCu, 0x80082AF0u, 0x80082B18u,
+        0x80013548u, 0x80013564u};
+    psx_libetc_pending_dispatch(c, 0x800829C8u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
