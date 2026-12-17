@@ -424,6 +424,17 @@ void mksf_libetc_state_confirm(psx_cpu *c) {
     psx_libetc_state_confirm(c, 0x80081E3Cu, &layout);
 }
 
+/* The drain-and-finish at 0x8008080C: the busy delay at
+ * 0x80080EA4 behind the gate word 0x800AC168, the status
+ * halfword through the base at 0x800AC118, the callback word
+ * at 0x800AC150 or the fallback stub at 0x8008DF4C. */
+void mksf_libetc_drain_finish(psx_cpu *c) {
+    static const psx_libetc_drain_layout layout = {
+        0x800AC168u, 0x80080EA4u, 0x80080828u, 0x800AC118u,
+        0x800AC150u, 0x800808A4u, 0x8008DF4Cu, 0x800808B8u};
+    psx_libetc_drain_finish(c, 0x8008080Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

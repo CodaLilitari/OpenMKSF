@@ -940,3 +940,11 @@ void mksf_libcd_entry_search(psx_cpu *c) {
     static const psx_libcd_entrysearch_layout layout = {0x8011A17Cu, 0x8008D51Cu, 0x800852A4u};
     psx_libcd_entry_search(c, 0x80085248u, &layout);
 }
+
+/* The port cycle at 0x80084464 through the port pointer words
+ * at 0x800ADDDC..EC, its state at 0x800ADDF4. */
+void mksf_libcd_port_cycle(psx_cpu *c) {
+    static const psx_libcd_portcycle_layout layout = {
+        0x800ADDDCu, 0x800ADDE8u, 0x800ADDE4u, 0x800ADDECu, 0x800ADDF4u};
+    psx_libcd_port_cycle(c, 0x80084464u, &layout);
+}
