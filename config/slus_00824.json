@@ -88,7 +88,9 @@
     "0x800897f0": "mksf_libgpu_get_flag_word",
     "0x800896ec": "mksf_libgpu_set_prim28",
     "0x8008a608": "mksf_libgpu_dispatch60",
-    "0x8008a78c": "mksf_libgpu_fill_rect"
+    "0x8008a78c": "mksf_libgpu_fill_rect",
+    "0x8008a400": "mksf_libgpu_set_debug_level",
+    "0x8008a510": "mksf_libgpu_set_state_word"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -197,6 +199,8 @@
     "0x800896ec": "libgpu 28-byte structure setter, by behaviour: runs the getter at 0x800897f0, writes a1/a2/a3 and the stack word at sp+16 to the halfwords at +0/+2/+4/+6 of the structure at a0 (a1/a2 again at +8/+10), 10 at +20, 1 at byte +22, at byte +23 whether the stack word is under 257 (getter answered zero) or 289 (otherwise), zeroes the rest, and answers a0. Overridden natively (mksf_libgpu_set_prim28)",
     "0x8008a608": "libgpu one-rect dispatch, by behaviour: at debug level 2 and up (the byte at 0x800b3e92) prints the name at 0x80013bf4 with a0 through the print pointer at 0x800b3e8c, then calls the worker at +60 of the queue table the word at 0x800b3e88 points to with the arguments as given and answers as it does. Overridden natively (mksf_libgpu_dispatch60); the worker stays guest behind it",
     "0x8008a78c": "libgpu fill dispatch, by behaviour: guards the rect at a0 through 0x8008a670 under the name at 0x80013c3c, then calls the +8 worker of the queue table with (its +12 word, the rect, 8, the colour bytes a3/a2/a1 packed high to low) and answers as it does. Overridden natively (mksf_libgpu_fill_rect); the worker stays guest behind it",
+    "0x8008a400": "libgpu debug-level setter, by behaviour: stores a0's low byte at 0x800b3e92, reports the state through the format at 0x80013b84 with the bytes at 0x800b3e92/90/93 when the new level is nonzero (through the print pointer at 0x800b3e8c), and answers the previous level byte either way. Overridden natively (mksf_libgpu_set_debug_level)",
+    "0x8008a510": "libgpu state-word setter, by behaviour: at debug level 2 and up prints the name at 0x80013bc4 with a0, then puts a0 in the word at 0x800b3e9c and answers what was there. Overridden natively (mksf_libgpu_set_state_word)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

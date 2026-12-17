@@ -85,3 +85,20 @@ static const psx_libgpu_queue_layout fill_layout = {
 
 void mksf_libgpu_dispatch60(psx_cpu *c) { psx_libgpu_dispatch60(c, 0x8008A608u, &dispatch_layout); }
 void mksf_libgpu_fill_rect(psx_cpu *c) { psx_libgpu_fill_rect(c, 0x8008A78Cu, &fill_layout); }
+
+/* The setters at 0x8008A400 and 0x8008A510 work on the debug byte at
+ * 0x800B3E92 (the state word is at 0x800B3E9C) and report through the print
+ * pointer at 0x800B3E8C under the strings at 0x80013B84 and 0x80013BC4. */
+static const psx_libgpu_debug_layout level_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013B84u,    /* the state report format */
+};
+static const psx_libgpu_debug_layout state_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013BC4u,    /* the setter's name string */
+};
+
+void mksf_libgpu_set_debug_level(psx_cpu *c) { psx_libgpu_set_debug_level(c, 0x8008A400u, &level_layout); }
+void mksf_libgpu_set_state_word(psx_cpu *c) { psx_libgpu_set_state_word(c, 0x8008A510u, &state_layout); }
