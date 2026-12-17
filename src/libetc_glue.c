@@ -20,6 +20,20 @@ void mksf_libetc_vsync(psx_cpu *c) {
     psx_libetc_vsync(c, 0x80081F8Cu, &layout);
 }
 
+/* The mode swap at 0x80082318 (the entry every libgpu mode wrap runs
+ * through) exchanges the halfword the word at 0x800AD9F8 points at. */
+void mksf_libetc_swap_halfword(psx_cpu *c) {
+    static const psx_libetc_swap_layout layout = {0x800AD9F8u};
+    psx_libetc_swap_halfword(c, 0x80082318u, &layout);
+}
+
+/* The halfword getter at 0x800822F0 answers the halfword at
+ * 0x800AC96A. */
+void mksf_libetc_get_halfword(psx_cpu *c) {
+    static const psx_libetc_halfword_layout layout = {0x800AC96Au};
+    psx_libetc_get_halfword(c, 0x800822F0u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
