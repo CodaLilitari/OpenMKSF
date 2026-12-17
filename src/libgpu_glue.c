@@ -32,3 +32,19 @@ static const psx_libgpu_guard_layout guard_layout = {
 };
 
 void mksf_libgpu_rect_guard(psx_cpu *c) { psx_libgpu_rect_guard(c, 0x8008A670u, &guard_layout); }
+
+/* The load wrappers run the image load at 0x8008A8B4 and then an attribute
+ * assembler: the CLUT loads at 0x80089624 (256 wide) and 0x80089688 (16 wide)
+ * answer through 0x8008D2DC, the texture load at 0x8008953C through 0x8008D29C. */
+static const psx_libgpu_load_layout clut_load_layout = {
+    0x8008A8B4u,    /* image load */
+    0x8008D2DCu,    /* CLUT identifier */
+};
+static const psx_libgpu_load_layout texture_load_layout = {
+    0x8008A8B4u,    /* image load */
+    0x8008D29Cu,    /* texture-page identifier */
+};
+
+void mksf_libgpu_load_clut_256(psx_cpu *c) { psx_libgpu_load_clut_256(c, 0x80089624u, &clut_load_layout); }
+void mksf_libgpu_load_clut_16(psx_cpu *c) { psx_libgpu_load_clut_16(c, 0x80089688u, &clut_load_layout); }
+void mksf_libgpu_load_texture(psx_cpu *c) { psx_libgpu_load_texture(c, 0x8008953Cu, &texture_load_layout); }

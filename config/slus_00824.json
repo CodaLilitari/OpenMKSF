@@ -80,7 +80,10 @@
     "0x8008d29c": "mksf_libgpu_texture_page",
     "0x8008d2dc": "mksf_libgpu_clut_id",
     "0x8008a8b4": "mksf_libgpu_load_image",
-    "0x8008a670": "mksf_libgpu_rect_guard"
+    "0x8008a670": "mksf_libgpu_rect_guard",
+    "0x80089624": "mksf_libgpu_load_clut_256",
+    "0x80089688": "mksf_libgpu_load_clut_16",
+    "0x8008953c": "mksf_libgpu_load_texture"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -181,6 +184,9 @@
     "0x8008d2dc": "libgpu CLUT identifier, by behaviour: packs the position (a0, a1) as a halfword, y high and x in 16-word steps low. Overridden natively (mksf_libgpu_clut_id)",
     "0x8008a8b4": "libgpu image load, by behaviour: runs the debug guard at 0x8008a670 over the rect at a0 under the name at 0x80013c44, then calls the worker at +8 of the queue table the word at 0x800b3e88 points to with (its +32 word, the rect, 8, the data at a1) and answers as it does. Overridden natively (mksf_libgpu_load_image); the worker stays guest behind it",
     "0x8008a670": "libgpu rect debug guard, by behaviour: the debug byte at 0x800b3e92 decides; level 1 checks the rect at a1 against the limit halfwords at 0x800b3e94/96 (width and right edge, height and bottom edge, then signs) and on a failure prints the warning at 0x80013c00 with the name at a0, then the rect through 0x80013c14 (x, y, w in registers, h on the stack), both through the print pointer at 0x800b3e8c; level 2 prints the info form at 0x80013c28 unconditionally; anything else returns at once. Overridden natively (mksf_libgpu_rect_guard)",
+    "0x80089624": "libgpu 256-wide CLUT load, by behaviour: builds the (a1, a2, 256, 1) rect on the stack, loads from a0 through 0x8008a8b4, and answers 0x8008d2dc's CLUT identifier as a halfword. Overridden natively (mksf_libgpu_load_clut_256)",
+    "0x80089688": "libgpu 16-wide CLUT load, by behaviour: as 0x80089624 with width 16. Overridden natively (mksf_libgpu_load_clut_16)",
+    "0x8008953c": "libgpu texture load, by behaviour: builds the rect (a3, the stack argument at sp+16, the argument at sp+20 scaled by the colour mode a1 (quartered at 0, halved at 1, kept at 2, rounding toward zero; other modes leave the slot unwritten), the argument at sp+24) on the stack, loads from a0 through 0x8008a8b4, and answers 0x8008d29c's texture-page identifier for (a1, a2, a3, sp+16) as a halfword. Overridden natively (mksf_libgpu_load_texture)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
