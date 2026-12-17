@@ -221,7 +221,9 @@
     "0x8008e6f8": "mksf_libetc_claim1",
     "0x8008e934": "mksf_libetc_claim2",
     "0x80081b5c": "mksf_libetc_copy_fields",
-    "0x800828b4": "mksf_libcd_dispatch8"
+    "0x800828b4": "mksf_libcd_dispatch8",
+    "0x8008de7c": "mksf_libetc_move_bytes",
+    "0x800843dc": "mksf_libcd_volume_write"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -262,7 +264,7 @@
     "0x80085248": "libcd directory descent, by behaviour: resolves one path component in the directory cache and answers the next context or -1 (a root: the native CdSearchFile calls it)",
     "0x800852ec": "libcd directory-entry loader, by behaviour: loads the current directory's parsed 24-byte records for CdSearchFile (a root: the native CdSearchFile calls it)",
     "0x80084f64": "libcd directory name equality, by behaviour: answers whether two names match over 12 characters (a root: the native CdSearchFile calls it). Overridden natively (mksf_libcd_name_match)",
-    "0x800843dc": "libcd CD volume write, by behaviour: four bytes from a0 to the CD volume registers (index 2 then 3) through the register-address words at 0x800adddc..",
+    "0x800843dc": "libcd CD volume write, by behaviour: four bytes from a0 to the CD volume registers (index 2 then 3) through the register-address words at 0x800adddc... Overridden natively (mksf_libcd_volume_write)",
     "0x80083304": "libcd CdMix, by behaviour: calls the volume write at 0x800843dc and returns 1",
     "0x800833a8": "libcd sector number to BCD position, by behaviour: adds 150, divides by 75 and 60, builds BCD minutes/seconds/frames (CdIntToPos's shape; inverse of 0x800834ac)",
     "0x80085e5c": "libcd CdReadFile, by behaviour: uppercases the name, appends the ';1' version when missing, searches (CdSearchFile), converts the position and reads through the command send at 0x80082f48",
@@ -448,6 +450,7 @@
     "0x8008e934": "state claim, by behaviour: the twin of 0x8008e6f8 with mark 2 and the name at 0x8008e99c. Overridden natively (mksf_libetc_claim2)",
     "0x80081b5c": "field copy, by behaviour: by the flag word at a0, copies the halfword at a0+8 to table+0x184 (table pointer at 0x800ac118) and the cell at 0x800ac1a0 when the word is zero or has bit 1, and the halfword at a0+10 to table+0x186 and 0x800ac1a2 when it is zero or has bit 2; answers 0. Overridden natively (mksf_libetc_copy_fields)",
     "0x800828b4": "libcd callback dispatcher, by behaviour: bumps the counter word at 0x800ada30 and runs each nonzero of the eight slot words at 0x800ada10 in order with the caller's arguments. Overridden natively (mksf_libcd_dispatch8)",
+    "0x8008de7c": "byte move (memmove's shape), by behaviour: copies a2 bytes from a1 to a0, backwards when a0 is not below a1; the forward walk answers its end pointer, the backward one a0; a count reading negative copies nothing. Overridden natively (mksf_libetc_move_bytes)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

@@ -321,6 +321,8 @@ void mksf_libetc_copy_fields(psx_cpu *c) {
     psx_libetc_copy_fields(c, 0x80081B5Cu, &layout);
 }
 
+void mksf_libetc_move_bytes(psx_cpu *c) { psx_libetc_move_bytes(c, 0x8008DE7Cu); }
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

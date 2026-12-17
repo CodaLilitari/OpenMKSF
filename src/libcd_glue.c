@@ -403,6 +403,13 @@ void mksf_libcd_mix(psx_cpu *c) {
     psx_libcd_mix(c, 0x80083304u, &layout);
 }
 
+/* The volume write CdMix runs, at 0x800843DC, on its own. */
+void mksf_libcd_volume_write(psx_cpu *c) {
+    static const psx_libcd_mix_layout layout = {
+        0x800ADDDCu, 0x800ADDE0u, 0x800ADDE4u, 0x800ADDE8u};
+    psx_libcd_volume_write(c, 0x800843DCu, &layout);
+}
+
 /* CD_sync (0x80083A88), CD_ready (0x80083D08) and CD_datasync (0x80084854) share one
  * wait over the state the game's CD interrupt handler maintains: three result-code
  * bytes at 0x800ADDF4, three 8-byte response blocks at 0x80119B40 with the deadline
