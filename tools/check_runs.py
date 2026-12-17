@@ -56,6 +56,7 @@ def main() -> int:
     parser.add_argument("--target", default="us",
                         help="which build's cases to check: us (default) or p1999 (data/runs-<target>.json)")
     parser.add_argument("--case", help="run only this case")
+    parser.add_argument("--disable-device", help="comma-separated device models to switch off (overrides manifest)")
     parser.add_argument("--update", action="store_true", help="record the produced values as the references")
     args = parser.parse_args()
 
@@ -92,6 +93,9 @@ def main() -> int:
             command += ["--input", str(ROOT / case["input"])]
         if case.get("sound"):
             command += ["--sound", str(out / "sound.wav")]
+        disabled = args.disable_device if args.disable_device is not None else manifest.get("disable_devices")
+        if disabled:
+            command += ["--disable-device", ",".join(disabled) if isinstance(disabled, list) else disabled]
         result = subprocess.run(command, capture_output=True, text=True)
 
         got = parse_report((out / "report.txt").read_text(encoding="utf-8", errors="replace"))

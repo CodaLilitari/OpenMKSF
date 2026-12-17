@@ -1,5 +1,8 @@
 {
   "comment": "Pinned scripted runs for the May 11, 1999 prototype disc (PSX.EXE; data/disc-p1999.json): tools/check_runs.py --target p1999 rebuilds the headless runner, runs each case, and compares the frame hashes and report counters recorded here. The runs are deterministic (virtual time), so the same values are expected on Windows and Linux. Regenerate after an intended behaviour change with --update, and say why in the commit.",
+  "disable_devices": [
+    "sio0"
+  ],
   "cases": [
     {
       "name": "movie-1200",
@@ -8,7 +11,7 @@
       "note": "inside the first streamed movie",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437292,
+        "cycles": 679437293,
         "sectors_read": 2963,
         "xa_played": 269,
         "macroblocks": 64200,
@@ -24,7 +27,7 @@
       "note": "the title screen is up (START GAME)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384512,
+        "cycles": 3397384504,
         "sectors_read": 14946,
         "xa_played": 312,
         "macroblocks": 74400,
@@ -41,14 +44,14 @@
       "note": "past START GAME and the mission brief: Jax standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774528,
-        "sectors_read": 39989,
+        "cycles": 9059774492,
+        "sectors_read": 39988,
         "xa_played": 721,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 623,
         "frame_sha256": "f57cb191d8cb100ab8725c59cd9a7f094d0ed4822d63de48a4ade3ea928a5433",
-        "sound_sha256": "223edfbb4243616d7163d112e218331b656cb926850f4f23842f24287036db4b"
+        "sound_sha256": "9973c8d0cfef61d6a32562c776a57808b7becdbaae3ab814d5290e1923f0c488"
       }
     },
     {
@@ -59,14 +62,14 @@
       "note": "Start opens SELECT YOUR SPECIAL FORCES AGENT; Right and Cross pick Sonya: Sonya standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774558,
-        "sectors_read": 39989,
-        "xa_played": 717,
+        "cycles": 9059774577,
+        "sectors_read": 39987,
+        "xa_played": 720,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
-        "voices_keyed": 602,
-        "frame_sha256": "d50f09acc94eed28fe8aced9cf5e06dca180e90f1e10dbf6ad93161dfe294339",
-        "sound_sha256": "03b0754429471e8a5149209cfbe276b20b0b493fcb130359d61fdf7ffa70b7c8"
+        "voices_keyed": 603,
+        "frame_sha256": "61336cfb062d3a04f5a3182ab57e8ffa77e21d2e31ca129c4701c8825ff4d057",
+        "sound_sha256": "b580db0c9fca2adb88ec8ae172967ecf2c8b0d58df648d766679a69a818ea483"
       }
     }
   ]

@@ -49,7 +49,15 @@
     "0x80067f6c": "mksf_p1999_libcd_stream_stop",
     "0x80067fec": "mksf_p1999_libcd_stream_sector_count",
     "0x80067f0c": "mksf_p1999_libcd_stream_reset",
-    "0x8006833c": "mksf_p1999_libcd_stream_handler"
+    "0x8006833c": "mksf_p1999_libcd_stream_handler",
+    "0x800615ac": "mksf_p1999_libpad_init_direct",
+    "0x8005f4cc": "mksf_p1999_libpad_start_com",
+    "0x8005f4ec": "mksf_p1999_libpad_stop_com",
+    "0x8005f558": "mksf_p1999_libpad_get_state",
+    "0x8005f4ac": "mksf_p1999_libpad_vblank_flag",
+    "0x8005f90c": "mksf_p1999_libpad_set_act",
+    "0x8005f88c": "mksf_p1999_libpad_set_act_align",
+    "0x8005f8c4": "mksf_p1999_libpad_set_main_mode"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
@@ -121,6 +129,14 @@
     "0x80067fec": "libcd streaming sector-count callback over the ring state and the copied fields at 0x80100ca8 (retail 0x8008618c's twin). Overridden natively (mksf_p1999_libcd_stream_sector_count)",
     "0x80067f0c": "libcd streaming reset over the same state, clearing the ring entries through 0x8006821c (retail 0x800860ac's twin). Overridden natively (mksf_p1999_libcd_stream_reset)",
     "0x8006833c": "libcd streaming data handler, reached through the wrapper at 0x80067c90: the ring state at 0x800fe7c8, status codes to the word at 0x8008f594, CD and DMA port words in the table at 0x8008f54c.., sector transfers through the DMA start helper at 0x80068c84 (retail 0x800864dc's twin). Overridden natively (mksf_p1999_libcd_stream_handler)",
-    "0x80068c84": "libcd DMA start helper the streaming handler calls with (3, dest, 0, words) (a root: the native handler calls it)"
+    "0x80068c84": "libcd DMA start helper the streaming handler calls with (3, dest, 0, words) (a root: the native handler calls it)",
+    "0x800615ac": "libpad PadInitDirect(buf0, buf1) (retail 0x8007f74c's twin). Overridden natively (mksf_p1999_libpad_init_direct; bypasses SIO0)",
+    "0x8005f4cc": "libpad PadStartCom() (retail 0x8007d66c's twin). Overridden natively (mksf_p1999_libpad_start_com; bypasses SIO0)",
+    "0x8005f4ec": "libpad PadStopCom() (retail 0x8007d68c's twin). Overridden natively (mksf_p1999_libpad_stop_com; bypasses SIO0)",
+    "0x8005f558": "libpad PadGetState(port) (retail 0x8007d6f8's twin). Overridden natively (mksf_p1999_libpad_get_state; bypasses SIO0)",
+    "0x8005f4ac": "libpad per-vblank refresh flag reader-and-clearer (retail 0x8007d64c's twin). Overridden natively (mksf_p1999_libpad_vblank_flag; bypasses SIO0)",
+    "0x8005f90c": "libpad PadSetAct(port, buf, len) (retail 0x8007daac's twin). Overridden natively (mksf_p1999_libpad_set_act; bypasses SIO0)",
+    "0x8005f88c": "libpad PadSetActAlign(port, align) (retail 0x8007da2c's twin). Overridden natively (mksf_p1999_libpad_set_act_align; bypasses SIO0)",
+    "0x8005f8c4": "libpad PadSetMainMode(port, offs, lock), called by 0x80015e3c. Overridden natively (mksf_p1999_libpad_set_main_mode; bypasses SIO0)"
   }
 }
