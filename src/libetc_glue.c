@@ -186,6 +186,26 @@ void mksf_libetc_reset_call(psx_cpu *c) {
     psx_libetc_call_zero_pair(c, 0x8008E61Cu, &layout);
 }
 
+/* Three-call sequences in the 0x8008E3xx range: each runs three
+ * small service bodies in order. */
+void mksf_libetc_call3_zero(psx_cpu *c) {
+    static const psx_libetc_call3_layout layout = {
+        0x8008E4DCu, 0x8008E01Cu, 0x8008E50Cu, 0x8008E318u, 0x8008E320u, 0x8008E328u, 0, 0};
+    psx_libetc_call3_zero(c, 0x8008E308u, &layout);
+}
+
+void mksf_libetc_call3_args(psx_cpu *c) {
+    static const psx_libetc_call3_layout layout = {
+        0x8008DFFCu, 0x8008E03Cu, 0x8008E00Cu, 0x8008E3F8u, 0x8008E408u, 0x8008E410u, 0x80121D80u, 1u};
+    psx_libetc_call3_args(c, 0x8008E3E8u, &layout);
+}
+
+void mksf_libetc_call3_clear(psx_cpu *c) {
+    static const psx_libetc_call3_layout layout = {
+        0x8008E520u, 0x8008E4ECu, 0x8008E3E8u, 0x8008E348u, 0x8008E350u, 0x8008E358u, 0x800B4010u, 0};
+    psx_libetc_call3_clear(c, 0x8008E338u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

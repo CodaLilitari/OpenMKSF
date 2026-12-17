@@ -838,3 +838,38 @@ void mksf_libcd_store_args3(psx_cpu *c) {
 }
 
 void mksf_libcd_copy_words(psx_cpu *c) { psx_libcd_copy_words(c, 0x80086DF8u); }
+
+/* The ring-entry clear at 0x800863BC works off the ring base
+ * word at 0x80119B38 in the streaming state. */
+void mksf_libcd_clear_entries(psx_cpu *c) {
+    static const psx_libcd_entries_layout layout = {0x80119B38u};
+    psx_libcd_clear_entries(c, 0x800863BCu, &layout);
+}
+
+/* The init combiner at 0x80082CDC: CD_init at 0x80084674, then
+ * the volume tail at 0x80084538 when CD_init answers zero. */
+void mksf_libcd_init_chain(psx_cpu *c) {
+    static const psx_libcd_chain_layout layout = {0x80084674u, 0x80084538u, 0x80082CECu, 0x80082CFCu};
+    psx_libcd_init_chain(c, 0x80082CDCu, &layout);
+}
+
+/* The entry at 0x8008297C: clear eight words at 0x800ADA44
+ * through 0x80082BF4, zero the word the pointer at 0x800ADA40
+ * names, register (3, 0x800829C8) through 0x800821CC and
+ * answer 0x80082B48. */
+void mksf_libcd_install_handler(psx_cpu *c) {
+    static const psx_libcd_install_layout layout = {
+        0x80082BF4u, 0x800ADA44u, 8u, 0x80082994u,
+        0x800ADA40u, 0x800821CCu, 3u, 0x800829C8u, 0x800829B0u, 0x80082B48u};
+    psx_libcd_install_handler(c, 0x8008297Cu, &layout);
+}
+
+/* The light init at 0x80084628 clears the callback and status
+ * words, runs the +12 table entry, then registers the CD
+ * interrupt handler (2, 0x80084BB4) through 0x800821CC. */
+void mksf_libcd_init_light(psx_cpu *c) {
+    static const psx_libcd_light_layout layout = {
+        {0x800ADB1Cu, 0x800ADB18u, 0x800ADB28u, 0x800ADB24u},
+        0x8008219Cu, 0x80084654u, 0x800821CCu, 2u, 0x80084BB4u, 0x80084664u};
+    psx_libcd_init_light(c, 0x80084628u, &layout);
+}
