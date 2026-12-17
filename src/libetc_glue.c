@@ -297,6 +297,30 @@ void mksf_libetc_triple_call(psx_cpu *c) {
     psx_libetc_triple_call(c, 0x80080C74u, &layout);
 }
 
+/* The claim twins at 0x8008E6F8 (mark 1) and 0x8008E934
+ * (mark 2) work the state block at 0x80121DC8; a busy block
+ * runs the stub at 0x8008D5CC on the text at 0x80013E18. */
+void mksf_libetc_claim1(psx_cpu *c) {
+    static const psx_libetc_claim_layout layout = {
+        0x80121DC8u, 0x8008D5CCu, 0x80013E18u, 0x8008E74Cu,
+        0x8009034Cu, 0x8008E760u, 0x8008E738u, 1u};
+    psx_libetc_claim_state(c, 0x8008E6F8u, &layout);
+}
+
+void mksf_libetc_claim2(psx_cpu *c) {
+    static const psx_libetc_claim_layout layout = {
+        0x80121DC8u, 0x8008D5CCu, 0x80013E18u, 0x8008E988u,
+        0x8009034Cu, 0x8008E99Cu, 0x8008E974u, 2u};
+    psx_libetc_claim_state(c, 0x8008E934u, &layout);
+}
+
+/* The field copy at 0x80081B5C works off the table pointer at
+ * 0x800AC118 into the cells at 0x800AC1A0. */
+void mksf_libetc_copy_fields(psx_cpu *c) {
+    static const psx_libetc_fields_layout layout = {0x800AC118u, 0x800AC1A0u};
+    psx_libetc_copy_fields(c, 0x80081B5Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

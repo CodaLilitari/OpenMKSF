@@ -217,7 +217,11 @@
     "0x8008ff30": "mksf_libetc_format_code",
     "0x8008fe58": "mksf_libetc_map_code",
     "0x80080c74": "mksf_libetc_triple_call",
-    "0x80085588": "mksf_libcd_read_at"
+    "0x80085588": "mksf_libcd_read_at",
+    "0x8008e6f8": "mksf_libetc_claim1",
+    "0x8008e934": "mksf_libetc_claim2",
+    "0x80081b5c": "mksf_libetc_copy_fields",
+    "0x800828b4": "mksf_libcd_dispatch8"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -440,6 +444,10 @@
     "0x8008fe58": "code mapper, by behaviour: maps a0 0 to 0, 1 to 2, 2 to 1 and 4 to 3; any other value keeps itself with 0x8000 set. Overridden natively (mksf_libetc_map_code)",
     "0x80080c74": "triple call, by behaviour: with s the halfword at 0x800ac130 shifted up by the word at 0x800ac140, runs the body at 0x80080970 on (2, s), (0, s) and (3, a0, a1), and answers the original a1. Overridden natively (mksf_libetc_triple_call)",
     "0x80085588": "libcd composed read, by behaviour: converts a1 to a BCD position through 0x800833a8 into a stack buffer, sends command 2 with it and no result through 0x80082f48, starts a read of a0 sectors to a2 in mode 0x80 through 0x80085bbc, waits through 0x80085cbc and answers whether its answer was under 1. Overridden natively (mksf_libcd_read_at)",
+    "0x8008e6f8": "state claim, by behaviour: when the word at 0x80121dc8 reads above zero, runs the stub at 0x8008d5cc on the text at 0x80013e18 and answers 0; otherwise marks the block 1, clears its next two words, keeps a0 at +12, runs 0x8009034c on the name at 0x8008e760 and answers 1 (a1 carries the original a0 to both calls). Overridden natively (mksf_libetc_claim1)",
+    "0x8008e934": "state claim, by behaviour: the twin of 0x8008e6f8 with mark 2 and the name at 0x8008e99c. Overridden natively (mksf_libetc_claim2)",
+    "0x80081b5c": "field copy, by behaviour: by the flag word at a0, copies the halfword at a0+8 to table+0x184 (table pointer at 0x800ac118) and the cell at 0x800ac1a0 when the word is zero or has bit 1, and the halfword at a0+10 to table+0x186 and 0x800ac1a2 when it is zero or has bit 2; answers 0. Overridden natively (mksf_libetc_copy_fields)",
+    "0x800828b4": "libcd callback dispatcher, by behaviour: bumps the counter word at 0x800ada30 and runs each nonzero of the eight slot words at 0x800ada10 in order with the caller's arguments. Overridden natively (mksf_libcd_dispatch8)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

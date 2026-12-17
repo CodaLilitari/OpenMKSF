@@ -895,6 +895,13 @@ void mksf_libcd_install_set(psx_cpu *c) {
 /* The composed read at 0x80085588: a1 to a BCD position through
  * 0x800833A8, Setloc (command 2) through 0x80082F48, the read
  * start at 0x80085BBC in mode 0x80, and the wait at 0x80085CBC. */
+/* The dispatcher at 0x800828B4 bumps the counter at
+ * 0x800ADA30 and runs the eight slots at 0x800ADA10. */
+void mksf_libcd_dispatch8(psx_cpu *c) {
+    static const psx_libcd_dispatch_layout layout = {0x800ADA30u, 0x800ADA10u, 0x800828FCu};
+    psx_libcd_dispatch8(c, 0x800828B4u, &layout);
+}
+
 void mksf_libcd_read_at(psx_cpu *c) {
     static const psx_libcd_readat_layout layout = {
         0x800833A8u, 0x800855ACu, 0x80082F48u, 0x800855BCu,
