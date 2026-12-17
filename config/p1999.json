@@ -9,6 +9,8 @@
   "overrides": {
     "0x800151b0": "mksf_p1999_process_dispatch",
     "0x80015228": "mksf_p1999_process_carry_on",
+    "0x80017cd8": "mksf_p1999_frustum_cull_view",
+    "0x80017dbc": "mksf_p1999_frustum_classify_view",
     "0x80069b2c": "mksf_p1999_libgte_set_geom_offset",
     "0x80069b4c": "mksf_p1999_libgte_set_geom_screen",
     "0x800694dc": "mksf_p1999_libgte_square_root0",

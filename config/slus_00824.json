@@ -8,6 +8,9 @@
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
+    "0x800196e8": "mksf_frustum_cull_view",
+    "0x800197cc": "mksf_frustum_classify_view",
+    "0x80019940": "mksf_frustum_classify_world",
     "0x80081f8c": "mksf_libetc_vsync",
     "0x800834ac": "mksf_cd_direct_pos_to_int",
     "0x800833a8": "mksf_cd_direct_int_to_pos",

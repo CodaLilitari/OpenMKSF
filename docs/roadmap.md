@@ -40,9 +40,15 @@ Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` sh
 - **Done, 17 December:** callback init (`src/libetc_glue.c`, `src/libcd_glue.c`) — **DMA controller switched off (`dma`)**, leaving only `irq` (`I_STAT`/`I_MASK`) and `timers` (`T1`/`T2`).
 - **Done, 17 December:** hardware-accelerated SDL3 GPU renderer (`psyq-recomp` `runtime/gpu_hw.c`, Vulkan SPIR-V + Direct3D 12 DXIL) wired in `tools/build_play.py` with native HD scaling (`--res-scale 1..8`), 24-bit true color, aspect ratio control, optional bilinear filtering, and live `F1`–`F4` hotkeys.
 
-## Phase 4: Andrei's goals
+## Phase 4: Andrei's goals (in progress — core trio done, 17 December 2026)
 
-The OpenDemolition set: HD texture packs (dump, upscale, replace), keyboard and mouse with mouse aiming for the guns and the sniper zoom, widescreen, higher resolution, save states and shorter loads. The keyboard can reach the baseline early, through the pad model's buttons (`psx_pad_buttons`); the mouse needs the native pad library and glue in the game's own aiming code.
+The OpenDemolition set, implemented cleanly across both US retail (`us`) and the May 1999 prototype (`p1999`):
+
+- **Done, 17 December:** higher internal resolution (`--res-scale 1..8`, default `4x`, `F1`), shorter loads (`--instant-cd`), optional texture filtering (`F2`), and 24-bit true color / 15-bit dithering toggle (`F4`) on Linux Vulkan and Windows Direct3D 12 / Vulkan.
+- **Done, 17 December:** true expanded-FOV 16:9 widescreen (`--widescreen` / `F3`) with GTE `3/4` horizontal projection, game-specific sphere-frustum & portal widening (`src/mksf_widescreen.c`) preventing edge pop-in, and automatic 4:3 pillarboxing on 24-bit MDEC FMVs and 2D screens.
+- **Done, 17 December:** HD texture packs (`--dump-textures DIR`, `--texture-pack DIR`, `F6` live toggle) via position-independent 64-bit VRAM content hashing and zero-dependency C11 PNG I/O, bit-exact across Direct3D 12 (DXIL) and Vulkan (SPIR-V).
+- **Done, 17 December:** keyboard (WASD) + mouse aiming (`--mouse`, `--mouse-sens`, `--mouse-invert-y`, `F5` capture toggle) with direct zero-inertia 1st-person/sniper aim, scroll-wheel sniper zoom, and 3rd-person standing turn (`src/mksf_aim.c`).
+- **Remaining:** save states and custom key rebinding config.
 
 ## Phase 5: co-op with Stryker (parked)
 

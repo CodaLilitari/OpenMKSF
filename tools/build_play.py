@@ -26,7 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_headless as headless     # noqa: E402  (the same build, another main)
 
 ROOT = headless.ROOT
-RUNTIME_SOURCES = [name if name != "headless.c" else "play.c" for name in headless.RUNTIME_SOURCES] + ["gpu_hw.c"]
+RUNTIME_SOURCES = ([name if name != "headless.c" else "play.c" for name in headless.RUNTIME_SOURCES]
+                   + ["gpu_hw.c", "png_io.c"])
 
 
 def find_sdl(given: str | None, cc: str) -> tuple[list[str], list[str], Path | None]:
@@ -78,11 +79,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--instant-cd", action="store_true", help="with --run: skip drive latency on non-streaming direct-disc CD reads")
     parser.add_argument("--renderer", choices=["auto", "gpu", "cpu"], help="with --run: renderer backend (auto, gpu, cpu)")
     parser.add_argument("--res-scale", type=int, help="with --run: internal HD VRAM scale 1..8 (forces gpu renderer when > 1)")
-    parser.add_argument("--aspect", choices=["4:3", "16:9", "native"], help="with --run: presentation aspect ratio (default 4:3 in gpu mode)")
+    parser.add_argument("--aspect", choices=["4:3", "16:9-wide", "widescreen", "16:9", "native"], help="with --run: presentation aspect ratio (default 4:3 in gpu mode)")
+    parser.add_argument("--widescreen", action="store_true", help="with --run: true expanded-FOV 16:9 widescreen (auto-pillarboxes FMVs & 2D menus)")
     parser.add_argument("--texture-filter", choices=["nearest", "linear"], help="with --run: texture sampling filter in gpu mode")
     parser.add_argument("--dither", action="store_true", help="with --run: enable PS1 4x4 Bayer dithering and 5-bit quantization in gpu mode")
     parser.add_argument("--true-color", action="store_true", help="with --run: force 24-bit true colour in gpu mode")
     parser.add_argument("--gpu-driver", help="with --run: explicit SDL_GPU driver (vulkan, direct3d12)")
+    parser.add_argument("--dump-textures", help="with --run: dump unique PS1 textures as RGBA PNGs into this directory")
+    parser.add_argument("--texture-pack", help="with --run: load HD replacement PNG textures (<hash>[_*].png) from this directory")
+    parser.add_argument("--mouse", action="store_true", help="with --run: enable keyboard (WASD) + mouse aiming & sniper zoom")
+    parser.add_argument("--mouse-sens", type=float, help="with --run: mouse aiming sensitivity multiplier (default 1.0)")
+    parser.add_argument("--mouse-invert-y", action="store_true", help="with --run: invert vertical mouse aiming")
+    parser.add_argument("--mouse-script", help="with --run: deterministic scripted mouse delta file (testing)")
+    parser.add_argument("--kb-layout", choices=["classic", "wasd"], help="with --run: keyboard layout (classic or wasd)")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -135,6 +144,8 @@ def main(argv: list[str] | None = None) -> int:
     link = [cc, *[str(obj) for _, obj, _ in jobs], *sdl_libs, "-o", str(binary)]
     if platform.system() == "Linux":
         link.append("-rdynamic")       # lets a stop name the recompiled functions on the stack
+    elif platform.system() == "Windows":
+        link.append("-lws2_32")        # runtime/net.c Winsock2 symbols
     subprocess.run(link, check=True)
     if sdl_dll:
         shutil.copyfile(sdl_dll, build / "SDL3.dll")
@@ -180,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--res-scale", str(args.res_scale)]
     if args.aspect:
         command += ["--aspect", args.aspect]
+    if args.widescreen:
+        command += ["--widescreen"]
     if args.texture_filter:
         command += ["--texture-filter", args.texture_filter]
     if args.dither:
@@ -188,6 +201,20 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--true-color"]
     if args.gpu_driver:
         command += ["--gpu-driver", args.gpu_driver]
+    if args.dump_textures:
+        command += ["--dump-textures", args.dump_textures]
+    if args.texture_pack:
+        command += ["--texture-pack", args.texture_pack]
+    if args.mouse:
+        command += ["--mouse"]
+    if args.mouse_sens is not None:
+        command += ["--mouse-sens", str(args.mouse_sens)]
+    if args.mouse_invert_y:
+        command += ["--mouse-invert-y"]
+    if args.mouse_script:
+        command += ["--mouse-script", args.mouse_script]
+    if args.kb_layout:
+        command += ["--kb-layout", args.kb_layout]
     result = subprocess.run(command)
     return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # as build_headless
 

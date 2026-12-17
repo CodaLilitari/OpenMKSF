@@ -33,9 +33,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
-                   "cdrom.c", "spu.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "libetc.c", "libcd.c", "libcd_direct.c",
-                   "libgte.c", "libgpu.c", "libgpu_direct.c", "libpad.c", "libmcrd.c", "libpress.c", "libspu.c",
-                   "headless.c"]
+                   "cdrom.c", "spu.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "net.c", "libetc.c", "libcd.c",
+                   "libcd_direct.c", "libgte.c", "libgpu.c", "libgpu_direct.c", "libpad.c", "libmcrd.c", "libpress.c",
+                   "libspu.c", "headless.c"]
 
 
 def toolkit() -> Path:
@@ -193,6 +193,8 @@ def main(argv: list[str] | None = None) -> int:
     link = [cc, *[str(obj) for _, obj, _ in jobs], "-o", str(binary)]
     if platform.system() == "Linux":
         link.append("-rdynamic")       # lets a stop name the recompiled functions on the stack
+    elif platform.system() == "Windows":
+        link.append("-lws2_32")        # runtime/net.c Winsock2 symbols
     subprocess.run(link, check=True)
     print(f"built {binary.relative_to(ROOT)} from {len(jobs)} sources with {cc}", flush=True)
     if not args.run:
