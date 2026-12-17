@@ -533,3 +533,17 @@ static const psx_libgpu_draw_sync_layout draw_sync_layout = {
 };
 
 void mksf_libgpu_draw_sync(psx_cpu *c) { psx_libgpu_draw_sync(c, 0x8008CADCu, &draw_sync_layout); }
+
+/* The direct draw-environment writer at 0x8008BC7C (the table's +12
+ * word) builds its packets at 0x80120430 and 0x80120458 and runs the
+ * read-start 0x8008C428 and the set-up 0x8008C3E0. */
+static const psx_libgpu_draw_env_direct_layout draw_env_direct_layout = {
+    0x800B3E94u,    /* the two limit halfwords */
+    0x800B3F94u,    /* the five port-pointer words */
+    0x80120430u,    /* packet buffer A */
+    0x80120458u,    /* packet buffer B */
+    0x8008C428u,    /* the read-start entry */
+    0x8008C3E0u,    /* the set-up entry */
+};
+
+void mksf_libgpu_put_draw_env_direct(psx_cpu *c) { psx_libgpu_put_draw_env_direct(c, 0x8008BC7Cu, &draw_env_direct_layout); }
