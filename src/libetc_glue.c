@@ -456,6 +456,27 @@ void mksf_libetc_table_clear(psx_cpu *c) {
     psx_libetc_table_clear(c, 0x8008E5ACu, &layout);
 }
 
+/* The init sequences at 0x8008E1E8 and 0x8008E278: the table
+ * clear, the stub at 0x8008DFFC, the plant-and-clear, the
+ * stubs at 0x8008E00C and 0x8008E01C (on 0), the block set-up
+ * at 0x8008E370, then 0x8008E4FC or 0x8008E4CC on the kept
+ * arguments, marking 0x800B4010. */
+void mksf_libetc_init_sequence_a(psx_cpu *c) {
+    static const psx_libetc_initseq_layout layout = {
+        0x8008E5ACu, 0x8008E214u, 0x8008DFFCu, 0x8008E21Cu, 0x8008E534u, 0x8008E224u,
+        0x8008E00Cu, 0x8008E22Cu, 0x8008E01Cu, 0x8008E234u, 0x8008E370u, 0x8008E23Cu,
+        0x8008E4FCu, 0x8008E250u, 0x800B4010u};
+    psx_libetc_init_sequence(c, 0x8008E1E8u, &layout);
+}
+
+void mksf_libetc_init_sequence_b(psx_cpu *c) {
+    static const psx_libetc_initseq_layout layout = {
+        0x8008E5ACu, 0x8008E2A4u, 0x8008DFFCu, 0x8008E2ACu, 0x8008E534u, 0x8008E2B4u,
+        0x8008E00Cu, 0x8008E2BCu, 0x8008E01Cu, 0x8008E2C4u, 0x8008E370u, 0x8008E2CCu,
+        0x8008E4CCu, 0x8008E2E0u, 0x800B4010u};
+    psx_libetc_init_sequence(c, 0x8008E278u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
