@@ -254,7 +254,9 @@
     "0x800802fc": "mksf_libetc_mode_bit",
     "0x8008fda4": "mksf_libetc_buffer_retry",
     "0x80084abc": "mksf_libcd_channel_kick",
-    "0x80084bbc": "mksf_libcd_handler_body"
+    "0x80084bbc": "mksf_libcd_handler_body",
+    "0x800849bc": "mksf_libcd_channel_kick_wait",
+    "0x80084538": "mksf_libcd_volume_tail"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -290,7 +292,7 @@
     "0x80083364": "libcd third-callback registration, by behaviour: passes (3, callback) through the helper at 0x800821fc and returns its answer (a root: the native sector-read start calls it). Overridden natively (mksf_libcd_third_callback)",
     "0x80082e44": "libcd interrupt-clear wrapper, by behaviour: calls the interrupt clear at 0x80084464 and returns its answer (a root: the native read set-up calls it). Overridden natively (mksf_libcd_int_clear)",
     "0x80084628": "libcd light init, by behaviour: clears the callbacks, status and word at 0x800adb28 and installs the CD interrupt handler, without resetting the controller. Overridden natively (mksf_libcd_init_light)",
-    "0x80084538": "libcd volume init tail, by behaviour: sets SPU main/CD volumes and SPUCNT from the current SPU state, then writes the CD volume registers (called by the init combiner and the mode-1 init)",
+    "0x80084538": "libcd volume init tail, by behaviour: sets SPU main/CD volumes and SPUCNT from the current SPU state, then writes the CD volume registers (called by the init combiner and the mode-1 init). Overridden natively (mksf_libcd_volume_tail)",
     "0x80084f84": "libcd root-directory loader, by behaviour: loads the disc root into the search cache and answers nonzero on success (a root: the native CdSearchFile calls it)",
     "0x80085248": "libcd directory descent, by behaviour: resolves one path component in the directory cache and answers the next context or -1 (a root: the native CdSearchFile calls it)",
     "0x800852ec": "libcd directory-entry loader, by behaviour: loads the current directory's parsed 24-byte records for CdSearchFile (a root: the native CdSearchFile calls it)",
@@ -304,7 +306,7 @@
     "0x800855fc": "libcd read data callback, by behaviour: handles a data-ready result for the sector read in the read state at 0x800ade40.., starts its transfer, and restarts or finishes the read as its state requires",
     "0x80083324": "libcd synchronous sector DMA, by behaviour: calls the DMA set-up at 0x800849bc with (dest, words) and returns whether its answer was 0",
     "0x80083344": "libcd asynchronous sector DMA, by behaviour: calls the DMA set-up at 0x80084abc with (dest, words) and returns whether its answer was 0",
-    "0x800849bc": "libcd synchronous DMA set-up, by behaviour: requests the CD data FIFO, programs CDROM_DELAY, COM_DELAY and DMA3 through the register-address words at 0x800adddc.., waits for the FIFO and for the channel to go idle, restores COM_DELAY and answers 0",
+    "0x800849bc": "libcd synchronous DMA set-up, by behaviour: requests the CD data FIFO, programs CDROM_DELAY, COM_DELAY and DMA3 through the register-address words at 0x800adddc.., waits for the FIFO and for the channel to go idle, restores COM_DELAY and answers 0. Overridden natively (mksf_libcd_channel_kick_wait)",
     "0x80084abc": "libcd asynchronous DMA set-up, by behaviour: requests the CD data FIFO, programs CDROM_DELAY, COM_DELAY and DMA3 through the register-address words at 0x800adddc.., waits for the FIFO, starts the channel and answers 0. Overridden natively (mksf_libcd_channel_kick)",
     "0x80085874": "libcd sector-count callback, by behaviour: advances the current destination and sector, counts the remaining sectors down, and at zero restores the callbacks, pauses and calls the completion callback",
     "0x80085dac": "libcd streaming start, by behaviour: Setmode (command 14), registers the callbacks at 0x8008618c and 0x80085e30 when the mode asks for streaming, then ReadS (command 27)",

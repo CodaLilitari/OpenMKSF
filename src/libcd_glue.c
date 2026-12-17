@@ -967,3 +967,20 @@ void mksf_libcd_handler_body(psx_cpu *c) {
         0x800ADB1Cu, 0x80119B48u, 0x80084C28u, 0x800ADB18u, 0x80119B40u, 0x80084C58u};
     psx_libcd_handler_body(c, 0x80084BBCu, &layout);
 }
+
+/* The synchronous DMA set-up at 0x800849BC through the same
+ * register-address words. */
+void mksf_libcd_channel_kick_wait(psx_cpu *c) {
+    static const psx_libcd_kick_layout layout = {{
+        0x800ADDDCu, 0x800ADDE8u, 0x800ADE10u, 0x800ADDECu,
+        0x800ADE14u, 0x800ADE18u, 0x800ADE1Cu, 0x800ADE20u}};
+    psx_libcd_channel_kick_wait(c, 0x800849BCu, &layout);
+}
+
+/* The volume init tail at 0x80084538 over the SPU base
+ * through 0x800ADDF0 and the CD ports. */
+void mksf_libcd_volume_tail(psx_cpu *c) {
+    static const psx_libcd_voltail_layout layout = {
+        0x800ADDF0u, 0x800ADDDCu, 0x800ADDE4u, 0x800ADDE8u, 0x800ADDE0u};
+    psx_libcd_volume_tail(c, 0x80084538u, &layout);
+}
