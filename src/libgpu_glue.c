@@ -244,3 +244,14 @@ static const psx_libgpu_reset_layout reset_layout = {
 };
 
 void mksf_libgpu_reset_graph(psx_cpu *c) { psx_libgpu_reset_graph(c, 0x8008A28Cu, &reset_layout); }
+
+/* The move dispatch at 0x8008A974 guards under the name at 0x80013C5C and
+ * builds its packet at 0x800B3F30. */
+static const psx_libgpu_move_layout move_layout = {
+    0x8008A670u,    /* debug guard */
+    0x80013C5Cu,    /* the guard's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x800B3F30u,    /* the packet address */
+};
+
+void mksf_libgpu_move_dispatch(psx_cpu *c) { psx_libgpu_move_dispatch(c, 0x8008A974u, &move_layout); }
