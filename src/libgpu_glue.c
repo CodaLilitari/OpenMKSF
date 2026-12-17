@@ -102,3 +102,20 @@ static const psx_libgpu_debug_layout state_layout = {
 
 void mksf_libgpu_set_debug_level(psx_cpu *c) { psx_libgpu_set_debug_level(c, 0x8008A400u, &level_layout); }
 void mksf_libgpu_set_state_word(psx_cpu *c) { psx_libgpu_set_state_word(c, 0x8008A510u, &state_layout); }
+
+void mksf_libgpu_fill_bytes(psx_cpu *c) { psx_libgpu_fill_bytes(c, 0x8008D270u); }
+
+/* The display setter at 0x8008A570 prints at debug level 2 and up (byte at
+ * 0x800B3E92, pointer at 0x800B3E8C) under the name at 0x80013BE0, fills
+ * twenty bytes at 0x800B3E92+106 with 0xFF through 0x8008D270 when switching
+ * off, and calls the +16 worker of the queue table at 0x800B3E88 with the
+ * display command word (0x03000000, plus 1 when switching off). */
+static const psx_libgpu_display_layout display_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013BE0u,    /* the setter's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x8008D270u,    /* the byte fill */
+};
+
+void mksf_libgpu_set_display(psx_cpu *c) { psx_libgpu_set_display(c, 0x8008A570u, &display_layout); }
