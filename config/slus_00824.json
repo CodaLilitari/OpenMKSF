@@ -145,7 +145,8 @@
     "0x8008cd90": "mksf_libgpu_get_gpu_mode",
     "0x8008ce30": "mksf_libgpu_load_direct",
     "0x8008cf1c": "mksf_libgpu_store_direct",
-    "0x8008d008": "mksf_libgpu_move_direct"
+    "0x8008d008": "mksf_libgpu_move_direct",
+    "0x8008cadc": "mksf_libgpu_draw_sync"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -314,6 +315,7 @@
     "0x8008ce30": "libgpu direct image load front, by behaviour: guards the rect at a0 under 0x80013d2c through 0x8008a670, arms the deadline inline (0x80081f8c's answer plus 240 at 0x800b3fcc, 0 at 0x800b3fd0), waits for the DMA channel's busy bit to clear and the status word's 0x04000000 bit to set (polling 0x8008cc4c, whose nonzero answer fails with -1), registers 0x8008d248 through 0x800821fc with 2, and runs the queue table's +32 worker directly with (a0, a1); answers 0. Overridden natively (mksf_libgpu_load_direct)",
     "0x8008cf1c": "libgpu direct image store front, by behaviour: the load front's mirror under the name at 0x80013c50, running the table's +28 worker. Overridden natively (mksf_libgpu_store_direct)",
     "0x8008d008": "libgpu direct image move front, by behaviour: the load front's head under the name at 0x80013c5c, then an empty rect width or height answers -1; otherwise it builds the packet at 0x800b3f30 (the rect's two words around (a2<<16)|(a1&0xffff)) and runs the table's +24 word with (0x800b3f28, the rect's first word); answers 0. Overridden natively (mksf_libgpu_move_direct)",
+    "0x8008cadc": "libgpu draw sync (the table's +60 word), by behaviour: with a0 zero it arms the deadline through 0x8008cc18, drains through 0x8008c72c and polls 0x8008cc4c until the ring at 0x800b3fb8/0x800b3fbc empties and then until the DMA channel's 0x01000000 bit clears with the status word's 0x04000000 bit set, answering 0 (-1 when a poll fails); with a0 nonzero it computes (in-out)&63, drains once when that is nonzero, and answers it, or 1 while the channel or status is still busy with an empty ring. Overridden natively (mksf_libgpu_draw_sync)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

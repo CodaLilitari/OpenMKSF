@@ -522,3 +522,14 @@ static const psx_libgpu_direct_layout move_direct_layout = MKSF_DIRECT_FIELDS(0x
 void mksf_libgpu_load_direct(psx_cpu *c) { psx_libgpu_transfer_direct(c, 0x8008CE30u, &load_direct_layout); }
 void mksf_libgpu_store_direct(psx_cpu *c) { psx_libgpu_transfer_direct(c, 0x8008CF1Cu, &store_direct_layout); }
 void mksf_libgpu_move_direct(psx_cpu *c) { psx_libgpu_move_direct(c, 0x8008D008u, &move_direct_layout); }
+
+/* The draw sync at 0x8008CADC (the table's +60 word). */
+static const psx_libgpu_draw_sync_layout draw_sync_layout = {
+    0x800B3FB8u,    /* in, out */
+    0x800B3F94u,    /* the five port-pointer words */
+    0x8008CC18u,    /* the deadline arm */
+    0x8008C72Cu,    /* the drain */
+    0x8008CC4Cu,    /* the deadline check */
+};
+
+void mksf_libgpu_draw_sync(psx_cpu *c) { psx_libgpu_draw_sync(c, 0x8008CADCu, &draw_sync_layout); }
