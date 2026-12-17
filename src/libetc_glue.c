@@ -220,6 +220,39 @@ void mksf_libetc_forward_906f8(psx_cpu *c) {
     psx_libetc_call_plain(c, 0x8008E648u, &layout);
 }
 
+/* The ranged adjust at 0x80081DDC: in [0x1010, 0x7FFF8] it runs
+ * the value adjust at 0x80080D1C with (-1, a0), keeps the answer
+ * in the halfword at 0x800AC130 and shifts it back up by the
+ * word at 0x800AC140. */
+void mksf_libetc_adjust_range(psx_cpu *c) {
+    static const psx_libetc_range_layout layout = {
+        0x80080D1Cu, 0x80081E04u, 0x800AC130u, 0x800AC140u, 0x1010u, 0x7EFE8u};
+    psx_libetc_adjust_range(c, 0x80081DDCu, &layout);
+}
+
+/* The flag test at 0x8008E488 reads its block pointer from the
+ * word at 0x800B4018. */
+void mksf_libetc_flag_pair(psx_cpu *c) {
+    static const psx_libetc_flag_layout layout = {0x800B4018u};
+    psx_libetc_flag_pair(c, 0x8008E488u, &layout);
+}
+
+/* The entry at 0x8008E6B8 waits for the word at 0x80121DC8 to
+ * clear, then runs the +20 table entry with (7, 0) and the
+ * body at 0x80090718. */
+void mksf_libetc_wait_call2(psx_cpu *c) {
+    static const psx_libetc_wait_layout layout = {
+        0x80121DC8u, 0x80082260u, 0x8008E6E0u, 0x80090718u, 0x8008E6E8u, 7u};
+    psx_libetc_wait_call2(c, 0x8008E6B8u, &layout);
+}
+
+/* The flush at 0x8008ED58: a non-negative word at 0x80121DD8
+ * goes to the stub at 0x8008FFCC once and becomes -1. */
+void mksf_libetc_flush_word(psx_cpu *c) {
+    static const psx_libetc_flush_layout layout = {0x80121DD8u, 0x8008FFCCu, 0x8008ED84u};
+    psx_libetc_flush_word(c, 0x8008ED58u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

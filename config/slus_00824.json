@@ -206,7 +206,11 @@
     "0x8008285c": "mksf_libcd_install_set",
     "0x8008f824": "mksf_libetc_swap_word_e08",
     "0x8008e648": "mksf_libetc_forward_906f8",
-    "0x8008702c": "mksf_libgte_sine_abs"
+    "0x8008702c": "mksf_libgte_sine_abs",
+    "0x80081ddc": "mksf_libetc_adjust_range",
+    "0x8008e488": "mksf_libetc_flag_pair",
+    "0x8008e6b8": "mksf_libetc_wait_call2",
+    "0x8008ed58": "mksf_libetc_flush_word"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -418,6 +422,10 @@
     "0x8008f824": "word swap, by behaviour: answers the word at 0x80121e08 and stores its argument there. Overridden natively (mksf_libetc_swap_word_e08)",
     "0x8008e648": "one-call forward, by behaviour: passes its arguments straight to the body at 0x800906f8 and returns its answer. Overridden natively (mksf_libetc_forward_906f8)",
     "0x8008702c": "signed-angle wrapper, by behaviour: runs the magnitude body at 0x80087068 on a0's absolute value to 12 bits and negates its answer for a negative a0 (a sine entry's shape). Overridden natively (mksf_libgte_sine_abs)",
+    "0x80081ddc": "ranged adjust, by behaviour: a0 outside [0x1010, 0x7fff8] (unsigned) answers 0; inside, the value adjust at 0x80080d1c runs with (-1, a0), its answer is kept in the halfword at 0x800ac130 and answered shifted up by the word at 0x800ac140. Overridden natively (mksf_libetc_adjust_range)",
+    "0x8008e488": "flag test, by behaviour: answers 1 only when bit 0 of the word at block+4 and of the word at block+0 are both set, the block pointer read from 0x800b4018. Overridden natively (mksf_libetc_flag_pair)",
+    "0x8008e6b8": "wait and call, by behaviour: spins while the word at 0x80121dc8 is nonzero, then runs the +20 table entry (through 0x80082260) with (7, 0) and the body at 0x80090718. Overridden natively (mksf_libetc_wait_call2)",
+    "0x8008ed58": "pending-word flush, by behaviour: when the word at 0x80121dd8 is not negative, runs the service stub at 0x8008ffcc on it and marks the word -1. Overridden natively (mksf_libetc_flush_word)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
