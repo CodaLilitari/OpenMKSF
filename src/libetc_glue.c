@@ -166,6 +166,26 @@ void mksf_libetc_get_word(psx_cpu *c) {
     psx_libetc_get_word(c, 0x8008E1D8u, &layout);
 }
 
+/* The mask pair at 0x8008E130/0x8008E160 sets and clears bits in
+ * the word at block+4 by the table at 0x800B3FF8; the block
+ * pointer sits at 0x800B3FF0. */
+void mksf_libetc_mask_set(psx_cpu *c) {
+    static const psx_libetc_mask_layout layout = {0x800B3FF0u, 0x800B3FF8u};
+    psx_libetc_mask_set(c, 0x8008E130u, &layout);
+}
+
+void mksf_libetc_mask_clear(psx_cpu *c) {
+    static const psx_libetc_mask_layout layout = {0x800B3FF0u, 0x800B3FF8u};
+    psx_libetc_mask_clear(c, 0x8008E160u, &layout);
+}
+
+/* The entry at 0x8008E61C clears the words at 0x80121DC4 and
+ * 0x80121E08, then runs the body at 0x800904EC. */
+void mksf_libetc_reset_call(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x800904ECu, 0x8008E638u, 0, 0, 0x80121DC4u, 0, 0x80121E08u};
+    psx_libetc_call_zero_pair(c, 0x8008E61Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

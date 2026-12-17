@@ -829,3 +829,12 @@ void mksf_libcd_name_match(psx_cpu *c) {
     static const psx_libetc_call_layout layout = {0x8008D52Cu, 0x80084F74u, 0, 0, 0, 12u};
     psx_libetc_call_arg2_bool(c, 0x80084F64u, &layout);
 }
+
+/* The streaming argument store at 0x800864BC keeps its three
+ * arguments in the streaming state. */
+void mksf_libcd_store_args3(psx_cpu *c) {
+    static const psx_libcd_store3_layout layout = {0x80119B30u, 0x80119B0Cu, 0x80119B2Cu};
+    psx_libcd_store_args3(c, 0x800864BCu, &layout);
+}
+
+void mksf_libcd_copy_words(psx_cpu *c) { psx_libcd_copy_words(c, 0x80086DF8u); }

@@ -336,6 +336,8 @@ void mksf_libgpu_prim_header5(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008
 void mksf_libgpu_prim_header9(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D3CCu, 9, 44); }
 void mksf_libgpu_prim_header8(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D3ECu, 8, 56); }
 void mksf_libgpu_prim_header3(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D44Cu, 3, 64); }
+void mksf_libgpu_prim_header4(psx_cpu *c) { psx_libgpu_set_prim_header(c, 0x8008D46Cu, 4, 80); }
+void mksf_libgpu_prim_header_word(psx_cpu *c) { psx_libgpu_set_prim_header_word(c, 0x8008D48Cu, 5, 72, 0x55555555u); }
 void mksf_libgpu_draw_mode_word(psx_cpu *c) { psx_libgpu_draw_mode_word(c, 0x8008B998u); }
 void mksf_libgpu_offset_word(psx_cpu *c) { psx_libgpu_offset_word(c, 0x8008BAE8u); }
 
