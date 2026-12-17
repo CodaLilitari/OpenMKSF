@@ -497,6 +497,24 @@ void mksf_libetc_code_claim(psx_cpu *c) {
     psx_libetc_code_claim(c, 0x8008FD18u, &layout);
 }
 
+/* The marked claims at 0x8008ED9C (mark 5, its name at
+ * 0x8008EE54) and 0x8008EF90 (mark 6, name at 0x8008F048)
+ * over the state at 0x80121DC8, claiming through 0x8009034C
+ * and refusing through 0x8008D5CC. */
+void mksf_libetc_marked_claim_a(psx_cpu *c) {
+    static const psx_libetc_markclaim_layout layout = {
+        0x80121DC8u, 5u, 0x8008EE54u, 0x8009034Cu, 0x8008EE28u, 0x8008D5CCu, 0x8008EE40u,
+        0x80013EE8u, 0x80013E18u, 0x80013F0Cu, 0x80013F38u};
+    psx_libetc_marked_claim(c, 0x8008ED9Cu, &layout);
+}
+
+void mksf_libetc_marked_claim_b(psx_cpu *c) {
+    static const psx_libetc_markclaim_layout layout = {
+        0x80121DC8u, 6u, 0x8008F048u, 0x8009034Cu, 0x8008F01Cu, 0x8008D5CCu, 0x8008F034u,
+        0x80013EE8u, 0x80013E18u, 0x80013F0Cu, 0x80013F38u};
+    psx_libetc_marked_claim(c, 0x8008EF90u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
