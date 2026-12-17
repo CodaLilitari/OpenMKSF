@@ -496,3 +496,29 @@ static const psx_libgpu_list_dma_layout list_dma_layout = {
 };
 
 void mksf_libgpu_list_dma(psx_cpu *c) { psx_libgpu_list_dma_start(c, 0x8008BB9Cu, &list_dma_layout); }
+
+/* The direct transfer fronts at 0x8008CE30 (load), 0x8008CF1C
+ * (store) and 0x8008D008 (move) guard under their names, register
+ * 0x8008D248 through the sync entry, and run the table's +32, +28
+ * and +24 workers directly; the move builds its packet at
+ * 0x800B3F30. */
+#define MKSF_DIRECT_FIELDS(name, offset) { \
+    0x800B3E88u,    /* word holding the queue-table pointer */ \
+    0x800B3FB8u,    /* ring words (deadline at +20, counter at +24) */ \
+    0x800B3F94u,    /* the five port-pointer words */ \
+    name,           /* the guard's name string */ \
+    0x8008A670u,    /* the rect guard */ \
+    0x80081F8Cu,    /* the tick entry */ \
+    0x8008CC4Cu,    /* the deadline check */ \
+    0x800821FCu,    /* the sync entry */ \
+    0x8008D248u,    /* the registered callback */ \
+    offset,         /* the worker's table offset */ \
+    0x800B3F30u,    /* the move packet */ \
+}
+static const psx_libgpu_direct_layout load_direct_layout = MKSF_DIRECT_FIELDS(0x80013D2Cu, 32);
+static const psx_libgpu_direct_layout store_direct_layout = MKSF_DIRECT_FIELDS(0x80013C50u, 28);
+static const psx_libgpu_direct_layout move_direct_layout = MKSF_DIRECT_FIELDS(0x80013C5Cu, 24);
+
+void mksf_libgpu_load_direct(psx_cpu *c) { psx_libgpu_transfer_direct(c, 0x8008CE30u, &load_direct_layout); }
+void mksf_libgpu_store_direct(psx_cpu *c) { psx_libgpu_transfer_direct(c, 0x8008CF1Cu, &store_direct_layout); }
+void mksf_libgpu_move_direct(psx_cpu *c) { psx_libgpu_move_direct(c, 0x8008D008u, &move_direct_layout); }
