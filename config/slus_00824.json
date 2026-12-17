@@ -151,7 +151,11 @@
     "0x8008b530": "mksf_libgpu_set_draw_env_packet",
     "0x8008b728": "mksf_libgpu_set_draw_env_packet_fill",
     "0x80082318": "mksf_libetc_swap_halfword",
-    "0x800822f0": "mksf_libetc_get_halfword"
+    "0x800822f0": "mksf_libetc_get_halfword",
+    "0x8008023c": "mksf_libetc_store_timer_mark",
+    "0x8008020c": "mksf_libetc_check_state",
+    "0x80080e54": "mksf_libetc_control_bits20",
+    "0x80080e7c": "mksf_libetc_control_bits22"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -326,6 +330,10 @@
     "0x8008b728": "libgpu split SetDrawEnv packet builder (also the set-up entry the linked store calls), by behaviour: identical to 0x8008b530 except its coloured rectangle chooses by the copied rect — the 0x60 command with the origin shifted back by the offset on the wide path (x or width not a multiple of 64), or the 0x02 fill command with the origin as-is on the narrow path. Overridden natively (mksf_libgpu_set_draw_env_packet_fill)",
     "0x80082318": "libetc mode swap, by behaviour: answers the halfword at the address held in the word at 0x800ad9f8 and stores a0's low halfword there; every libgpu mode wrap runs it with 0 going in and the saved value coming back. Overridden natively (mksf_libetc_swap_halfword)",
     "0x800822f0": "libetc halfword getter, by behaviour: answers the halfword at 0x800ac96a (CD_sync tests it for zero before dispatching callbacks manually). Overridden natively (mksf_libetc_get_halfword)",
+    "0x8008023c": "libetc timer mark, by behaviour: stores timer 2's value halfword (1f801120h) at 0x80119ac0 and a0 at 0x80119ac4. Overridden natively (mksf_libetc_store_timer_mark)",
+    "0x8008020c": "libetc state check, by behaviour: answers 0 only when the halfword at a0+230 is nonzero and the byte at a0+70 is 255, else 1. Overridden natively (mksf_libetc_check_state)",
+    "0x80080e54": "libetc control-bit setter, by behaviour: through the pointer word at 0x800ac12c, masks the control word with 0xf0ffffff and sets 0x20000000. Overridden natively (mksf_libetc_control_bits20)",
+    "0x80080e7c": "libetc control-bit setter, by behaviour: as 0x80080e54 but sets 0x22000000. Overridden natively (mksf_libetc_control_bits22)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

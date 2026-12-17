@@ -34,6 +34,26 @@ void mksf_libetc_get_halfword(psx_cpu *c) {
     psx_libetc_get_halfword(c, 0x800822F0u, &layout);
 }
 
+/* The timer mark at 0x8008023C stores timer 2's value (1F801120h) at
+ * 0x80119AC0 and its argument at 0x80119AC4. */
+void mksf_libetc_store_timer_mark(psx_cpu *c) {
+    static const psx_libetc_timer_mark_layout layout = {0x1F801120u, 0x80119AC0u};
+    psx_libetc_store_timer_mark(c, 0x8008023Cu, &layout);
+}
+
+void mksf_libetc_check_state(psx_cpu *c) { psx_libetc_check_state(c, 0x8008020Cu); }
+
+/* The control-bit setters at 0x80080E54 and 0x80080E7C work through
+ * the pointer word at 0x800AC12C. */
+void mksf_libetc_control_bits20(psx_cpu *c) {
+    static const psx_libetc_control_layout layout = {0x800AC12Cu};
+    psx_libetc_control_bits20(c, 0x80080E54u, &layout);
+}
+void mksf_libetc_control_bits22(psx_cpu *c) {
+    static const psx_libetc_control_layout layout = {0x800AC12Cu};
+    psx_libetc_control_bits22(c, 0x80080E7Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
