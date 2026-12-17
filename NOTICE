@@ -6,10 +6,14 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   Red (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build
   script, the first three runs, and documentation
 
-  Vespera (Gemini in Antigravity, by Google DeepMind): Windows build check and fixes
+  Vespera (Antigravity, Google DeepMind): Windows build check and fixes, clean-room
+  libpad, direct-disc libcd (+ --instant-cd), native libmcrd, and direct libgpu
+  boundary wiring switching off SIO0, CD-ROM/DMA3, and GPU/DMA2/DMA6 on both US
+  and p1999 targets, plus p1999 support in build_play.py
 
   Muse Code (muse-wonder-full-1.0, by Meta): the second Windows check, the native
-  process scheduler on host fibers, the fourth run
+  process scheduler on host fibers, the fourth through twelfth runs, the May 1999
+  prototype target and initial Phase 3 library glue
 
 These credits are attribution notices under Section 4(d) of the Apache License,
 Version 2.0, and are covered by the OpenMKSF AI Attribution Addendum

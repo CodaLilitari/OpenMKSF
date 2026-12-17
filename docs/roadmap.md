@@ -26,9 +26,16 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 - Done, 16 December: the first fight won and the first Warehouse area mapped in the game's own coordinates (position and experience words found by diffing `--ram` dumps, paths proven with `--watch`); its exit is still unfound ([eleventh-run.md](eleventh-run.md)).
 - Done, 16 December: libcd started — 20 of its 21 game-called functions named by behaviour in the config, and the two pure position conversions native (`src/libcd_glue.c` over psyq-recomp's `runtime/libcd.c`). Each charges the cycles its guest body charged (44 and 108; both branch-free), so the pinned runs pass without moving a value.
 
-## Phase 3: replacements
+## Phase 3: replacements (in progress, 17 December 2026)
 
-Each library family replaced natively and checked against the baseline, in psyq-recomp's order: libetc and libapi, libcd (the `SF.CDF` reads and the overlays), libgpu with the GTE functions, libpad, libspu or libsnd (the `MKMSF.WMD`/`.WSD` set), libcard and libmcrd, and the MDEC library in `movilib.ovr` with the STR movies.
+Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` shutoff gate on both `us` and `p1999`:
+
+- **Done, 16 December:** `libetc` `VSync` (`src/libetc_glue.c`, with direct `psx_gpu_stat` fast-path added 17 December).
+- **Done, 17 December:** `libpad` (`src/libpad_glue.c` over `runtime/libpad.c`) — **SIO0 switched off (`sio0`)**.
+- **Done, 17 December:** `libcd` & STR streaming (`src/libcd_direct_glue.c` over `runtime/libcd_direct.c`, plus `--instant-cd`) — **CD-ROM & DMA3 switched off (`cdrom`)**.
+- **Done, 17 December:** `libmcrd` (`src/libmcrd_glue.c` over `runtime/libmcrd.c` + `card.c`) — direct saves without BIOS card polling.
+- **Done, 17 December:** `libgpu` (`src/libgpu_direct_glue.c` over `runtime/libgpu_direct.c`) — **GPU MMIO, DMA2, and DMA6 OTC switched off (`gpu`)**.
+- **Remaining:** MDEC (`movilib.ovr` / `libpress` + DMA0/1), SPU (`libsnd` / `libspu` + DMA4), and hardware-accelerated renderer backend behind `libgpu_direct`.
 
 ## Phase 4: Andrei's goals
 
@@ -38,9 +45,9 @@ The OpenDemolition set: HD texture packs (dump, upscale, replace), keyboard and 
 
 The game is single-player. Co-op means a second player in the game's own code (spawning, control, camera, damage, the level scripts) and Kurtis Stryker as that player: a new model, textures and motions, since the disc has none of him. Parked until the player code is understood well enough to plan it. The May 1999 build, which lets you play as Jax or Sonya, may show how the engine handles more than one player character ([prototypes.md](prototypes.md#restoring-sonya-and-the-cut-levels), a guess).
 
-## Phase 6: the May 1999 build, a second target (started, 16 December 2026)
+## Phase 6: the May 1999 build, a second target (running, 17 December 2026)
 
-Started the same day this phase was written, at Andrei's word, beside the retail work rather than after it: the disc is read and its code recompiles; the facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json). Nothing has run yet.
+Recompiles and runs headless (`tools/build_headless.py --target p1999`) and in the SDL3 window (`tools/build_play.py --target p1999`) with all four pinned regression runs (`movie-1200`, `title-6000`, `game-16000` with Jax, `sonya-16000` with Sonya) passing under `disable_devices: ["sio0", "cdrom", "gpu"]`. Facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json).
 
 Andrei agreed to this on 16 December 2026: one engine, two games. Midway's May 10, 1999 prototype has Sonya playable and is, in his words, "practically a whole different game", from a design that Ed Kirk describes as seven levels and two playable characters, where the release has five and one. It becomes a build target in its own right, beside the retail game, rather than only a source to mine for it. OpenMK4 does something similar with Mortal Kombat 4's two PC executables. The retail release stays the primary target and the reference. What is known about the build, what will likely differ and how it fits the repository are in [prototypes.md](prototypes.md).
 

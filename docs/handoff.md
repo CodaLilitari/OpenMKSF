@@ -2,7 +2,18 @@
 
 Andrei started OpenMKSF on 15 December 2026. Read [AGENTS.md](../AGENTS.md) before contributing, and [Direction](../AGENTS.md#direction-a-port-not-an-emulation) before anything else.
 
-## Pick up here (16 December 2026)
+## Pick up here (17 December 2026)
+
+Vespera (Antigravity, Google DeepMind) picked up the work from Muse Code's local `5369c58` checkpoint and pivoted to clean-room boundary replacements that genuinely switch off hardware device models, enforced by psyq-recomp's `--disable-device` shutoff gate on both the retail US target (`us`) and the May 11, 1999 prototype (`p1999`):
+
+1. **SIO0 switched off (`3319e98`, `src/libpad_glue.c`)**: all 7 US and 8 p1999 game-called `libpad` entries run on psyq-recomp's `runtime/libpad.c` (zero SIO0 MMIO; eliminated 7.4M US / 12.6M p1999 SIO0 accesses).
+2. **CD-ROM & DMA3 switched off (`fa01988`, `src/libcd_direct_glue.c`)**: all 23 US and 23 p1999 game-called `libcd` / STR streaming entries run on psyq-recomp's `runtime/libcd_direct.c` directly over the host disc image (zero CD-ROM MMIO and zero DMA3). `--instant-cd` is plumbed through `tools/build_headless.py` and `tools/build_play.py` to skip non-streaming load latency while keeping STR movies and XA audio paced at drive speed.
+3. **Native `libmcrd` over `card.c` (`2fc3637`, `src/libmcrd_glue.c`)**: all 11 US `libmcrd` entries (`0x8008e61c..0x8008fd18`, called from `0x8006f128..0x8006f708`) run on psyq-recomp's `runtime/libmcrd.c`, eliminating `_bu_init`, `InitCard`, `StartCard`, `_card_info`, and all 8 BIOS card event descriptors (verified with `--card`).
+4. **GPU MMIO, DMA2 & DMA6 OTC switched off (`f6e28d3`, `src/libgpu_direct_glue.c`)**: all 16 US and 15 p1999 hardware-touching `libgpu` entries run on psyq-recomp's `runtime/libgpu_direct.c`, cutting `T1_COUNT` polling by 96.4% (`8.31M` -> `300k`) and `I_MASK` writes from `221,930` to `6`. `tools/build_play.py` also now supports `--target p1999`.
+5. **Pinned manifests**: both `data/runs-us.json` (3 cases) and `data/runs-p1999.json` (4 cases, including `sonya-16000`) pin `"disable_devices": ["sio0", "cdrom", "gpu"]` and pass cleanly with zero forbidden MMIO/DMA accesses.
+6. **Next**: retire the last two chip models — MDEC (`movilib.ovr` / `libpress` + DMA0/1) and SPU (`libsnd` / `libspu` + DMA4) — then swap a hardware-accelerated SDL3 GPU/Vulkan/OpenGL backend under `libgpu_direct` to unlock HD resolution, widescreen, and texture packs.
+
+## Earlier handoff (16 December 2026)
 
 Muse Code picked the work up at Andrei's request. The working checkouts are `C:\Users\Andrei\OpenMKSF` and `C:\Users\Andrei\psyq-recomp`; the E: copies are inputs only.
 

@@ -4,7 +4,7 @@ OpenMKSF is a native PC port in the making of **Mortal Kombat: Special Forces** 
 
 **A port, not an emulator.** The game's own code is recompiled; calls into the PlayStation's libraries (graphics, geometry, CD, sound, controllers, memory cards, movies) land in native code, with no BIOS image. As in [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the first build will run the libraries recompiled over models of the console's chips: that build is the baseline the native code is checked against, not the product. Andrei set this direction on 15 December 2026.
 
-**Can I play it yet?** In a window, yes, as far as the runs have got: the executable and its overlays recompile to C and run over psyq-recomp's device models, headless or in its SDL3 play front end (`tools/build_play.py`: keyboard or gamepad, sound out). The game reads its archive from your disc image, loads its sounds, reads its pad, checks its memory card (give `--card` an image; [ninth run](docs/ninth-run.md)), and streams its three opening movies, which play with sound (XA into a modelled SPU, voices and reverb included). It then reaches its title screen, plays its demo, and starts into the Warehouse ([eighth run](docs/eighth-run.md); the [fifth](docs/fifth-run.md), [sixth](docs/sixth-run.md) and [seventh](docs/seventh-run.md) runs got the drawing, the pad and the movies there). Everything past the Warehouse door is next. As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
+**Can I play it yet?** In a window, yes—for both the retail US disc (`--target us`) and Midway's May 11, 1999 prototype with playable Jax and Sonya (`--target p1999`). The executables and overlays recompile to C and run headless (`tools/build_headless.py`) or in psyq-recomp's SDL3 window (`tools/build_play.py`: keyboard/gamepad, sound out, optional `--instant-cd`). Four library boundaries are now replaced cleanly natively and their hardware device models switched off (`--disable-device sio0,cdrom,gpu` pinned in `data/runs-us.json` and `data/runs-p1999.json`): `libpad` (SIO0 off), direct-disc `libcd` (CD-ROM & DMA3 off), `libmcrd` (direct saves over `card.c` with `--card`, zero BIOS card polling), and direct `libgpu` (GPU MMIO, DMA2, and DMA6 OTC off). Both builds play their intro movies with XA audio, reach the title screen, and enter playable gameplay (Jax in the Warehouse; Jax and Sonya in the 1999 build). As far as we found, nobody has ported this game before; *Mythologies* and *Shaolin Monks* have recomps, *Special Forces* had none.
 
 [Disc notes](docs/disc-notes.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
@@ -47,10 +47,10 @@ This recompiles the executable and its overlays (read from your disc image) into
 ## Or play it in a window
 
 ```sh
-python -B tools/build_play.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --sdl ../SDL3 --run
+python -B tools/build_play.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --sdl ../SDL3 --disable-device sio0,cdrom,gpu --instant-cd --run
 ```
 
-The same build with psyq-recomp's SDL3 front end (SDL3 is not vendored: `--sdl` takes an unpacked SDL3-devel folder on Windows, pkg-config finds it on Linux and macOS). Keyboard or gamepad drive the pad (keys in psyq-recomp's `runtime/play.c`); Escape quits.
+Add `--target p1999` (with `--exe ../proto-1999/extracted/PSX.EXE --disc "...Prototype.bin"`) to build and play the May 1999 prototype. The same build uses psyq-recomp's SDL3 front end (SDL3 is not vendored: `--sdl` takes an unpacked SDL3-devel folder on Windows, pkg-config finds it on Linux and macOS). Keyboard or gamepad drive the pad (keys in psyq-recomp's `runtime/play.c`); Escape quits.
 
 ## No game data in this repository
 
@@ -60,8 +60,8 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 
 - **Andrei Kiralv**: project lead
 - **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, documentation
-- **Vespera** (Gemini in Antigravity, by Google DeepMind): Windows build check and fixes
-- **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth to seventh runs
+- **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, and direct `libgpu` boundary wiring switching off SIO0, CD-ROM/DMA3, and GPU/DMA2/DMA6 across US and p1999 targets, plus `--target p1999` in `build_play.py`
+- **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 
 ## License
 
