@@ -414,3 +414,7 @@ static const psx_libgpu_transfer_layout transfer_layout = {
 };
 
 void mksf_libgpu_load_worker(psx_cpu *c) { psx_libgpu_load_image_worker(c, 0x8008BEACu, &transfer_layout); }
+
+/* The store worker at 0x8008C0E8 (the queue table's +28 word) is the
+ * load worker's mirror over the same layout. */
+void mksf_libgpu_store_worker(psx_cpu *c) { psx_libgpu_store_image_worker(c, 0x8008C0E8u, &transfer_layout); }

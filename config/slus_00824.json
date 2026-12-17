@@ -135,7 +135,8 @@
     "0x8008b394": "mksf_libgpu_set_window",
     "0x8008b4dc": "mksf_libgpu_set_mode_packet",
     "0x8008d248": "mksf_libgpu_register_callback",
-    "0x8008beac": "mksf_libgpu_load_worker"
+    "0x8008beac": "mksf_libgpu_load_worker",
+    "0x8008c0e8": "mksf_libgpu_store_worker"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -294,6 +295,7 @@
     "0x8008b4dc": "libgpu mode packet setter, by behaviour: count byte 2, the draw-mode word of (a1, a2, a3 and 0xffff) through 0x8008b998 at a0+4, and the window word of the stack argument through 0x8008bb04 at a0+8. Overridden natively (mksf_libgpu_set_mode_packet)",
     "0x8008d248": "libgpu callback registration, by behaviour: calls the sync entry 0x800821fc with (2, 0x8008c72c). Overridden natively (mksf_libgpu_register_callback)",
     "0x8008beac": "libgpu image load worker (the queue table's +32 word), by behaviour: arms the deadline through 0x8008cc18, clamps the rect's width and height in place against the halfwords at 0x800b3e94, answers -1 when the rounded word count is not positive, waits for the status word's 0x04000000 bit (polling 0x8008cc4c, whose nonzero answer fails with -1), then sends 0x04000000 and 0x01000000 and the A0 header with the rect's two words through the port pointers at 0x800b3f94, copies the remainder words by CPU and sets up the DMA tail (0x04000002, the advanced source, blocks<<16|0x10, 0x01000201). Overridden natively (mksf_libgpu_load_worker)",
+    "0x8008c0e8": "libgpu image store worker (the queue table's +28 word), by behaviour: the load worker's mirror — same arm, in-place clamp and count, waits on the status word's 0x04000000 bit, sends 0x04000000, 0x01000000 and the C0 header with the rect's two words, waits again on the 0x08000000 bit (both waits poll 0x8008cc4c and fail with -1 on its nonzero answer), reads the remainder words from the data port into a1, and sets the DMA tail up in the read direction (0x04000003, the advanced destination, blocks<<16|0x10, 0x01000200). Overridden natively (mksf_libgpu_store_worker)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
