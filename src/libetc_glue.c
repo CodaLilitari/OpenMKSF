@@ -286,6 +286,17 @@ void mksf_libetc_format_code(psx_cpu *c) {
     psx_libetc_format_code(c, 0x8008FF30u, &layout);
 }
 
+void mksf_libetc_map_code(psx_cpu *c) { psx_libetc_map_code(c, 0x8008FE58u); }
+
+/* The triple call at 0x80080C74 runs the body at 0x80080970 on
+ * (2, s), (0, s) and (3, a0, a1), s the halfword at 0x800AC130
+ * shifted by the word at 0x800AC140. */
+void mksf_libetc_triple_call(psx_cpu *c) {
+    static const psx_libetc_triple_layout layout = {
+        0x80080970u, 0x80080CA8u, 0x80080CB0u, 0x80080CC0u, 0x800AC130u, 0x800AC140u};
+    psx_libetc_triple_call(c, 0x80080C74u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
