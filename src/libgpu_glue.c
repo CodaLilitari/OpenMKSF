@@ -19,3 +19,16 @@ static const psx_libgpu_queue_layout queue_layout = {
 };
 
 void mksf_libgpu_load_image(psx_cpu *c) { psx_libgpu_load_image(c, 0x8008A8B4u, &queue_layout); }
+
+/* The guard at 0x8008A670 reads its debug level byte at 0x800B3E92 (limits at
+ * +2/+4), prints through the pointer at 0x800B3E8C, and formats with the
+ * strings at 0x80013C00 (warning), 0x80013C28 (info) and 0x80013C14 (rect). */
+static const psx_libgpu_guard_layout guard_layout = {
+    0x800B3E92u,    /* debug level byte, then the x/y limit halfwords */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013C00u,    /* warning format */
+    0x80013C28u,    /* info format */
+    0x80013C14u,    /* rect format */
+};
+
+void mksf_libgpu_rect_guard(psx_cpu *c) { psx_libgpu_rect_guard(c, 0x8008A670u, &guard_layout); }

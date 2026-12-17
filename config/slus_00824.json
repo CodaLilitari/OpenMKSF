@@ -79,7 +79,8 @@
     "0x80088c0c": "mksf_libgte_subdiv_transform",
     "0x8008d29c": "mksf_libgpu_texture_page",
     "0x8008d2dc": "mksf_libgpu_clut_id",
-    "0x8008a8b4": "mksf_libgpu_load_image"
+    "0x8008a8b4": "mksf_libgpu_load_image",
+    "0x8008a670": "mksf_libgpu_rect_guard"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -178,7 +179,8 @@
     "0x80088c0c": "libgte transform-and-subdivide wrapper, by behaviour: copies the four vectors at a0..a3 (unaligned) into the work structure the stack argument at sp+28 names (its +240 table set to the four structures), transforms them through 0x80088dac with the screen points landing in the structures, and for a front face stores the depths through 0x80088d8c, installs the stack argument at sp+24 at +20 and the word the argument at sp+16 points to at +16, then subdivides through 0x80088e64 from the packet cursor the argument at sp+20 names, answering it advanced. Overridden natively (mksf_libgte_subdiv_transform)",
     "0x8008d29c": "libgpu texture-page identifier, by behaviour: packs a0 (colour mode, bits 7..8), a1 (semi-transparency mode, bits 5..6), a2's x in 64-word steps and a3's y bits 8 and 9 into the texture-page attribute. Overridden natively (mksf_libgpu_texture_page in src/libgpu_glue.c, psyq-recomp's runtime/libgpu.c)",
     "0x8008d2dc": "libgpu CLUT identifier, by behaviour: packs the position (a0, a1) as a halfword, y high and x in 16-word steps low. Overridden natively (mksf_libgpu_clut_id)",
-    "0x8008a8b4": "libgpu image load, by behaviour: runs the debug guard at 0x8008a670 over the rect at a0 under the name at 0x80013c44, then calls the worker at +8 of the queue table the word at 0x800b3e88 points to with (its +32 word, the rect, 8, the data at a1) and answers as it does. Overridden natively (mksf_libgpu_load_image); the guard and the worker stay guest behind it",
+    "0x8008a8b4": "libgpu image load, by behaviour: runs the debug guard at 0x8008a670 over the rect at a0 under the name at 0x80013c44, then calls the worker at +8 of the queue table the word at 0x800b3e88 points to with (its +32 word, the rect, 8, the data at a1) and answers as it does. Overridden natively (mksf_libgpu_load_image); the worker stays guest behind it",
+    "0x8008a670": "libgpu rect debug guard, by behaviour: the debug byte at 0x800b3e92 decides; level 1 checks the rect at a1 against the limit halfwords at 0x800b3e94/96 (width and right edge, height and bottom edge, then signs) and on a failure prints the warning at 0x80013c00 with the name at a0, then the rect through 0x80013c14 (x, y, w in registers, h on the stack), both through the print pointer at 0x800b3e8c; level 2 prints the info form at 0x80013c28 unconditionally; anything else returns at once. Overridden natively (mksf_libgpu_rect_guard)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
