@@ -100,7 +100,9 @@
     "0x8008ae04": "mksf_libgpu_copy_state",
     "0x8008abfc": "mksf_libgpu_print_dispatch8",
     "0x8008aaf4": "mksf_libgpu_link_dispatch",
-    "0x8008ac6c": "mksf_libgpu_store_state"
+    "0x8008ac6c": "mksf_libgpu_store_state",
+    "0x8008ad2c": "mksf_libgpu_store_linked",
+    "0x8008a28c": "mksf_libgpu_reset_graph"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -223,6 +225,8 @@
     "0x8008abfc": "libgpu print dispatch, by behaviour: at debug level 2 and up (the byte at 0x800b3e92) prints the name at 0x80013c98 with a0 through the print pointer at 0x800b3e8c, then calls the +8 worker of the queue table with (its +24 word, a0, 0, 0) and answers as it does. Overridden natively (mksf_libgpu_print_dispatch8); the worker stays guest behind it",
     "0x8008aaf4": "libgpu link dispatch, by behaviour: at debug level 2 and up prints the name at 0x80013c80 with (a0, a1), calls the +44 worker of the queue table with (a0, a1), then writes the tag (0x800b3f3c's low 24 bits under a count of 4) at 0x800b3f50 and 0x800b3f50's low 24 bits at a0, and answers a0. Overridden natively (mksf_libgpu_link_dispatch)",
     "0x8008ac6c": "libgpu state store, by behaviour: at debug level 2 and up prints the name at 0x80013cac with a0, runs 0x8008b728 with (a0+28, a0), sets the low 24 bits of the word at a0+28, calls the +8 worker of the queue table with (its +24 word, a0+28, 64, 0), copies the 92 bytes at a0 to 0x800b3ea0 through 0x8008d57c, and answers a0. Overridden natively (mksf_libgpu_store_state)",
+    "0x8008ad2c": "libgpu linked store, by behaviour: at debug level 2 and up prints the name at 0x80013cc4 with (a0, a1), runs 0x8008b728 with (a1+28, a1), merges a0's low 24 bits into the word at a1+28 keeping its top byte, calls the +8 worker of the queue table with (its +24 word, a1+28, 64, 0), copies the 92 bytes at a1 to 0x800b3ea0 through 0x8008d57c, and answers as the copy does. Overridden natively (mksf_libgpu_store_linked)",
+    "0x8008a28c": "libgpu ResetGraph, by its strings and behaviour: on a0's low three bits — modes 0 and 3 first run 0x8008d5cc with (0x80013b50, 0x800b3e48, 0x800b3e90); modes 0, 3 and 5 zero 128 bytes at 0x800b3e90 through 0x8008d270, run 0x8008219c, run 0x8008df0c with the queue table's low 24 bits, take the mode byte from 0x8008c98c (with the original a0), store it at 0x800b3e90 with a 1 after it and the halfwords from the tables at 0x800b3f10/0x800b3f1c (by mode, stride 4) at +4/+6, fill +16 (92 bytes) and +108 (20 bytes) with 0xff, and answer the mode byte; the other modes print the name at 0x80013b70 at debug level 2 and up and run the queue table's +52 worker with 1, answering as it does. Overridden natively (mksf_libgpu_reset_graph); the entries it runs stay guest behind it",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

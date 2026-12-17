@@ -206,3 +206,41 @@ static const psx_libgpu_store_layout store_layout = {
 };
 
 void mksf_libgpu_store_state(psx_cpu *c) { psx_libgpu_store_state(c, 0x8008AC6Cu, &store_layout); }
+
+/* The linked store at 0x8008AD2C shares the store layout under its own
+ * name string at 0x80013CC4. */
+static const psx_libgpu_store_layout store_linked_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013CC4u,    /* the store's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x8008B728u,    /* the set-up entry */
+    0x8008D57Cu,    /* the copy entry */
+};
+
+void mksf_libgpu_store_linked(psx_cpu *c) { psx_libgpu_store_linked(c, 0x8008AD2Cu, &store_linked_layout); }
+
+/* ResetGraph at 0x8008A28C: the state base is 0x800B3E90 (its debug byte
+ * two in); modes 0 and 3 first run 0x8008D5CC with (0x80013B50,
+ * 0x800B3E48, the state base); the init path zeroes 128 bytes through
+ * 0x8008D270, runs 0x8008219C, installs through 0x8008DF0C, takes the
+ * mode byte from 0x8008C98C, and reads the dimension halfwords from the
+ * tables at 0x800B3F10 and 0x800B3F1C. The light path prints under
+ * 0x80013B70. */
+static const psx_libgpu_reset_layout reset_layout = {
+    0x800B3E90u,    /* the state base */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013B70u,    /* the light path's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x8008D270u,    /* the byte fill */
+    0x8008D5CCu,    /* the register entry */
+    0x80013B50u,    /* its string */
+    0x800B3E48u,    /* its argument */
+    0x8008219Cu,    /* the second reset entry */
+    0x8008DF0Cu,    /* the install entry */
+    0x8008C98Cu,    /* the mode entry */
+    0x800B3F10u,    /* the width table */
+    0x800B3F1Cu,    /* the height table */
+};
+
+void mksf_libgpu_reset_graph(psx_cpu *c) { psx_libgpu_reset_graph(c, 0x8008A28Cu, &reset_layout); }
