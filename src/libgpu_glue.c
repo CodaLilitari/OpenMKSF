@@ -64,3 +64,24 @@ static const psx_libgpu_prim28_layout prim28_layout = {
 };
 
 void mksf_libgpu_set_prim28(psx_cpu *c) { psx_libgpu_set_prim28(c, 0x800896ECu, &prim28_layout); }
+
+/* The dispatch at 0x8008A608 prints (at debug level 2 and up, the byte at
+ * 0x800B3E92 through the pointer at 0x800B3E8C, under the name at 0x80013BF4)
+ * and calls the +60 worker of the queue table at 0x800B3E88. */
+static const psx_libgpu_dispatch_layout dispatch_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013BF4u,    /* the dispatch's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+};
+
+/* The fill at 0x8008A78C guards under the name at 0x80013C3C; its queue
+ * layout carries that name in the load_name field. */
+static const psx_libgpu_queue_layout fill_layout = {
+    0x8008A670u,    /* debug guard */
+    0x80013C3Cu,    /* the guard's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+};
+
+void mksf_libgpu_dispatch60(psx_cpu *c) { psx_libgpu_dispatch60(c, 0x8008A608u, &dispatch_layout); }
+void mksf_libgpu_fill_rect(psx_cpu *c) { psx_libgpu_fill_rect(c, 0x8008A78Cu, &fill_layout); }
