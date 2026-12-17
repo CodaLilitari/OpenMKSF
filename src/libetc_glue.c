@@ -545,6 +545,28 @@ void mksf_libetc_state_reset(psx_cpu *c) {
     psx_libetc_state_reset(c, 0x80080F0Cu, &layout);
 }
 
+/* The slot state machines at 0x8008F29C and 0x8008F4BC over
+ * the state at 0x80121DCC and its slot at 0x80121DD8,
+ * claiming through 0x8009034C, opening through 0x8008FF8C
+ * and closing through 0x8008FFCC; the first clears
+ * 0x800B4030 under the open name at 0x8008EE54, the second
+ * 0x800B4034 under 0x8008F048. */
+void mksf_libetc_slot_state_a(psx_cpu *c) {
+    static const psx_libetc_slotstate_layout layout = {
+        0x80121DCCu, 0x80121DD8u, 0x800B4030u, 0x8008E760u, 0x8008EE54u,
+        0x8009034Cu, 0x8008F304u, 0x8008F360u, 0x8008FF8Cu, 0x8008F330u,
+        0x8008FFCCu, 0x8008F37Cu};
+    psx_libetc_slot_state(c, 0x8008F29Cu, &layout);
+}
+
+void mksf_libetc_slot_state_b(psx_cpu *c) {
+    static const psx_libetc_slotstate_layout layout = {
+        0x80121DCCu, 0x80121DD8u, 0x800B4034u, 0x8008E760u, 0x8008F048u,
+        0x8009034Cu, 0x8008F524u, 0x8008F580u, 0x8008FF8Cu, 0x8008F550u,
+        0x8008FFCCu, 0x8008F59Cu};
+    psx_libetc_slot_state(c, 0x8008F4BCu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
