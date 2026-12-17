@@ -696,6 +696,34 @@ void mksf_libetc_data_write(psx_cpu *c) {
     psx_libetc_data_write(c, 0x8008064Cu, &layout);
 }
 
+/* The halfword pending dispatcher at 0x80082408 over the
+ * handler block at 0x800AC968, with the halfword pointer
+ * words at 0x800AD9F4 and 0x800AD9F8 and the stuck
+ * counter at 0x800ADA00. */
+void mksf_libetc_half_dispatch(psx_cpu *c) {
+    static const psx_libetc_halfdispatch_layout layout = {
+        0x800AC968u, 0x800AD9F4u, 0x800AD9F8u, 0x800ADA00u, 0x800824E4u,
+        0x8008DFCCu, 0x80082460u, 0x800825B8u,
+        0x8008D5CCu, 0x80082458u, 0x8008258Cu,
+        0x8001350Cu, 0x80013528u};
+    psx_libetc_half_dispatch(c, 0x80082408u, &layout);
+}
+
+/* The state claim driver at 0x8008FB5C over the block at
+ * 0x80121DC8, claiming under the handler address
+ * 0x8008E99C with an open-coded sync on the done word. */
+void mksf_libetc_state_claim(psx_cpu *c) {
+    static const psx_libetc_stateclaim_layout layout = {
+        0x80121DC8u, 0x8008E99Cu,
+        0x8008D5CCu, 0x8008FBA0u, 0x8008FC1Cu,
+        0x8008FF30u, 0x8008FBB4u, 0x8008D50Cu, 0x8008FBC0u,
+        0x8008FFFCu, 0x8008FBF0u,
+        0x8008F824u, 0x8008FC00u, 0x8008FCB8u,
+        0x8009034Cu, 0x8008FC44u,
+        0x80013F68u, 0x80013E18u};
+    psx_libetc_state_claim(c, 0x8008FB5Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
