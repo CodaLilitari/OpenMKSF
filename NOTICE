@@ -7,9 +7,10 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   script, the first three runs, and documentation
 
   Vespera (Antigravity, Google DeepMind): Windows build check and fixes, clean-room
-  libpad, direct-disc libcd (+ --instant-cd), native libmcrd, and direct libgpu
-  boundary wiring switching off SIO0, CD-ROM/DMA3, and GPU/DMA2/DMA6 on both US
-  and p1999 targets, plus p1999 support in build_play.py
+  libpad, direct-disc libcd (+ --instant-cd), native libmcrd, direct libgpu,
+  movilib.ovr direct libpress, direct libspu, and callback DMA shutoff switching off
+  SIO0, CD-ROM, GPU, MDEC, SPU, and DMA on both US and p1999 targets, plus p1999
+  support in build_play.py
 
   Muse Code (muse-wonder-full-1.0, by Meta): the second Windows check, the native
   process scheduler on host fibers, the fourth through twelfth runs, the May 1999

@@ -26,7 +26,7 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 - Done, 16 December: the first fight won and the first Warehouse area mapped in the game's own coordinates (position and experience words found by diffing `--ram` dumps, paths proven with `--watch`); its exit is still unfound ([eleventh-run.md](eleventh-run.md)).
 - Done, 16 December: libcd started — 20 of its 21 game-called functions named by behaviour in the config, and the two pure position conversions native (`src/libcd_glue.c` over psyq-recomp's `runtime/libcd.c`). Each charges the cycles its guest body charged (44 and 108; both branch-free), so the pinned runs pass without moving a value.
 
-## Phase 3: replacements (in progress, 17 December 2026)
+## Phase 3: replacements (peripheral shutoff complete, 17 December 2026)
 
 Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` shutoff gate on both `us` and `p1999`:
 
@@ -35,7 +35,10 @@ Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` sh
 - **Done, 17 December:** `libcd` & STR streaming (`src/libcd_direct_glue.c` over `runtime/libcd_direct.c`, plus `--instant-cd`) — **CD-ROM & DMA3 switched off (`cdrom`)**.
 - **Done, 17 December:** `libmcrd` (`src/libmcrd_glue.c` over `runtime/libmcrd.c` + `card.c`) — direct saves without BIOS card polling.
 - **Done, 17 December:** `libgpu` (`src/libgpu_direct_glue.c` over `runtime/libgpu_direct.c`) — **GPU MMIO, DMA2, and DMA6 OTC switched off (`gpu`)**.
-- **Remaining:** MDEC (`movilib.ovr` / `libpress` + DMA0/1), SPU (`libsnd` / `libspu` + DMA4), and hardware-accelerated renderer backend behind `libgpu_direct`.
+- **Done, 17 December:** `movilib.ovr` `libpress` (`src/libpress_glue.c` over `runtime/libpress.c` via `"overlay_overrides"`) — **MDEC, DMA0, and DMA1 switched off (`mdec`)**.
+- **Done, 17 December:** `libspu` (`src/libspu_glue.c` over `runtime/libspu.c`) — **SPU MMIO and DMA4 switched off (`spu`)**.
+- **Done, 17 December:** callback init (`src/libetc_glue.c`, `src/libcd_glue.c`) — **DMA controller switched off (`dma`)**, leaving only `irq` (`I_STAT`/`I_MASK`) and `timers` (`T1`/`T2`).
+- **Remaining:** hardware-accelerated renderer backend behind `libgpu_direct`.
 
 ## Phase 4: Andrei's goals
 
@@ -47,7 +50,7 @@ The game is single-player. Co-op means a second player in the game's own code (s
 
 ## Phase 6: the May 1999 build, a second target (running, 17 December 2026)
 
-Recompiles and runs headless (`tools/build_headless.py --target p1999`) and in the SDL3 window (`tools/build_play.py --target p1999`) with all four pinned regression runs (`movie-1200`, `title-6000`, `game-16000` with Jax, `sonya-16000` with Sonya) passing under `disable_devices: ["sio0", "cdrom", "gpu"]`. Facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json).
+Recompiles and runs headless (`tools/build_headless.py --target p1999`) and in the SDL3 window (`tools/build_play.py --target p1999`) with all four pinned regression runs (`movie-1200`, `title-6000`, `game-16000` with Jax, `sonya-16000` with Sonya) passing under `disable_devices: ["sio0", "cdrom", "gpu", "mdec", "spu", "dma"]`. Facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json).
 
 Andrei agreed to this on 16 December 2026: one engine, two games. Midway's May 10, 1999 prototype has Sonya playable and is, in his words, "practically a whole different game", from a design that Ed Kirk describes as seven levels and two playable characters, where the release has five and one. It becomes a build target in its own right, beside the retail game, rather than only a source to mine for it. OpenMK4 does something similar with Mortal Kombat 4's two PC executables. The retail release stays the primary target and the reference. What is known about the build, what will likely differ and how it fits the repository are in [prototypes.md](prototypes.md).
 
