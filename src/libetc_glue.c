@@ -387,6 +387,13 @@ void mksf_libetc_block_start(psx_cpu *c) {
     psx_libetc_block_start(c, 0x80082398u, &layout);
 }
 
+/* The range search at 0x8008111C: the list word at
+ * 0x800AC200, the shift word at 0x800AC140. */
+void mksf_libetc_range_search(psx_cpu *c) {
+    static const psx_libetc_ranges_layout layout = {0x800AC200u, 0x800AC140u};
+    psx_libetc_range_search(c, 0x8008111Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

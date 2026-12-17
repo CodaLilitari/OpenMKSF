@@ -172,3 +172,10 @@ void mksf_libgte_sine_abs(psx_cpu *c) {
     static const psx_libetc_abs_layout layout = {0x80087068u, 0x80087040u, 0x80087054u};
     psx_libetc_call_abs12(c, 0x8008702Cu, &layout);
 }
+
+/* The quadrant sine at 0x80087068 over its quarter-wave table
+ * at 0x800ADF50 (signed halfwords by index). */
+void mksf_libgte_sine_quadrant(psx_cpu *c) {
+    static const psx_libgte_sine_layout layout = {0x800ADF50u};
+    psx_libgte_sine_quadrant(c, 0x80087068u, &layout);
+}
