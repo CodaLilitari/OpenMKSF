@@ -353,6 +353,25 @@ void mksf_libetc_once_init(psx_cpu *c) {
 
 /* The set-up at 0x8008E370 plants the delay and flag bodies
  * in the block at 0x80121D80 and registers it twice. */
+/* The mode-selected call at 0x80080BF0: at mode word
+ * 0x800AC134 zero, the triple through 0x80080970 with (1, s)
+ * in the middle; otherwise the alternate at 0x8008064C. */
+void mksf_libetc_mode_call(psx_cpu *c) {
+    static const psx_libetc_mode_layout layout = {
+        0x800AC134u, 0x80080970u, 0x80080C30u, 0x80080C38u, 0x80080C48u,
+        0x8008064Cu, 0x80080C5Cu, 0x800AC130u, 0x800AC140u};
+    psx_libetc_mode_call(c, 0x80080BF0u, &layout);
+}
+
+/* The polling dispatch at 0x8008FEAC over the state block at
+ * 0x80121DC8, moving its pair to 0x80121E10. */
+void mksf_libetc_poll_state(psx_cpu *c) {
+    static const psx_libetc_poll_layout layout = {
+        0x80090434u, 0x8008FEBCu, 0x800903C8u, 0x8008FECCu, 0x8008FED4u,
+        0x80121DC8u, 0x80121E10u, 0x8008FF20u};
+    psx_libetc_poll_state(c, 0x8008FEACu, &layout);
+}
+
 void mksf_libetc_block_setup(psx_cpu *c) {
     static const psx_libetc_bsetup_layout layout = {
         0x80121D80u, 0x8008DFFCu, 0x8008E380u, 0x8008E420u, 0x8008E488u,
