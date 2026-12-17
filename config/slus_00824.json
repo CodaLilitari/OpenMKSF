@@ -236,7 +236,9 @@
     "0x80082720": "mksf_libetc_block_close",
     "0x80082104": "mksf_libcd_wait_count",
     "0x800870fc": "mksf_libgte_cosine_quadrant",
-    "0x80082b48": "mksf_libcd_indexed_swap"
+    "0x80082b48": "mksf_libcd_indexed_swap",
+    "0x800874cc": "mksf_libgte_normalize_regs",
+    "0x8008945c": "mksf_libetc_check_patch"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -477,6 +479,8 @@
     "0x80082104": "counter wait, by behaviour: spins while the callback counter at 0x800ada30 reads below a0 (signed), for up to a1<<15 laps of a stack-cell countdown; on timeout reports the text at 0x800134c8 through 0x8008d4e4, then runs 0x8008e01c on 0 and 0x8008e04c on (3, 0); met or already past, it answers 0. Overridden natively (mksf_libcd_wait_count)",
     "0x800870fc": "quadrant cosine, by behaviour: cosine of a0 (taken positive, masked to 12 bits) from the signed halfword quarter-wave table at 0x800adf50, read from the far end with signs by quadrant. Overridden natively (mksf_libgte_cosine_quadrant)",
     "0x80082b48": "indexed swap, by behaviour: answers the word at table[a0] (table at 0x800ada44), replacing it with a1 when it differs; the control word through the pointer at 0x800ada40 is masked to 24 bits and gains bit 23, with bit a0+16 set for a nonzero value and cleared for zero. Overridden natively (mksf_libcd_indexed_swap)",
+    "0x800874cc": "register normalize, by behaviour: the normalize entries' shared body entered with the components in t0, t1 and t2 and leaving them there (the sum in v0). Overridden natively (mksf_libgte_normalize_regs)",
+    "0x8008945c": "verify and patch, by behaviour: keeps the return address at scratchpad 0x8011c010, runs the stub at 0x8008dffc and BIOS vector 0xb0 number 0x56; at the destination (the answer's word at +0x18 plus 0x28) it compares six words against the set at 0x80089508 and on a full match overwrites them with the set at 0x80089520, then runs 0x8008defc and 0x8008e00c. Overridden natively (mksf_libetc_check_patch)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

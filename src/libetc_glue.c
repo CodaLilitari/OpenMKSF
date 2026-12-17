@@ -405,6 +405,17 @@ void mksf_libetc_block_close(psx_cpu *c) {
     psx_libetc_block_close(c, 0x80082720u, &layout);
 }
 
+/* The verify-and-patch at 0x8008945C: the return address is
+ * kept at scratchpad 0x8011C010 across the stub at 0x8008DFFC
+ * and the B0 call number 0x56; the check set is the six words
+ * at 0x80089508, the patch set the six at 0x80089520. */
+void mksf_libetc_check_patch(psx_cpu *c) {
+    static const psx_libetc_patchcheck_layout layout = {
+        0x8011C010u, 0x8008DFFCu, 0x8008946Cu, 0xB0u, 0x56u, 0x8008947Cu,
+        0x80089508u, 0x80089520u, 0x8008DEFCu, 0x800894ECu, 0x8008E00Cu, 0x800894F4u};
+    psx_libetc_check_patch(c, 0x8008945Cu, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

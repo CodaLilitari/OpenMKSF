@@ -27,6 +27,7 @@ static const psx_libgte_tables_layout tables_layout = {
 void mksf_libgte_square_root0(psx_cpu *c) { psx_libgte_square_root0(c, 0x8008767Cu, &tables_layout); }
 void mksf_libgte_normalize_long(psx_cpu *c) { psx_libgte_normalize_long(c, 0x8008746Cu, &tables_layout); }
 void mksf_libgte_normalize_short(psx_cpu *c) { psx_libgte_normalize_short(c, 0x8008749Cu, &tables_layout); }
+void mksf_libgte_normalize_regs(psx_cpu *c) { psx_libgte_normalize_regs(c, 0x800874CCu, &tables_layout); }
 
 /* The one-vertex perspective entry at 0x80087DEC and the apply-matrix entry at
  * 0x80087E1C: branch-free wrappers that load V0 from a0, run one GTE command
