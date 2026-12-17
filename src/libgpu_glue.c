@@ -269,3 +269,17 @@ static const psx_libgpu_font_layout font_layout = {
 };
 
 void mksf_libgpu_font_flush(psx_cpu *c) { psx_libgpu_font_flush(c, 0x80089BA4u, &font_layout); }
+
+/* The formatted print at 0x80089EC0 appends to the same streams, with
+ * its conversion jump table at 0x80013A90, the hex-digit string pointer
+ * at 0x800B3E3C, and the string-length entry at 0x8008D54C. */
+static const psx_libgpu_print_layout print_layout = {
+    0x800B32B0u,    /* the stream array */
+    0x800B3430u,    /* the stream-count word */
+    0x800B3434u,    /* the current-index word */
+    0x80013A90u,    /* the conversion jump table */
+    0x800B3E3Cu,    /* word holding the hex-digit string */
+    0x8008D54Cu,    /* the string-length entry */
+};
+
+void mksf_libgpu_font_print(psx_cpu *c) { psx_libgpu_font_print(c, 0x80089EC0u, &print_layout); }
