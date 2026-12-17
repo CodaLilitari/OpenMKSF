@@ -119,3 +119,27 @@ static const psx_libgpu_display_layout display_layout = {
 };
 
 void mksf_libgpu_set_display(psx_cpu *c) { psx_libgpu_set_display(c, 0x8008A570u, &display_layout); }
+
+/* The dispatch at 0x8008A914 guards under the name at 0x80013C50; like the
+ * fill it uses a queue layout carrying that name. */
+static const psx_libgpu_queue_layout dispatch8_layout = {
+    0x8008A670u,    /* debug guard */
+    0x80013C50u,    /* the guard's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+};
+
+void mksf_libgpu_dispatch8(psx_cpu *c) { psx_libgpu_dispatch8(c, 0x8008A914u, &dispatch8_layout); }
+
+/* The mode-byte setter at 0x8008A45C works on the byte at 0x800B3E91 (the
+ * debug level is the byte after it), prints at level 2 and up through the
+ * pointer at 0x800B3E8C under the name at 0x80013BB0, and on a change runs
+ * the sync entry at 0x800821FC with (2, 0) after storing. */
+static const psx_libgpu_mode_layout mode_layout = {
+    0x800B3E91u,    /* the mode byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013BB0u,    /* the setter's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x800821FCu,    /* the sync entry */
+};
+
+void mksf_libgpu_set_mode_byte(psx_cpu *c) { psx_libgpu_set_mode_byte(c, 0x8008A45Cu, &mode_layout); }

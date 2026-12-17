@@ -92,7 +92,9 @@
     "0x8008a400": "mksf_libgpu_set_debug_level",
     "0x8008a510": "mksf_libgpu_set_state_word",
     "0x8008d270": "mksf_libgpu_fill_bytes",
-    "0x8008a570": "mksf_libgpu_set_display"
+    "0x8008a570": "mksf_libgpu_set_display",
+    "0x8008a914": "mksf_libgpu_dispatch8",
+    "0x8008a45c": "mksf_libgpu_set_mode_byte"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -205,6 +207,9 @@
     "0x8008a510": "libgpu state-word setter, by behaviour: at debug level 2 and up prints the name at 0x80013bc4 with a0, then puts a0 in the word at 0x800b3e9c and answers what was there. Overridden natively (mksf_libgpu_set_state_word)",
     "0x8008d270": "libgpu byte fill, by behaviour: stores a1's low byte a2 times from a0 on and leaves the answer register at -1 (the count, decremented). Overridden natively (mksf_libgpu_fill_bytes)",
     "0x8008a570": "libgpu display setter, by behaviour: at debug level 2 and up (the byte at 0x800b3e92) prints the name at 0x80013be0 with a0 through the print pointer at 0x800b3e8c; when a0 is zero it fills twenty bytes at 0x800b3e92+106 with 0xff through the byte fill at 0x8008d270; then it calls the worker at +16 of the queue table the word at 0x800b3e88 points to with 0x03000000 (plus 1 when a0 is zero) and answers as it does. Overridden natively (mksf_libgpu_set_display); the worker stays guest behind it",
+    "0x8008a914": "libgpu +8 dispatch, by behaviour: guards the rect at a0 through 0x8008a670 under the name at 0x80013c50, then calls the +8 worker of the queue table with (its +28 word, the rect, 8, a1 as given) and answers as it does. Overridden natively (mksf_libgpu_dispatch8); the worker stays guest behind it",
+    "0x8008a45c": "libgpu mode-byte setter, by behaviour: at debug level 2 and up (the byte at 0x800b3e92) prints the name at 0x80013bb0 with a0 through the print pointer at 0x800b3e8c; when a0 differs (as a full word) from the byte at 0x800b3e91 it calls the +52 worker of the queue table with 1, stores a0's low byte at 0x800b3e91, and runs 0x800821fc with (2, 0); it answers the byte that was at 0x800b3e91 on entry either way. Overridden natively (mksf_libgpu_set_mode_byte)",
+    "0x800821fc": "table forwarder, by behaviour: calls the word at +4 of the table the word at 0x800ad9f0 points to, with the caller's arguments (used by the libgpu mode-byte setter as its sync entry with (2, 0))",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",
