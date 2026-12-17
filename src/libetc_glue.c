@@ -588,6 +588,37 @@ void mksf_libetc_args_claim_b(psx_cpu *c) {
     psx_libetc_args_claim(c, 0x8008F3A4u, &layout);
 }
 
+/* The state-block sync at 0x8008F838 over the block at
+ * 0x80121DC8: a pending pair at +0/+4, the done word at
+ * +8 and the result pair at +0x48/+0x4c. */
+void mksf_libetc_state_sync(psx_cpu *c) {
+    static const psx_libetc_statesync_layout layout = {0x80121DC8u};
+    psx_libetc_state_sync(c, 0x8008F838u, &layout);
+}
+
+/* The twin code-word drivers at 0x8008EE54 (counter at
+ * 0x800B4028, chains from code 0, wait callee 0x8008FFAC)
+ * and 0x8008F048 (counter at 0x800B402C, no chain, wait
+ * callee 0x8008FFBC), over the slot at 0x80121DD8 with
+ * the finish answer landing at 0x80121DCC. */
+void mksf_libetc_code_state_a(psx_cpu *c) {
+    static const psx_libetc_codestate_layout layout = {
+        0x80121DD8u, 0x80121DCCu, 0x800B4028u,
+        0x8008FF9Cu, 0x8008EEC4u, 0x800907CCu, 0x8008EEDCu,
+        0x8008FFACu, 0x8008EEF8u, 0x80090A84u, 0x8008EF10u,
+        0x800908D4u, 0x8008EF20u, 0x8008FE58u, 0x8008EF64u, 1u};
+    psx_libetc_code_state(c, 0x8008EE54u, &layout);
+}
+
+void mksf_libetc_code_state_b(psx_cpu *c) {
+    static const psx_libetc_codestate_layout layout = {
+        0x80121DD8u, 0x80121DCCu, 0x800B402Cu,
+        0x8008FF9Cu, 0x8008F12Cu, 0x800907CCu, 0x8008F144u,
+        0x8008FFBCu, 0x8008F160u, 0x80090A84u, 0x8008F0ACu,
+        0x800908D4u, 0x8008F0BCu, 0x8008FE58u, 0x8008F100u, 0u};
+    psx_libetc_code_state(c, 0x8008F048u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
