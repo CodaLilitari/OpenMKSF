@@ -165,6 +165,15 @@ void mksf_libgpu_dispatch_pair(psx_cpu *c) { psx_libgpu_dispatch_pair(c, 0x8008A
 static const psx_libgpu_copy_layout copy_layout = {
     0x8008D57Cu,    /* the copy entry */
     0x800B3EA0u,    /* the fixed source */
+    92,             /* the byte count */
+};
+
+/* GetDrawEnv at 0x8008B330 copies the cached 20 bytes at 0x800B3EFC
+ * the other way. */
+static const psx_libgpu_copy_layout copy20_layout = {
+    0x8008D57Cu,    /* the copy entry */
+    0x800B3EFCu,    /* the cached environment */
+    20,             /* the byte count */
 };
 
 void mksf_libgpu_copy_state(psx_cpu *c) { psx_libgpu_copy_state(c, 0x8008AE04u, &copy_layout); }
@@ -357,3 +366,38 @@ static const psx_libgpu_deadline_layout deadline_layout = {
 
 void mksf_libgpu_forward3(psx_cpu *c) { psx_libgpu_forward3(c, 0x8008C458u, &forward3_layout); }
 void mksf_libgpu_arm_deadline(psx_cpu *c) { psx_libgpu_arm_deadline(c, 0x8008CC18u, &deadline_layout); }
+
+void mksf_libgpu_get_draw_env(psx_cpu *c) { psx_libgpu_copy_state(c, 0x8008B330u, &copy20_layout); }
+
+/* The clip words clamp against the halfwords at 0x800B3E94; the clip,
+ * offset, window and mode packets compose the small entries. */
+static const psx_libgpu_limits_layout limits_layout = {
+    0x800B3E94u,    /* the two limit halfwords */
+};
+static const psx_libgpu_clip_layout clip_layout = {
+    0x8008B9B8u,    /* the E3 entry */
+    0x8008BA50u,    /* the E4 entry */
+};
+static const psx_libgpu_entry_layout offset_layout = {
+    0x8008BAE8u,    /* the offset word */
+};
+static const psx_libgpu_entry_layout window_layout = {
+    0x8008BB04u,    /* the window word */
+};
+static const psx_libgpu_mode_packet_layout mode_packet_layout = {
+    0x8008B998u,    /* the draw-mode word */
+    0x8008BB04u,    /* the window word */
+};
+static const psx_libgpu_deadline_layout register_layout = {
+    0x800821FCu,    /* the sync entry */
+    0x8008C72Cu,    /* the callback */
+};
+
+void mksf_libgpu_clip_word_e3(psx_cpu *c) { psx_libgpu_clip_word_e3(c, 0x8008B9B8u, &limits_layout); }
+void mksf_libgpu_clip_word_e4(psx_cpu *c) { psx_libgpu_clip_word_e4(c, 0x8008BA50u, &limits_layout); }
+void mksf_libgpu_window_word(psx_cpu *c) { psx_libgpu_window_word(c, 0x8008BB04u); }
+void mksf_libgpu_set_clip(psx_cpu *c) { psx_libgpu_set_clip(c, 0x8008B3CCu, &clip_layout); }
+void mksf_libgpu_set_offset(psx_cpu *c) { psx_libgpu_set_offset(c, 0x8008B44Cu, &offset_layout); }
+void mksf_libgpu_set_window(psx_cpu *c) { psx_libgpu_set_window(c, 0x8008B394u, &window_layout); }
+void mksf_libgpu_set_mode_packet(psx_cpu *c) { psx_libgpu_set_mode_packet(c, 0x8008B4DCu, &mode_packet_layout); }
+void mksf_libgpu_register_callback(psx_cpu *c) { psx_libgpu_register_callback(c, 0x8008D248u, &register_layout); }
