@@ -201,7 +201,12 @@
     "0x8008e308": "mksf_libetc_call3_zero",
     "0x8008e3e8": "mksf_libetc_call3_args",
     "0x8008e338": "mksf_libetc_call3_clear",
-    "0x8008d4ac": "mksf_libgpu_draw_mode_prim"
+    "0x8008d4ac": "mksf_libgpu_draw_mode_prim",
+    "0x80084bb4": "mksf_libcd_handler_entry",
+    "0x8008285c": "mksf_libcd_install_set",
+    "0x8008f824": "mksf_libetc_swap_word_e08",
+    "0x8008e648": "mksf_libetc_forward_906f8",
+    "0x8008702c": "mksf_libgte_sine_abs"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -408,6 +413,11 @@
     "0x8008e308": "three-call sequence, by behaviour: runs 0x8008e4dc, then 0x8008e01c with a0 = 0, then 0x8008e50c, and answers 1. Overridden natively (mksf_libetc_call3_zero)",
     "0x8008e3e8": "three-call sequence, by behaviour: runs 0x8008dffc, then 0x8008e03c with (1, 0x80121d80), then 0x8008e00c, and answers 1. Overridden natively (mksf_libetc_call3_args)",
     "0x8008e338": "three-call sequence, by behaviour: runs 0x8008e520, 0x8008e4ec and 0x8008e3e8 with its arguments unchanged, then clears the word at 0x800b4010. Overridden natively (mksf_libetc_call3_clear)",
+    "0x80084bb4": "libcd CD interrupt handler entry, by behaviour: loads the word at 0x800adddc into v0 and falls into the handler body at 0x80084bbc (the address the light init registers). Overridden natively (mksf_libcd_handler_entry)",
+    "0x8008285c": "install, by behaviour: stores 0x100 through the pointer at 0x800ada34, zeroes the word at 0x800ada30, clears eight words at 0x800ada10 through 0x8008294c, registers (0, 0x800828b4) through the forwarder at 0x800821cc and answers 0x80082920. Overridden natively (mksf_libcd_install_set)",
+    "0x8008f824": "word swap, by behaviour: answers the word at 0x80121e08 and stores its argument there. Overridden natively (mksf_libetc_swap_word_e08)",
+    "0x8008e648": "one-call forward, by behaviour: passes its arguments straight to the body at 0x800906f8 and returns its answer. Overridden natively (mksf_libetc_forward_906f8)",
+    "0x8008702c": "signed-angle wrapper, by behaviour: runs the magnitude body at 0x80087068 on a0's absolute value to 12 bits and negates its answer for a negative a0 (a sine entry's shape). Overridden natively (mksf_libgte_sine_abs)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

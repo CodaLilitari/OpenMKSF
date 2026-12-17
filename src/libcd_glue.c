@@ -873,3 +873,21 @@ void mksf_libcd_init_light(psx_cpu *c) {
         0x8008219Cu, 0x80084654u, 0x800821CCu, 2u, 0x80084BB4u, 0x80084664u};
     psx_libcd_init_light(c, 0x80084628u, &layout);
 }
+
+/* The CD interrupt handler's entry at 0x80084BB4 loads the word
+ * at 0x800ADDDC into v0 and falls into the handler body. */
+void mksf_libcd_handler_entry(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x80084BBCu, 0, 0, 0, 0x800ADDDCu};
+    psx_libetc_tail_call_loaded(c, 0x80084BB4u, &layout);
+}
+
+/* The entry at 0x8008285C: 0x100 through the pointer at
+ * 0x800ADA34, a zero at 0x800ADA30, eight words cleared at
+ * 0x800ADA10, (0, 0x800828B4) registered, answering 0x80082920. */
+void mksf_libcd_install_set(psx_cpu *c) {
+    static const psx_libcd_install_set_layout layout = {
+        0x800ADA34u, 0x100u, 0x800ADA30u,
+        0x8008294Cu, 0x800ADA10u, 8u, 0x8008288Cu,
+        0x800821CCu, 0u, 0x800828B4u, 0x8008289Cu, 0x80082920u};
+    psx_libcd_install_set(c, 0x8008285Cu, &layout);
+}

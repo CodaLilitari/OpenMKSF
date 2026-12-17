@@ -206,6 +206,20 @@ void mksf_libetc_call3_clear(psx_cpu *c) {
     psx_libetc_call3_clear(c, 0x8008E338u, &layout);
 }
 
+/* The swap at 0x8008F824 exchanges the word at 0x80121E08 with
+ * its argument. */
+void mksf_libetc_swap_word_e08(psx_cpu *c) {
+    static const psx_libetc_word_layout layout = {0x80121E08u};
+    psx_libetc_swap_word(c, 0x8008F824u, &layout);
+}
+
+/* The entry at 0x8008E648 passes its arguments straight to the
+ * body at 0x800906F8 and answers as it does. */
+void mksf_libetc_forward_906f8(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x800906F8u, 0x8008E658u, 0, 0, 0};
+    psx_libetc_call_plain(c, 0x8008E648u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

@@ -164,3 +164,11 @@ void mksf_p1999_libgte_normalize_short(psx_cpu *c) {
 void mksf_p1999_libgte_normalize_long_to_short(psx_cpu *c) {
     psx_libgte_normalize_long_to_short(c, 0x800692B8u, &p1999_tables_layout);
 }
+
+/* The signed-angle wrapper at 0x8008702C: the magnitude body at
+ * 0x80087068 over a0 to 12 bits, the answer negated for a
+ * negative angle. */
+void mksf_libgte_sine_abs(psx_cpu *c) {
+    static const psx_libetc_abs_layout layout = {0x80087068u, 0x80087040u, 0x80087054u};
+    psx_libetc_call_abs12(c, 0x8008702Cu, &layout);
+}
