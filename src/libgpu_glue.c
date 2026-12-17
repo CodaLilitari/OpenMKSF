@@ -561,3 +561,4 @@ static const psx_libgpu_draw_env_packet_layout draw_env_packet_layout = {
 };
 
 void mksf_libgpu_set_draw_env_packet(psx_cpu *c) { psx_libgpu_set_draw_env_packet(c, 0x8008B530u, &draw_env_packet_layout); }
+void mksf_libgpu_set_draw_env_packet_fill(psx_cpu *c) { psx_libgpu_set_draw_env_packet_fill(c, 0x8008B728u, &draw_env_packet_layout); }
