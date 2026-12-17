@@ -168,3 +168,41 @@ static const psx_libgpu_copy_layout copy_layout = {
 };
 
 void mksf_libgpu_copy_state(psx_cpu *c) { psx_libgpu_copy_state(c, 0x8008AE04u, &copy_layout); }
+
+/* The print dispatch at 0x8008ABFC prints at debug level 2 and up (byte at
+ * 0x800B3E92, pointer at 0x800B3E8C) under the name at 0x80013C98. */
+static const psx_libgpu_dispatch_layout print8_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013C98u,    /* the dispatch's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+};
+
+void mksf_libgpu_print_dispatch8(psx_cpu *c) { psx_libgpu_print_dispatch8(c, 0x8008ABFCu, &print8_layout); }
+
+/* The link dispatch at 0x8008AAF4 tags the word at 0x800B3F50 with the
+ * address 0x800B3F3C under a count of 4. */
+static const psx_libgpu_link_layout link_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013C80u,    /* the dispatch's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x800B3F50u,    /* the link word */
+    0x800B3F3Cu,    /* the address the tag points to */
+};
+
+void mksf_libgpu_link_dispatch(psx_cpu *c) { psx_libgpu_link_dispatch(c, 0x8008AAF4u, &link_layout); }
+
+/* The state store at 0x8008AC6C runs the set-up entry at 0x8008B728 and
+ * copies the 92-byte state back to 0x800B3EA0 (14 past the debug byte at
+ * 0x800B3E92) through the copy entry at 0x8008D57C. */
+static const psx_libgpu_store_layout store_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013CACu,    /* the store's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x8008B728u,    /* the set-up entry */
+    0x8008D57Cu,    /* the copy entry */
+};
+
+void mksf_libgpu_store_state(psx_cpu *c) { psx_libgpu_store_state(c, 0x8008AC6Cu, &store_layout); }
