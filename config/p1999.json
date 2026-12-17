@@ -78,6 +78,18 @@
     "0x8006d05c": "mksf_p1999_gpu_direct_put_draw_env",
     "0x8006d228": "mksf_p1999_gpu_direct_put_disp_env"
   },
+  "overlay_overrides": {
+    "movilib.ovr": {
+      "0x801071f0": "mksf_p1999_press_dec_dct_reset",
+      "0x801072b0": "mksf_p1999_press_dec_dct_set_iq",
+      "0x80107354": "mksf_p1999_press_dec_dct_in",
+      "0x801073d0": "mksf_p1999_press_dec_dct_out",
+      "0x801073f0": "mksf_p1999_press_dec_dct_in_sync",
+      "0x8010742c": "mksf_p1999_press_dec_dct_out_sync",
+      "0x80107468": "mksf_p1999_press_dec_dct_in_cb",
+      "0x8010748c": "mksf_p1999_press_dec_dct_out_cb"
+    }
+  },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",
     "0x800151b0": "Midway process kernel, the loop that runs each process: saves the caller's s0..s7/fp/gp/ra on its stack, reads the stamp at 0x80095f04 and the process list head at 0x800ef400, and for each process whose flags at struct+8 pass the mask at 0x80095dc8 restores its registers (struct+20..60) and jumps to its saved pc (struct+16). Overridden natively (mksf_p1999_process_dispatch in src/process_kernel.c, the retail kernel with this build's layout): each process runs on a host fiber",

@@ -3,7 +3,8 @@
   "disable_devices": [
     "sio0",
     "cdrom",
-    "gpu"
+    "gpu",
+    "mdec"
   ],
   "cases": [
     {

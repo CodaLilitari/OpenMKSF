@@ -284,6 +284,18 @@
     "0x8007daac": "mksf_libpad_set_act",
     "0x8007da2c": "mksf_libpad_set_act_align"
   },
+  "overlay_overrides": {
+    "movilib.ovr": {
+      "0x801276c4": "mksf_press_dec_dct_reset",
+      "0x80127784": "mksf_press_dec_dct_set_iq",
+      "0x80127828": "mksf_press_dec_dct_in",
+      "0x801278a4": "mksf_press_dec_dct_out",
+      "0x801278c4": "mksf_press_dec_dct_in_sync",
+      "0x80127900": "mksf_press_dec_dct_out_sync",
+      "0x8012793c": "mksf_press_dec_dct_in_cb",
+      "0x80127960": "mksf_press_dec_dct_out_cb"
+    }
+  },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
     "0x80014144": "main, by position: what the start-up code calls after InitHeap",
