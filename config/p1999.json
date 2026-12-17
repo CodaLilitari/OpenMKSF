@@ -61,7 +61,22 @@
     "0x8005f4ac": "mksf_p1999_libpad_vblank_flag",
     "0x8005f90c": "mksf_p1999_libpad_set_act",
     "0x8005f88c": "mksf_p1999_libpad_set_act_align",
-    "0x8005f8c4": "mksf_p1999_libpad_set_main_mode"
+    "0x8005f8c4": "mksf_p1999_libpad_set_main_mode",
+    "0x8006c67c": "mksf_p1999_gpu_direct_reset_graph",
+    "0x8006c7f0": "mksf_p1999_gpu_direct_set_debug",
+    "0x8006c900": "mksf_p1999_gpu_direct_draw_sync_cb",
+    "0x8006c960": "mksf_p1999_gpu_direct_set_disp_mask",
+    "0x8006c9f8": "mksf_p1999_gpu_direct_draw_sync",
+    "0x8006cb7c": "mksf_p1999_gpu_direct_clear_image",
+    "0x8006cc0c": "mksf_p1999_gpu_direct_clear_image2",
+    "0x8006cca4": "mksf_p1999_gpu_direct_load_image",
+    "0x8006cd04": "mksf_p1999_gpu_direct_store_image",
+    "0x8006cd64": "mksf_p1999_gpu_direct_move_image",
+    "0x8006cee4": "mksf_p1999_gpu_direct_clear_otag_r",
+    "0x8006cf90": "mksf_p1999_gpu_direct_draw_prim",
+    "0x8006cfec": "mksf_p1999_gpu_direct_draw_otag",
+    "0x8006d05c": "mksf_p1999_gpu_direct_put_draw_env",
+    "0x8006d228": "mksf_p1999_gpu_direct_put_disp_env"
   },
   "known": {
     "0x8005f3f0": "entry point from the PS-X EXE header (pc0); the disc has no SYSTEM.CNF, so the BIOS boots PSX.EXE",

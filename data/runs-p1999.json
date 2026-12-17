@@ -2,7 +2,8 @@
   "comment": "Pinned scripted runs for the May 11, 1999 prototype disc (PSX.EXE; data/disc-p1999.json): tools/check_runs.py --target p1999 rebuilds the headless runner, runs each case, and compares the frame hashes and report counters recorded here. The runs are deterministic (virtual time), so the same values are expected on Windows and Linux. Regenerate after an intended behaviour change with --update, and say why in the commit.",
   "disable_devices": [
     "sio0",
-    "cdrom"
+    "cdrom",
+    "gpu"
   ],
   "cases": [
     {
@@ -12,7 +13,7 @@
       "note": "inside the first streamed movie",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437284,
+        "cycles": 679437281,
         "sectors_read": 2979,
         "xa_played": 272,
         "macroblocks": 64800,
@@ -28,7 +29,7 @@
       "note": "the title screen is up (START GAME)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384485,
+        "cycles": 3397384509,
         "sectors_read": 14957,
         "xa_played": 312,
         "macroblocks": 74400,
@@ -45,14 +46,14 @@
       "note": "past START GAME and the mission brief: Jax standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774493,
-        "sectors_read": 40011,
-        "xa_played": 721,
+        "cycles": 9059774508,
+        "sectors_read": 40013,
+        "xa_played": 723,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 623,
-        "frame_sha256": "293a6ddaf349b7d24384e453c6f4a8f9f26c00bb7f5d61262d6cf3964c1b5377",
-        "sound_sha256": "b056a8ee4173d6d3a5317309317b377aee1a84dc013df1a71642de660f722cba"
+        "frame_sha256": "0f0482481f45aa1562d7b0a114241271a5591cca67849bc1c2f74390e802744e",
+        "sound_sha256": "3c2971eb4087192630e2754a79c0bbf07142a1e13ce6098fede58a0c433c6302"
       }
     },
     {
@@ -63,14 +64,14 @@
       "note": "Start opens SELECT YOUR SPECIAL FORCES AGENT; Right and Cross pick Sonya: Sonya standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774527,
-        "sectors_read": 40011,
-        "xa_played": 721,
+        "cycles": 9059774496,
+        "sectors_read": 40013,
+        "xa_played": 722,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 603,
         "frame_sha256": "61336cfb062d3a04f5a3182ab57e8ffa77e21d2e31ca129c4701c8825ff4d057",
-        "sound_sha256": "a2f732b4244102568e283f767cac6999b8c8313da3de5ca291b4ea506c298de0"
+        "sound_sha256": "55d2d64494a07b96695dc85ea28444070ddf4f963075848dafd7d2157739bb82"
       }
     }
   ]

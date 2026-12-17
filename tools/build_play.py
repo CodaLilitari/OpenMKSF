@@ -53,7 +53,8 @@ def find_sdl(given: str | None, cc: str) -> tuple[list[str], list[str], Path | N
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--exe", required=True, help="SLUS_008.24 extracted from your disc (tools/mksf_disc.py)")
+    parser.add_argument("--exe", required=True, help="the boot executable extracted from your disc (SLUS_008.24 for --target us, PSX.EXE for --target p1999)")
+    parser.add_argument("--target", default="us", help="which build of the game: us (default) or p1999")
     parser.add_argument("--disc", help="your disc's .bin (raw 2352-byte sectors)")
     parser.add_argument("--cdf", help="SF.CDF extracted from your disc, to read the overlays from without --disc")
     parser.add_argument("--sdl", help="the SDL3 folder (default: $SDL3_DIR, else pkg-config)")
@@ -78,21 +79,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
-    disc = json.loads((ROOT / "data" / "disc-us.json").read_text(encoding="utf-8"))
+    target = args.target
+    disc = json.loads((ROOT / "data" / f"disc-{target}.json").read_text(encoding="utf-8"))
     exe = Path(args.exe)
     digest = hashlib.sha256(exe.read_bytes()).hexdigest()
     if digest != disc["boot"]["sha256"] and not args.force:
-        raise SystemExit(f"{exe}: sha256 {digest} is not the US SLUS_008.24 ({disc['boot']['sha256']}); "
-                         "use --force to build anyway")
+        raise SystemExit(f"{exe}: sha256 {digest} is not the {target} boot executable "
+                         f"({disc['boot']['sha256']}); use --force to build anyway")
     kit = headless.toolkit()
-    generated = ROOT / "generated" / "slus_00824"
+    generated = ROOT / "generated" / ("slus_00824" if target == "us" else target)
+    config = ROOT / "config" / ("slus_00824.json" if target == "us" else f"{target}.json")
     build = ROOT / "build"
-    objects_dir = build / "obj-play"
+    suffix = "" if target == "us" else f"-{target}"
+    objects_dir = build / f"obj-play{suffix}"
     objects_dir.mkdir(parents=True, exist_ok=True)
 
     recompile = [sys.executable, "-B", str(kit / "recomp" / "psxrecomp.py"), str(exe), "--out", str(generated),
-                 "--config", str(ROOT / "config" / "slus_00824.json")]
-    for name, path, base in headless.overlays(kit, args.disc, args.cdf, build / "overlays"):
+                 "--config", str(config)]
+    for name, path, base in headless.overlays(kit, args.disc, args.cdf, build / f"overlays{suffix}",
+                                              ROOT / "data" / f"overlays-{target}.tsv"):
         recompile += ["--overlay", f"{name}={path}@{base:#x}"]
     sys.stdout.flush()
     subprocess.run(recompile, check=True)
@@ -119,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(messages), file=sys.stderr, flush=True)
     if any(m.startswith("error:") for m in messages):
         return 1
-    binary = build / ("mksf-play.exe" if platform.system() == "Windows" else "mksf-play")
+    binary = build / (f"mksf-play{suffix}.exe" if platform.system() == "Windows" else f"mksf-play{suffix}")
     link = [cc, *[str(obj) for _, obj, _ in jobs], *sdl_libs, "-o", str(binary)]
     if platform.system() == "Linux":
         link.append("-rdynamic")       # lets a stop name the recompiled functions on the stack
@@ -130,7 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.run:
         return 0
 
-    command = [str(binary), str(exe), "--stack", "0x" + disc["system_cnf"]["STACK"]]
+    stack = (disc.get("system_cnf") or {}).get("STACK") or f"{int(disc['boot']['s_addr'], 16) - 0xF0:08x}"
+    command = [str(binary), str(exe), "--stack", "0x" + stack]
     if args.trace:
         command += ["--trace", args.trace]
     if args.waits:
