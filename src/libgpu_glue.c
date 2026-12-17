@@ -283,3 +283,17 @@ static const psx_libgpu_print_layout print_layout = {
 };
 
 void mksf_libgpu_font_print(psx_cpu *c) { psx_libgpu_font_print(c, 0x80089EC0u, &print_layout); }
+
+/* PutDrawEnv at 0x8008AE38: the cached copy is 106 bytes past the debug
+ * byte at 0x800B3E92, the name string at 0x80013CE0, the flag getter at
+ * 0x800897F0, and the final copy through 0x8008D57C. */
+static const psx_libgpu_draw_env_layout draw_env_layout = {
+    0x800B3E92u,    /* debug level byte */
+    0x800B3E8Cu,    /* word holding the print routine */
+    0x80013CE0u,    /* the setter's name string */
+    0x800B3E88u,    /* word holding the queue-table pointer */
+    0x800897F0u,    /* the flag getter */
+    0x8008D57Cu,    /* the copy entry */
+};
+
+void mksf_libgpu_set_draw_env(psx_cpu *c) { psx_libgpu_set_draw_env(c, 0x8008AE38u, &draw_env_layout); }
