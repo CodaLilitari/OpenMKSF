@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_headless as headless     # noqa: E402  (the same build, another main)
 
 ROOT = headless.ROOT
-RUNTIME_SOURCES = [name if name != "headless.c" else "play.c" for name in headless.RUNTIME_SOURCES]
+RUNTIME_SOURCES = [name if name != "headless.c" else "play.c" for name in headless.RUNTIME_SOURCES] + ["gpu_hw.c"]
 
 
 def find_sdl(given: str | None, cc: str) -> tuple[list[str], list[str], Path | None]:
@@ -76,6 +76,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--card2", help="with --run: memory card image for slot 2")
     parser.add_argument("--disable-device", help="with --run: comma-separated device models to switch off (sio0,cdrom,gpu,...)")
     parser.add_argument("--instant-cd", action="store_true", help="with --run: skip drive latency on non-streaming direct-disc CD reads")
+    parser.add_argument("--renderer", choices=["auto", "gpu", "cpu"], help="with --run: renderer backend (auto, gpu, cpu)")
+    parser.add_argument("--res-scale", type=int, help="with --run: internal HD VRAM scale 1..8 (forces gpu renderer when > 1)")
+    parser.add_argument("--aspect", choices=["4:3", "16:9", "native"], help="with --run: presentation aspect ratio (default 4:3 in gpu mode)")
+    parser.add_argument("--texture-filter", choices=["nearest", "linear"], help="with --run: texture sampling filter in gpu mode")
+    parser.add_argument("--dither", action="store_true", help="with --run: enable PS1 4x4 Bayer dithering and 5-bit quantization in gpu mode")
+    parser.add_argument("--true-color", action="store_true", help="with --run: force 24-bit true colour in gpu mode")
+    parser.add_argument("--gpu-driver", help="with --run: explicit SDL_GPU driver (vulkan, direct3d12)")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -167,6 +174,20 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--disable-device", args.disable_device]
     if args.instant_cd:
         command += ["--instant-cd"]
+    if args.renderer:
+        command += ["--renderer", args.renderer]
+    if args.res_scale:
+        command += ["--res-scale", str(args.res_scale)]
+    if args.aspect:
+        command += ["--aspect", args.aspect]
+    if args.texture_filter:
+        command += ["--texture-filter", args.texture_filter]
+    if args.dither:
+        command += ["--dither"]
+    if args.true_color:
+        command += ["--true-color"]
+    if args.gpu_driver:
+        command += ["--gpu-driver", args.gpu_driver]
     result = subprocess.run(command)
     return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # as build_headless
 

@@ -26,7 +26,7 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 - Done, 16 December: the first fight won and the first Warehouse area mapped in the game's own coordinates (position and experience words found by diffing `--ram` dumps, paths proven with `--watch`); its exit is still unfound ([eleventh-run.md](eleventh-run.md)).
 - Done, 16 December: libcd started — 20 of its 21 game-called functions named by behaviour in the config, and the two pure position conversions native (`src/libcd_glue.c` over psyq-recomp's `runtime/libcd.c`). Each charges the cycles its guest body charged (44 and 108; both branch-free), so the pinned runs pass without moving a value.
 
-## Phase 3: replacements (peripheral shutoff complete, 17 December 2026)
+## Phase 3: replacements (done, 17 December 2026)
 
 Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` shutoff gate on both `us` and `p1999`:
 
@@ -38,7 +38,7 @@ Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` sh
 - **Done, 17 December:** `movilib.ovr` `libpress` (`src/libpress_glue.c` over `runtime/libpress.c` via `"overlay_overrides"`) — **MDEC, DMA0, and DMA1 switched off (`mdec`)**.
 - **Done, 17 December:** `libspu` (`src/libspu_glue.c` over `runtime/libspu.c`) — **SPU MMIO and DMA4 switched off (`spu`)**.
 - **Done, 17 December:** callback init (`src/libetc_glue.c`, `src/libcd_glue.c`) — **DMA controller switched off (`dma`)**, leaving only `irq` (`I_STAT`/`I_MASK`) and `timers` (`T1`/`T2`).
-- **Remaining:** hardware-accelerated renderer backend behind `libgpu_direct`.
+- **Done, 17 December:** hardware-accelerated SDL3 GPU renderer (`psyq-recomp` `runtime/gpu_hw.c`, Vulkan SPIR-V + Direct3D 12 DXIL) wired in `tools/build_play.py` with native HD scaling (`--res-scale 1..8`), 24-bit true color, aspect ratio control, optional bilinear filtering, and live `F1`–`F4` hotkeys.
 
 ## Phase 4: Andrei's goals
 
