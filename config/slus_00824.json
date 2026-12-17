@@ -232,7 +232,9 @@
     "0x80080bf0": "mksf_libetc_mode_call",
     "0x8008feac": "mksf_libetc_poll_state",
     "0x80087068": "mksf_libgte_sine_quadrant",
-    "0x8008111c": "mksf_libetc_range_search"
+    "0x8008111c": "mksf_libetc_range_search",
+    "0x80082720": "mksf_libetc_block_close",
+    "0x80082104": "mksf_libcd_wait_count"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -469,6 +471,8 @@
     "0x8008feac": "polling dispatch, by behaviour: polls 0x80090434 and returns a nonzero answer at once; else runs 0x800903c8 and polls again, answering 1 on a zero; otherwise marks state+8 of the block at 0x80121dc8, moves its first pair to 0x80121e10, clears the pair, and runs the callback at state+0x40 on the moved pair when set. Overridden natively (mksf_libetc_poll_state)",
     "0x80087068": "quadrant sine, by behaviour: sine of a0 (a full turn in 4096) from the signed halfword quarter-wave table at 0x800adf50, mirrored past 1024 and negated past 2048. Overridden natively (mksf_libgte_sine_quadrant)",
     "0x8008111c": "range search, by behaviour: with v a0 shifted up by the word at 0x800ac140, walks the 8-byte entries at the list word 0x800ac200 answering 1 at or inside an entry's span (base the entry's low 28 bits, length its second word); an entry with bit 31 skips, one with bit 30 answers 0, and a null list answers 0. Overridden natively (mksf_libetc_range_search)",
+    "0x80082720": "guarded block close, by behaviour: with the guard halfword at 0x800ac968 clear it answers 0; else runs the stub at 0x8008dffc, copies the halfword through the word at 0x800ad9f8 to block+0x32 and the word through 0x800ad9fc to block+0x34, zeroes that halfword and copies it back through 0x800ad9f4, masks the word through 0x800ad9fc with 0x77777777, runs the stub at 0x8008dfdc, clears the guard and answers the block. Overridden natively (mksf_libetc_block_close)",
+    "0x80082104": "counter wait, by behaviour: spins while the callback counter at 0x800ada30 reads below a0 (signed), for up to a1<<15 laps of a stack-cell countdown; on timeout reports the text at 0x800134c8 through 0x8008d4e4, then runs 0x8008e01c on 0 and 0x8008e04c on (3, 0); met or already past, it answers 0. Overridden natively (mksf_libcd_wait_count)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it). Overridden natively (mksf_libcd_store_args3)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

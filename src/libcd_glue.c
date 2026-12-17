@@ -915,3 +915,14 @@ void mksf_libcd_read_at(psx_cpu *c) {
         0x80085BBCu, 0x800855CCu, 0x80085CBCu, 0x800855D8u};
     psx_libcd_read_at(c, 0x80085588u, &layout);
 }
+
+/* The counter wait at 0x80082104: spins while the dispatcher's
+ * counter at 0x800ADA30 reads below a0, counting a1<<15 laps;
+ * on timeout it reports the text at 0x800134C8 through
+ * 0x8008D4E4, then runs the stubs at 0x8008E01C and 0x8008E04C. */
+void mksf_libcd_wait_count(psx_cpu *c) {
+    static const psx_libcd_waitcount_layout layout = {
+        0x800ADA30u, 0x800134C8u, 0x8008D4E4u, 0x80082158u,
+        0x8008E01Cu, 0x80082160u, 0x8008E04Cu, 0x8008216Cu};
+    psx_libcd_wait_count(c, 0x80082104u, &layout);
+}

@@ -394,6 +394,17 @@ void mksf_libetc_range_search(psx_cpu *c) {
     psx_libetc_range_search(c, 0x8008111Cu, &layout);
 }
 
+/* The guarded close at 0x80082720: with the guard halfword at
+ * the block 0x800AC968 set, it runs the stub at 0x8008DFFC,
+ * saves through the pointer words at 0x800AD9F4..FC and closes
+ * through the stub at 0x8008DFDC, then clears the guard. */
+void mksf_libetc_block_close(psx_cpu *c) {
+    static const psx_libetc_blockclose_layout layout = {
+        0x800AC968u, 0x800AD9F4u, 0x800AD9F8u, 0x800AD9FCu,
+        0x8008DFFCu, 0x8008274Cu, 0x8008DFDCu, 0x800827A8u};
+    psx_libetc_block_close(c, 0x80082720u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
