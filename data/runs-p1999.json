@@ -1,7 +1,8 @@
 {
   "comment": "Pinned scripted runs for the May 11, 1999 prototype disc (PSX.EXE; data/disc-p1999.json): tools/check_runs.py --target p1999 rebuilds the headless runner, runs each case, and compares the frame hashes and report counters recorded here. The runs are deterministic (virtual time), so the same values are expected on Windows and Linux. Regenerate after an intended behaviour change with --update, and say why in the commit.",
   "disable_devices": [
-    "sio0"
+    "sio0",
+    "cdrom"
   ],
   "cases": [
     {
@@ -11,13 +12,13 @@
       "note": "inside the first streamed movie",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437293,
-        "sectors_read": 2963,
-        "xa_played": 269,
-        "macroblocks": 64200,
+        "cycles": 679437284,
+        "sectors_read": 2979,
+        "xa_played": 272,
+        "macroblocks": 64800,
         "samples_mixed": 884672,
         "voices_keyed": 0,
-        "frame_sha256": "b9d4753f7971557fcf9b0d63052957e6d0ecb8fb08d465f06bb8d0c856fc528a"
+        "frame_sha256": "0ee7031ea097d7ad39ccc4daf54ea0ae5f916d82470828ac9218b1ac8e68fc62"
       }
     },
     {
@@ -27,8 +28,8 @@
       "note": "the title screen is up (START GAME)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384504,
-        "sectors_read": 14946,
+        "cycles": 3397384485,
+        "sectors_read": 14957,
         "xa_played": 312,
         "macroblocks": 74400,
         "samples_mixed": 4423648,
@@ -44,14 +45,14 @@
       "note": "past START GAME and the mission brief: Jax standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774492,
-        "sectors_read": 39988,
+        "cycles": 9059774493,
+        "sectors_read": 40011,
         "xa_played": 721,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 623,
-        "frame_sha256": "f57cb191d8cb100ab8725c59cd9a7f094d0ed4822d63de48a4ade3ea928a5433",
-        "sound_sha256": "9973c8d0cfef61d6a32562c776a57808b7becdbaae3ab814d5290e1923f0c488"
+        "frame_sha256": "293a6ddaf349b7d24384e453c6f4a8f9f26c00bb7f5d61262d6cf3964c1b5377",
+        "sound_sha256": "b056a8ee4173d6d3a5317309317b377aee1a84dc013df1a71642de660f722cba"
       }
     },
     {
@@ -62,14 +63,14 @@
       "note": "Start opens SELECT YOUR SPECIAL FORCES AGENT; Right and Cross pick Sonya: Sonya standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774577,
-        "sectors_read": 39987,
-        "xa_played": 720,
+        "cycles": 9059774527,
+        "sectors_read": 40011,
+        "xa_played": 721,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 603,
         "frame_sha256": "61336cfb062d3a04f5a3182ab57e8ffa77e21d2e31ca129c4701c8825ff4d057",
-        "sound_sha256": "b580db0c9fca2adb88ec8ae172967ecf2c8b0d58df648d766679a69a818ea483"
+        "sound_sha256": "a2f732b4244102568e283f767cac6999b8c8313da3de5ca291b4ea506c298de0"
       }
     }
   ]

@@ -74,6 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--card", help="with --run: memory card image for slot 1 (created formatted if missing)")
     parser.add_argument("--card2", help="with --run: memory card image for slot 2")
     parser.add_argument("--disable-device", help="with --run: comma-separated device models to switch off (sio0,cdrom,gpu,...)")
+    parser.add_argument("--instant-cd", action="store_true", help="with --run: skip drive latency on non-streaming direct-disc CD reads")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -158,6 +159,8 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--card2", args.card2]
     if args.disable_device:
         command += ["--disable-device", args.disable_device]
+    if args.instant_cd:
+        command += ["--instant-cd"]
     result = subprocess.run(command)
     return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # as build_headless
 

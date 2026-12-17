@@ -33,8 +33,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
-                   "cdrom.c", "spu.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "libetc.c", "libcd.c", "libgte.c", "libgpu.c",
-                   "libpad.c", "headless.c"]
+                   "cdrom.c", "spu.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "libetc.c", "libcd.c", "libcd_direct.c",
+                   "libgte.c", "libgpu.c", "libpad.c", "libmcrd.c", "headless.c"]
 
 
 def toolkit() -> Path:
@@ -141,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--card", help="with --run: memory card image for slot 1 (created formatted if missing)")
     parser.add_argument("--card2", help="with --run: memory card image for slot 2")
     parser.add_argument("--disable-device", help="with --run: comma-separated device models to switch off (sio0,cdrom,gpu,...)")
+    parser.add_argument("--instant-cd", action="store_true", help="with --run: skip drive latency on non-streaming direct-disc CD reads")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -220,6 +221,8 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--card2", args.card2]
     if args.disable_device:
         command += ["--disable-device", args.disable_device]
+    if args.instant_cd:
+        command += ["--instant-cd"]
     if args.disc:
         command += ["--disc", args.disc]
     if args.input:

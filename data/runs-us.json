@@ -1,7 +1,8 @@
 {
   "comment": "Pinned scripted runs for the US disc (SLUS_008.24): tools/check_runs.py rebuilds the headless runner, runs each case, and compares the frame and sound hashes and the report counters recorded here. The runs are deterministic (virtual time), so the same values are expected on Windows and Linux. Regenerate after an intended behaviour change with --update, and say why in the commit.",
   "disable_devices": [
-    "sio0"
+    "sio0",
+    "cdrom"
   ],
   "cases": [
     {
@@ -11,13 +12,13 @@
       "note": "a close-up from the comic-panel intro (seventh run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437292,
-        "sectors_read": 2936,
-        "xa_played": 128,
-        "macroblocks": 59700,
+        "cycles": 679437284,
+        "sectors_read": 2956,
+        "xa_played": 129,
+        "macroblocks": 60300,
         "samples_mixed": 884672,
         "voices_keyed": 0,
-        "frame_sha256": "2bfd04d9a073dde63a05885fe969f66059615e215efbac1c36e12dc93bcdc5f7"
+        "frame_sha256": "e8e5c24362c17d327f457d3c131af6ee78be4738ab7af47234e7c290b377dc35"
       }
     },
     {
@@ -27,13 +28,13 @@
       "note": "the title screen is up",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384499,
-        "sectors_read": 14918,
+        "cycles": 3397384505,
+        "sectors_read": 14932,
         "xa_played": 435,
         "macroblocks": 353700,
         "samples_mixed": 4423648,
-        "voices_keyed": 135,
-        "frame_sha256": "b9f4491ef977b9ff6c57c14853200c645a2809e0bbec8879173bb8edae95c8ec"
+        "voices_keyed": 136,
+        "frame_sha256": "a70ff1ea67c8e6a9fdb4b32bddc8fcb9c509319ead8c5b5caa5d9fd0fee5c4cd"
       }
     },
     {
@@ -44,14 +45,14 @@
       "note": "Jax at the Warehouse gate, with the whole run's sound (eighth run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774486,
-        "sectors_read": 16705,
+        "cycles": 9059774491,
+        "sectors_read": 16707,
         "xa_played": 444,
         "macroblocks": 362400,
         "samples_mixed": 11796576,
-        "voices_keyed": 2236,
-        "frame_sha256": "9f78db7fb3df3431e46c806af746934564543b00d62f09ae72447c9505a40101",
-        "sound_sha256": "c06fb391a1ba796d983984c6c121cbd5abae9a7f08d6d52a26c152b0ccda9977"
+        "voices_keyed": 2239,
+        "frame_sha256": "4ff7fa58a1f66c03cfb0e4aa550904026306bd4d2e81f414234256556262a4c8",
+        "sound_sha256": "048fac26f295b16e2a2b92ee4df1cb81227080222b26f61c4b573c4252f4cdda"
       }
     }
   ]
