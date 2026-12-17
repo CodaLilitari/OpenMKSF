@@ -57,3 +57,10 @@ static const psx_libgpu_flag_layout flag_layout = {
 };
 
 void mksf_libgpu_get_flag_word(psx_cpu *c) { psx_libgpu_get_flag_word(c, 0x800897F0u, &flag_layout); }
+
+/* The setter at 0x800896EC runs the flag-word getter at 0x800897F0. */
+static const psx_libgpu_prim28_layout prim28_layout = {
+    0x800897F0u,    /* flag-word getter */
+};
+
+void mksf_libgpu_set_prim28(psx_cpu *c) { psx_libgpu_set_prim28(c, 0x800896ECu, &prim28_layout); }
