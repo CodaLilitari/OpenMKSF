@@ -155,7 +155,13 @@
     "0x8008023c": "mksf_libetc_store_timer_mark",
     "0x8008020c": "mksf_libetc_check_state",
     "0x80080e54": "mksf_libetc_control_bits20",
-    "0x80080e7c": "mksf_libetc_control_bits22"
+    "0x80080e7c": "mksf_libetc_control_bits22",
+    "0x8008025c": "mksf_libetc_timer_elapsed",
+    "0x80080cd8": "mksf_libetc_table_store_half",
+    "0x80082920": "mksf_libetc_store_changed",
+    "0x80082838": "mksf_libetc_clear_words_838",
+    "0x8008294c": "mksf_libetc_clear_words_94c",
+    "0x80082bf4": "mksf_libetc_clear_words_bf4"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -334,6 +340,12 @@
     "0x8008020c": "libetc state check, by behaviour: answers 0 only when the halfword at a0+230 is nonzero and the byte at a0+70 is 255, else 1. Overridden natively (mksf_libetc_check_state)",
     "0x80080e54": "libetc control-bit setter, by behaviour: through the pointer word at 0x800ac12c, masks the control word with 0xf0ffffff and sets 0x20000000. Overridden natively (mksf_libetc_control_bits20)",
     "0x80080e7c": "libetc control-bit setter, by behaviour: as 0x80080e54 but sets 0x22000000. Overridden natively (mksf_libetc_control_bits22)",
+    "0x8008025c": "timer-mark check, by behaviour: reads timer 2's value (1f801120h); when below the marked word at 0x80119ac0 it adds the target halfword (1f801128h), or 0x10000 when that is zero; the difference shifts down 3 unless the mode halfword (1f801124h) has bit 0x200; answers 1 once the difference reaches the interval word at 0x80119ac4. Overridden natively (mksf_libetc_timer_elapsed)",
+    "0x80080cd8": "halfword table store, by behaviour: stores a1 at table[a0] through the pointer word at 0x800ac118 — plain when a2 is zero, else shifted down by the word at 0x800ac140. Overridden natively (mksf_libetc_table_store_half)",
+    "0x80082920": "change-only table store, by behaviour: stores a1 at table[a0] (table at 0x800ada10) only when the current word differs. Overridden natively (mksf_libetc_store_changed)",
+    "0x80082838": "word clear, by behaviour: zeroes a1 words at a0. Overridden natively (mksf_libetc_clear_words_838)",
+    "0x8008294c": "word clear, by behaviour: as 0x80082838. Overridden natively (mksf_libetc_clear_words_94c)",
+    "0x80082bf4": "word clear, by behaviour: as 0x80082838. Overridden natively (mksf_libetc_clear_words_bf4)",
     "0x800864bc": "libcd streaming argument store, by behaviour: stores its three arguments at 0x80119b30, 0x80119b0c and 0x80119b2c in the streaming state (a root: the native streaming set-up calls it)",
     "0x8008630c": "libcd streaming ring release, by behaviour: converts its pointer argument to a ring index by the 2016-byte stride from the base entry in the streaming state at 0x80119af8.., clears that state-4 entry and the signed count at entry+6, leaves the read index after them, and answers 0, else 1",
     "0x800863fc": "libcd streaming ring read, by behaviour: wraps the read index on a state-1 entry (clearing it when the state flag word is set), marks a state-2 entry 4, stores its computed data and entry pointers through its arguments, and answers 0, else 1",

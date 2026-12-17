@@ -54,6 +54,33 @@ void mksf_libetc_control_bits22(psx_cpu *c) {
     psx_libetc_control_bits22(c, 0x80080E7Cu, &layout);
 }
 
+/* The timer-mark check at 0x8008025C reads timer 2 (value 1F801120h,
+ * mode +4, target +8) against the mark words at 0x80119AC0. */
+void mksf_libetc_timer_elapsed(psx_cpu *c) {
+    static const psx_libetc_timer_mark_layout layout = {0x1F801120u, 0x80119AC0u};
+    psx_libetc_timer_elapsed(c, 0x8008025Cu, &layout);
+}
+
+/* The halfword table store at 0x80080CD8 works through the words at
+ * 0x800AC118 (table) and 0x800AC140 (shift). */
+void mksf_libetc_table_store_half(psx_cpu *c) {
+    static const psx_libetc_table_half_layout layout = {0x800AC118u, 0x800AC140u};
+    psx_libetc_table_store_half(c, 0x80080CD8u, &layout);
+}
+
+/* The change-only store at 0x80082920 indexes the table at
+ * 0x800ADA10. */
+void mksf_libetc_store_changed(psx_cpu *c) {
+    static const psx_libetc_changed_layout layout = {0x800ADA10u};
+    psx_libetc_store_changed(c, 0x80082920u, &layout);
+}
+
+/* The word clear (three identical bodies at 0x80082838, 0x8008294C
+ * and 0x80082BF4). */
+void mksf_libetc_clear_words_838(psx_cpu *c) { psx_libetc_clear_words(c, 0x80082838u); }
+void mksf_libetc_clear_words_94c(psx_cpu *c) { psx_libetc_clear_words(c, 0x8008294Cu); }
+void mksf_libetc_clear_words_bf4(psx_cpu *c) { psx_libetc_clear_words(c, 0x80082BF4u); }
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
