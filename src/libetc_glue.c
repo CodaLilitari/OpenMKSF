@@ -118,6 +118,54 @@ void mksf_libetc_invert_word(psx_cpu *c) {
     psx_libetc_call_invert_word(c, 0x80081F38u, &layout);
 }
 
+/* The table forwarders run one entry of the table the word at
+ * 0x800AD9F0 names, with the caller's arguments; the entry at
+ * 0x8008222C also passes (4, its own a0) to the +20 entry. */
+void mksf_libetc_table4(psx_cpu *c) {
+    static const psx_libetc_table_call_layout layout = {0x800AD9F0u, 4u, 0x8008221Cu, 0};
+    psx_libetc_call_table(c, 0x800821FCu, &layout);
+}
+
+void mksf_libetc_table8(psx_cpu *c) {
+    static const psx_libetc_table_call_layout layout = {0x800AD9F0u, 8u, 0x800821ECu, 0};
+    psx_libetc_call_table(c, 0x800821CCu, &layout);
+}
+
+void mksf_libetc_table12(psx_cpu *c) {
+    static const psx_libetc_table_call_layout layout = {0x800AD9F0u, 12u, 0x800821BCu, 0};
+    psx_libetc_call_table(c, 0x8008219Cu, &layout);
+}
+
+void mksf_libetc_table20(psx_cpu *c) {
+    static const psx_libetc_table_call_layout layout = {0x800AD9F0u, 20u, 0x80082280u, 0};
+    psx_libetc_call_table(c, 0x80082260u, &layout);
+}
+
+void mksf_libetc_table20_call4(psx_cpu *c) {
+    static const psx_libetc_table_call_layout layout = {0x800AD9F0u, 20u, 0x80082250u, 4u};
+    psx_libetc_call_table_shifted(c, 0x8008222Cu, &layout);
+}
+
+/* The entry at 0x80087008 passes (3, its own a0) through the
+ * table forwarder at 0x800821FC and answers as it does. */
+void mksf_libetc_indexed_call3(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x800821FCu, 0x8008701Cu, 3u, 0, 0};
+    psx_libetc_call_shifted(c, 0x80087008u, &layout);
+}
+
+/* The callback store at 0x80086FE0 swaps the word at
+ * 0x8011C004 with its argument. */
+void mksf_libetc_swap_word(psx_cpu *c) {
+    static const psx_libetc_word_layout layout = {0x8011C004u};
+    psx_libetc_swap_word(c, 0x80086FE0u, &layout);
+}
+
+/* The getter at 0x8008E1D8 answers the word at 0x800B4010. */
+void mksf_libetc_get_word(psx_cpu *c) {
+    static const psx_libetc_word_layout layout = {0x800B4010u};
+    psx_libetc_get_word(c, 0x8008E1D8u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;

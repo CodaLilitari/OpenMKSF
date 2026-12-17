@@ -815,3 +815,17 @@ void mksf_libcd_stream_ring(psx_cpu *c) {
     static const psx_libetc_call_layout layout = {0x800860ACu, 0x80082C38u, 0, 0, 0x80119B38u};
     psx_libetc_call_store_pair(c, 0x80082C1Cu, &layout);
 }
+
+/* The streaming data wrapper at 0x80085E30 the streaming start
+ * installs: the streaming handler, with the arguments unchanged. */
+void mksf_libcd_stream_data(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x800864DCu, 0x80085E40u, 0, 0, 0};
+    psx_libetc_call_plain(c, 0x80085E30u, &layout);
+}
+
+/* The name equality at 0x80084F64: the compare at 0x8008D52C
+ * over 12 characters, answering whether its answer was under 1. */
+void mksf_libcd_name_match(psx_cpu *c) {
+    static const psx_libetc_call_layout layout = {0x8008D52Cu, 0x80084F74u, 0, 0, 0, 12u};
+    psx_libetc_call_arg2_bool(c, 0x80084F64u, &layout);
+}
