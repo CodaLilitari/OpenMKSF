@@ -948,3 +948,22 @@ void mksf_libcd_port_cycle(psx_cpu *c) {
         0x800ADDDCu, 0x800ADDE8u, 0x800ADDE4u, 0x800ADDECu, 0x800ADDF4u};
     psx_libcd_port_cycle(c, 0x80084464u, &layout);
 }
+
+/* The asynchronous DMA set-up at 0x80084ABC through the
+ * register-address words at 0x800ADDDC..0x800ADE20. */
+void mksf_libcd_channel_kick(psx_cpu *c) {
+    static const psx_libcd_kick_layout layout = {{
+        0x800ADDDCu, 0x800ADDE8u, 0x800ADE10u, 0x800ADDECu,
+        0x800ADE14u, 0x800ADE18u, 0x800ADE1Cu, 0x800ADE20u}};
+    psx_libcd_channel_kick(c, 0x80084ABCu, &layout);
+}
+
+/* The CD interrupt handler body at 0x80084BBC: the status
+ * body at 0x8008352C, the callback words at 0x800ADB1C and
+ * 0x800ADB18 over the state bytes at 0x800ADDF4. */
+void mksf_libcd_handler_body(psx_cpu *c) {
+    static const psx_libcd_handler_layout layout = {
+        0x800ADDDCu, 0x800ADDF4u, 0x8008352Cu, 0x80084BF0u,
+        0x800ADB1Cu, 0x80119B48u, 0x80084C28u, 0x800ADB18u, 0x80119B40u, 0x80084C58u};
+    psx_libcd_handler_body(c, 0x80084BBCu, &layout);
+}

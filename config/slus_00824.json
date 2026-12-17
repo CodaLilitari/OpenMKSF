@@ -252,7 +252,9 @@
     "0x8008ed9c": "mksf_libetc_marked_claim_a",
     "0x8008ef90": "mksf_libetc_marked_claim_b",
     "0x800802fc": "mksf_libetc_mode_bit",
-    "0x8008fda4": "mksf_libetc_buffer_retry"
+    "0x8008fda4": "mksf_libetc_buffer_retry",
+    "0x80084abc": "mksf_libcd_channel_kick",
+    "0x80084bbc": "mksf_libcd_handler_body"
   },
   "known": {
     "0x8007d590": "PSY-Q start-up (crt0): clears BSS 800b4b78..80122600, sets sp and the heap, InitHeap(80122604, d5a00), calls 80014144",
@@ -274,7 +276,7 @@
     "0x800822f0": "libcd live-interrupts test, by behaviour: returns the halfword at 0x800ac96a; the waits dispatch callbacks by hand while it is nonzero (a root: the native waits call it)",
     "0x8008352c": "libcd controller poll, by behaviour: reads the controller interrupt flags into the library's result state and returns the interrupt bits (a root: the native waits call it)",
     "0x80084464": "libcd interrupt clear, by behaviour: acknowledges pending CD interrupts through index 1; the waits run it after a timeout (a root: the native waits call it)",
-    "0x80084bbc": "libcd CD interrupt handler, by behaviour: installed by CD_init through the helper at 0x800821cc with (2, this address) and called by the interrupt dispatcher (a root: only the native CD_init names it now)",
+    "0x80084bbc": "libcd CD interrupt handler, by behaviour: installed by CD_init through the helper at 0x800821cc with (2, this address) and called by the interrupt dispatcher (a root: only the native CD_init names it now); it loops on the status body at 0x8008352c, running the callbacks in the words at 0x800adb1c (on state byte 1 and 0x80119b48) and 0x800adb18 (on state byte 0 and 0x80119b40), and restores the port index it kept. Overridden natively (mksf_libcd_handler_body)",
     "0x80082cdc": "libcd init combiner, by behaviour: CD_init, then the volume tail at 0x80084538, answering 1 when both succeed (a root: the native CdInit calls it). Overridden natively (mksf_libcd_init_chain)",
     "0x80082d18": "libcd internal sync callback, by behaviour: calls 0x8008df4c with (f0000003, 32); CdInit installs it into the sync callback word (a root: only the native CdInit names it now). Overridden natively (mksf_libcd_cb_sync)",
     "0x80082d40": "libcd internal data callback, by behaviour: calls 0x8008df4c with (f0000003, 64); CdInit installs it into the data callback word (a root: only the native CdInit names it now). Overridden natively (mksf_libcd_cb_data)",
@@ -303,7 +305,7 @@
     "0x80083324": "libcd synchronous sector DMA, by behaviour: calls the DMA set-up at 0x800849bc with (dest, words) and returns whether its answer was 0",
     "0x80083344": "libcd asynchronous sector DMA, by behaviour: calls the DMA set-up at 0x80084abc with (dest, words) and returns whether its answer was 0",
     "0x800849bc": "libcd synchronous DMA set-up, by behaviour: requests the CD data FIFO, programs CDROM_DELAY, COM_DELAY and DMA3 through the register-address words at 0x800adddc.., waits for the FIFO and for the channel to go idle, restores COM_DELAY and answers 0",
-    "0x80084abc": "libcd asynchronous DMA set-up, by behaviour: requests the CD data FIFO, programs CDROM_DELAY, COM_DELAY and DMA3 through the register-address words at 0x800adddc.., waits for the FIFO, starts the channel and answers 0",
+    "0x80084abc": "libcd asynchronous DMA set-up, by behaviour: requests the CD data FIFO, programs CDROM_DELAY, COM_DELAY and DMA3 through the register-address words at 0x800adddc.., waits for the FIFO, starts the channel and answers 0. Overridden natively (mksf_libcd_channel_kick)",
     "0x80085874": "libcd sector-count callback, by behaviour: advances the current destination and sector, counts the remaining sectors down, and at zero restores the callbacks, pauses and calls the completion callback",
     "0x80085dac": "libcd streaming start, by behaviour: Setmode (command 14), registers the callbacks at 0x8008618c and 0x80085e30 when the mode asks for streaming, then ReadS (command 27)",
     "0x80085e30": "libcd streaming data wrapper, by behaviour: calls the streaming handler at 0x800864dc with its arguments unchanged and returns its answer (a root: the native streaming start installs it). Overridden natively (mksf_libcd_stream_data)",
