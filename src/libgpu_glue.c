@@ -48,3 +48,12 @@ static const psx_libgpu_load_layout texture_load_layout = {
 void mksf_libgpu_load_clut_256(psx_cpu *c) { psx_libgpu_load_clut_256(c, 0x80089624u, &clut_load_layout); }
 void mksf_libgpu_load_clut_16(psx_cpu *c) { psx_libgpu_load_clut_16(c, 0x80089688u, &clut_load_layout); }
 void mksf_libgpu_load_texture(psx_cpu *c) { psx_libgpu_load_texture(c, 0x8008953Cu, &texture_load_layout); }
+
+void mksf_libgpu_set_prim20(psx_cpu *c) { psx_libgpu_set_prim20(c, 0x800897A0u); }
+
+/* The getter at 0x800897F0 answers the word at 0x800B32A0. */
+static const psx_libgpu_flag_layout flag_layout = {
+    0x800B32A0u,    /* the flag word */
+};
+
+void mksf_libgpu_get_flag_word(psx_cpu *c) { psx_libgpu_get_flag_word(c, 0x800897F0u, &flag_layout); }
