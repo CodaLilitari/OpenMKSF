@@ -323,6 +323,31 @@ void mksf_libetc_copy_fields(psx_cpu *c) {
 
 void mksf_libetc_move_bytes(psx_cpu *c) { psx_libetc_move_bytes(c, 0x8008DE7Cu); }
 
+/* The guarded block at 0x800AC968 and its three entries; the
+ * register-address words sit at 0x800AD9F4/F8/FC beside the
+ * dispatch table word at 0x800AD9F0. */
+void mksf_libetc_block_init(psx_cpu *c) {
+    static const psx_libetc_blockinit_layout layout = {
+        0x800AC968u, 0x800AD9F4u, 0x800AD9F8u, 0x800AD9FCu,
+        0x80082838u, 0x41Au, 0x80082390u, 0x8008D4FCu, 0x80082398u, 0x80082398u};
+    psx_libetc_block_init(c, 0x80082330u, &layout);
+}
+
+void mksf_libetc_block_open(psx_cpu *c) {
+    static const psx_libetc_blockopen_layout layout = {
+        0x800AC968u, 0x8008DFECu, 0x800827ECu, 0x800AD9F8u, 0x800AD9FCu,
+        0x8008E00Cu, 0x8008281Cu};
+    psx_libetc_block_open(c, 0x800827C0u, &layout);
+}
+
+void mksf_libetc_block_start(psx_cpu *c) {
+    static const psx_libetc_blockstart_layout layout = {
+        0x800AC9A4u, 0x80082408u, 0x800823A8u, 0x8008DFECu, 0x800823C0u,
+        0x8008285Cu, 0x800823CCu, 0x800AD9F0u, 0x8008297Cu, 0x800823DCu,
+        0x8008DF24u, 0x800823ECu, 0x8008E00Cu, 0x800823F4u};
+    psx_libetc_block_start(c, 0x80082398u, &layout);
+}
+
 /* The May 1999 build's VSync at 0x80063DEC, matched by its shape and by the
  * "VSync: timeout" its wait helper at 0x80063F64 prints: the counter lives at
  * 0x8008F07C; the last counter and last timer at 0x8008DF50 and 0x8008DF4C;
