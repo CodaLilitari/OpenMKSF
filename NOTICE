@@ -19,6 +19,8 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   process scheduler on host fibers, the fourth through twelfth runs, the May 1999
   prototype target and initial Phase 3 library glue
 
+  Nua (Muse, by Meta): roadmap and README direction — the true-port end state
+
 These credits are attribution notices under Section 4(d) of the Apache License,
 Version 2.0, and are covered by the OpenMKSF AI Attribution Addendum
 (LICENSE-ADDENDUM.md).

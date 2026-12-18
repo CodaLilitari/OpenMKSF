@@ -2,7 +2,7 @@
 
 The generic work happens in [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/roadmap.md); this page orders what *Special Forces* needs from it.
 
-OpenMKSF supports **both the June 2000 US retail disc (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)** on the same engine. Phases 0 to 4 cover the shared port work (proven across both targets), Phase 5 parks Kurtis Stryker co-op, and Phase 6 tracks prototype-specific work.
+OpenMKSF supports **both the June 2000 US retail disc (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)** on the same engine. Phases 0 to 4 cover the shared port work (proven across both targets), Phase 5 parks Kurtis Stryker co-op, Phase 6 tracks prototype-specific work, and Phase 7 is the end state Andrei set on 18 December 2026: a true port, not merely a recompilation.
 
 ## Phase 0: know the disc (done, 15 December 2026)
 
@@ -64,3 +64,17 @@ Andrei agreed to this on 16 December 2026: one engine, two games. Midway's May 1
 - **The order.** Know the disc (as in phase 0), recompile the code (phase 1) and run it on the baseline (phase 2), then reuse phase 3's replacements and phase 4's goals through per-build glue, without writing them twice.
 - **Restoring Sonya and the cut levels** follows from it: in the 1999 target they come with the build; bringing them into the retail game waits until both builds run.
 - **No game data.** The prototype is game data like the retail disc; players supply their own copy ([AGENTS.md](../AGENTS.md#never-commit-game-files)).
+
+## Phase 7: end state — a true port
+
+Set by Andrei on 18 December 2026. A recompilation with native libraries is the road, not the destination. The destination is a true port: Midway's game logic as readable native source that a person can maintain, extend and fix — with no generated recompiled code and no PlayStation device models in the shipping build. The disc still supplies the game's data; the code that runs is ours. This is the same end state as [OpenDemolition's](https://github.com/CodaLilitari/OpenDemolition/blob/main/docs/roadmap.md#end-state-a-true-port).
+
+How it gets there, in order:
+
+- [ ] **Name and map the game code.** The config's names grow until the game's own functions and data structures — in the executable and in each overlay — carry real names and subsystem boundaries (player, enemies, combat, level scripts, camera, menus), so replacement can proceed subsystem by subsystem instead of address by address. The two targets share an engine, so names and boundaries established on one are evidence for the other, checked per build.
+- [ ] **Replace game functions natively, family by family.** Each native implementation lands behind the same interface the recompiled code used — the process kernel in `src/` is the first example of the pattern — and is checked differentially against the recompiled baseline: the pinned regression runs, same inputs, same observable behaviour, frame and sound hashes agreeing, before the recompiled version is switched off for that family. Overlays are replaced overlay by overlay on the same terms.
+- [ ] **Track coverage honestly.** A running count of game functions (and, where it can be measured, executed instructions) that are native versus still recompiled, per target, published in the docs the way the library boundary is. "True port" is a claim this number has to earn.
+- [ ] **Matching decompilation where it helps.** Readable C that compiles back to the original bytes is the strongest evidence a replacement means what the original meant; decompiled code is derived from the game, so that track lives in a separate repository, public or private at Andrei's call. Where matching is impractical, behaviour-verified native reimplementation against the baseline is the standard — the goal is a maintainable port, not byte identity for its own sake. The libraries need none of this: they are replaced, not decompiled.
+- [ ] **Retire the scaffolding.** When coverage is complete on a target, the recompiler and the device models leave its shipping build. They remain in psyq-recomp as the reference and the regression oracle — checked against, no longer shipped. The remaining `irq` and `timers` models go with them: a true port waits on the host's clock, not a modelled one.
+
+This phase is deliberately last. Every earlier phase makes it safer: each native library shrinks what the native game code has to talk to, and the pinned runs sharpen the reference every replacement is checked against. Co-op with Stryker (phase 5) also gets easier as the player code becomes readable native source instead of recompiled addresses.
