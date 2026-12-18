@@ -2,20 +2,20 @@
 
 The generic work happens in [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/roadmap.md); this page orders what *Special Forces* needs from it.
 
-Phases 0 to 5 are about the US retail disc, the target and the reference. Phase 6 adds a second game on the same engine, Midway's May 1999 prototype, once the retail game runs.
+OpenMKSF supports **both the June 2000 US retail disc (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)** on the same engine. Phases 0 to 4 cover the shared port work (proven across both targets), Phase 5 parks Kurtis Stryker co-op, and Phase 6 tracks prototype-specific work.
 
 ## Phase 0: know the disc (done, 15 December 2026)
 
 Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the first library survey and boundary. [disc-notes.md](disc-notes.md).
 
-## Phase 1: the code, all of it (started)
+## Phase 1: the code, all of it (done, 16 December 2026)
 
 - Done, 15 December: the executable and its libraries recompiled to C by psyq-recomp (2,131 functions), compiling cleanly with gcc and clang and running headless ([first-run.md](first-run.md), [second-run.md](second-run.md)).
 - Done, 15 December: the overlays with code recompiled with it, each called while it is the one in memory ([third-run.md](third-run.md)).
 - Done, 16 December: the overlay loader followed and every load address confirmed from it ([disc-notes.md](disc-notes.md#overlays)); 19 overlays recompile now (`level21.ovr` is never loaded, `mot_base.ovr` is data).
 - Done, 16 December: Midway's process kernel on host fibers, with the scheduler and its carry-on entry native in `src/` ([fourth-run.md](fourth-run.md)).
 
-## Phase 2: the baseline (started)
+## Phase 2: the baseline (done, 16 December 2026)
 
 - Started, 15 December: on psyq-recomp's first device models the game passes `CdInit` and `ResetGraph`, finds and reads its archive, puts its `loading...` picture into video memory and loads its sounds ([second-run.md](second-run.md)); with the controller port, no memory cards and the overlays, it streams its three opening movies and enters its game loop ([third-run.md](third-run.md)); with its processes running on fibers, it reaches its first GTE command ([fourth-run.md](fourth-run.md)); with the GTE commands and a drawing GPU, it reaches its title screen, plays its demo, and starts into the Warehouse on scripted buttons ([fifth-run.md](fifth-run.md)); with an analog pad speaking the configuration protocol, it stands there and walks forward on scripted input ([sixth-run.md](sixth-run.md)); with the MDEC decoding and byte-wide DICR writes honoured, the movies play and the title is up by frame 6,000 ([seventh-run.md](seventh-run.md)); with the SPU's voices and reverb and XA into it, the run has sound throughout ([eighth-run.md](eighth-run.md)).
 - Headless first: `SLUS_008.24` from its entry point through the Midway and legal movies to the title screen, then into the Warehouse, on psyq-recomp's device models, with sound. Done, 16 December.

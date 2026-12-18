@@ -1,8 +1,8 @@
-# Prototypes, and the May 1999 build as a second target
+# May 11, 1999 Prototype (`--target p1999`) and Other Prototypes
 
-The US retail disc ([disc-notes.md](disc-notes.md), SLUS-00824, its executable dated 12 June 2000) is OpenMKSF's target and the reference for everything else. Two prototypes of the PlayStation game are known. One of them, the May 1999 build, is planned as a second target, after the retail game runs ([roadmap, phase 6](roadmap.md#phase-6-the-may-1999-build-a-second-target-later)).
+OpenMKSF supports **two active build targets on the same engine**: the June 2000 US retail release (`--target us`, [disc-notes.md](disc-notes.md), `SLUS-00824`) and **Midway's May 11, 1999 prototype (`--target p1999`, `PSX.EXE`, featuring playable Jax & Sonya and cut menus/levels)**. Both targets run natively with six of eight PS1 hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`), hardware-accelerated 4x HD Vulkan/Direct3D 12 rendering, true expanded-FOV 16:9 widescreen, HD texture packs, and direct mouse aiming.
 
-That was true until 16 December 2026, when Andrei pointed at his own copies of both prototypes. The May 1999 copy has now been read (kept outside the checkout, like the retail disc): its hashes and file list are in [disc-p1999.json](../data/disc-p1999.json), and the first facts sit under "Read on 16 December 2026" below. The older text is kept where it still holds; where the disc settled a guess, the guess says so.
+The prototype's hashes and file list live in [disc-p1999.json](../data/disc-p1999.json) and its pinned regression suite in [runs-p1999.json](../data/runs-p1999.json); players supply their own copy outside the checkout, like the retail disc. Historical planning notes below are preserved with current findings underneath.
 
 ## The May 1999 build: one engine, two games
 
@@ -40,7 +40,17 @@ The build's short name is `p1999`. The disc is one MODE2/2352 track of 138,045 s
 - **The per-build glue is under way, by function matching.** The two binaries carry the same library build, so a function's size, its hardware-touch counts and its order in the block identify it across builds; joining the two scanner tables matches nearly every named libcd function uniquely (the streaming handler is the same 2,332 bytes at `0x8006833C`), and each match is read in the generated code before it is trusted. Native so far for this build: the process kernel, VSync, six libgte entries, and libcd group by group — the position conversions, the getters and callbacks, the waits, CD_cw and the control sends, CD_init and CdInit, file search and the read family (CdReadFile, the read start, wait and set-up, and the sector-count and data callbacks), and the streaming family (start, set-up, ring release and read, stop, sector count, reset and the data handler) — with this build's state words in the same `src/` glue files under `mksf_p1999_` names, each group held to the pinned runs (all three still exact, the movie case included, so the streaming handler's charges match its guest body). The named libcd boundary is now native on this build too, as it already was on retail.
 - **Updated on 17 December 2026: full hardware shutoff & Phase 4 features.** `p1999` now shares the complete clean-room boundary with retail (`libpad`, `libcd_direct`, `libgpu_direct`, `movilib.ovr` `libpress`, `libspu`, and callback DMA skipping — all four pinned runs in `data/runs-p1999.json` pass bit-exact under `--disable-device sio0,cdrom,gpu,mdec,spu,dma`), builds natively for the SDL3 GPU hardware renderer via `tools/build_play.py --target p1999`, and supports true expanded-FOV 16:9 widescreen (`src/mksf_widescreen.c`, widening `0x80017CD8` & `0x80017DBC`), VRAM-hashed texture dumping/HD packs (163 unique textures dumped on `sonya-16000`, sharing hashes with retail where assets match), and direct zero-inertia 1st-person/sniper mouse aiming + scroll-wheel zoom (`src/mksf_aim.c`, `gp = 0x800959B8`).
 
-![May 11, 1999 Prototype — Playable Sonya in 4x HD 16:9 Widescreen](screenshots/p1999-sonya-4x-wide.png)
+| Prototype Title Screen (`4x` HD) | Cut Agent Select Screen — Jax & Sonya (`4x` HD) |
+| :---: | :---: |
+| ![May 1999 Prototype Title Screen](screenshots/p1999-title-4x.png) | ![May 1999 Prototype Select Your Special Forces Agent](screenshots/p1999-select-agent-4x.png) |
+
+| Playable Jax — Hong Kong (`16:9-wide`) | Playable Sonya — Prison (`16:9-wide`) |
+| :---: | :---: |
+| ![May 1999 Prototype Jax 16:9-wide](screenshots/p1999-jax-4x-wide.png) | ![May 1999 Prototype Sonya 16:9-wide](screenshots/p1999-sonya-4x-wide.png) |
+
+| Sonya with 4x HD Texture Pack (`--texture-pack`) | Sonya First-Person Mouse Aim (`--mouse`) |
+| :---: | :---: |
+| ![May 1999 Prototype Sonya 4x HD Texture Pack](screenshots/p1999-sonya-4x-wide-hdpack.png) | ![May 1999 Prototype Sonya First-Person Mouse Aim](screenshots/p1999-sonya-fp-mouse-wide.png) |
 
 ### How it fits the repository
 
