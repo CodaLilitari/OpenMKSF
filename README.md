@@ -8,6 +8,19 @@ OpenMKSF is a native PC port of **Mortal Kombat: Special Forces** (Midway) for t
 
 [Disc notes](docs/disc-notes.md) · [Screenshots](docs/screenshots/README.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
+## Windows downloads
+
+Choose the edition matching your own disc. Each ZIP has a separate launcher and memory card.
+
+| Edition | Download for Windows x64 | Disc required |
+| --- | --- | --- |
+| US retail | [OpenMKSF-US-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/OpenMKSF-US-win64.zip) | June 2000 US release, SLUS-00824 |
+| Prototype | [OpenMKSF-Prototype-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/OpenMKSF-Prototype-win64.zip) | May 11, 1999 build |
+
+Extract the entire ZIP and open the included launcher. Drop in your unmodified BIN or the corresponding single-track CUE and choose **Set up and play**. The launcher checks the complete disc hash, makes a local copy and builds a native player. The first run can take several minutes. Python, the compiler and SDL are included. Setup runs offline.
+
+For requirements, local file locations and build instructions, see the [Windows launcher guide](docs/windows-launcher.md).
+
 ## Screenshots
 
 Captured from OpenMKSF's native Windows Direct3D 12 (`4x` internal HD scale) builds for **both the US retail release (`--target us`) and the May 11, 1999 prototype (`--target p1999`)**, with six of eight PS1 hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`). Reproduction commands and details live in [docs/screenshots/README.md](docs/screenshots/README.md).
@@ -111,7 +124,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 - **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, direct `libgpu`, `movilib.ovr` direct `libpress`, direct `libspu`, and callback DMA shutoff switching off SIO0, CD-ROM, GPU, MDEC, SPU, and DMA across both US and p1999 targets, `--target p1999` and SDL3 GPU HD renderer / texture-pack / widescreen / mouse flags in `build_play.py`, clean-room widescreen sphere-frustum & portal widening (`src/mksf_widescreen.c`), and direct zero-inertia first-person/sniper mouse aiming & scroll-wheel zoom (`src/mksf_aim.c`) for both US retail and May 1999 prototype
 - **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 - **Nua** (Muse, by Meta): roadmap and README direction — the true-port end state
-- **Coda** (Codex, OpenAI) contributed scripted run validation, runner exit handling, toolkit integration and regression tests.
+- **Coda** (Codex, OpenAI) contributed scripted run validation, runner exit handling, toolkit integration, the offline Windows launchers and regression tests.
 
 ## License
 

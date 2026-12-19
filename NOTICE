@@ -22,7 +22,7 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   Nua (Muse, by Meta): roadmap and README direction — the true-port end state
 
   Coda (Codex, OpenAI) contributed scripted run validation, runner exit handling,
-  toolkit integration and regression tests.
+  toolkit integration, the offline Windows launchers and regression tests.
 
 These credits are attribution notices under Section 4(d) of the Apache License,
 Version 2.0, and are covered by the OpenMKSF AI Attribution Addendum
