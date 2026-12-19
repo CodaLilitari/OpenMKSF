@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_play  # noqa: E402
 
 LAUNCH = ROOT / "launcher"
+VERSION = "v0.1.0-preview.2"
 PYTHON = ("python-3.13.15-embed-amd64.zip", "d1f04d990aee1253d8569e8e5104e30fa9f5fa830899f14843448872d936a2cf")
 SDL = ("SDL3-devel-3.4.2-VC.zip", "fd4c60400634df13a86b69432b22b32f23bccd6a2f4c6a34b42b471c65eb4fd2")
 COMPILER = ("llvm-mingw-20261215-ucrt-x86_64.zip", "3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797")
@@ -96,17 +97,25 @@ def common_files(app, kit, python_zip):
         copy(kit / "recomp" / name, app / "psyq-recomp/recomp" / name)
     for name in ("runtime/psx.h", "tools/psxdisc.py"):
         copy(kit / name, app / "psyq-recomp" / name)
-    for name in ("tools/build_headless.py", "tools/mksf_cdf.py"):
+    for name in ("tools/build_headless.py", "tools/mksf_cdf.py", "tools/mksf_mcp.py"):
         copy(ROOT / name, app / name)
-    for name in ("disc_setup.py", "setup_game.py"):
+    for name in ("disc_setup.py", "setup_game.py", "update_mksf.py"):
         copy(LAUNCH / name, app / name)
+    text(app / "version.txt", VERSION)
 
 
 def edition_files(app, target, common):
     cfg = "slus_00824" if target == "us" else target
     for name in (f"config/{cfg}.json", f"data/disc-{target}.json", f"data/overlays-{target}.tsv"):
         copy(ROOT / name, app / name)
-    cases = json.loads((ROOT / f"data/runs-{target}.json").read_text(encoding="utf-8"))["cases"]
+    runs = f"data/runs-{target}.json"
+    copy(ROOT / runs, app / runs)
+    cases = json.loads((ROOT / runs).read_text(encoding="utf-8"))["cases"]
+    scripts = ("warehouse-forward.txt",) if target == "us" else ("p1999-start.txt", "p1999-sonya.txt")
+    if {c["input"] for c in cases if c.get("input")} != {"runs/" + name for name in scripts}:
+        raise ValueError("Check the release list of controller scripts against the run manifest")
+    for name in scripts:
+        copy(ROOT / "runs" / name, app / "runs" / name)
     movie = next(c for c in cases if c["name"] == "movie-1200")
     text(app / "movie.json", json.dumps({"frames": movie["frames"], "expected": movie["expected"]}))
     text(app / "edition.txt", target)
@@ -135,14 +144,15 @@ def gui(folder, work, target):
     flags = ["/define:PROTOTYPE"] if target == "p1999" else []
     subprocess.run([CSC, "/nologo", "/platform:x64", "/target:winexe", "/optimize+", "/codepage:65001",
                     "/win32manifest:" + str(LAUNCH / "Launcher.manifest"), "/win32icon:" + str(icon),
-                    "/out:" + str(folder / (TITLES[target] + ".exe")), *flags, LAUNCH / "Launcher.cs"],
+                    "/out:" + str(folder / (TITLES[target] + ".exe")), *flags, LAUNCH / "Launcher.cs",
+                    LAUNCH / "Updates.cs"],
                    cwd=work, check=True, timeout=60)
 
 
 def readme(folder, target):
     manifest = json.loads((ROOT / f"data/disc-{target}.json").read_text(encoding="utf-8"))
     edition = "US retail, SLUS-00824" if target == "us" else "May 11, 1999 prototype"
-    text(folder / "Start here.txt", f"""OpenMKSF  |  {edition}  |  Windows x64 preview
+    text(folder / "Start here.txt", f"""OpenMKSF  |  {edition}  |  Windows x64 {VERSION}
 
 1. Extract this entire ZIP to its own folder. Keep the app folder beside the launcher.
 2. Open {TITLES[target]}.exe. Select your own unmodified {edition} disc image.
@@ -172,6 +182,20 @@ Escape releases capture first, then quits. F11 toggles fullscreen.
 On the GPU renderer F1 changes resolution, F2 filtering and F3 aspect ratio.
 Use --setup-only --disc "C:\\path\\disc.bin" for a noninteractive install,
 or --smoke-test to check the first 1,200 frames of an installed copy.
+
+Optional updates
+Automatic checks are off by default. Use --setup to change the setting for this
+edition. Check Now or --check-updates asks GitHub once. Automatic checks run on
+launch after setup, once per day after a successful check. Preview builds can
+offer newer previews. Approve each download before installation. Keep using the
+new folder after updating. Both versions use this edition's local disc and save.
+
+Optional offline agent
+After setup, configure a trusted MCP client with absolute paths for this command.
+It starts a separate session with no memory card. Screenshots go to the client.
+app\\python\\python.exe -I -B -X utf8 app\\tools\\mksf_mcp.py
+Try start with {{"preset":"title"}}, then screenshot, step, state and stop.
+Point the client at the new folder after installing an update.
 
 Unofficial community project. Game and trademarks belong to their owners.
 Sources and issue tracker  https://github.com/CodaLilitari/OpenMKSF

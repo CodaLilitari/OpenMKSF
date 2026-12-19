@@ -23,6 +23,8 @@ Extract the entire ZIP and open the included launcher. Drop in your unmodified B
 
 Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB free per edition in addition to the extracted files. The [Windows setup guide](docs/windows-launcher.md) includes screenshots, controls, save locations and build instructions.
 
+**Preview 2 development builds** add [opt-in update checks](docs/updates.md) and an [offline MCP server](docs/agent.md). Automatic checks start off and every download requires approval. A trusted client can replay the recorded routes, press controller buttons and inspect game frames in a separate session with no memory card. Preview 1 users need to extract a newer build manually to get these features.
+
 ## Screenshots
 
 Captured from OpenMKSF's native Windows Direct3D 12 (`4x` internal HD scale) builds for **both the US retail release (`--target us`) and the May 11, 1999 prototype (`--target p1999`)**, with six of eight PS1 hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`). Reproduction commands and details live in [docs/screenshots/README.md](docs/screenshots/README.md).
@@ -117,7 +119,7 @@ The script checks the boot file, reads overlays from the BIN and builds the sele
 
 Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results.
 
-The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 21 disc-free checks with the toolkit present.
+The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 40 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
 
 ## Or play it in a window (retail or May 1999 prototype)
 
@@ -151,7 +153,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 - **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, direct `libgpu`, `movilib.ovr` direct `libpress`, direct `libspu`, and callback DMA shutoff switching off SIO0, CD-ROM, GPU, MDEC, SPU, and DMA across both US and p1999 targets, `--target p1999` and SDL3 GPU HD renderer / texture-pack / widescreen / mouse flags in `build_play.py`, clean-room widescreen sphere-frustum & portal widening (`src/mksf_widescreen.c`), and direct zero-inertia first-person/sniper mouse aiming & scroll-wheel zoom (`src/mksf_aim.c`) for both US retail and May 1999 prototype
 - **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 - **Nua** (Muse, by Meta): roadmap and README direction — the true-port end state
-- **Coda** (Codex, OpenAI) contributed scripted run validation, runner exit handling, toolkit integration, the offline Windows launchers and regression tests.
+- **Coda** (Codex, OpenAI) contributed scripted run validation, runner exit handling, toolkit integration, the Windows launchers, opt-in updates, the offline MCP server and regression tests.
 
 ## License
 

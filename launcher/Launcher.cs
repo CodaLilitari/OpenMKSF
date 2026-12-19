@@ -31,6 +31,14 @@ namespace OpenMKSF {
 #endif
         public const string Title = "OpenMKSF - " + Edition;
         public const string Home = @"OpenMKSF\" + Target;
+        public static readonly string App = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app");
+        public static string LocalFolder {
+            get {
+                string root = Environment.GetEnvironmentVariable("LOCALAPPDATA");
+                if (String.IsNullOrEmpty(root)) throw new IOException("Windows local app data folder unavailable.");
+                return Path.Combine(root, Home);
+            }
+        }
 
         [STAThread]
         public static int Main(string[] args) {
@@ -38,6 +46,7 @@ namespace OpenMKSF {
             bool prepare = Array.IndexOf(args, "--setup-only") >= 0;
             bool quiet = test || prepare;
             bool setup = false;
+            bool manual = false;
             string disc = null;
             try {
                 if (quiet) {
@@ -49,9 +58,13 @@ namespace OpenMKSF {
                     if (args[i] == "--disc" && i + 1 < args.Length && !args[i + 1].StartsWith("--"))
                         disc = args[++i];
                     else if (args[i] == "--setup") setup = true;
+                    else if (args[i] == "--check-updates") manual = true;
                     else if (args[i] != "--smoke-test" && args[i] != "--setup-only")
-                        return Error("Use --setup to change the image, or --disc followed by its path.", quiet, 64);
+                        return Error("Use --setup, --check-updates or --disc followed by its path.", quiet, 64);
                 }
+                if (manual && args.Length != 1)
+                    return Error("Use --check-updates by itself.", quiet, 64);
+                string next = null;
                 bool created;
                 using (var mutex = new Mutex(true, @"Local\OpenMKSF-" + Target, out created)) {
                     if (!created) return Error(Title + " is already running.", quiet, 1);
@@ -63,12 +76,17 @@ namespace OpenMKSF {
                         Application.EnableVisualStyles();
                         Application.SetCompatibleTextRenderingDefault(false);
                         using (var window = new SetupWindow()) {
-                            window.Shown += delegate { if (!setup || disc != null) window.Start(disc); };
+                            window.Shown += delegate { window.BeginSession(disc, setup, manual); };
                             Application.Run(window);
-                            return window.Result;
+                            next = window.NextLauncher;
+                            if (next == null) return window.Result;
                         }
                     } finally { mutex.ReleaseMutex(); }
                 }
+                // Release the per-edition lock before the updated launcher acquires it.
+                using (Process child = Process.Start(new ProcessStartInfo(next) {
+                    WorkingDirectory = Path.GetDirectoryName(next), UseShellExecute = false
+                })) { return 0; }
             } catch (Exception e) { return Error(e.Message, quiet, 70); }
         }
 
@@ -86,9 +104,7 @@ namespace OpenMKSF {
 
         public static int Run(string disc, bool prepare, bool test, Action<string, bool> log) {
             // Retain the most recent run (including setup failures) next to this edition's save.
-            string root = Environment.GetEnvironmentVariable("LOCALAPPDATA");
-            if (String.IsNullOrEmpty(root)) throw new IOException("Windows local app data folder unavailable.");
-            string home = Directory.CreateDirectory(Path.Combine(root, Home)).FullName;
+            string home = Directory.CreateDirectory(LocalFolder).FullName;
             using (var file = new StreamWriter(Path.Combine(home, "setup.log"), false, new UTF8Encoding(false))) {
                 file.AutoFlush = true;
                 Action<string, bool> record = delegate(string line, bool error) {
@@ -103,24 +119,26 @@ namespace OpenMKSF {
             }
         }
 
-        static int Execute(string disc, bool prepare, bool test, Action<string, bool> log) {
-            string app = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app");
-            string python = Path.Combine(app, "python", "python.exe");
-            string script = Path.Combine(app, "setup_game.py");
-            string marker = Path.Combine(app, "edition.txt");
+        internal static ProcessStartInfo Script(string name, string args) {
+            string python = Path.Combine(App, "python", "python.exe");
+            string script = Path.Combine(App, name);
+            string marker = Path.Combine(App, "edition.txt");
             if (!File.Exists(python) || !File.Exists(script) || !File.Exists(marker))
                 throw new IOException("Extract the entire ZIP first. Keep the app folder next to the launcher.");
             if (File.ReadAllText(marker).Trim() != Target)
                 throw new IOException("The app folder belongs to another edition. Extract each ZIP into its own folder.");
-            string args = "-I -B -X utf8 -u " + QuotePath(script);
-            if (disc != null) args += " --disc " + QuotePath(disc);
-            if (prepare) args += " --setup-only";
-            if (test) args += " --smoke-test";
-            var start = new ProcessStartInfo(python, args) {
-                WorkingDirectory = app, UseShellExecute = false, CreateNoWindow = true,
+            return new ProcessStartInfo(python, "-I -B -X utf8 -u " + QuotePath(script) + args) {
+                WorkingDirectory = App, UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
             };
+        }
+
+        static int Execute(string disc, bool prepare, bool test, Action<string, bool> log) {
+            string args = disc == null ? "" : " --disc " + QuotePath(disc);
+            if (prepare) args += " --setup-only";
+            if (test) args += " --smoke-test";
+            var start = Script("setup_game.py", args);
             using (var child = new Process { StartInfo = start }) {
                 child.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e) {
                     if (!String.IsNullOrEmpty(e.Data)) log(e.Data, false);
@@ -343,7 +361,7 @@ namespace OpenMKSF {
         }
     }
 
-    sealed class SetupWindow : Form {
+    sealed partial class SetupWindow : Form {
         readonly TextBox image = new TextBox();
         readonly MenuButton browse = new MenuButton(), play = new MenuButton(), close = new MenuButton();
         readonly Label status = new Label(), message = new Label();
@@ -378,7 +396,7 @@ namespace OpenMKSF {
         }
         void Fit() {
             var area = Screen.FromControl(this).WorkingArea;
-            int full = S(details.Visible ? 656 : 504);
+            int full = S(details.Visible ? 720 : 568);
             int height = Math.Min(full,area.Height-S(12));
             AutoScrollMinSize = new Size(S(736),full);
             ClientSize = new Size(Math.Min(S(736) + (height < full ? SystemInformation.VerticalScrollBarWidth : 0),
@@ -445,11 +463,11 @@ namespace OpenMKSF {
             browse.Click += Choose;
             AllowDrop = true;
             DragEnter += delegate(object sender, DragEventArgs e) {
-                if (!busy && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
+                if (!busy && offer == null && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
             };
             DragDrop += delegate(object sender, DragEventArgs e) {
                 var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-                if (!busy && files != null && files.Length == 1) image.Text = files[0];
+                if (!busy && offer == null && files != null && files.Length == 1) image.Text = files[0];
             };
             status.Font = Heading(16);
             status.AutoEllipsis = message.AutoEllipsis = true;
@@ -461,19 +479,22 @@ namespace OpenMKSF {
             progress.Style = ProgressBarStyle.Marquee;
             progress.Visible = false;
             Place(progress, 40, 405, 656, 6);
+            AddUpdateControls();
             StyleButton(toggle, "&DETAILS", false);
             toggle.Click += delegate {
                 details.Visible = !details.Visible;
                 toggle.Text = details.Visible ? "HIDE &DETAILS" : "&DETAILS";
                 Fit();
             };
-            Place(toggle, 39, 427, 151, 48);
+            Place(toggle, 39, 491, 151, 48);
             StyleButton(close, "EXIT", false);
-            Place(close, 199, 427, 112, 48);
-            close.Click += delegate { Close(); };
+            Place(close, 199, 491, 138, 48);
+            close.Click += delegate { if (offer != null) DeclineUpdate(); else Close(); };
             StyleButton(play, "SET UP AND &PLAY", true);
-            Place(play, 349, 425, 348, 52);
+            Place(play, 349, 489, 348, 52);
             play.Click += delegate(object sender, EventArgs e) {
+                if (offer != null) { InstallUpdate(); return; }
+                if (String.IsNullOrWhiteSpace(image.Text) && HasInstall) { Start(null); return; }
                 if (String.IsNullOrWhiteSpace(image.Text)) Choose(sender, e);
                 if (!String.IsNullOrWhiteSpace(image.Text)) Start(image.Text);
             };
@@ -486,7 +507,7 @@ namespace OpenMKSF {
             details.BackColor = Color.Black;
             details.ForeColor = Skin.Light;
             details.BorderStyle = BorderStyle.FixedSingle;
-            Place(details, 40, 499, 656, 125);
+            Place(details, 40, 563, 656, 125);
             Fit();
             Ready();
             ResumeLayout();
@@ -505,9 +526,12 @@ namespace OpenMKSF {
         void Ready() {
             details.Text = "OpenMKSF keeps a private copy in %LOCALAPPDATA%\\" + Launcher.Home +
                            ". Launch with --setup to select a new image.";
+            if (File.Exists(Path.Combine(Launcher.App, "version.txt")))
+                details.AppendText(Environment.NewLine + "Launcher " + File.ReadAllText(Path.Combine(Launcher.App, "version.txt")).Trim());
             status.ForeColor = Launcher.Accent;
-            status.Text = "ONE-TIME SETUP";
-            message.Text = "Allow about 650 MB for this edition. OpenMKSF verifies and copies your image, then builds the game on this PC. Nothing is uploaded.";
+            status.Text = HasInstall ? "INSTALLED    /    " + Launcher.Edition : "ONE-TIME SETUP";
+            message.Text = HasInstall ? "Leave the path blank to play your installed copy, or choose a new image to rebuild. Your save stays in place." :
+                "Allow about 650 MB for this edition. OpenMKSF verifies and copies your image, then builds the game on this PC. Nothing is uploaded.";
             image.Focus();
         }
 
@@ -535,7 +559,7 @@ namespace OpenMKSF {
             lastError = lastLine = null;
             details.Text = @"Log saved to %LOCALAPPDATA%\" + Launcher.Home + @"\setup.log" + Environment.NewLine;
             if (disc != null) image.Text = disc;
-            image.Enabled = play.Enabled = browse.Enabled = close.Enabled = false;
+            SetControls(false);
             progress.Visible = true;
             progress.Style = ProgressBarStyle.Marquee;
             status.ForeColor = Launcher.Accent;
@@ -544,7 +568,7 @@ namespace OpenMKSF {
         }
 
         void Finished(Exception error, string disc) {
-            image.Enabled = browse.Enabled = close.Enabled = play.Enabled = true;
+            SetControls(true);
             progress.Visible = false;
             if (Result == 10 && disc == null) { Result = 0; Ready(); return; }
             if (error != null) Report(error.Message, true);
@@ -579,7 +603,7 @@ namespace OpenMKSF {
         protected override void OnFormClosing(FormClosingEventArgs e) {
             if (busy && e.CloseReason == CloseReason.UserClosing) {
                 e.Cancel = true;
-                status.Text = "Wait for setup to finish before closing.";
+                status.Text = "Wait for the current operation to finish before closing.";
             }
             base.OnFormClosing(e);
         }

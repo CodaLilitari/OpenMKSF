@@ -4,6 +4,10 @@ Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Komba
 
 ## Pick up here (19 December 2026)
 
+Preview 2 development builds add [optional launcher updates](updates.md) and [MCP over stdio](agent.md). The Windows launchers use [Updates.cs](../launcher/Updates.cs) and [update_mksf.py](../launcher/update_mksf.py). The server needs a player built with `--agent-stdio` from the pinned toolkit. Keep the two editions separate and run `python -B -m unittest discover tests -v` before packaging. Recheck the controller presets against the original manifests and follow the [release checklist](updates.md#release-checklist) when cutting a new version.
+
+### Published Preview 1
+
 [Windows Preview 1](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.1) ships separate US retail and May 11, 1999 prototype launchers. The [setup guide](windows-launcher.md) covers supported images, local compilation, saves and reproduction. The launcher sources are in [launcher](../launcher/) and the archive builder is [package_windows.py](../tools/package_windows.py).
 
 The published ZIPs were built from [4561a22](https://github.com/CodaLilitari/OpenMKSF/commit/4561a226d1171549b9c64ee78c8d0b7016bd5a30) with [toolkit 38da0d5](https://github.com/CodaLilitari/psyq-recomp/commit/38da0d58033b35cf4dca8358846277524b59d79c). The [toolkit source preview](https://github.com/CodaLilitari/psyq-recomp/releases/tag/v0.1.0-preview.1) adds documentation only. For current work, follow the parent repository's submodule pin.

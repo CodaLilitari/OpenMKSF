@@ -2,6 +2,8 @@
 
 [Windows Preview 1](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.1) includes two unsigned x64 launchers for Windows 10 or 11 with .NET Framework 4.8. Select the ZIP matching your disc. The launcher works offline. Allow about 650 MB of working space per edition in addition to the extracted package.
 
+The downloads below are Preview 1. The images show the Preview 2 development build with [optional update checks](updates.md). This build also includes an [offline MCP server](agent.md) for driving a separate player from a trusted client. Both features are off by default.
+
 | US retail | May 11, 1999 prototype |
 | --- | --- |
 | ![US retail setup](launcher-us.png) | ![Prototype setup](launcher-p1999.png) |
@@ -12,7 +14,7 @@
 
 ## Verify the download
 
-Compare the SHA-256 of your downloaded ZIP with [SHA256SUMS.txt](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/SHA256SUMS.txt). Run the matching PowerShell command in the download directory. The disc hashes in the table apply to your original BIN.
+Compare the SHA-256 of your downloaded ZIP with the checksum file from the same build. For the downloads above use [Preview 1 SHA256SUMS.txt](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/SHA256SUMS.txt). Run the matching PowerShell command in the download directory. The disc hashes in the table apply to your original BIN.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\OpenMKSF-US-win64.zip
@@ -61,6 +63,6 @@ Run from the OpenMKSF source root. The output directory must be new.
 python -B tools/package_windows.py --python-zip ..\deps\python-3.13.15-embed-amd64.zip --sdl ..\deps\SDL3-devel-3.4.2-VC.zip --compiler ..\deps\llvm-mingw-20261215-ucrt-x86_64.zip --out ..\release
 ```
 
-The archive builder takes no game inputs. It compiles only named native project files, includes the [compiler subset](../launcher/llvm-mingw-files.txt) and copies the edition's own metadata, recompiler, embedded Python, SDL and notices. Recompiled functions, boot programs, overlays, disc images, saves and game screenshots are excluded. Native code and GUI sources remain in the two projects. The setup previews above are offscreen renders of the launcher controls at 300% DPI, reduced to 1472 × 1008. They contain no disc artwork or player data.
+The archive builder takes no game inputs. It compiles only named native project files, includes the [compiler subset](../launcher/llvm-mingw-files.txt) and copies the edition's own metadata, recompiler, embedded Python, SDL and notices. Preview 2 adds the version marker, update helper, MCP server and the edition's recorded controller scripts. Recompiled functions, boot programs, overlays, disc images, saves and game screenshots are excluded. Native code and GUI sources remain in the two projects. The setup previews above are offscreen renders of the launcher controls at 300% DPI, reduced to 1472 × 1136. They contain no disc artwork or player data.
 
 The compiler wrapper notice is from [LLVM-MinGW's launcher source](https://github.com/mstorsjo/llvm-mingw/blob/20261215/wrappers/clang-target-wrapper.c). The distributed LLVM and MinGW notices are under `app\cc`, Python's under `app\python`, and SDL and project notices under `app\notices`.
