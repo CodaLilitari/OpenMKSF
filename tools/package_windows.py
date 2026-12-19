@@ -154,12 +154,18 @@ def readme(folder, target):
     edition = "US retail, SLUS-00824" if target == "us" else "May 11, 1999 prototype"
     text(folder / "Start here.txt", f"""OpenMKSF  |  {edition}  |  Windows x64 {VERSION}
 
-1. Extract this entire ZIP to its own folder. Keep the app folder beside the launcher.
-2. Open {TITLES[target]}.exe. Select your own unmodified {edition} disc image.
-   Use a raw .bin or a single-track MODE2/2352 .cue and its matching .bin.
-3. Choose Set up and play. The launcher verifies the image, saves a local copy,
+One-time setup in the Windows launcher
+1. Extract the entire ZIP to its own folder. Keep the app folder beside the launcher.
+2. Double-click {TITLES[target]}.exe. In Select Disc Image, click Browse or
+   drop your own unmodified {edition} disc image onto the window.
+   Select the raw .bin or a single-track MODE2/2352 .cue with its .bin beside it.
+3. Click Set up and play. The launcher verifies the image, saves a local copy,
    and compiles the game on this PC. This can take several minutes.
-4. Next time, open the same launcher to play. Use --setup to replace the image.
+4. Next time, double-click the same EXE to play. Use --setup to replace the image.
+
+Upgrading from Preview 1? Extract into a new folder and run the new EXE.
+It can rebuild from your saved disc copy. Back up save.mcd before upgrading.
+Illustrated guide  https://github.com/CodaLilitari/OpenMKSF/blob/{VERSION}/docs/windows-launcher.md
 
 Required BIN size  {manifest['image']['bytes']:,} bytes
 SHA-256  {manifest['image']['sha256']}

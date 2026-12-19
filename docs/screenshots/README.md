@@ -1,6 +1,28 @@
 # OpenMKSF Screenshots
 
-All screenshots in this directory are captures of OpenMKSF running natively on Windows with LLVM clang 20.1.8 and `psyq-recomp`'s SDL3 GPU hardware renderer (`direct3d12` DXIL backend, `4x` internal resolution scale, 24-bit true color) with six of eight PlayStation hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`), covering **both** the June 2000 US retail release (`--target us`) and Midway's May 11, 1999 prototype (`--target p1999`).
+## Preview 2 · One-time setup
+
+[Download the Windows launchers](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2) · [Illustrated setup guide](../windows-launcher.md) · [Updates](../updates.md) · [Offline MCP controls](../agent.md)
+
+Extract the complete ZIP and open the EXE beside `app`. Browse for your own matching disc or drop it onto the window. Choose **Set up and play**. Next time, open the same EXE to play.
+
+| US retail · `OpenMKSF-US.exe` | May 1999 prototype · `OpenMKSF-Prototype.exe` |
+| --- | --- |
+| ![Retail setup](../launcher-us.png) | ![Prototype setup](../launcher-p1999.png) |
+| **1. Select a CUE with its BIN** | **1. Select the raw BIN** |
+| ![US retail selected](setup-us-selected.png) | ![May 1999 prototype selected](setup-p1999-selected.png) |
+| **2. Wait for the local build** | **2. Wait for the local build** |
+| ![US retail progress](setup-us-progress.png) | ![May 1999 prototype progress](setup-p1999-progress.png) |
+| **3. Reopen with `--setup` to change settings** | **3. Reopen with `--setup` to change settings** |
+| ![US retail installed](setup-us-installed.png) | ![May 1999 prototype installed](setup-p1999-installed.png) |
+
+The first row shows [launcher controls](../../launcher/Launcher.cs) rendered offscreen at simulated 300% DPI and reduced to 1472 × 1136. The walkthrough uses the packaged Preview 2 forms rendered offscreen at 736 × 568. It uses example filenames, progress messages replayed from each actual build and separate test installations for the installed views. The settings window only appears again when requested or when setup needs attention.
+
+## Gameplay captures · 17 December 2026
+
+These examples predate Preview 2. The Windows launcher starts at 4:3. The widescreen and local texture pack comparisons show optional renderer features. The commands describe the historical source builds. To write a frame, include `--frame frame.ppm` with the specified `--frames` budget and use an output path outside Git. The packaged launchers derive their stack values from the disc manifests.
+
+The following gameplay images show OpenMKSF running natively on Windows with LLVM clang 20.1.8 and `psyq-recomp`'s SDL3 GPU hardware renderer (`direct3d12` DXIL backend, `4x` internal resolution scale, 24-bit true color) with six of eight PlayStation hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`), covering **both** the June 2000 US retail release (`--target us`) and Midway's May 11, 1999 prototype (`--target p1999`).
 
 Raw `--frame` offscreen captures (`2048x960` for `512x240` at `4x` scale) were resized to the exact window presentation aspect ratio (`1280x960` for `4:3`, `1600x900` for `16:9-wide`) using Lanczos resampling to match live SDL3 GPU swapchain presentation.
 

@@ -1,33 +1,33 @@
 # OpenMKSF
 
-OpenMKSF is a native PC port of **Mortal Kombat: Special Forces** (Midway) for the PlayStation, supporting **both the June 2000 US retail release (`SLUS-00824`, `--target us`) and Midway's May 11, 1999 prototype (`PSX.EXE`, `--target p1999`, featuring playable Jax & Sonya and cut levels/screens)**. You build either or both targets locally from your own disc image(s). [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) translates each game's MIPS R3000A code into C ahead of time and replaces Sony's PSY-Q libraries with clean-room native code.
-
-**Play now** with a [Windows launcher](#windows-downloads) or [build from source](#use-your-own-disc). The opening movies, title screen and first gameplay areas have scripted checks for both editions, including separate Jax and Sonya routes on the prototype. Full playthroughs remain unverified.
-
-The current port recompiles the game code from your own disc and uses native implementations of the PlayStation library calls. Both editions run with six hardware device models switched off, leaving the interrupt controller and timers active. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
-
-As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
-
-[Disc notes](docs/disc-notes.md) · [Screenshots](docs/screenshots/README.md) · [First run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Windows setup](docs/windows-launcher.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+A native PC port of *Mortal Kombat: Special Forces* for PlayStation. Choose the June 2000 US retail edition or the May 11, 1999 prototype with playable Jax and Sonya. **Bring your own disc image.** The Windows launcher verifies it and builds your player locally.
 
 ## Windows downloads
 
-[Preview 1](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.1) provides two unsigned Windows x64 launchers. Each needs your own matching disc image and maintains a separate memory card. [Download the ZIP checksums](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/SHA256SUMS.txt).
+**[Preview 2 · Windows x64](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2)** · [ZIP checksums](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/SHA256SUMS.txt) · [Illustrated setup guide](docs/windows-launcher.md) · [Build from source](#use-your-own-disc)
 
-| Edition | Download for Windows x64 | Disc required |
-| --- | --- | --- |
-| US retail | [OpenMKSF-US-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/OpenMKSF-US-win64.zip) | June 2000 US release, SLUS-00824 |
-| Prototype | [OpenMKSF-Prototype-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/OpenMKSF-Prototype-win64.zip) | May 11, 1999 build |
+| US retail · SLUS-00824 | Prototype · May 11, 1999 |
+| :---: | :---: |
+| ![Green retail launcher with one-time setup](docs/launcher-us.png) | ![Amber prototype launcher with one-time setup](docs/launcher-p1999.png) |
+| [**Download US retail**](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-US-win64.zip) | [**Download prototype**](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-Prototype-win64.zip) |
+| Open `OpenMKSF-US.exe` | Open `OpenMKSF-Prototype.exe` |
 
-Extract the entire ZIP and open the included launcher. Drop in your unmodified BIN or the corresponding single-track CUE and choose **Set up and play**. The launcher checks the complete disc hash, makes a local copy and builds a native player. The first run can take several minutes. Python, the compiler and SDL are included. Setup runs offline.
+### One-time setup
 
-Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB free per edition in addition to the extracted files. The [Windows setup guide](docs/windows-launcher.md) includes screenshots, controls, save locations and build instructions.
+1. **Extract the entire ZIP** to its own folder. Double-click the EXE beside the `app` folder. The ZIP includes Python, the compiler and SDL.
+2. **Choose your disc.** Click **Browse** or drop your raw BIN into the window. You can also select a single-track MODE2/2352 CUE with its BIN alongside it.
+3. **Click Set up and play.** The launcher checks your image, copies it locally and builds the player. Allow a few minutes. The game starts when setup finishes.
+4. **Next time, double-click the same EXE.** No disc selection or terminal is needed for normal play. Each edition keeps its own disc copy and memory card.
 
-**Preview 2 development builds** add [opt-in update checks](docs/updates.md) and an [offline MCP server](docs/agent.md). Automatic checks start off and every download requires approval. A trusted client can replay the recorded routes, press controller buttons and inspect game frames in a separate session with no memory card. Preview 1 users need to extract a newer build manually to get these features.
+Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of working space per edition in addition to the extracted files. Both builds are unsigned. Setup works offline.
+
+**Coming from Preview 1?** [Back up your save](docs/windows-launcher.md#saves-and-recovery), extract Preview 2 into a fresh folder and open its EXE. It can rebuild from your existing local disc copy. Preview 1 requires this manual upgrade.
+
+[Automatic checks](docs/updates.md) start off and each download needs approval. Use **Check Now** for a single check. Developers can also [drive an offline MCP session](docs/agent.md) after setup.
 
 ## Screenshots
 
-Captured from OpenMKSF's native Windows Direct3D 12 (`4x` internal HD scale) builds for **both the US retail release (`--target us`) and the May 11, 1999 prototype (`--target p1999`)**, with six of eight PS1 hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`). Reproduction commands and details live in [docs/screenshots/README.md](docs/screenshots/README.md).
+[See the setup steps and gameplay gallery](docs/screenshots/README.md). The gameplay examples below were captured on 17 December with Direct3D 12 at 4× internal resolution. They show optional widescreen and texture packs. The launcher starts at 4:3.
 
 ### US Retail — June 2000 (`--target us`)
 
@@ -68,6 +68,16 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 - **US retail disc (`--target us`, June 2000).** One Mode 2 data track, 17 files: the executable `SLUS_008.24`, one 21 MB archive `SF.CDF` holding everything else (1,405 members, nested archives supported by `tools/mksf_cdf.py`), thirteen STR movies and 30 MB of padding. Code lives in three regions: `SLUS_008.24` (`0x80010000`), 18 loaded level overlays (`0x80122600`), and `movilib.ovr` (`0x80127674`). Hashes in [data/disc-us.json](data/disc-us.json), file list in [data/disc-files-us.tsv](data/disc-files-us.tsv), overlay evidence in [data/overlays-us.tsv](data/overlays-us.tsv).
 - **May 11, 1999 prototype (`--target p1999`).** One Mode 2 data track: `PSX.EXE` (`0x80010000`, 550 KB, 1,668 functions), a flat 198-member `SF.CDF` archive in the same Midway format, `movilib.ovr` (`0x801071A0`), eight STR movies (`MIDWAY`, `TITLE`, `SONYA`..`SONYA6`), and playable Jax and Sonya with cut menus and levels. Hashes in [data/disc-p1999.json](data/disc-p1999.json), overlay evidence in [data/overlays-p1999.tsv](data/overlays-p1999.tsv), notes in [docs/prototypes.md](docs/prototypes.md).
 - **A clean library boundary.** By the survey's count, no function of the game's own touches an I/O register; everything goes through PSY-Q (160 library functions called from game code on retail, [data/library-boundary-us.tsv](data/library-boundary-us.tsv), with matching PSY-Q RCS builds in `p1999`). Both builds do their 3D maths inline on the GTE, which the recompiler handles as CPU instructions.
+
+## Project notes
+
+[psyq-recomp](https://github.com/CodaLilitari/psyq-recomp/releases/tag/v0.1.0-preview.3) translates the game’s MIPS R3000A code into C ahead of time. The movies, title screens and first gameplay areas have scripted checks, including both prototype characters. Full playthroughs remain unverified.
+
+The current port recompiles the game code from your own disc and uses native implementations of the PlayStation library calls. Both editions run with six hardware device models switched off, leaving the interrupt controller and timers active. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
+
+As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
+
+[Disc notes](docs/disc-notes.md) · [Screenshots](docs/screenshots/README.md) · [First development run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Windows setup](docs/windows-launcher.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Use your own disc
 
