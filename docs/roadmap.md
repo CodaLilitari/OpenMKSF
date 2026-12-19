@@ -40,32 +40,36 @@ Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` sh
 - **Done, 17 December:** callback init (`src/libetc_glue.c`, `src/libcd_glue.c`) — **DMA controller switched off (`dma`)**, leaving only `irq` (`I_STAT`/`I_MASK`) and `timers` (`T1`/`T2`).
 - **Done, 17 December:** hardware-accelerated SDL3 GPU renderer (`psyq-recomp` `runtime/gpu_hw.c`, Vulkan SPIR-V + Direct3D 12 DXIL) wired in `tools/build_play.py` with native HD scaling (`--res-scale 1..8`), 24-bit true color, aspect ratio control, optional bilinear filtering, and live `F1`–`F4` hotkeys.
 
-## Phase 4: Andrei's goals (in progress — core trio done, 17 December 2026)
+## Phase 4. Andrei's goals
+
+The core display and input features landed on 17 December 2026.
 
 The OpenDemolition set, implemented cleanly across both US retail (`us`) and the May 1999 prototype (`p1999`):
 
 - **Done, 17 December:** higher internal resolution (`--res-scale 1..8`, default `4x`, `F1`), shorter loads (`--instant-cd`), optional texture filtering (`F2`), and 24-bit true color / 15-bit dithering toggle (`F4`) on Linux Vulkan and Windows Direct3D 12 / Vulkan.
 - **Done, 17 December:** true expanded-FOV 16:9 widescreen (`--widescreen` / `F3`) with GTE `3/4` horizontal projection, game-specific sphere-frustum & portal widening (`src/mksf_widescreen.c`) preventing edge pop-in, and automatic 4:3 pillarboxing on 24-bit MDEC FMVs and 2D screens.
-- **Done, 17 December:** HD texture packs (`--dump-textures DIR`, `--texture-pack DIR`, `F6` live toggle) via position-independent 64-bit VRAM content hashing and zero-dependency C11 PNG I/O, bit-exact across Direct3D 12 (DXIL) and Vulkan (SPIR-V).
+- **Done, 17 December:** HD texture packs (`--dump-textures DIR`, `--texture-pack DIR`, `F6` live toggle) via position-independent 64-bit VRAM content hashing and zero-dependency C11 PNG I/O, available on Direct3D 12 (DXIL) and Vulkan (SPIR-V).
 - **Done, 17 December:** keyboard (WASD) + mouse aiming (`--mouse`, `--mouse-sens`, `--mouse-invert-y`, `F5` capture toggle) with direct zero-inertia 1st-person/sniper aim, scroll-wheel sniper zoom, and 3rd-person standing turn (`src/mksf_aim.c`).
-- **Remaining:** save states and custom key rebinding config.
+- The [Windows launchers](windows-launcher.md) shipped on 19 December. Retail and prototype each verify the player's disc, build a local player offline and store a separate memory card.
+- Save states and custom key bindings remain open. Memory cards already support in-game saves.
 
 ## Phase 5: co-op with Stryker (parked)
 
 The game is single-player. Co-op means a second player in the game's own code (spawning, control, camera, damage, the level scripts) and Kurtis Stryker as that player: a new model, textures and motions, since the disc has none of him. Parked until the player code is understood well enough to plan it. The May 1999 build, which lets you play as Jax or Sonya, may show how the engine handles more than one player character ([prototypes.md](prototypes.md#restoring-sonya-and-the-cut-levels), a guess).
 
-## Phase 6: the May 1999 build, a second target (running, 17 December 2026)
+## Phase 6. The May 1999 build, a second target
+
+Playable since 17 December 2026.
 
 Recompiles and runs headless (`tools/build_headless.py --target p1999`) and in the SDL3 window (`tools/build_play.py --target p1999`) with all four pinned regression runs (`movie-1200`, `title-6000`, `game-16000` with Jax, `sonya-16000` with Sonya) passing under `disable_devices: ["sio0", "cdrom", "gpu", "mdec", "spu", "dma"]`. Facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json).
 
-Andrei agreed to this on 16 December 2026: one engine, two games. Midway's May 10, 1999 prototype has Sonya playable and is, in his words, "practically a whole different game", from a design that Ed Kirk describes as seven levels and two playable characters, where the release has five and one. It becomes a build target in its own right, beside the retail game, rather than only a source to mine for it. OpenMK4 does something similar with Mortal Kombat 4's two PC executables. The retail release stays the primary target and the reference. What is known about the build, what will likely differ and how it fits the repository are in [prototypes.md](prototypes.md).
+Andrei described the prototype as “practically a whole different game” on 16 December. Retail remains the primary reference. Both builds now share the runtime and native replacements. The prototype uses its own [configuration](../config/p1999.json), [overlay table](../data/overlays-p1999.tsv) and per-build addresses in [the native glue](../src/).
 
-- **When.** Later, after the retail game runs. Much of the work it needs is the same work again: disc and archive, overlay loader, process kernel, roots and names, the game's own glue in `src/` with the prototype's addresses.
-- **The order.** Know the disc (as in phase 0), recompile the code (phase 1) and run it on the baseline (phase 2), then reuse phase 3's replacements and phase 4's goals through per-build glue, without writing them twice.
-- **Restoring Sonya and the cut levels** follows from it: in the 1999 target they come with the build; bringing them into the retail game waits until both builds run.
+- The disc volume dates this build to 11 May 1999. See [the disc evidence](prototypes.md#read-on-16-december-2026-the-disc-itself) for the earlier catalogue date and the differences between builds.
+- Sonya is playable in the prototype. Bringing characters or levels into retail remains [separate work](prototypes.md#restoring-sonya-and-the-cut-levels).
 - **No game data.** The prototype is game data like the retail disc; players supply their own copy ([AGENTS.md](../AGENTS.md#never-commit-game-files)).
 
-## Phase 7: end state — a true port
+## Phase 7. End state, a true port
 
 Set by Andrei on 18 December 2026. A recompilation with native libraries is the road, not the destination. The destination is a true port: Midway's game logic as readable native source that a person can maintain, extend and fix — with no generated recompiled code and no PlayStation device models in the shipping build. The disc still supplies the game's data; the code that runs is ours. This is the same end state as [OpenDemolition's](https://github.com/CodaLilitari/OpenDemolition/blob/main/docs/roadmap.md#end-state-a-true-port).
 

@@ -2,7 +2,17 @@
 
 Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Kombat: Special Forces* supporting **both the June 2000 US retail release (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)**. Read [AGENTS.md](../AGENTS.md) before contributing, and [Direction](../AGENTS.md#direction-a-port-not-an-emulation) before anything else.
 
-## Pick up here (17 December 2026)
+## Pick up here (19 December 2026)
+
+[Windows Preview 1](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.1) ships separate US retail and May 11, 1999 prototype launchers. The [setup guide](windows-launcher.md) covers supported images, local compilation, saves and reproduction. The launcher sources are in [launcher](../launcher/) and the archive builder is [package_windows.py](../tools/package_windows.py).
+
+The published ZIPs were built from [4561a22](https://github.com/CodaLilitari/OpenMKSF/commit/4561a226d1171549b9c64ee78c8d0b7016bd5a30) with [toolkit 38da0d5](https://github.com/CodaLilitari/psyq-recomp/commit/38da0d58033b35cf4dca8358846277524b59d79c). The [toolkit source preview](https://github.com/CodaLilitari/psyq-recomp/releases/tag/v0.1.0-preview.1) adds documentation only. For current work, follow the parent repository's submodule pin.
+
+The two packaged players matched cycle counts and final frame hashes on all [three retail](../data/runs-us.json) and [four prototype](../data/runs-p1999.json) routes. Both passed an offscreen Direct3D 12 startup check at 2× for 120 frames. The headless regression suite also checks the recorded audio hashes for the 16,000-frame cases. Full playthroughs remain open.
+
+[check_runs.py](../tools/check_runs.py) now checks fresh outputs, exit status and frame budget before comparing results. Preserve the original manifests unless a reviewed behavior change calls for new references. [Runner tests](../tests/test_runners.py) cover stale results and failed launches.
+
+## Earlier handoff (17 December 2026)
 
 Vespera (Antigravity, Google DeepMind) picked up the work from Muse Code's local `5369c58` checkpoint and pivoted to clean-room boundary replacements that genuinely switch off hardware device models, enforced by psyq-recomp's `--disable-device` shutoff gate on both the retail US target (`us`) and the May 11, 1999 prototype (`p1999`):
 
@@ -30,7 +40,7 @@ Muse Code picked the work up at Andrei's request. The working checkouts are `C:\
   2. **Here:** the native scheduler and carry-on are in (`src/process_kernel.c`, under `overrides`). Create (`0x80016CBC`), the tick (`0x80017464`), the exits (`0x80017394`/`0x800173F0`), kill by id (`0x8001699C`) and dispose (`0x80016B5C`) are read; [fourth-run.md](fourth-run.md) has the summary, and the config's `known` entries have the addresses. Seven function starts the analysis missed are in `roots`. The proven input scripts are in `runs/`, retimed in the seventh run (title by frame 6,000 now). `tools/build_headless.py --sound FILE.wav` captures the mix.
   3. **Next:** into the Warehouse and beyond — the game itself, stop by stop; and psyq-recomp's native library replacements. Memory cards are in (16 December, [ninth-run.md](ninth-run.md)): `--card slot1.mcd` on either front end; the game's boot checks find the card and open `bu00:BASLUS-00824` (no save yet, correctly). The window is in too: psyq-recomp's SDL3 play front end (`runtime/play.c`), built here by `tools/build_play.py --sdl <SDL3 folder>`; keyboard/gamepad and sound work, and a `--frames` run through it is frame-identical to headless on Windows and in WSL. The scripted runs are pinned: `tools/check_runs.py` against `data/runs-us.json` (three cases; frame and sound hashes plus report counters), verified identical on Windows and in WSL/Linux on 16 December; both unit suites (psyq-recomp 82 since the twelfth run; here 5) pass on both too.
 - **The first native library function** (16 December, [tenth-run.md](tenth-run.md)): the linked libraries are named by behaviour (`data/libraries-us.tsv`), and libetc's VSync at `0x80081F8C` runs on psyq-recomp's `runtime/libetc.c` through `src/libetc_glue.c`. The game reaches the same places; the pinned references were re-recorded for a measured timing shift, which the tenth run explains.
-- **A second target, later** (agreed by Andrei on 16 December): Midway's May 10, 1999 prototype, with Sonya playable, as a second game on the same engine once the retail game runs ([prototypes.md](prototypes.md), [roadmap, phase 6](roadmap.md#phase-6-the-may-1999-build-a-second-target-later)). Nothing has been read from it yet; nothing from it goes into the repositories. It changes nothing in the work above: plain addresses, the `-us` data and `config/slus_00824.json` keep meaning the retail disc.
+- On 16 December Andrei approved the prototype as a second build target. Its [disc notes](prototypes.md) now identify the May 11 build. See [phase 6](roadmap.md#phase-6-the-may-1999-build-a-second-target) for the current status. Plain addresses and `-us` data still refer to the retail disc.
 - **Done, 16 December:** the Windows check of the second and third runs, by Muse Code following Vespera's note; every line matched Linux (`E:\OpenMKSF-work\RESULTS-muse-code-windows.md`).
 - **The loader is confirmed** (16 December): every level overlay loads to `0x80122600` (the word at `0x80011878`, through `0x800220BC` and the table at `0x800ABBA8`), `movilib.ovr` and the data file `mot_base.ovr` share `0x80127674` (the word at `0x80011870`, through `0x8002203C`), and `level21.ovr` is never loaded. The [third run's open questions](third-run.md#open-questions) are answered in [disc-notes.md](disc-notes.md#overlays): the reader (`0x80021AE8`) position-checks every sector and restarts the member on a mismatch, which is both the sound files' double read and `mot_base.ovr`'s repeated reads after the movies.
 - **Inputs for a new session:** the disc image and the files extracted from it are never in the repositories. On Andrei's PC they are under `E:\OpenMKSF-work\psx-work`:
@@ -46,7 +56,7 @@ Andrei asked whether recomps existed of *Mortal Kombat Mythologies: Sub-Zero*, *
 
 Later that evening Andrei set two things. **The goals** are OpenDemolition's: HD texture packs, keyboard and mouse, and general quality of life; since the game is single-player, online play becomes a co-op mode for later, with **Kurtis Stryker** as the second player. **The baseline**: Red had first proposed skipping OpenDemolition's baseline and checking against an emulator; Andrei asked whether the baseline was not the better reference, now that permissive recompilers exist. It is (same code and timing, call-by-call checks, a playable build early), so OpenMKSF follows OpenDemolition there too, with an emulator only as an occasional independent check. The permissive recompiler is RecompOne (MIT), which the first survey missed; psyq-recomp's [review of it](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/prior-art.md#recompone-file-by-file) says what can and cannot be taken from it.
 
-On 16 December Andrei agreed to a **second game on the same engine**: Midway's May 10, 1999 prototype, which has Sonya playable and is, in his words, "practically a whole different game". The 2000 release stays the target and the reference; the 1999 build becomes a target in its own right later, rather than only a source to mine for the release ([prototypes.md](prototypes.md)).
+On 16 December Andrei called the playable Sonya prototype “practically a whole different game”. The [May 11, 1999 build](prototypes.md) and US retail game now share one engine. Retail remains the reference.
 
 ## The approach
 
@@ -56,7 +66,7 @@ On 16 December Andrei agreed to a **second game on the same engine**: Midway's M
 - **Licence:** the OpenOutwars arrangement, as for OpenDemolition: Apache-2.0 plus the AI Attribution Addendum, with the AI collaborators credited in `NOTICE`.
 - **Later:** a separate repository for a matching decompilation, so that game-derived source never lives here.
 
-## Where things stand
+## Historical baseline (15–16 December 2026)
 
 - **The disc** is identified and hashed ([disc-notes.md](disc-notes.md#the-image)); `tools/mksf_disc.py check` compares an image with [data/disc-us.json](../data/disc-us.json).
 - **The archive.** `SF.CDF`'s format is worked out and `tools/mksf_cdf.py` lists and extracts it, nested archives included, 1,405 members ([disc-notes.md](disc-notes.md#sfcdf)). Until the second run it took the member count for the number of records, header included, and missed the last member of each archive.
@@ -73,37 +83,46 @@ On 16 December Andrei agreed to a **second game on the same engine**: Midway's M
 - **The ninth run** (16 December), with memory cards in psyq-recomp: with a card image in slot 1 the game's boot checks find the card and look for `bu00:BASLUS-00824`, finding none, as they should; without a card the pinned runs are unchanged ([ninth-run.md](ninth-run.md)).
 - **The tenth run** (16 December): the libraries named by behaviour, and libetc's VSync native, the first library replacement; every counter in the pinned runs is unchanged ([tenth-run.md](tenth-run.md)).
 - **The eleventh run** (16 December): the first fight won and the first Warehouse area mapped by coordinates, on the new RAM-dump and per-frame watch tools; the area's exit is unfound ([eleventh-run.md](eleventh-run.md)).
-- **The twelfth run** (16 December): libcd's completion waits native (CD_sync, CD_ready, CD_datasync), after the position conversions and CdMix; the pinned references re-recorded for a within-a-pass timing shift, with the A/B evidence written down ([twelfth-run.md](twelfth-run.md)). The submodule here is pinned to `4847995`; suites are 82 in psyq-recomp and 5 here.
+- **The twelfth run** (16 December): libcd's completion waits native (CD_sync, CD_ready, CD_datasync), after the position conversions and CdMix; the pinned references re-recorded for a within-a-pass timing shift, with the A/B evidence written down ([twelfth-run.md](twelfth-run.md)). At that point the submodule was `4847995` and the suites had 82 toolkit tests and five port tests.
 - **Windows.** Vespera (Gemini in Antigravity) checked the first run on Andrei's PC with LLVM clang: tests and run matched Linux. Her fixes are in `tools/build_headless.py` (it now finds gcc or clang itself, skips a gcc that cannot compile C11, prints warnings, and flushes its output) and in psyq-recomp. Muse Code checked the second and third runs on Windows on 16 December: every line the note named matched Linux.
-- **On GitHub, public, since 15 December 2026**: [CodaLilitari/OpenMKSF](https://github.com/CodaLilitari/OpenMKSF) and [CodaLilitari/psyq-recomp](https://github.com/CodaLilitari/psyq-recomp), pushed from the cloud workspace. Andrei's PC also has the history as Git bundles in `E:\OpenMKSF-work\git`, and Git repositories made from them in `E:\OpenMKSF-work\OpenMKSF` ([The copy on Andrei's PC](#the-copy-on-andreis-pc)).
+- Both repositories have been public since 15 December 2026. Vespera set up the early Windows checkouts using Git bundles.
 
-## The copy on Andrei's PC
+## Updating a checkout
 
-`E:\OpenMKSF-work` holds Git bundles of both repositories (`git\`), replaced at the end of each session that changes them, and the two repositories themselves (`OpenMKSF\`, with the toolkit in `OpenMKSF\psyq-recomp\`), which Vespera made from the bundles on 15 December. The remote file tools cannot write inside `.git`, so the cloud workspace delivers bundles, not commits. To bring the repositories up to date, offline, from `E:\OpenMKSF-work\OpenMKSF`:
+Start with a clean working tree and preserve any local submodule work before updating. From the OpenMKSF checkout with GitHub configured as `origin`, run the following commands.
 
-```bat
-git fetch ..\git\OpenMKSF.bundle main
-git merge --ff-only FETCH_HEAD
-cd psyq-recomp
-git fetch ..\..\git\psyq-recomp.bundle main
-git merge --ff-only FETCH_HEAD
+```sh
+git switch main
+git pull --ff-only origin main
+git submodule update --init --recursive
+git submodule status
 ```
 
-Or connect them to GitHub once (`git remote add origin https://github.com/CodaLilitari/OpenMKSF.git`, and the same with `psyq-recomp.git` in `psyq-recomp\`) and `git pull origin main` in each. A fresh `git clone --recursive https://github.com/CodaLilitari/OpenMKSF.git` elsewhere works too. Vespera's unpacked disc and extracted executable are in `E:\OpenMKSF-work\psx-work`.
+The parent commit selects the toolkit revision. An initialized submodule takes precedence over a sibling checkout. A leading `+` in `git submodule status` indicates a different revision.
+
+## Building outside Git
+
+The source build writes generated C and binaries under the source root. For a disposable build, export both revisions after updating the submodule. Use a new sibling directory and run these commands from the checkout root with Git and tar installed.
+
+```sh
+mkdir ../OpenMKSF-build
+git archive --format=tar --output=../OpenMKSF-build/port.tar HEAD
+tar -xf ../OpenMKSF-build/port.tar -C ../OpenMKSF-build
+git -C psyq-recomp archive --format=tar --output=../../OpenMKSF-build/kit.tar HEAD
+tar -xf ../OpenMKSF-build/kit.tar -C ../OpenMKSF-build/psyq-recomp
+cd ../OpenMKSF-build
+```
+
+Follow the [disc and build examples](../README.md#use-your-own-disc) from this export. Keep the export private after building.
 
 ## Open threads, roughly in order
 
-1. **Sound** is done ([eighth-run.md](eighth-run.md)): XA-ADPCM to the SPU, the SPU's voices and mixer, and reverb, in psyq-recomp from psx-spx.
-3. **The loader** is followed and confirmed ([disc-notes.md](disc-notes.md#overlays)): one destination word per region (levels `0x80122600`, movie/`mot_base` `0x80127674`), the level table at `0x800ABBA8`, three fixed entry addresses in the level region, and the position-checking reader whose restarts explain the double reads. Also answered along the way: `level21.ovr` is never loaded and no longer recompiled, and `mot_base.ovr` is data that shares the movie region, so it stays out of the recompile set (`tools/build_headless.py` skips TSV rows whose status says data).
-4. **The baseline** (psyq-recomp's phase 3), then `SLUS_008.24` on it: movies, title screen, the Warehouse ([roadmap](roadmap.md#phase-2-the-baseline-started)). Runs that need buttons use `--input` scripts; keep the ones the docs cite in a `runs/` folder.
-5. **Names for the boundary**, starting with libetc, libcd and libgpu, in a symbol map under `symbols/` (the format OpenOutwars and OpenDemolition use).
-6. **The goals** once the baseline runs: texture packs, keyboard and mouse, widescreen and resolution, save states ([roadmap](roadmap.md#phase-4-andreis-goals)). Andrei raised keyboard and mouse again on 15 December. In the baseline the keyboard will drive the pad model (`psx_pad_buttons`); in the product the native pad library takes the keyboard and mouse, with mouse aiming as game glue.
-7. **Co-op with Stryker**, parked: it needs the player code understood first ([roadmap](roadmap.md#phase-5-co-op-with-stryker-parked)).
-8. **The May 1999 prototype as a second target**, after the retail game runs: its own disc notes, overlay map, config and runs beside the retail ones, with the native glue in `src/` taking a layout per build ([prototypes.md](prototypes.md), [roadmap](roadmap.md#phase-6-the-may-1999-build-a-second-target-later)).
+1. Trace the Warehouse exit and test later levels on both targets. The [eleventh run](eleventh-run.md) maps the first fight and room.
+2. Continue the [native port](roadmap.md#phase-7-end-state-a-true-port) function by function, comparing behavior against the scripted runs.
+3. Save states and configurable key bindings remain on the [player roadmap](roadmap.md#phase-4-andreis-goals). [Stryker co-op](roadmap.md#phase-5-co-op-with-stryker-parked) remains parked.
 
 ## Setting up
 
-- Clone with `--recursive`, or run `git submodule update --init`, to get `psyq-recomp/`.
-- Verify your disc with `python -B tools/mksf_disc.py check game.cue` (track SHA-256 `3d954700…7e8925ab`). Keep game files and everything extracted from them outside the checkout.
-- `python -B -m unittest discover tests` runs the tests here; `python -B -m unittest discover psyq-recomp/tests` runs the toolkit's (two of them compile C: they need gcc or clang, or the compiler `CC` names).
-- `python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --run --trace build/trace.txt` recompiles (with the overlays, read from the disc image into `build/overlays/`), builds and runs the game headless. Without `--disc` the CD drive has no disc and the overlays are left out (`--cdf` takes an extracted `SF.CDF` for them instead); `--input FILE` scripts the pad. It needs gcc or clang (on Windows, LLVM's clang; `--cc` or `CC` picks one) and writes only under `generated/` and `build/`, which are never committed.
+- Follow [the source instructions](../README.md#use-your-own-disc) for the two editions. The retail checker targets the US disc. The prototype uses `PSX.EXE` with `--target p1999`.
+- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 21 and 235 tests respectively. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp/blob/v0.1.0-preview.1/README.md#try-the-tools-without-a-disc).
+- Start with the [bounded headless example](../README.md#recompile-and-run-headless). Pass `--input FILE` to script the pad or use the [reference checker](../README.md#check-a-run-against-its-reference).

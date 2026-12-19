@@ -1,13 +1,23 @@
 # Windows first-run launcher
 
-Choose one of the two [preview downloads](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.1). Each ZIP is self-contained except for your own disc. The launchers run offline on Windows x64 with .NET Framework 4.8. Set aside about 650 MB per edition for first-run work, in addition to the extracted launcher.
+[Windows Preview 1](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.1) includes two unsigned x64 launchers for Windows 10 or 11 with .NET Framework 4.8. Select the ZIP matching your disc. The launcher works offline. Allow about 650 MB of working space per edition in addition to the extracted package.
 
 | US retail | May 11, 1999 prototype |
 | --- | --- |
 | ![US retail setup](launcher-us.png) | ![Prototype setup](launcher-p1999.png) |
+| [OpenMKSF-US-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/OpenMKSF-US-win64.zip) | [OpenMKSF-Prototype-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/OpenMKSF-Prototype-win64.zip) |
 | `OpenMKSF-US.exe` | `OpenMKSF-Prototype.exe` |
 | June 2000 US, SLUS-00824 | May 11, 1999 build, PSX.EXE |
 | [Disc hash](../data/disc-us.json) · 319,784,976 bytes | [Disc hash](../data/disc-p1999.json) · 324,681,840 bytes |
+
+## Verify the download
+
+Compare the SHA-256 of your downloaded ZIP with [SHA256SUMS.txt](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.1/SHA256SUMS.txt). Run the matching PowerShell command in the download directory. The disc hashes in the table apply to your original BIN.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\OpenMKSF-US-win64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\OpenMKSF-Prototype-win64.zip
+```
 
 ## Start playing
 
@@ -31,6 +41,13 @@ Use `--setup` to reopen disc selection. Changing the image keeps the memory card
 For unattended verification, run a launcher with `--setup-only --disc "path to disc.bin"`. After setup, `--smoke-test` uses dummy SDL drivers to check the first 1,200 movie frames against the recorded cycle count and final image hash. It also accepts `--disc` for a fresh install. Exit 10 means the launcher needs an image. A successful check returns 0.
 
 ## Build the two release ZIPs
+
+To reproduce Preview 1, clone the release tag with its [original toolkit pin](https://github.com/CodaLilitari/psyq-recomp/tree/38da0d58033b35cf4dca8358846277524b59d79c). For current development, follow [the checkout instructions](handoff.md#updating-a-checkout).
+
+```powershell
+git clone --branch v0.1.0-preview.1 --recursive https://github.com/CodaLilitari/OpenMKSF.git OpenMKSF-preview
+cd OpenMKSF-preview
+```
 
 Use Windows x64, Python 3.13, the .NET Framework 4.8 compiler and the pinned `psyq-recomp` submodule. Keep dependencies, build products and any test data outside Git. The [packager](../tools/package_windows.py) checks SHA-256 against its pinned values for all three upstream archives.
 
