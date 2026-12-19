@@ -75,6 +75,12 @@ python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --disc
 
 This recompiles the executable and its overlays (read from your disc image) into `generated/`, builds `build/mksf-headless` with psyq-recomp's runtime, and runs it, reading sectors from your disc image, until the game waits on something the runtime does not do yet. `build/report.txt` says where it stopped and why; the trace has every BIOS call and register access. It needs a C compiler: gcc or clang (on Windows, LLVM's clang). Nothing it writes is committed.
 
+### Check a run against its reference
+
+Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results.
+
+Both build scripts preserve host errors from the runner. Exit 64 indicates a usage error and 70 indicates a setup or output failure. For the disc-free tests, run `python -B -m unittest discover tests`.
+
 ## Or play it in a window (retail or May 1999 prototype)
 
 **US retail (`--target us`, default):**
@@ -92,7 +98,7 @@ python -B tools/build_play.py --target p1999 --exe ../proto-1999/extracted/PSX.E
 Add `--dump-textures ../psx-work/textures` to dump unique PS1 textures as RGBA PNGs (`<hash>_<w>x<h>.png`) and `--texture-pack ../psx-work/hd-pack` to load upscaled/redrawn HD PNG replacements recursively (works on both targets, and shared textures produce identical hashes across retail and prototype). Both builds use psyq-recomp's SDL3 GPU front end (Vulkan on Linux/Windows, Direct3D 12 on Windows; SDL3 is not vendored: `--sdl` takes an unpacked SDL3-devel folder on Windows, pkg-config finds it on Linux and macOS).
 
 - **Keyboard + Mouse (`--mouse` / `--kb-layout wasd`)**: `W/A/S/D` move, `LMB` Fire/Attack (Square), `RMB` hold First-Person Aim / Sniper (L1), Mouse Move = direct zero-inertia 1st-person/sniper aim (and 3rd-person standing turn), Scroll Wheel = smooth sniper zoom in/out, `MMB` or `Q` Weapon/Strafe (L2), `E`/`Space` Action/Jump (Cross), `F` Special/Kick (Circle), `C` Triangle, `R` Block (R1), `LShift` Run/Turbo (R2), `Tab` Select, `Enter` Start. Use `--mouse-sens FLOAT` and `--mouse-invert-y` to tune feel (or `--kb-layout classic` for traditional arrow/Z/X/A/S keys).
-- **Live hotkeys**: `F1` cycles internal HD scale (`1x`/`2x`/`4x`/`6x`), `F2` toggles texture filter (`nearest`/`linear`), `F3` cycles aspect (`4:3` / `16:9-wide` expanded FOV with automatic FMV & 2D pillarboxing / `16:9` / `native`), `F4` toggles 15-bit dithering vs 24-bit true color, `F5` toggles mouse capture, `F6` toggles HD texture pack on/off, `F11` toggles fullscreen, and `Escape` releases mouse capture (or quits when not captured).
+- **Live hotkeys**: `F1` cycles internal HD scale (`1x`/`2x`/`4x`/`6x`), `F2` toggles texture filter (`nearest`/`linear`), `F3` cycles aspect (`4:3` / `16:9-wide` expanded FOV with automatic FMV & 2D pillarboxing / `16:9` / `native`), `F4` toggles 15-bit dithering vs 24-bit true color, `F5` toggles mouse capture, `F6` toggles HD texture pack on/off, `F11` toggles fullscreen, and `Escape` releases mouse capture (or quits when not captured). Netplay requires matching widescreen projection settings and locks `F3` while online.
 
 ## No game data in this repository
 
@@ -105,6 +111,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 - **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, direct `libgpu`, `movilib.ovr` direct `libpress`, direct `libspu`, and callback DMA shutoff switching off SIO0, CD-ROM, GPU, MDEC, SPU, and DMA across both US and p1999 targets, `--target p1999` and SDL3 GPU HD renderer / texture-pack / widescreen / mouse flags in `build_play.py`, clean-room widescreen sphere-frustum & portal widening (`src/mksf_widescreen.c`), and direct zero-inertia first-person/sniper mouse aiming & scroll-wheel zoom (`src/mksf_aim.c`) for both US retail and May 1999 prototype
 - **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 - **Nua** (Muse, by Meta): roadmap and README direction — the true-port end state
+- **Coda** (Codex, OpenAI) contributed scripted run validation, runner exit handling, toolkit integration and regression tests.
 
 ## License
 

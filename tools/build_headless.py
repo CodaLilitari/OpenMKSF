@@ -114,6 +114,36 @@ def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_heade
     return None
 
 
+def run_guest(command: list[str], report: Path | None, *, windowed: bool = False) -> int:
+    """Only normalize guest stops. Older runners also used 1 and 2 for host or option errors."""
+    stops = {1: "waiting on a device", 2: "spinning on memory", 5: "program ended", 6: "budget used up"}
+    try:
+        # A unique report distinguishes a real stop from an earlier run, even with older toolkits.
+        with tempfile.TemporaryDirectory(dir=report.parent if report else None) as tmp:
+            fresh = Path(tmp) / "report.txt"
+            code = subprocess.run([*command, "--report", str(fresh)]).returncode
+            if windowed and code == 0 and not fresh.exists():
+                return 0  # the user closed the window while the guest was still running
+            if code not in range(1, 8):
+                if code == 0:
+                    print("runner returned without a guest stop", file=sys.stderr)
+                return code or 70
+            if not fresh.is_file():
+                print(f"runner exited {code} without a fresh report", file=sys.stderr)
+                return code
+            text = fresh.read_text(encoding="utf-8", errors="replace")
+            if code in stops and (not text.startswith(f"stop: {stops[code]} at ") or "\nvirtual time: " not in text):
+                print(f"runner exit {code} disagrees with its report", file=sys.stderr)
+                return code
+            if report:
+                fresh.replace(report)
+                print(f"report: {report.relative_to(ROOT) if report.is_relative_to(ROOT) else report}", flush=True)
+            return 0 if code in stops else code
+    except OSError as error:
+        print(f"runner error: {error}", file=sys.stderr)
+        return 70
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--exe", required=True, help="the boot executable extracted from your disc "
@@ -202,8 +232,7 @@ def main(argv: list[str] | None = None) -> int:
 
     stack = (disc.get("system_cnf") or {}).get("STACK") or f"{int(disc['boot']['s_addr'], 16) - 0xF0:08x}"
     report = build / f"report{suffix}.txt"
-    command = [str(binary), str(exe), "--stack", "0x" + stack, "--report",
-               str(report), "--waits", str(args.waits)]
+    command = [str(binary), str(exe), "--stack", "0x" + stack, "--waits", str(args.waits)]
     if args.trace:
         command += ["--trace", args.trace]
     if args.budget:
@@ -230,9 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--disc", args.disc]
     if args.input:
         command += ["--input", args.input]
-    result = subprocess.run(command)
-    print(f"report: {report.relative_to(ROOT)}", flush=True)
-    return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # a wait, a spin, an exit or the budget is a result
+    return run_guest(command, report)
 
 
 if __name__ == "__main__":

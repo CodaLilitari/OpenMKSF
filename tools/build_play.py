@@ -165,8 +165,6 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--frames", str(args.frames)]
     if args.frame:
         command += ["--frame", args.frame]
-    if args.report:
-        command += ["--report", args.report]
     if args.disc:
         command += ["--disc", args.disc]
     if args.input:
@@ -187,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--instant-cd"]
     if args.renderer:
         command += ["--renderer", args.renderer]
-    if args.res_scale:
+    if args.res_scale is not None:
         command += ["--res-scale", str(args.res_scale)]
     if args.aspect:
         command += ["--aspect", args.aspect]
@@ -215,8 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--mouse-script", args.mouse_script]
     if args.kb_layout:
         command += ["--kb-layout", args.kb_layout]
-    result = subprocess.run(command)
-    return 0 if result.returncode in (1, 2, 5, 6) else result.returncode   # as build_headless
+    return headless.run_guest(command, Path(args.report) if args.report else None, windowed=True)
 
 
 if __name__ == "__main__":
