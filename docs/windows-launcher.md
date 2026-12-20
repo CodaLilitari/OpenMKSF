@@ -4,27 +4,35 @@
 
 **Already using Preview 1?** [Back up your card](#saves-and-recovery), extract the new ZIP in a fresh folder and open the new launcher. It checks your installed copy and can rebuild with the disc you already provided. Keep the old folder until the new one works.
 
-| US retail | May 11, 1999 prototype |
-| --- | --- |
-| ![US retail setup](launcher-us.png) | ![Prototype setup](launcher-p1999.png) |
-| [OpenMKSF-US-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-US-win64.zip) | [OpenMKSF-Prototype-win64.zip](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-Prototype-win64.zip) |
-| `OpenMKSF-US.exe` | `OpenMKSF-Prototype.exe` |
-| June 2000 US, SLUS-00824 | May 11, 1999 build, PSX.EXE |
-| [Disc hash](../data/disc-us.json) · 319,784,976 bytes | [Disc hash](../data/disc-p1999.json) · 324,681,840 bytes |
+**[Download US retail (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-US-win64.zip)**<br>
+June 2000 · SLUS-00824<br>
+Open `OpenMKSF-US.exe`<br>
+[Disc hash](../data/disc-us.json) · 319,784,976 bytes
+
+**[Download prototype (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-Prototype-win64.zip)**<br>
+May 11, 1999 · PSX.EXE<br>
+Open `OpenMKSF-Prototype.exe`<br>
+[Disc hash](../data/disc-p1999.json) · 324,681,840 bytes
 
 ## Start playing
 
 ### 1. Open the launcher
 
-Extract the **whole ZIP**. In the extracted folder, double-click `OpenMKSF-US.exe` for retail or `OpenMKSF-Prototype.exe` for the prototype. Keep `app` next to the EXE. Extract each edition separately. The launcher opens **Select Disc Image** on the first run.
+Extract the **whole ZIP** into a separate folder for each edition. Double-click the EXE beside the `app` folder. Keep them together. The launcher opens **Select Disc Image** on the first run.
+
+<p align="center">
+  <img src="launcher-us.png" width="360" alt="Green US retail launcher on first run">
+  <img src="launcher-p1999.png" width="360" alt="Amber May 1999 prototype launcher on first run">
+</p>
 
 ### 2. Select your image
 
 Click **Browse**, paste the path or drop one file onto the launcher. Select your unmodified raw BIN, or select the CUE if it describes a single MODE2/2352 track starting at sector zero. Keep the matching BIN alongside the CUE. The filenames below are examples.
 
-| Retail · CUE selected | Prototype · BIN selected |
-| --- | --- |
-| ![US retail selected](screenshots/setup-us-selected.png) | ![May 1999 prototype selected](screenshots/setup-p1999-selected.png) |
+<p align="center">
+  <img src="screenshots/setup-us-selected.png" width="360" alt="Retail launcher with a CUE selected">
+  <img src="screenshots/setup-p1999-selected.png" width="360" alt="Prototype launcher with a raw BIN selected">
+</p>
 
 The US edition rejects the prototype image and vice versa. Archives, ISO conversions, patches and other revisions fail verification. If the CUE layout is unsupported, select the original BIN directly.
 
@@ -32,17 +40,19 @@ The US edition rejects the prototype image and vice versa. Archives, ISO convers
 
 Wait while the launcher verifies the full image hash, makes a private copy and compiles the player. **Details** shows progress. The launcher checks that the new player boots before replacing an existing installation. The game opens automatically. Nothing is uploaded or written to your original image.
 
-| Retail · building the player | Prototype · building the player |
-| --- | --- |
-| ![US retail progress](screenshots/setup-us-progress.png) | ![May 1999 prototype progress](screenshots/setup-p1999-progress.png) |
+<p align="center">
+  <img src="screenshots/setup-us-progress.png" width="360" alt="Building the retail player locally">
+  <img src="screenshots/setup-p1999-progress.png" width="360" alt="Building the prototype player locally">
+</p>
 
 ### 4. Play again or change settings
 
 For normal play, **double-click the same launcher**. You can disconnect the original disc file. To reopen the setup window, use `--setup`. Leave the path blank to play the installed copy or choose another matching image to rebuild. [Automatic update checks](updates.md) are optional. **Check Now** checks once. The [MCP server](agent.md) is a separate opt-in tool for testing after setup.
 
-| Retail · setup reopened | Prototype · setup reopened |
-| --- | --- |
-| ![US retail installed](screenshots/setup-us-installed.png) | ![May 1999 prototype installed](screenshots/setup-p1999-installed.png) |
+<p align="center">
+  <img src="screenshots/setup-us-installed.png" width="360" alt="Retail settings after installation">
+  <img src="screenshots/setup-p1999-installed.png" width="360" alt="Prototype settings after installation">
+</p>
 
 To reopen setup from PowerShell, run the matching command in your extracted folder.
 
@@ -53,7 +63,7 @@ To reopen setup from PowerShell, run the matching command in your extracted fold
 
 ## Verify the download
 
-Compare the SHA-256 of your downloaded ZIP with the checksum file from the same build. For the downloads above use [Preview 2 SHA256SUMS.txt](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/SHA256SUMS.txt). Run the matching PowerShell command in the download directory. The disc hashes in the table apply to your original BIN.
+Compare the SHA-256 of your downloaded ZIP with the checksum file from the same build. For the downloads above use [Preview 2 SHA256SUMS.txt](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/SHA256SUMS.txt). Run the matching PowerShell command in the download directory. The disc hashes beside the download links apply to your original BIN.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\OpenMKSF-US-win64.zip

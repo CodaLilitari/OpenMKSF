@@ -1,25 +1,37 @@
 # OpenMKSF
 
-A native PC port of *Mortal Kombat: Special Forces* for PlayStation. Choose the June 2000 US retail edition or the May 11, 1999 prototype with playable Jax and Sonya. **Bring your own disc image.** The Windows launcher verifies it and builds your player locally.
+A native PC port of *Mortal Kombat: Special Forces* for PlayStation. **Bring your own disc image.** The Windows launcher verifies it and builds your player locally.
 
 ## Windows downloads
 
-**[Preview 2 · Windows x64](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2)** · [ZIP checksums](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/SHA256SUMS.txt) · [Illustrated setup guide](docs/windows-launcher.md) · [Build from source](#use-your-own-disc)
+**Windows x64** · [Preview 2 release notes](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2)
 
-| US retail · SLUS-00824 | Prototype · May 11, 1999 |
-| :---: | :---: |
-| ![Green retail launcher with one-time setup](docs/launcher-us.png) | ![Amber prototype launcher with one-time setup](docs/launcher-p1999.png) |
-| [**Download US retail**](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-US-win64.zip) | [**Download prototype**](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-Prototype-win64.zip) |
-| Open `OpenMKSF-US.exe` | Open `OpenMKSF-Prototype.exe` |
+**[Download US retail (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-US-win64.zip)**<br>
+June 2000 · SLUS-00824<br>
+Open `OpenMKSF-US.exe`
+
+**[Download prototype (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-Prototype-win64.zip)**<br>
+May 11, 1999 · Play as Jax or Sonya<br>
+Open `OpenMKSF-Prototype.exe`
+
+[ZIP checksums](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/SHA256SUMS.txt) · [Build from source](#use-your-own-disc)
 
 ### One-time setup
 
-1. **Extract the entire ZIP** to its own folder. Double-click the EXE beside the `app` folder. The ZIP includes Python, the compiler and SDL.
-2. **Choose your disc.** Click **Browse** or drop your raw BIN into the window. You can also select a single-track MODE2/2352 CUE with its BIN alongside it.
-3. **Click Set up and play.** The launcher checks your image, copies it locally and builds the player. Allow a few minutes. The game starts when setup finishes.
-4. **Next time, double-click the same EXE.** No disc selection or terminal is needed for normal play. Each edition keeps its own disc copy and memory card.
+1. **Extract the entire ZIP** into its own folder. Double-click the EXE beside the `app` folder.
+2. **Choose your disc.** Click **Browse** or drop your raw BIN onto the launcher. A single-track MODE2/2352 CUE also works with its BIN alongside it.
+3. **Click Set up and play.** Allow a few minutes for the local build. The game starts automatically.
 
-Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of working space per edition in addition to the extracted files. Both builds are unsigned. Setup works offline.
+**Next time, double-click the same EXE.** Each edition keeps its own disc copy and memory card.
+
+[Setup guide](docs/windows-launcher.md) · [Screenshots](#screenshots)
+
+<p align="center">
+  <img src="docs/launcher-us.png" width="360" alt="US retail launcher with green Set up and play button">
+  <img src="docs/launcher-p1999.png" width="360" alt="May 1999 prototype launcher with amber Set up and play button">
+</p>
+
+Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of working space per edition in addition to the extracted files. Both unsigned ZIPs include Python, the compiler and SDL. Setup works offline without a terminal.
 
 **Coming from Preview 1?** [Back up your save](docs/windows-launcher.md#saves-and-recovery), extract Preview 2 into a fresh folder and open its EXE. It can rebuild from your existing local disc copy. Preview 1 requires this manual upgrade.
 
@@ -31,31 +43,48 @@ Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of worki
 
 ### US Retail — June 2000 (`--target us`)
 
-| 4:3 Baseline (`--res-scale 4 --aspect 4:3`) | Expanded-FOV 16:9 Widescreen (`--res-scale 4 --widescreen`) |
-| :---: | :---: |
-| ![US Warehouse 4:3 at 4x HD](docs/screenshots/us-warehouse-4x-43.png) | ![US Warehouse 16:9-wide at 4x HD](docs/screenshots/us-warehouse-4x-wide.png) |
+**Original 4:3 view** · Title screen and Warehouse (`--res-scale 4 --aspect 4:3`)
 
-| 4x HD Texture Pack (`--widescreen --texture-pack`) | First-Person Direct Mouse Aim (`--widescreen --mouse`) |
-| :---: | :---: |
-| ![US Warehouse with 4x HD Texture Pack](docs/screenshots/us-warehouse-4x-wide-hdpack.png) | ![US First-Person Mouse Aiming](docs/screenshots/us-firstperson-mouse-wide.png) |
+<p align="center">
+  <img src="docs/screenshots/us-title-4x.png" width="360" alt="US retail title screen">
+  <img src="docs/screenshots/us-warehouse-4x-43.png" width="360" alt="Jax in the Warehouse at 4:3">
+</p>
 
-| US Retail Title Screen (`4x` HD) | |
-| :---: | :---: |
-| ![US Title Screen at 4x HD](docs/screenshots/us-title-4x.png) | |
+**Expanded 16:9 view** · The same Warehouse frame with `--widescreen`
+
+<p align="center">
+  <img src="docs/screenshots/us-warehouse-4x-wide.png" width="724" alt="Expanded field of view showing more of the Warehouse on both sides">
+</p>
+
+**Optional features** · 4× HD textures (`--texture-pack`) and first-person aiming (`--mouse`)
+
+<p align="center">
+  <img src="docs/screenshots/us-warehouse-4x-wide-hdpack.png" width="360" alt="Warehouse with the 4× HD texture pack">
+  <img src="docs/screenshots/us-firstperson-mouse-wide.png" width="360" alt="Jax aiming in first person with the mouse">
+</p>
 
 ### May 11, 1999 Prototype — Playable Jax & Sonya (`--target p1999`)
 
-| Prototype Title Screen (`4x` HD) | Cut Agent Select Screen — Jax & Sonya (`4x` HD) |
-| :---: | :---: |
-| ![May 1999 Prototype Title Screen](docs/screenshots/p1999-title-4x.png) | ![May 1999 Prototype Select Your Special Forces Agent](docs/screenshots/p1999-select-agent-4x.png) |
+**Prototype menus** · Title screen and the agent selection screen cut from retail
 
-| Playable Jax — Hong Kong (`--widescreen`) | Playable Sonya — Prison (`--widescreen`) |
-| :---: | :---: |
-| ![May 1999 Prototype Jax 16:9-wide](docs/screenshots/p1999-jax-4x-wide.png) | ![May 1999 Prototype Sonya 16:9-wide](docs/screenshots/p1999-sonya-4x-wide.png) |
+<p align="center">
+  <img src="docs/screenshots/p1999-title-4x.png" width="360" alt="May 1999 prototype title screen">
+  <img src="docs/screenshots/p1999-select-agent-4x.png" width="360" alt="Agent selection with Jax and Sonya">
+</p>
 
-| Sonya with 4x HD Texture Pack (`--texture-pack`) | Sonya First-Person Direct Mouse Aim (`--mouse`) |
-| :---: | :---: |
-| ![May 1999 Prototype Sonya 4x HD Texture Pack](docs/screenshots/p1999-sonya-4x-wide-hdpack.png) | ![May 1999 Prototype Sonya First-Person Mouse Aim](docs/screenshots/p1999-sonya-fp-mouse-wide.png) |
+**Opening levels** · Jax in Hong Kong and Sonya in prison (`--widescreen`)
+
+<p align="center">
+  <img src="docs/screenshots/p1999-jax-4x-wide.png" width="360" alt="Jax in Hong Kong in widescreen">
+  <img src="docs/screenshots/p1999-sonya-4x-wide.png" width="360" alt="Sonya in prison in widescreen">
+</p>
+
+**Playing as Sonya** · 4× HD textures (`--texture-pack`) and first-person aiming (`--mouse`)
+
+<p align="center">
+  <img src="docs/screenshots/p1999-sonya-4x-wide-hdpack.png" width="360" alt="Sonya in prison with the 4× HD texture pack">
+  <img src="docs/screenshots/p1999-sonya-fp-mouse-wide.png" width="360" alt="Sonya aiming in first person with the mouse">
+</p>
 
 ## Goals
 
