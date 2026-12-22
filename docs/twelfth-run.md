@@ -2,6 +2,8 @@
 
 Picking up from the [eleventh run](eleventh-run.md). No new ground in the Warehouse this time: libcd's three completion waits are native, joining the position conversions and CdMix that landed in small commits since the eleventh run. The game reaches the same places — same sectors read, same XA, same macroblocks, same samples and voices in all three pinned cases — and the pinned references are re-recorded for a measured timing shift, as they were for VSync in the [tenth run](tenth-run.md). What proves the shift is only timing is written down below, because the proof mattered more than the code.
 
+**Later:** the waits described here followed the library's code, down to its cycle counts. They are gone: since 17 December the game's libcd calls land in `runtime/libcd_direct.c`, and the leftover code was taken out on 21 December ([handoff](handoff.md#pick-up-here-21-december-2026)). The method of the comparison below still stands.
+
 ## What changed
 
 - **psyq-recomp `4e277d2`, `c86c1a9`, `4847995`** (pinned here): `runtime/libcd.c` grows `psx_libcd_sync`, `psx_libcd_ready` and `psx_libcd_datasync` over a game-supplied layout, with a synthetic test. The waits work on the state the game's own CD interrupt handler maintains: result-code bytes, three 8-byte response blocks, and a deadline block (960 vblanks, an iteration counter, the caller's name). While interrupts are not delivering, they poll the controller through the game's own poll (`0x8008352C`) and call the registered callbacks themselves through `psx_call`; a timeout runs the game's interrupt clear (`0x80084464`) and answers -1. The timeout's printed message is not modelled, as with VSync.

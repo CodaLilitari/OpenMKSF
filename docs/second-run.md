@@ -12,7 +12,7 @@ The run is deterministic: gcc and clang builds give the same stop after the same
 
 ## What psyq-recomp gained
 
-Its [architecture, section 4](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/architecture.md#4-what-exists-15-december-2026) has the details.
+Its [architecture, section 4](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/architecture.md#4-what-exists) has the details.
 
 - **Virtual time.** Each block of recompiled code adds its estimated cycles to a clock, and device events are scheduled on it.
 - **Interrupts the BIOS's way.** The interrupt controller, then what the BIOS's exception handler does: the root counters' events, the handlers queued with `SysEnqIntRP`, the exit set with `SetCustomExitFromException`, `ReturnFromException`.

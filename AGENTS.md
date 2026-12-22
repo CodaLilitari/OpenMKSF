@@ -22,6 +22,8 @@ No retail game data: no disc images, no files extracted from the disc or from `S
 
 The project is Apache-2.0 with an attribution addendum. Follow psyq-recomp's clean-room rules: no code from Sony's or SN Systems' kits (decompiled library code and dumps of library code included), none from copyleft or non-commercial projects such as PS1Recomp, PSXRecomp, sotn-decomp or PlayStation emulators, and RecompOne only file by file after review. Work from psx-spx and the game binary itself, and cite what you used in `docs/`.
 
+A library replacement is written from behaviour, never from the library's code, and lives in psyq-recomp ([how a replacement is written](https://github.com/CodaLilitari/psyq-recomp/blob/main/AGENTS.md#how-a-replacement-is-written)). The glue in `src/lib*_glue.c` names entry points and nothing else. When you add or change one, run its script in `probes/` against the original, in both builds.
+
 ## Addresses
 
 - Plain addresses are MIPS virtual addresses in the US `SLUS_008.24` (SHA-256 `cf441071…c4a3e9d8`), loaded at `0x80010000`.
@@ -38,7 +40,7 @@ Every claim in `docs/` should point at something checkable: an address, a string
 
 - Python tools target Python 3.10+ and prefer the standard library; name any extra dependency at the top of the script.
 - Tools that read game files must be read-only.
-- Game-specific code (config, patches, feature glue) is C11, built against psyq-recomp: native code in `src/`, linked in through `psx_game_init`; recompiler settings and the names established so far in `config/slus_00824.json`. `tools/build_headless.py` recompiles, builds and runs; its output under `generated/` and `build/` is never committed.
+- Game-specific code (config, patches, feature glue) is C11, built against psyq-recomp: native code in `src/`, linked in through `psx_game_init`; recompiler settings and the names established so far in `config/slus_00824.json`. `tests/test_config.py` keeps the configs, `src/` and the build lists in agreement. `tools/build_headless.py` recompiles, builds and runs; its output under `generated/` and `build/` is never committed.
 
 ## Credits
 

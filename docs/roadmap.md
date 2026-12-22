@@ -22,22 +22,23 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 - Done, 16 December: scripted runs pinned as references — three cases (`data/runs-us.json`: a movie frame, the title, the Warehouse with sound) checked by `tools/check_runs.py` against recorded frame and sound hashes and report counters, passing identically on Windows (clang) and Linux (gcc, in WSL).
 - Done, 16 December: in a window, with katana-recomp's front end brought across to psyq-recomp (`tools/build_play.py`, SDL3): controller input and sound; a run through it is frame-identical to headless (checked against the pinned references, on Windows and in WSL).
 - Done, 16 December: saves — memory cards in psyq-recomp, a 128 KB image per slot behind the BIOS card calls and the `bu00:`/`bu10:` file functions (`--card`); the game's boot checks find the card and look for `BASLUS-00824` ([ninth-run.md](ninth-run.md)).
-- Done, 16 December: the libraries named by behaviour ([libraries-us.tsv](../data/libraries-us.tsv)), and the first one native: libetc's VSync runs on psyq-recomp's `runtime/libetc.c` with this game's counter and register-pointer words, its own vblank handler still recompiled ([tenth-run.md](tenth-run.md)).
+- Done, 16 December: the libraries named by behaviour ([libraries-us.tsv](../data/libraries-us.tsv)), and the first one native: libetc's VSync ([tenth-run.md](tenth-run.md)); rewritten on 21 December (phase 3).
 - Done, 16 December: the first fight won and the first Warehouse area mapped in the game's own coordinates (position and experience words found by diffing `--ram` dumps, paths proven with `--watch`); its exit is still unfound ([eleventh-run.md](eleventh-run.md)).
-- Done, 16 December: libcd started — 20 of its 21 game-called functions named by behaviour in the config, and the two pure position conversions native (`src/libcd_glue.c` over psyq-recomp's `runtime/libcd.c`). Each charges the cycles its guest body charged (44 and 108; both branch-free), so the pinned runs pass without moving a value.
+- Done, 16 December: 20 of libcd's 21 game-called functions named by behaviour in the config. Its native version is phase 3's.
 
-## Phase 3: replacements (done, 17 December 2026)
+## Phase 3: replacements (done, 21 December 2026)
 
 Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` shutoff gate on both `us` and `p1999`:
 
-- **Done, 16 December:** `libetc` `VSync` (`src/libetc_glue.c`, with direct `psx_gpu_stat` fast-path added 17 December).
 - **Done, 17 December:** `libpad` (`src/libpad_glue.c` over `runtime/libpad.c`) — **SIO0 switched off (`sio0`)**.
 - **Done, 17 December:** `libcd` & STR streaming (`src/libcd_direct_glue.c` over `runtime/libcd_direct.c`, plus `--instant-cd`) — **CD-ROM & DMA3 switched off (`cdrom`)**.
 - **Done, 17 December:** `libmcrd` (`src/libmcrd_glue.c` over `runtime/libmcrd.c` + `card.c`) — direct saves without BIOS card polling.
 - **Done, 17 December:** `libgpu` (`src/libgpu_direct_glue.c` over `runtime/libgpu_direct.c`) — **GPU MMIO, DMA2, and DMA6 OTC switched off (`gpu`)**.
 - **Done, 17 December:** `movilib.ovr` `libpress` (`src/libpress_glue.c` over `runtime/libpress.c` via `"overlay_overrides"`) — **MDEC, DMA0, and DMA1 switched off (`mdec`)**.
 - **Done, 17 December:** `libspu` (`src/libspu_glue.c` over `runtime/libspu.c`) — **SPU MMIO and DMA4 switched off (`spu`)**.
-- **Done, 17 December:** callback init (`src/libetc_glue.c`, `src/libcd_glue.c`) — **DMA controller switched off (`dma`)**, leaving only `irq` (`I_STAT`/`I_MASK`) and `timers` (`T1`/`T2`).
+- **Done, 21 December:** `libetc` (`src/libetc_glue.c` over `runtime/libetc.c`: VSync, callbacks, interrupt masks) — **interrupt controller and DMA controller switched off (`irq`, `dma`)**.
+- **Done, 21 December:** `libapi`'s root counters (`src/libapi_glue.c` over `runtime/libapi.c`) — **timers switched off (`timers`)**. All eight device models are off in both builds.
+- **Done, 21 December:** each of these compared with the original call by call, in both builds, with the scripts in [probes/](../probes/). The library functions that touch no hardware run recompiled from the player's disc. The versions written on 16 and 17 December that followed the library's code are out ([handoff](handoff.md#pick-up-here-21-december-2026)).
 - **Done, 17 December:** hardware-accelerated SDL3 GPU renderer (`psyq-recomp` `runtime/gpu_hw.c`, Vulkan SPIR-V + Direct3D 12 DXIL) wired in `tools/build_play.py` with native HD scaling (`--res-scale 1..8`), 24-bit true color, aspect ratio control, optional bilinear filtering, and live `F1`–`F4` hotkeys.
 
 ## Phase 4. Andrei's goals
@@ -61,7 +62,7 @@ The game is single-player. Co-op means a second player in the game's own code (s
 
 Playable since 17 December 2026.
 
-Recompiles and runs headless (`tools/build_headless.py --target p1999`) and in the SDL3 window (`tools/build_play.py --target p1999`) with all four pinned regression runs (`movie-1200`, `title-6000`, `game-16000` with Jax, `sonya-16000` with Sonya) passing under `disable_devices: ["sio0", "cdrom", "gpu", "mdec", "spu", "dma"]`. Facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json).
+Recompiles and runs headless (`tools/build_headless.py --target p1999`) and in the SDL3 window (`tools/build_play.py --target p1999`) with all four pinned regression runs (`movie-1200`, `title-6000`, `game-16000` with Jax, `sonya-16000` with Sonya) passing with all eight device models off. Facts are in [prototypes.md](prototypes.md#read-on-16-december-2026-the-disc-itself) and [disc-p1999.json](../data/disc-p1999.json).
 
 Andrei described the prototype as “practically a whole different game” on 16 December. Retail remains the primary reference. Both builds now share the runtime and native replacements. The prototype uses its own [configuration](../config/p1999.json), [overlay table](../data/overlays-p1999.tsv) and per-build addresses in [the native glue](../src/).
 
@@ -77,8 +78,9 @@ How it gets there, in order:
 
 - [ ] **Name and map the game code.** The config's names grow until the game's own functions and data structures — in the executable and in each overlay — carry real names and subsystem boundaries (player, enemies, combat, level scripts, camera, menus), so replacement can proceed subsystem by subsystem instead of address by address. The two targets share an engine, so names and boundaries established on one are evidence for the other, checked per build.
 - [ ] **Replace game functions natively, family by family.** Each native implementation lands behind the same interface the recompiled code used — the process kernel in `src/` is the first example of the pattern — and is checked differentially against the recompiled baseline: the pinned regression runs, same inputs, same observable behaviour, frame and sound hashes agreeing, before the recompiled version is switched off for that family. Overlays are replaced overlay by overlay on the same terms.
+- [ ] **Replace the library functions that only compute.** libgte, libsnd and the parts of libgpu, libcd and libetc that touch no hardware run recompiled. The end state needs native versions of the ones the game calls, written from behaviour and compared with the originals like the rest ([probes/](../probes/)).
 - [ ] **Track coverage honestly.** A running count of game functions (and, where it can be measured, executed instructions) that are native versus still recompiled, per target, published in the docs the way the library boundary is. "True port" is a claim this number has to earn.
 - [ ] **Matching decompilation where it helps.** Readable C that compiles back to the original bytes is the strongest evidence a replacement means what the original meant; decompiled code is derived from the game, so that track lives in a separate repository, public or private at Andrei's call. Where matching is impractical, behaviour-verified native reimplementation against the baseline is the standard — the goal is a maintainable port, not byte identity for its own sake. The libraries need none of this: they are replaced, not decompiled.
-- [ ] **Retire the scaffolding.** When coverage is complete on a target, the recompiler and the device models leave its shipping build. They remain in psyq-recomp as the reference and the regression oracle — checked against, no longer shipped. The remaining `irq` and `timers` models go with them: a true port waits on the host's clock, not a modelled one.
+- [ ] **Retire the scaffolding.** When coverage is complete on a target, the recompiler and the device models leave its shipping build. They remain in psyq-recomp as the reference and the regression oracle — checked against, no longer shipped. The virtual clock that still paces a run goes with them: a true port waits on the host's clock, not a modelled one.
 
 This phase is deliberately last. Every earlier phase makes it safer: each native library shrinks what the native game code has to talk to, and the pinned runs sharpen the reference every replacement is checked against. Co-op with Stryker (phase 5) also gets easier as the player code becomes readable native source instead of recompiled addresses.

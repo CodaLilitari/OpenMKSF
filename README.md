@@ -100,9 +100,9 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 
 ## Project notes
 
-[psyq-recomp](https://github.com/CodaLilitari/psyq-recomp/releases/tag/v0.1.0-preview.3) translates the game’s MIPS R3000A code into C ahead of time. The movies, title screens and first gameplay areas have scripted checks, including both prototype characters. Full playthroughs remain unverified.
+[psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) translates the game’s MIPS R3000A code into C ahead of time. The movies, title screens and first gameplay areas have scripted checks, including both prototype characters. Full playthroughs remain unverified.
 
-The current port recompiles the game code from your own disc and uses native implementations of the PlayStation library calls. Both editions run with six hardware device models switched off, leaving the interrupt controller and timers active. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
+The current source recompiles the game's code from your own disc. The library calls that would reach the PlayStation's hardware land in native code instead, and each of those replacements is [compared with the original](#compare-the-libraries-with-the-originals). Library functions that only compute are recompiled like the game. Since 21 December both editions run with all eight models of PlayStation devices switched off. Preview 2, the current download, is older and keeps two of them, the interrupt controller and the timers. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
 
 As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
 
@@ -148,8 +148,8 @@ python -B psyq-recomp/tools/psxdisc.py extract "../proto-1999/disc/Mortal Kombat
 Choose the command for your disc. These examples run for 1,200 frames with the same device settings as the pinned movie checks.
 
 ```sh
-python -B tools/build_headless.py --target us --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --disable-device sio0,cdrom,gpu,mdec,spu,dma --frames 1200 --run
-python -B tools/build_headless.py --target p1999 --exe ../proto-1999/extracted/PSX.EXE --disc "../proto-1999/disc/Mortal Kombat SF S Prototype.bin" --disable-device sio0,cdrom,gpu,mdec,spu,dma --frames 1200 --run
+python -B tools/build_headless.py --target us --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers --frames 1200 --run
+python -B tools/build_headless.py --target p1999 --exe ../proto-1999/extracted/PSX.EXE --disc "../proto-1999/disc/Mortal Kombat SF S Prototype.bin" --disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers --frames 1200 --run
 ```
 
 The script checks the boot file, reads overlays from the BIN and builds the selected player. Read `build/report.txt` for retail or `build/report-p1999.txt` for the prototype. Use `--trace FILE` only when you need a detailed trace.
@@ -158,7 +158,17 @@ The script checks the boot file, reads overlays from the BIN and builds the sele
 
 Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results.
 
-The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 40 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
+The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 44 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
+
+### Compare the libraries with the originals
+
+[`probes/`](probes/) lists library calls to make twice, once to the game's own recompiled code and once to the native replacement. The toolkit's [`compare_calls.py`](https://github.com/CodaLilitari/psyq-recomp#check-a-replacement-against-the-original) runs them and reports every difference in what they answer, write, play or draw. Give it the build's names first, then a library's calls.
+
+```sh
+python -B psyq-recomp/tools/compare_calls.py --exe ../psx-work/extracted/SLUS_008.24 --config config/slus_00824.json --src src --script probes/us.txt --script probes/libgpu.txt
+```
+
+Use `config/p1999.json` and `probes/p1999.txt` for the prototype. `libcd.txt` also needs `--disc` with your BIN. `libpress.txt` needs the movie overlay, which a normal build extracts, as `--overlay movilib.ovr=build/overlays/movilib.ovr@0x80127674`, or `build/overlays-p1999/movilib.ovr@0x801071A0` for the prototype. Keep the output private, as it is built from your disc.
 
 ## Or play it in a window (retail or May 1999 prototype)
 
@@ -167,13 +177,13 @@ Use the same target and boot file as above. The examples assume an unpacked Wind
 **US retail (`--target us`, default)**
 
 ```sh
-python -B tools/build_play.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --sdl ../SDL3 --disable-device sio0,cdrom,gpu,mdec,spu,dma --instant-cd --res-scale 4 --widescreen --mouse --run
+python -B tools/build_play.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --sdl ../SDL3 --disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers --instant-cd --res-scale 4 --widescreen --mouse --run
 ```
 
 **May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)**
 
 ```sh
-python -B tools/build_play.py --target p1999 --exe ../proto-1999/extracted/PSX.EXE --disc "../proto-1999/disc/Mortal Kombat SF S Prototype.bin" --sdl ../SDL3 --disable-device sio0,cdrom,gpu,mdec,spu,dma --instant-cd --res-scale 4 --widescreen --mouse --run
+python -B tools/build_play.py --target p1999 --exe ../proto-1999/extracted/PSX.EXE --disc "../proto-1999/disc/Mortal Kombat SF S Prototype.bin" --sdl ../SDL3 --disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers --instant-cd --res-scale 4 --widescreen --mouse --run
 ```
 
 The SDL3 GPU renderer supports Vulkan on Linux and Windows and Direct3D 12 on Windows. Add `--dump-textures ../psx-work/textures` to save unique textures as RGBA PNGs. Use `--texture-pack ../psx-work/hd-pack` to load replacements recursively. Keep any disc-derived textures private.
@@ -188,7 +198,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 ## Credits
 
 - **Andrei Kiralv**: project lead
-- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, documentation
+- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, `libetc` and root counter glue that switches off the last two device models, the comparison of every library replacement with its original (`probes/`), documentation
 - **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, direct `libgpu`, `movilib.ovr` direct `libpress`, direct `libspu`, and callback DMA shutoff switching off SIO0, CD-ROM, GPU, MDEC, SPU, and DMA across both US and p1999 targets, `--target p1999` and SDL3 GPU HD renderer / texture-pack / widescreen / mouse flags in `build_play.py`, clean-room widescreen sphere-frustum & portal widening (`src/mksf_widescreen.c`), and direct zero-inertia first-person/sniper mouse aiming & scroll-wheel zoom (`src/mksf_aim.c`) for both US retail and May 1999 prototype
 - **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 - **Nua** (Muse, by Meta): roadmap and README direction — the true-port end state

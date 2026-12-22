@@ -2,6 +2,8 @@
 
 Picking up from the [ninth run](ninth-run.md). Two things landed: the linked libraries are named by behaviour, and the first library function runs natively — libetc's VSync, psyq-recomp's Phase 4 order's first slice. The game reaches exactly the same places; the pinned references moved a little, for a reason measured below. Pictures stay on Andrei's PC.
 
+**Later:** the VSync described here worked on the library's own variables. It was replaced on 21 December by one that keeps its own state ([handoff](handoff.md#pick-up-here-21-december-2026)), and the references have moved since. The library names still stand.
+
 To repeat it:
 
 ```sh
