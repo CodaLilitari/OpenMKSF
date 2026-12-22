@@ -27,7 +27,7 @@ What the released ZIPs went through there:
 - **All seven recorded runs** through the packaged [MCP server](agent.md), ending on the recorded picture and cycle count, and **all 33 levels**, each with a picture that Red looked at.
 - **Direct3D 12** without a window, at 2× and 4×.
 - **A session as a player has it**, in both editions: the launcher started with a level, the game's window, Enter, Space and W sent to that window, a few steps in the level, and the window closed again.
-- **Coming from Preview 2**, by starting the new launcher and through **Check Now**. The disc copy and the memory card stay.
+- **Coming from Preview 2**, by starting the new launcher and, with the release out, through Preview 2's own updater: it found Preview 3 in both editions, installed exactly what was built, and that played. The disc copy and the memory card stay.
 - **The test suites** of both repositories, 59 and 236 tests.
 
 Not tried: a gamepad, the sound by ear, mouse aiming since the libraries changed, Windows 10, and playing any further than a few steps into a level.
