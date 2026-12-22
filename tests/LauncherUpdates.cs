@@ -70,6 +70,19 @@ namespace OpenMKSF {
                 }
                 using (var w = CreateHidden()) {
                     w.BeginSession(null, true, false);
+                    Require(w.levels.Items.Count == 3 && w.levels.SelectedIndex == 0 && Launcher.Level == null, "Level list");
+                    w.levels.SelectedIndex = 2;
+                    Require(Launcher.Level == "sewer-2" && w.message.Text.Contains("Sewer 2"), "Level choice");
+                    w.levels.SelectedIndex = 0;
+                    Require(Launcher.Level == null && !w.message.Text.Contains("Sewer 2"), "Level taken back");
+                    w.levels.SelectedIndex = 2;
+                    w.Start(null);
+                    w.Pump();
+                    Require(File.ReadAllText(Log).EndsWith("setup_game.py --level sewer-2\n"), "Level not passed on");
+                    Launcher.Level = null;
+                }
+                using (var w = CreateHidden()) {
+                    w.BeginSession(null, true, false);
                     Require(!w.autoChecks.Checked && !w.busy, "Setup should be offline");
                     w.autoChecks.Checked = true;
                     Require(File.Exists(Preference), "Opt-in missing");

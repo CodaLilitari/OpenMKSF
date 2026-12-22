@@ -85,6 +85,31 @@ class Launcher(unittest.TestCase):
             compile_game.assert_not_called()
         self.assertFalse(self.game.exists())
 
+    def test_a_level_goes_to_the_player_and_only_a_known_one(self):
+        app, local = self.home / "app", self.home / "local"
+        game = local / "OpenMKSF" / "us" / "game"
+        for folder in (app / "data", game):
+            folder.mkdir(parents=True)
+        manifest = json.loads((ROOT / "data/disc-us.json").read_bytes())
+        for name, text in (("edition.txt", "us\n"), ("build.txt", "one\n"), ("levels.txt", "sewer-2\tSewer 2\noutworld\tOutworld\n"),
+                           ("data/disc-us.json", json.dumps(manifest))):
+            (app / name).write_text(text, encoding="utf-8")
+        (game / "disc.bin").touch()
+        ran = []
+        with (mock.patch.object(setup, "APP", app), mock.patch.object(setup, "cached", return_value=True),
+              mock.patch.dict(setup.os.environ, LOCALAPPDATA=str(local)),
+              mock.patch.object(setup.subprocess, "run", side_effect=lambda cmd, **_: ran.append(cmd) or mock.Mock(returncode=0))):
+            for words, extra in (([], []), (["--level", "sewer-2"], ["--option", "level=sewer-2"]), (["--level", "sewer-2", "--setup-only"], None)):
+                with self.subTest(words=words), mock.patch.object(sys, "argv", ["setup_game.py", *words]):
+                    ran.clear()
+                    self.assertEqual(setup.main(), 0)
+                    self.assertEqual([cmd[cmd.index("--mouse") + 1:] for cmd in ran], [] if extra is None else [extra])
+            with mock.patch.object(sys, "argv", ["setup_game.py", "--level", "attic"]):
+                with self.assertRaisesRegex(ValueError, "Choose from sewer-2, outworld"):
+                    setup.main()
+        for edition, count in (("us", 18), ("p1999", 15)):                      # a checkout, without levels.txt
+            self.assertEqual(len(setup.levels(edition)), count)
+
     def test_player_uses_correct_stack_and_disc_for_both_editions(self):
         for tag, filename in (("us", "SLUS_008.24"), ("p1999", "PSX.EXE")):
             manifest = json.loads((ROOT / f"data/disc-{tag}.json").read_bytes())

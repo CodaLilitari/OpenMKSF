@@ -25,7 +25,8 @@ import time
 from pathlib import Path
 
 assert sys.argv[1] == "--disc" and Path(sys.argv[2]).read_bytes() == b"disc"
-assert sys.argv[3:] == ["--stack", "0x801fff00", "--disable-device", "sio0,cdrom,gpu,mdec,spu,dma,irq,timers", "--agent-stdio"]
+assert sys.argv[3:8] == ["--stack", "0x801fff00", "--disable-device", "sio0,cdrom,gpu,mdec,spu,dma,irq,timers", "--agent-stdio"]
+Path("options.txt").write_text(" ".join(sys.argv[8:]))
 print("guest output", file=sys.stderr)
 frame, buttons = 1, 0
 for line in sys.stdin:
@@ -73,7 +74,8 @@ class Mcp(unittest.IsolatedAsyncioTestCase):
             record["boot"]["sha256"] = mcp.digest(self.boot)
             record["image"].update(sha256=mcp.digest(self.disc), bytes=4)
             (self.root / "data" / name).write_text(json.dumps(record), encoding="utf-8")
-            shutil.copy(ROOT / "data" / f"runs-{target}.json", self.root / "data")
+            for kind in ("runs", "levels"):
+                shutil.copy(ROOT / "data" / f"{kind}-{target}.json", self.root / "data")
         (self.root / "runs").mkdir()
         for run in ("warehouse-forward.txt", "p1999-start.txt", "p1999-sonya.txt"):
             shutil.copy(ROOT / "runs" / run, self.root / "runs")
@@ -109,8 +111,22 @@ class Mcp(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(folder.exists())
         self.assertEqual(state(await self.send("start", preset="movie"))["frame"], 1200)
 
+    async def test_a_session_can_start_at_a_level(self):
+        for target, level in (("us", "sewer-2"), ("p1999", "techno-club")):
+            session = mcp.Session(target, self.source)
+            self.addAsyncCleanup(session.close)
+            start = next(tool for tool in mcp.tools(target) if tool["name"] == "start")
+            self.assertIn(level, start["inputSchema"]["properties"]["level"]["enum"])
+            reply = await mcp.dispatch(session, call("start", preset="title", level=level))
+            self.assertEqual(state(reply)["frame"], 6000)
+            self.assertEqual((Path(session.temp.name) / "options.txt").read_text(), f"--option level={level}")
+            await session.close()
+            self.assertEqual(state(await mcp.dispatch(session, call("start")))["frame"], 1)
+            self.assertEqual((Path(session.temp.name) / "options.txt").read_text(), "")
+
     async def test_bad_inputs_do_not_start_or_advance(self):
-        for params in ({"preset": "sonya"}, {"game": "other.exe"}, {"preset": ["boot"]}):
+        for params in ({"preset": "sonya"}, {"game": "other.exe"}, {"preset": ["boot"]}, {"level": "attic"}, {"level": ["sewers"]},
+                       {"preset": "jax", "level": "sewers"}):
             self.assertTrue((await self.send("start", **params))["result"]["isError"])
             self.assertIsNone(self.session.proc)
         paused = state(await self.send("start", preset="title"))

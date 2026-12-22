@@ -13,6 +13,7 @@
   "cases": [
     {
       "name": "level-warehouse",
+      "title": "Warehouse",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "warehouse"
@@ -31,6 +32,7 @@
     },
     {
       "name": "level-warehouse-boss",
+      "title": "Warehouse Boss",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "warehouse-boss"
@@ -49,6 +51,7 @@
     },
     {
       "name": "level-sewers",
+      "title": "Sewers",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "sewers"
@@ -67,6 +70,7 @@
     },
     {
       "name": "level-sewer-2",
+      "title": "Sewer 2",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "sewer-2"
@@ -86,6 +90,7 @@
     },
     {
       "name": "level-sewer-3",
+      "title": "Sewer 3",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "sewer-3"
@@ -104,6 +109,7 @@
     },
     {
       "name": "level-sewer-boss",
+      "title": "Sewer Boss",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "sewer-boss"
@@ -122,6 +128,7 @@
     },
     {
       "name": "level-towers",
+      "title": "Towers",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "towers"
@@ -140,6 +147,7 @@
     },
     {
       "name": "level-office-1",
+      "title": "Office 1",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "office-1"
@@ -158,6 +166,7 @@
     },
     {
       "name": "level-office-2",
+      "title": "Office 2",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "office-2"
@@ -176,6 +185,7 @@
     },
     {
       "name": "level-office-boss",
+      "title": "Office Boss",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "office-boss"
@@ -195,6 +205,7 @@
     },
     {
       "name": "level-sinkiang",
+      "title": "SinKiang",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "sinkiang"
@@ -213,6 +224,7 @@
     },
     {
       "name": "level-tunnels",
+      "title": "Tunnels",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "tunnels"
@@ -232,6 +244,7 @@
     },
     {
       "name": "level-gateway",
+      "title": "Gateway",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "gateway"
@@ -250,6 +263,7 @@
     },
     {
       "name": "level-gateway-boss",
+      "title": "Gateway Boss",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "gateway-boss"
@@ -268,6 +282,7 @@
     },
     {
       "name": "level-outworld",
+      "title": "Outworld",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "outworld"
@@ -287,6 +302,7 @@
     },
     {
       "name": "level-outworld-2",
+      "title": "Outworld 2",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "outworld-2"
@@ -305,6 +321,7 @@
     },
     {
       "name": "level-outworld-3",
+      "title": "Outworld 3",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "outworld-3"
@@ -323,6 +340,7 @@
     },
     {
       "name": "level-outworld-boss",
+      "title": "Outworld Boss",
       "input": "runs/wander-us.txt",
       "options": {
         "level": "outworld-boss"

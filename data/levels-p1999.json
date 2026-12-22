@@ -13,6 +13,7 @@
   "cases": [
     {
       "name": "level-warehouse",
+      "title": "Hong Kong Warehouse",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "warehouse"
@@ -31,6 +32,7 @@
     },
     {
       "name": "level-sewer",
+      "title": "Smuggler's Island Sewers",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "sewer"
@@ -49,6 +51,7 @@
     },
     {
       "name": "level-resort",
+      "title": "Resort Grounds",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "resort"
@@ -67,6 +70,7 @@
     },
     {
       "name": "level-dock",
+      "title": "Smuggler's Island Dock",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "dock"
@@ -85,6 +89,7 @@
     },
     {
       "name": "level-cavern",
+      "title": "Smuggler's Island Cavern",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "cavern"
@@ -103,6 +108,7 @@
     },
     {
       "name": "level-hotel",
+      "title": "Smuggler's Island Hotel",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "hotel"
@@ -121,6 +127,7 @@
     },
     {
       "name": "level-kashgar",
+      "title": "Kashgar",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "kashgar"
@@ -139,6 +146,7 @@
     },
     {
       "name": "level-skiang",
+      "title": "Skiang Bar",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "skiang"
@@ -157,6 +165,7 @@
     },
     {
       "name": "level-tunnels",
+      "title": "Kashgar Tunnels",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "tunnels"
@@ -175,6 +184,7 @@
     },
     {
       "name": "level-gateway",
+      "title": "Kashgar Skiang Gateway",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "gateway"
@@ -193,6 +203,7 @@
     },
     {
       "name": "level-techno-club",
+      "title": "Hong Kong Techno Club",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "techno-club"
@@ -211,6 +222,7 @@
     },
     {
       "name": "level-hk-sewers",
+      "title": "Hong Kong Sewers",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "hk-sewers"
@@ -229,6 +241,7 @@
     },
     {
       "name": "level-shokan-sewers",
+      "title": "Shokan Sewers",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "shokan-sewers"
@@ -247,6 +260,7 @@
     },
     {
       "name": "level-shokan-garage",
+      "title": "Shokan Garage",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "shokan-garage"
@@ -265,6 +279,7 @@
     },
     {
       "name": "level-kashgar-2",
+      "title": "Kashgar 2",
       "input": "runs/wander-p1999.txt",
       "options": {
         "level": "kashgar-2"

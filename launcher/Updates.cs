@@ -105,6 +105,7 @@ namespace OpenMKSF {
         void SetControls(bool enabled) {
             autoChecks.Enabled = checkNow.Enabled = enabled;
             image.Enabled = browse.Enabled = close.Enabled = play.Enabled = enabled;
+            ShowLevels(enabled);
         }
 
         public void BeginSession(string disc, bool setup, bool manual) {
@@ -166,6 +167,7 @@ namespace OpenMKSF {
                                "Your save stays in place. The player may need to rebuild.";
                 details.AppendText(Environment.NewLine + offer.Folder + Environment.NewLine + "SHA-256  " + offer.Digest);
                 autoChecks.Enabled = checkNow.Enabled = image.Enabled = browse.Enabled = false;
+                ShowLevels(false);
                 close.Text = manual ? "&BACK" : "&LATER";
                 play.Text = "&INSTALL AND OPEN";
                 AcceptButton = close;

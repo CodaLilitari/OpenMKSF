@@ -31,6 +31,15 @@ def invoke(command, work, env, stage, timeout=240, expected=0):
         raise RuntimeError(f"{stage} failed (exit {result.returncode}). See setup.log for details.")
 
 
+def levels(edition):
+    """Where a new game can start, {name: title}. A package has its list, a checkout the runs through every level."""
+    listed = APP / "levels.txt"
+    if listed.is_file():
+        return dict(line.split("\t") for line in listed.read_text(encoding="utf-8").splitlines() if line)
+    cases = json.loads((APP.parent / "data" / f"levels-{edition}.json").read_text(encoding="utf-8"))["cases"]
+    return {case["options"]["level"]: case["title"] for case in cases if "options" in case}
+
+
 def compile_game(disc, boot, work, edition):
     import build_headless
     cc = APP / "cc" / "bin" / "clang.exe"
@@ -169,10 +178,13 @@ def main():
     parser.add_argument("--disc", type=Path)
     parser.add_argument("--setup-only", action="store_true")
     parser.add_argument("--smoke-test", action="store_true")
+    parser.add_argument("--level", help="where new games start in this session")
     args = parser.parse_args()
     edition = (APP / "edition.txt").read_text(encoding="ascii").strip()
     if edition not in ("us", "p1999"):
         raise ValueError("Invalid edition. Please extract the complete release ZIP.")
+    if args.level is not None and args.level not in levels(edition):
+        raise ValueError(f"No level has that name. Choose from {', '.join(levels(edition))}.")
     manifest = json.loads((APP / "data" / f"disc-{edition}.json").read_text(encoding="utf-8"))
     version = (APP / "build.txt").read_text(encoding="ascii").strip()
     home = Path(os.environ["LOCALAPPDATA"]) / "OpenMKSF" / edition
@@ -196,8 +208,9 @@ def main():
         check_player(current, manifest, reference)
     elif not args.setup_only:
         say("PLAYING")
-        process = subprocess.run([*player_command(current, manifest), "--card", "../save.mcd", "--mouse"],
-                                 cwd=current, creationflags=subprocess.CREATE_NO_WINDOW)
+        chosen = ["--option", "level=" + args.level] if args.level else []
+        process = subprocess.run([*player_command(current, manifest), "--card", "../save.mcd", "--mouse", *chosen],
+                                 cwd=current, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if process.returncode not in (0, 5):
             raise RuntimeError(f"Player stopped with exit {process.returncode}. Check the launcher log.")
     return 0

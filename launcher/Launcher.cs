@@ -7,6 +7,7 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -32,6 +33,7 @@ namespace OpenMKSF {
         public const string Title = "OpenMKSF - " + Edition;
         public const string Home = @"OpenMKSF\" + Target;
         public static readonly string App = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app");
+        public static string Level;     // where new games start in this session, or null
         public static string LocalFolder {
             get {
                 string root = Environment.GetEnvironmentVariable("LOCALAPPDATA");
@@ -57,10 +59,12 @@ namespace OpenMKSF {
                 for (int i = 0; i < args.Length; ++i) {
                     if (args[i] == "--disc" && i + 1 < args.Length && !args[i + 1].StartsWith("--"))
                         disc = args[++i];
+                    else if (args[i] == "--level" && i + 1 < args.Length && Regex.IsMatch(args[i + 1], @"\A[a-z0-9]+(-[a-z0-9]+)*\z"))
+                        Level = args[++i];
                     else if (args[i] == "--setup") setup = true;
                     else if (args[i] == "--check-updates") manual = true;
                     else if (args[i] != "--smoke-test" && args[i] != "--setup-only")
-                        return Error("Use --setup, --check-updates or --disc followed by its path.", quiet, 64);
+                        return Error("Use --setup, --check-updates, --level followed by its name, or --disc followed by its path.", quiet, 64);
                 }
                 if (manual && args.Length != 1)
                     return Error("Use --check-updates by itself.", quiet, 64);
@@ -138,6 +142,7 @@ namespace OpenMKSF {
             string args = disc == null ? "" : " --disc " + QuotePath(disc);
             if (prepare) args += " --setup-only";
             if (test) args += " --smoke-test";
+            if (Level != null) args += " --level " + Level;
             var start = Script("setup_game.py", args);
             using (var child = new Process { StartInfo = start }) {
                 child.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e) {
@@ -361,8 +366,56 @@ namespace OpenMKSF {
         }
     }
 
+    // One line of app\levels.txt: a name for --level, a tab, and a title.
+    sealed class Level {
+        public readonly string Name, Title;
+        Level(string[] line) { Name = line[0]; Title = line[1]; }
+        public override string ToString() { return Title; }
+        public static Level[] All() {
+            string file = Path.Combine(Launcher.App, "levels.txt");
+            return File.Exists(file) ? Array.ConvertAll(File.ReadAllLines(file, Encoding.UTF8),
+                                                        line => new Level(line.Split('\t'))) : new Level[0];
+        }
+    }
+
+    // A drop-down list in the window's colors. Windows draws the frame and the arrow its own way otherwise.
+    sealed class LevelList : ComboBox {
+        public LevelList() {
+            DropDownStyle = ComboBoxStyle.DropDownList;
+            DrawMode = DrawMode.OwnerDrawFixed;
+            FlatStyle = FlatStyle.Flat;
+            BackColor = Color.Black;
+        }
+        protected override void OnDrawItem(DrawItemEventArgs e) {
+            bool hot = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
+            using (var back = new SolidBrush(hot ? Skin.Accent : Color.Black)) e.Graphics.FillRectangle(back, e.Bounds);
+            if (e.Index < 0) return;
+            TextRenderer.DrawText(e.Graphics, Items[e.Index].ToString(), Font, e.Bounds,
+                hot ? Skin.Ink : e.Index == 0 ? Skin.Accent : Skin.Light, TextFormatFlags.Left |
+                TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+        }
+        protected override void WndProc(ref Message m) {
+            base.WndProc(ref m);
+            if (m.Msg == 0x000F) { using (Graphics g = CreateGraphics()) Finish(g); }                  // WM_PAINT
+            else if (m.Msg == 0x0318) { using (Graphics g = Graphics.FromHdc(m.WParam)) Finish(g); }  // WM_PRINTCLIENT
+        }
+        void Finish(Graphics g) {
+            int w = Height, x = Width - w, mid = x + w/2, y = Height/2, a = Math.Max(4, Height/6);
+            using (var metal = new LinearGradientBrush(new Point(0,0), new Point(0,Height),
+                                   Color.FromArgb(64,70,67), Color.FromArgb(21,24,23)))
+                g.FillRectangle(metal, x, 0, w, Height);
+            using (var arrow = new SolidBrush(Skin.Accent))
+                g.FillPolygon(arrow, new Point[] { new Point(mid-a,y-a/2), new Point(mid+a,y-a/2), new Point(mid,y+a-a/2) });
+            using (var rim = new Pen(Focused ? Skin.Accent : Color.FromArgb(89,110,91))) {
+                g.DrawRectangle(rim, 0, 0, Width-1, Height-1);
+                g.DrawLine(rim, x, 0, x, Height);
+            }
+        }
+    }
+
     sealed partial class SetupWindow : Form {
         readonly TextBox image = new TextBox();
+        readonly LevelList levels = new LevelList();
         readonly MenuButton browse = new MenuButton(), play = new MenuButton(), close = new MenuButton();
         readonly Label status = new Label(), message = new Label();
         readonly TextBox details = new TextBox();
@@ -474,6 +527,7 @@ namespace OpenMKSF {
             status.UseMnemonic = message.UseMnemonic = false;
             status.BackColor = message.BackColor = Color.Transparent;
             message.ForeColor = Color.FromArgb(201, 208, 202);
+            AddLevelSelect();
             Place(status, 38, 328, 656, 24);
             Place(message, 38, 351, 659, 48);
             progress.Style = ProgressBarStyle.Marquee;
@@ -514,6 +568,29 @@ namespace OpenMKSF {
         }
 
 
+        // Beside the status line, once the game is installed. The first entry leaves new games as they are.
+        void AddLevelSelect() {
+            levels.Font = Face(15, false);
+            levels.ItemHeight = S(20);
+            levels.MaxDropDownItems = 20;
+            levels.AccessibleName = "Level select";
+            levels.Items.Add("LEVEL SELECT");
+            levels.Items.AddRange(Level.All());
+            levels.SelectedIndex = Math.Max(0, Array.FindIndex(Level.All(), l => l.Name == Launcher.Level) + 1);
+            levels.SelectedIndexChanged += delegate {
+                var chosen = levels.SelectedItem as Level;
+                Launcher.Level = chosen == null ? null : chosen.Name;
+                Ready();
+            };
+            Place(levels, 437, 324, 260, 28);
+        }
+
+        void ShowLevels(bool on) {
+            on = on && HasInstall && offer == null && levels.Items.Count > 1;
+            levels.Visible = on;
+            status.Width = S(on ? 390 : 656);
+        }
+
         void Choose(object sender, EventArgs e) {
             using (var picker = new OpenFileDialog {
                 Filter = "Disc images (*.bin, *.cue)|*.bin;*.cue", CheckFileExists = true,
@@ -532,6 +609,10 @@ namespace OpenMKSF {
             status.Text = HasInstall ? "INSTALLED    /    " + Launcher.Edition : "ONE-TIME SETUP";
             message.Text = HasInstall ? "Leave the path blank to play your installed copy, or choose a new image to rebuild. Your save stays in place." :
                 "Allow about 650 MB for this edition. OpenMKSF verifies and copies your image, then builds the game on this PC. Nothing is uploaded.";
+            ShowLevels(true);
+            if (HasInstall && levels.SelectedIndex > 0)
+                message.Text = "New games start at " + levels.SelectedItem + " until you close the game. " +
+                               (Skin.Steel ? "Press Start on the title screen and pick an agent." : "Choose start game on the title screen.");
             image.Focus();
         }
 

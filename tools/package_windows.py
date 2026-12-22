@@ -18,7 +18,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_play  # noqa: E402
 
 LAUNCH = ROOT / "launcher"
-VERSION = "v0.1.0-preview.2"
+sys.path.insert(0, str(LAUNCH))
+import setup_game  # noqa: E402
+
+VERSION = "v0.1.0-preview.3"
 PYTHON = ("python-3.13.15-embed-amd64.zip", "d1f04d990aee1253d8569e8e5104e30fa9f5fa830899f14843448872d936a2cf")
 SDL = ("SDL3-devel-3.4.2-VC.zip", "fd4c60400634df13a86b69432b22b32f23bccd6a2f4c6a34b42b471c65eb4fd2")
 COMPILER = ("llvm-mingw-20261215-ucrt-x86_64.zip", "3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797")
@@ -119,6 +122,7 @@ def edition_files(app, target, common):
     movie = next(c for c in cases if c["name"] == "movie-1200")
     text(app / "movie.json", json.dumps({"frames": movie["frames"], "expected": movie["expected"]}))
     text(app / "edition.txt", target)
+    text(app / "levels.txt", "\n".join("\t".join(level) for level in setup_game.levels(target).items()))
     records = [(p.relative_to(app).as_posix(), digest(p)) for p in sorted(app.rglob("*")) if p.is_file()]
     text(app / "build.txt", hashlib.sha256(json.dumps(common + records).encode()).hexdigest())
 
@@ -163,7 +167,11 @@ One-time setup in the Windows launcher
    and compiles the game on this PC. This can take several minutes.
 4. Next time, double-click the same EXE to play. Use --setup to replace the image.
 
-Upgrading from Preview 1? Extract into a new folder and run the new EXE.
+Start at any level
+Run the EXE with --setup and pick one from LEVEL SELECT, or use --level NAME.
+The names are in app\\levels.txt. It applies to new games until you close the game.
+
+Upgrading from an earlier preview? Extract into a new folder and run the new EXE.
 It can rebuild from your saved disc copy. Back up save.mcd before upgrading.
 Illustrated guide  https://github.com/CodaLilitari/OpenMKSF/blob/{VERSION}/docs/windows-launcher.md
 

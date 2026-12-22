@@ -20,6 +20,7 @@ class LauncherUpdates(unittest.TestCase):
                 app = root / "app"
                 (app / "python").mkdir(parents=True)
                 (app / "edition.txt").write_text(edition)
+                (app / "levels.txt").write_text("warehouse\tWarehouse\nsewer-2\tSewer 2\n")
                 (app / "setup_game.py").touch()
                 (app / "update_mksf.py").touch()
                 program = root / "Test.exe"

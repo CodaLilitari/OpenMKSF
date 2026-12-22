@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Isolated embedded Python (-I) has no application directory on its path.
 sys.path.insert(0, str(ROOT if (ROOT / "edition.txt").is_file() else ROOT / "launcher"))
 from disc_setup import digest, resolve_disc  # noqa: E402
-from setup_game import cached, player_command  # noqa: E402
+from setup_game import cached, levels, player_command  # noqa: E402
 
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 STEP_LIMIT = 7200
@@ -62,7 +62,9 @@ def tools(target):
     return [
         tool("start", f"Launch a new offline {target} session paused at frame 1, or replay a recorded "
              "route to the movie (1200), title (6000) or gameplay (16000). This can take minutes.",
-             obj(preset={"type": "string", "enum": list(presets(target)), "default": "boot"})),
+             obj(preset={"type": "string", "enum": list(presets(target)), "default": "boot"},
+                 level={"type": "string", "enum": list(levels(target)),
+                        "description": "Where a new game starts. Not with a preset that is already in one."})),
         tool("state", "Read the paused frame, cycles and last pad mask.", obj()),
         tool("step", "Hold p1 buttons for frames, or provide a sequence of up to 128 such holds. "
              "Maximum 7200 frames total. Omit p1 to release all buttons.",
@@ -236,11 +238,17 @@ class Session:
         if name == "start":
             if self.proc:
                 raise BadInput("Stop the running game before starting another.")
-            if args.keys() - {"preset"}:
-                raise BadInput("Start accepts only a preset.")
+            if args.keys() - {"preset", "level"}:
+                raise BadInput("Start accepts a preset and a level.")
             holds = route(self.target, args.get("preset", "boot"))
+            level = args.get("level")
+            if level is not None and level not in list(levels(self.target)):
+                raise BadInput(f"Choose a {self.target} level from {', '.join(levels(self.target))}.")
+            if level is not None and args.get("preset", "boot") not in ("boot", "movie", "title"):
+                raise BadInput("This preset was recorded in the Warehouse. Choose a level with boot, movie or title.")
             self.temp = tempfile.TemporaryDirectory(prefix="openmksf-")
             cmd = command(self.target, self.source, Path(self.temp.name))
+            cmd += ["--option", "level=" + level] if level else []
             self.proc = await asyncio.create_subprocess_exec(
                 *cmd, cwd=self.temp.name, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, limit=4096,

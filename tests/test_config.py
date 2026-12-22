@@ -65,6 +65,9 @@ class Configs(unittest.TestCase):
             names = re.findall(r'"([^"]+)"', table)
             cases = json.loads((ROOT / "data" / f"levels-{target}.json").read_text(encoding="utf-8"))["cases"]
             self.assertEqual([c["options"]["level"] for c in cases if "options" in c], names)
+            titles = [c["title"] for c in cases if "options" in c]               # what the launcher shows
+            self.assertEqual(len(set(titles)), len(names))
+            self.assertFalse([t for t in titles if len(t) > 26 or "\t" in t])
             section = notes.split(head, 1)[1].split("\n## ", 1)[0]
             self.assertEqual(re.findall(r"^\| `([a-z0-9-]+)` \|", section, re.M), names)
             for case in cases:
