@@ -153,6 +153,11 @@ def gui(folder, work, target):
                    cwd=work, check=True, timeout=60)
 
 
+def level_select(app, target):
+    """A double-click for the setup window. Preview 2's updater takes no other file beside the launcher, so it is in app."""
+    (app / "Level select.cmd").write_text(f'@start "" "%~dp0..\\{TITLES[target]}.exe" --setup\n', encoding="ascii", newline="\r\n")
+
+
 def readme(folder, target):
     manifest = json.loads((ROOT / f"data/disc-{target}.json").read_text(encoding="utf-8"))
     edition = "US retail, SLUS-00824" if target == "us" else "May 11, 1999 prototype"
@@ -165,11 +170,13 @@ One-time setup in the Windows launcher
    Select the raw .bin or a single-track MODE2/2352 .cue with its .bin beside it.
 3. Click Set up and play. The launcher verifies the image, saves a local copy,
    and compiles the game on this PC. This can take several minutes.
-4. Next time, double-click the same EXE to play. Use --setup to replace the image.
+4. Next time, double-click the same EXE to play.
 
 Start at any level
-Run the EXE with --setup and pick one from LEVEL SELECT, or use --level NAME.
-The names are in app\\levels.txt. It applies to new games until you close the game.
+Open "Level select" in the app folder and pick one. It applies to new games until
+you close the game. The same window replaces the image and checks for updates.
+From a command line, use --setup for that window or --level with a name from
+app\\levels.txt.
 
 Upgrading from an earlier preview? Extract into a new folder and run the new EXE.
 It can rebuild from your saved disc copy. Back up save.mcd before upgrading.
@@ -234,6 +241,7 @@ def package(work, out, args):
         folder = work / title
         edition_files(folder / "app", target, common)
         gui(folder, work, target)
+        level_select(folder / "app", target)
         readme(folder, target)
         dest = out / (title + "-win64.zip")
         with zipfile.ZipFile(dest, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:

@@ -26,7 +26,7 @@ def package(title="OpenMKSF-US", target="us", version=TAG, extra=None, omit=None
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in (title + ".exe", "Start here.txt", "app/setup_game.py", "app/update_mksf.py",
-                     "app/build.txt", "app/python/python.exe", "app/cc/bin/clang.exe",
+                     "app/build.txt", "app/Level select.cmd", "app/python/python.exe", "app/cc/bin/clang.exe",
                      "app/disc_setup.py", "app/movie.json", "app/tools/mksf_mcp.py", f"app/data/runs-{target}.json",
                      "app/tools/build_headless.py", "app/tools/mksf_cdf.py", "app/psyq-recomp/recomp/psxrecomp.py",
                      "app/engine/objects.json", "app/engine/SDL3.dll", "app/engine/SDL3.lib",

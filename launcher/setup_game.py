@@ -173,6 +173,20 @@ def remove_old_install(directory, boot):
         say(f"Additional files were preserved in {directory}.")
 
 
+def play(command, folder):
+    """The game in its window. What the player has to say goes into the log, and its last word into a failure's message."""
+    last = "Check the launcher log."
+    with subprocess.Popen(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as player:
+        for line in player.stdout:
+            line = line.decode("utf-8", "replace").strip()
+            if line and not line.startswith("[game]"):          # the game's own debugging messages
+                say(line)
+                last = line
+    if player.returncode not in (0, 5):
+        raise RuntimeError(f"Player stopped with exit {player.returncode}. {last}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--disc", type=Path)
@@ -209,10 +223,7 @@ def main():
     elif not args.setup_only:
         say("PLAYING")
         chosen = ["--option", "level=" + args.level] if args.level else []
-        process = subprocess.run([*player_command(current, manifest), "--card", "../save.mcd", "--mouse", *chosen],
-                                 cwd=current, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        if process.returncode not in (0, 5):
-            raise RuntimeError(f"Player stopped with exit {process.returncode}. Check the launcher log.")
+        play([*player_command(current, manifest), "--card", "../save.mcd", "--title", "OpenMKSF", "--mouse", *chosen], current)
     return 0
 
 

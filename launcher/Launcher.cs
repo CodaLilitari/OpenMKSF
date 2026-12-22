@@ -401,6 +401,9 @@ namespace OpenMKSF {
         }
         void Finish(Graphics g) {
             int w = Height, x = Width - w, mid = x + w/2, y = Height/2, a = Math.Max(4, Height/6);
+            g.FillRectangle(Brushes.Black, 0, 0, x, Height);    // Windows leaves the field white when it prints a list
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(a/2, 0, x - a/2, Height), SelectedIndex > 0 ? Skin.Light : Skin.Accent,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
             using (var metal = new LinearGradientBrush(new Point(0,0), new Point(0,Height),
                                    Color.FromArgb(64,70,67), Color.FromArgb(21,24,23)))
                 g.FillRectangle(metal, x, 0, w, Height);

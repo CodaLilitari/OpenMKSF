@@ -98,7 +98,7 @@ class Launcher(unittest.TestCase):
         ran = []
         with (mock.patch.object(setup, "APP", app), mock.patch.object(setup, "cached", return_value=True),
               mock.patch.dict(setup.os.environ, LOCALAPPDATA=str(local)),
-              mock.patch.object(setup.subprocess, "run", side_effect=lambda cmd, **_: ran.append(cmd) or mock.Mock(returncode=0))):
+              mock.patch.object(setup, "play", side_effect=lambda cmd, folder: ran.append(cmd))):
             for words, extra in (([], []), (["--level", "sewer-2"], ["--option", "level=sewer-2"]), (["--level", "sewer-2", "--setup-only"], None)):
                 with self.subTest(words=words), mock.patch.object(sys, "argv", ["setup_game.py", *words]):
                     ran.clear()
@@ -109,6 +109,18 @@ class Launcher(unittest.TestCase):
                     setup.main()
         for edition, count in (("us", 18), ("p1999", 15)):                      # a checkout, without levels.txt
             self.assertEqual(len(setup.levels(edition)), count)
+
+    def test_the_log_says_why_a_player_stopped(self):
+        said = "import sys; print('[game] block should be dirty'); print('../save.mcd: too short', file=sys.stderr); sys.exit(%d)"
+        for code in (0, 5, 70):
+            with self.subTest(code=code), mock.patch.object(setup, "say") as say:
+                command = [sys.executable, "-c", said % code]
+                if code == 70:
+                    with self.assertRaisesRegex(RuntimeError, "exit 70. ../save.mcd: too short"):
+                        setup.play(command, self.home)
+                else:
+                    setup.play(command, self.home)
+                say.assert_called_once_with("../save.mcd: too short")
 
     def test_player_uses_correct_stack_and_disc_for_both_editions(self):
         for tag, filename in (("us", "SLUS_008.24"), ("p1999", "PSX.EXE")):
