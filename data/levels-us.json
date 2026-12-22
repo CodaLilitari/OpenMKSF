@@ -1,0 +1,359 @@
+{
+  "comment": "Pinned runs through every level of the US disc: tools/check_runs.py --set levels. Each case starts a new game at one level (--option level=NAME, docs/levels.md) and wanders there for a minute of game time on the buttons of tools/wander.py's first seed. The last case is the way out of the Warehouse's first section (docs/thirteenth-run.md); it is timed to the frame, so a change in the game's timing can lose the way, and then it needs tools/find_way.py before a new reference.",
+  "disable_devices": [
+    "sio0",
+    "cdrom",
+    "gpu",
+    "mdec",
+    "spu",
+    "dma",
+    "irq",
+    "timers"
+  ],
+  "cases": [
+    {
+      "name": "level-warehouse",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "warehouse"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955599,
+        "sectors_read": 16702,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1423,
+        "frame_sha256": "06278e8882b1700e75ebb491eb1d7f42ff11cb1bbdfd9469230dbe013cc52380"
+      }
+    },
+    {
+      "name": "level-warehouse-boss",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "warehouse-boss"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955598,
+        "sectors_read": 17177,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 2653,
+        "frame_sha256": "5c93b19d3bf56672613cc34f029659cb1e198a0e20ca1d6818c88121576bb764"
+      }
+    },
+    {
+      "name": "level-sewers",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "sewers"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955593,
+        "sectors_read": 16884,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1184,
+        "frame_sha256": "f4357fdbe69cde36d739d36cedaa815bb8862b2f8fe7c882845242c29dff5fe8"
+      }
+    },
+    {
+      "name": "level-sewer-2",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "sewer-2"
+      },
+      "frames": 10900,
+      "note": "he has just lost a life, and the same level is loading again",
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955581,
+        "sectors_read": 17090,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1393,
+        "frame_sha256": "835f7856ac4672b7d9d940db35467f931fe82579f7798ec6876eb83bfbf4ea88"
+      }
+    },
+    {
+      "name": "level-sewer-3",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "sewer-3"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955604,
+        "sectors_read": 16890,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1291,
+        "frame_sha256": "f2c14e063038b7df491bd66cfee1d68addc61c766c56c18feed8be3a0e5f00f5"
+      }
+    },
+    {
+      "name": "level-sewer-boss",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "sewer-boss"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955606,
+        "sectors_read": 16998,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 2732,
+        "frame_sha256": "5cdae191fa19130733de1d7dffd77bf57a63b44d0b1451060c22b950418c0ee5"
+      }
+    },
+    {
+      "name": "level-towers",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "towers"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955595,
+        "sectors_read": 16776,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 805,
+        "frame_sha256": "d699e1a344629e03bae92c61e55e9816316274bb8ddd2ef9463213cb170db15e"
+      }
+    },
+    {
+      "name": "level-office-1",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "office-1"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955603,
+        "sectors_read": 16841,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1298,
+        "frame_sha256": "cee188d7b57f58a42bd47d75ca3bb2c2098d23dc75625442582a426f6a5a8e1c"
+      }
+    },
+    {
+      "name": "level-office-2",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "office-2"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955601,
+        "sectors_read": 16872,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1452,
+        "frame_sha256": "5f29dd94080b0f3c93b35dd48eaece758cd3bab83adfcec82f72cee094e93168"
+      }
+    },
+    {
+      "name": "level-office-boss",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "office-boss"
+      },
+      "frames": 10900,
+      "note": "he has just lost a life, and the picture is fading out before the level loads again",
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955582,
+        "sectors_read": 17257,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 2793,
+        "frame_sha256": "7962dcf1d24cf47f70673b49d824699e1c5afcb1ea3eac2ac05bc97b3b51fbaf"
+      }
+    },
+    {
+      "name": "level-sinkiang",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "sinkiang"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955627,
+        "sectors_read": 17179,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1176,
+        "frame_sha256": "ea350aca5f13c608b05c6ecc5ee27469f01509e761c293ac06904240b9ccb224"
+      }
+    },
+    {
+      "name": "level-tunnels",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "tunnels"
+      },
+      "frames": 10900,
+      "note": "he has just lost a life, and the picture is fading out before the level loads again",
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955581,
+        "sectors_read": 17249,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1456,
+        "frame_sha256": "0b537d65295b1aa8d256a556d29dd41ccd55eec5df3905c1a1556fb50972928b"
+      }
+    },
+    {
+      "name": "level-gateway",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "gateway"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955606,
+        "sectors_read": 16864,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1326,
+        "frame_sha256": "8b70280b7d07e73ff5639d47a4e8ea788b0979955dadf758e8be2969a275002f"
+      }
+    },
+    {
+      "name": "level-gateway-boss",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "gateway-boss"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955586,
+        "sectors_read": 17165,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 2747,
+        "frame_sha256": "28aad6b7db8c1f8f4eee9549d63204849e8d4e98bbfb8fdb05a9e809ba0f09b7"
+      }
+    },
+    {
+      "name": "level-outworld",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "outworld"
+      },
+      "frames": 10900,
+      "note": "he falls off the path three times: game over, the title and the options",
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955587,
+        "sectors_read": 22559,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 923,
+        "frame_sha256": "2c4a2ccb34df8f7ac5ceef9f0841118e841774cfae796eb59ff174f040221d15"
+      }
+    },
+    {
+      "name": "level-outworld-2",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "outworld-2"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955584,
+        "sectors_read": 17162,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 1422,
+        "frame_sha256": "945115e9818025776c9d6fdb687400df4b0c3841e338ef56eee2fb6524379ea6"
+      }
+    },
+    {
+      "name": "level-outworld-3",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "outworld-3"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955594,
+        "sectors_read": 17648,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 945,
+        "frame_sha256": "261dd405908968fa08e8fce0835e7b187fa66fc097c7f632abe53494c0523a12"
+      }
+    },
+    {
+      "name": "level-outworld-boss",
+      "input": "runs/wander-us.txt",
+      "options": {
+        "level": "outworld-boss"
+      },
+      "frames": 10900,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6171955606,
+        "sectors_read": 17205,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 8036384,
+        "voices_keyed": 2584,
+        "frame_sha256": "d9031a31a417178504b8143973b8b72db0f7588cf908fc84bf8ca1580d05c695"
+      }
+    },
+    {
+      "name": "warehouse-checkpoint",
+      "input": "runs/warehouse-checkpoint.txt",
+      "frames": 30697,
+      "note": "the first checkpoint, past the power switch",
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 17381789080,
+        "sectors_read": 16702,
+        "xa_played": 444,
+        "macroblocks": 362400,
+        "samples_mixed": 22632512,
+        "voices_keyed": 6274,
+        "frame_sha256": "a93e01edbc372647fe5ad79e0dc9f9945e3aae0e8e89a84810c8bde0530282c9"
+      }
+    }
+  ]
+}

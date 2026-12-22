@@ -79,6 +79,12 @@ Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of worki
   <img src="docs/screenshots/p1999-sonya-4x-wide.png" width="360" alt="Sonya in prison in widescreen">
 </p>
 
+**Fifteen levels** · Most never made it into the finished game. Each can be [started directly](docs/levels.md#may-1999-prototype) (`--option level=NAME`)
+
+<p align="center">
+  <img src="docs/screenshots/p1999-levels.jpg" width="724" alt="Jax in fifteen levels of the prototype, among them a resort, a dock, a techno club and a Shokan garage">
+</p>
+
 **Playing as Sonya** · 4× HD textures (`--texture-pack`) and first-person aiming (`--mouse`)
 
 <p align="center">
@@ -95,7 +101,7 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 ## What is known today
 
 - **US retail disc (`--target us`, June 2000).** One Mode 2 data track, 17 files: the executable `SLUS_008.24`, one 21 MB archive `SF.CDF` holding everything else (1,405 members, nested archives supported by `tools/mksf_cdf.py`), thirteen STR movies and 30 MB of padding. Code lives in three regions: `SLUS_008.24` (`0x80010000`), 18 loaded level overlays (`0x80122600`), and `movilib.ovr` (`0x80127674`). Hashes in [data/disc-us.json](data/disc-us.json), file list in [data/disc-files-us.tsv](data/disc-files-us.tsv), overlay evidence in [data/overlays-us.tsv](data/overlays-us.tsv).
-- **May 11, 1999 prototype (`--target p1999`).** One Mode 2 data track: `PSX.EXE` (`0x80010000`, 550 KB, 1,668 functions), a flat 198-member `SF.CDF` archive in the same Midway format, `movilib.ovr` (`0x801071A0`), eight STR movies (`MIDWAY`, `TITLE`, `SONYA`..`SONYA6`), and playable Jax and Sonya with cut menus and levels. Hashes in [data/disc-p1999.json](data/disc-p1999.json), overlay evidence in [data/overlays-p1999.tsv](data/overlays-p1999.tsv), notes in [docs/prototypes.md](docs/prototypes.md).
+- **May 11, 1999 prototype (`--target p1999`).** One Mode 2 data track: `PSX.EXE` (`0x80010000`, 550 KB, 1,807 functions), a flat 198-member `SF.CDF` archive in the same Midway format, `movilib.ovr` (`0x801071A0`), eight STR movies (`MIDWAY`, `TITLE`, `SONYA`..`SONYA6`), and playable Jax and Sonya with cut menus and [fifteen levels](docs/levels.md#may-1999-prototype). Hashes in [data/disc-p1999.json](data/disc-p1999.json), overlay evidence in [data/overlays-p1999.tsv](data/overlays-p1999.tsv), notes in [docs/prototypes.md](docs/prototypes.md).
 - **A clean library boundary.** By the survey's count, no function of the game's own touches an I/O register; everything goes through PSY-Q (160 library functions called from game code on retail, [data/library-boundary-us.tsv](data/library-boundary-us.tsv), with matching PSY-Q RCS builds in `p1999`). Both builds do their 3D maths inline on the GTE, which the recompiler handles as CPU instructions.
 
 ## Project notes
@@ -106,7 +112,7 @@ The current source recompiles the game's code from your own disc. The library ca
 
 As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
 
-[Disc notes](docs/disc-notes.md) · [Screenshots](docs/screenshots/README.md) · [First development run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Windows setup](docs/windows-launcher.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [Levels](docs/levels.md) · [Screenshots](docs/screenshots/README.md) · [First development run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Thirteenth run](docs/thirteenth-run.md) · [Windows setup](docs/windows-launcher.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Use your own disc
 
@@ -156,9 +162,13 @@ The script checks the boot file, reads overlays from the BIN and builds the sele
 
 ### Check a run against its reference
 
-Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results.
+Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results. `--set levels --jobs 2` runs the longer set instead, which goes through [every level](docs/levels.md) of the edition, two at a time.
 
-The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 44 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
+The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 56 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
+
+### Start at any level
+
+Both build tools take `--option level=NAME` with `--run`, and the next new game starts at that level. Retail has 18, from the Warehouse to the last fight in Outworld. The prototype has 15, most of them cut from the finished game. [Levels](docs/levels.md) has the names, the state of each one, and the button codes hidden in the retail game.
 
 ### Compare the libraries with the originals
 
@@ -169,6 +179,12 @@ python -B psyq-recomp/tools/compare_calls.py --exe ../psx-work/extracted/SLUS_00
 ```
 
 Use `config/p1999.json` and `probes/p1999.txt` for the prototype. `libcd.txt` also needs `--disc` with your BIN. `libpress.txt` needs the movie overlay, which a normal build extracts, as `--overlay movilib.ovr=build/overlays/movilib.ovr@0x80127674`, or `build/overlays-p1999/movilib.ovr@0x801071A0` for the prototype. Keep the output private, as it is built from your disc.
+
+[`compare_streams.py`](https://github.com/CodaLilitari/psyq-recomp#check-a-replacement-against-the-original) plays made-up movies to both sides and needs no disc:
+
+```sh
+python -B psyq-recomp/tools/compare_streams.py --exe ../psx-work/extracted/SLUS_008.24 --config config/slus_00824.json --src src --script probes/us.txt --count 1000
+```
 
 ## Or play it in a window (retail or May 1999 prototype)
 
@@ -198,7 +214,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 ## Credits
 
 - **Andrei Kiralv**: project lead
-- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, `libetc` and root counter glue that switches off the last two device models, the comparison of every library replacement with its original (`probes/`), documentation
+- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, `libetc` and root counter glue that switches off the last two device models, the comparison of every library replacement with its original (`probes/`), starting at any level (`src/mksf_level.c`), the runs through every level, the way finder (`tools/find_way.py`), the thirteenth run, documentation
 - **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, direct `libgpu`, `movilib.ovr` direct `libpress`, direct `libspu`, and callback DMA shutoff switching off SIO0, CD-ROM, GPU, MDEC, SPU, and DMA across both US and p1999 targets, `--target p1999` and SDL3 GPU HD renderer / texture-pack / widescreen / mouse flags in `build_play.py`, clean-room widescreen sphere-frustum & portal widening (`src/mksf_widescreen.c`), and direct zero-inertia first-person/sniper mouse aiming & scroll-wheel zoom (`src/mksf_aim.c`) for both US retail and May 1999 prototype
 - **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 - **Nua** (Muse, by Meta): roadmap and README direction — the true-port end state

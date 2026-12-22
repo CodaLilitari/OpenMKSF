@@ -92,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mouse-invert-y", action="store_true", help="with --run: invert vertical mouse aiming")
     parser.add_argument("--mouse-script", help="with --run: deterministic scripted mouse delta file (testing)")
     parser.add_argument("--kb-layout", choices=["classic", "wasd"], help="with --run: keyboard layout (classic or wasd)")
+    parser.add_argument("--option", action="append", default=[], metavar="NAME=VALUE",
+                        help="with --run: an option of the port's own, such as level=gateway to start a new game "
+                             "there (docs/levels.md)")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -169,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--disc", args.disc]
     if args.input:
         command += ["--input", args.input]
+    for value in args.option:
+        command += ["--option", value]
     if args.scale != 3:
         command += ["--scale", str(args.scale)]
     if args.mute:

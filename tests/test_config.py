@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build_headless  # noqa: E402
 import package_windows  # noqa: E402
+import wander  # noqa: E402
 
 CONFIGS = ("slus_00824", "p1999")
 
@@ -47,6 +48,33 @@ class Configs(unittest.TestCase):
                 used.add(native)
         library = {n for n, stem in self.natives.items() if stem.startswith("lib")}
         self.assertEqual(library - used, set())
+
+    def test_hooks_name_native_functions_and_have_a_note(self):
+        for name in CONFIGS:
+            hooks = self.configs[name].get("hooks", {})
+            self.assertEqual(set(hooks) & set(self.overrides(name)), set(), "an overridden function is never entered")
+            for address, native in hooks.items():
+                self.assertIn(native, self.natives, f"{name} {address}")
+                self.assertIn(f"Hooked natively ({native})", self.configs[name]["known"].get(address, ""), address)
+
+    def test_every_level_has_a_pinned_run_and_a_line_in_the_notes(self):
+        notes = (ROOT / "docs" / "levels.md").read_text(encoding="utf-8")
+        heads = {"us": "## US retail", "p1999": "## May 1999 prototype"}
+        for target, head in heads.items():
+            table = re.search(rf"{target}_names\[\] = \{{(.*?)\}};", self.sources["mksf_level"], re.S)[1]
+            names = re.findall(r'"([^"]+)"', table)
+            cases = json.loads((ROOT / "data" / f"levels-{target}.json").read_text(encoding="utf-8"))["cases"]
+            self.assertEqual([c["options"]["level"] for c in cases if "options" in c], names)
+            section = notes.split(head, 1)[1].split("\n## ", 1)[0]
+            self.assertEqual(re.findall(r"^\| `([a-z0-9-]+)` \|", section, re.M), names)
+            for case in cases:
+                self.assertTrue((ROOT / case["input"]).is_file(), case["name"])
+
+    def test_the_wander_scripts_are_the_tools_own(self):
+        for target in ("us", "p1999"):
+            lines = (ROOT / "runs" / f"wander-{target}.txt").read_text(encoding="utf-8").splitlines(keepends=True)
+            seed, frames = map(int, re.search(r"--seeds (\d+) --frames (\d+)", lines[1]).groups())
+            self.assertEqual("".join(lines[3:]), wander.script(target, seed, frames))
 
     def test_library_glue_only_names_entry_points(self):
         """The replacements are psyq-recomp's. What this repository adds is where each build links them."""

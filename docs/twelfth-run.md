@@ -2,7 +2,7 @@
 
 Picking up from the [eleventh run](eleventh-run.md). No new ground in the Warehouse this time: libcd's three completion waits are native, joining the position conversions and CdMix that landed in small commits since the eleventh run. The game reaches the same places — same sectors read, same XA, same macroblocks, same samples and voices in all three pinned cases — and the pinned references are re-recorded for a measured timing shift, as they were for VSync in the [tenth run](tenth-run.md). What proves the shift is only timing is written down below, because the proof mattered more than the code.
 
-**Later:** the waits described here followed the library's code, down to its cycle counts. They are gone: since 17 December the game's libcd calls land in `runtime/libcd_direct.c`, and the leftover code was taken out on 21 December ([handoff](handoff.md#pick-up-here-21-december-2026)). The method of the comparison below still stands.
+**Later:** the waits described here followed the library's code, down to its cycle counts. They are gone: since 17 December the game's libcd calls land in `runtime/libcd_direct.c`, and the leftover code was taken out on 21 December ([handoff](handoff.md#the-libraries-21-december)). The method of the comparison below still stands.
 
 ## What changed
 

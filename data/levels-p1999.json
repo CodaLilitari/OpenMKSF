@@ -1,0 +1,285 @@
+{
+  "comment": "Pinned runs through every level of the May 11, 1999 prototype: tools/check_runs.py --target p1999 --set levels. Each case starts a new game at one level (--option level=NAME, docs/levels.md) and wanders there for a minute of game time on the buttons of tools/wander.py's first seed. Jax plays them all.",
+  "disable_devices": [
+    "sio0",
+    "cdrom",
+    "gpu",
+    "mdec",
+    "spu",
+    "dma",
+    "irq",
+    "timers"
+  ],
+  "cases": [
+    {
+      "name": "level-warehouse",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "warehouse"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818501,
+        "sectors_read": 29981,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 576,
+        "frame_sha256": "f9544a9fe5d68a81ad99fb6f5c1ed45487e876a2cb24afebc3fee39b333da682"
+      }
+    },
+    {
+      "name": "level-sewer",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "sewer"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818498,
+        "sectors_read": 29985,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 45,
+        "frame_sha256": "0a7a8f783e6be9b4c5b1b3ee2b03b889c80e864e341b13bf15594f8901614bc5"
+      }
+    },
+    {
+      "name": "level-resort",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "resort"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818661,
+        "sectors_read": 29989,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 124,
+        "frame_sha256": "dccf4009ee8bc4946a99c8985c9d3b3bda61658e97b47eeacd29d4bf167659d9"
+      }
+    },
+    {
+      "name": "level-dock",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "dock"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818511,
+        "sectors_read": 29989,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 115,
+        "frame_sha256": "79469282bb24277c80ddd9b5122f637297c2aa2dd1baccec07d12f9720041017"
+      }
+    },
+    {
+      "name": "level-cavern",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "cavern"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818530,
+        "sectors_read": 29990,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 111,
+        "frame_sha256": "66c2367ba415a7dee3df21876a546573e6aa4dd2d7006ed3a32abf928700df88"
+      }
+    },
+    {
+      "name": "level-hotel",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "hotel"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818545,
+        "sectors_read": 29991,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 107,
+        "frame_sha256": "bfec5645399519579a591ddbc873f625158ef78e9817c860ea9a545ca3dfdf0b"
+      }
+    },
+    {
+      "name": "level-kashgar",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "kashgar"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818502,
+        "sectors_read": 29987,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 115,
+        "frame_sha256": "88465548855515da81d509d210bdc1ac53fdd3f08b3e497abba3593fb86a1d4a"
+      }
+    },
+    {
+      "name": "level-skiang",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "skiang"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818506,
+        "sectors_read": 29990,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 116,
+        "frame_sha256": "ef9177dab87cc9020e1194e7d3f8bc9df4b54355f2d6827466f37aba497c4219"
+      }
+    },
+    {
+      "name": "level-tunnels",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "tunnels"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818499,
+        "sectors_read": 29989,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 93,
+        "frame_sha256": "0664617536eb7f3e3075113a2786fb8a2fe3d4b65941a44aed02d3cf06bd7821"
+      }
+    },
+    {
+      "name": "level-gateway",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "gateway"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818616,
+        "sectors_read": 29990,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 99,
+        "frame_sha256": "99898716bdc6e321e721c1c49f34c9eb0dbb3e4b7378934a73c192ebe44225a5"
+      }
+    },
+    {
+      "name": "level-techno-club",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "techno-club"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818511,
+        "sectors_read": 29989,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 112,
+        "frame_sha256": "ebc313c1d6908000f1279a922562c2cb4357a2f12174ff9c44f5b6426e38c4c7"
+      }
+    },
+    {
+      "name": "level-hk-sewers",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "hk-sewers"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818507,
+        "sectors_read": 29989,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 120,
+        "frame_sha256": "397f1606d93be286279e219e9ddf929ed3d5bf98593cba9ba8073e7d9ce37e0d"
+      }
+    },
+    {
+      "name": "level-shokan-sewers",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "shokan-sewers"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818565,
+        "sectors_read": 29989,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 91,
+        "frame_sha256": "e0a7ef137d95f617bcc2c2171ac8384327dc4eaa03dbec23100e65ea9c4cde25"
+      }
+    },
+    {
+      "name": "level-shokan-garage",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "shokan-garage"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818512,
+        "sectors_read": 29989,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 124,
+        "frame_sha256": "907dba82a8c053ac7403904294b6a3336234107ad1022fc627fcd25867028fb5"
+      }
+    },
+    {
+      "name": "level-kashgar-2",
+      "input": "runs/wander-p1999.txt",
+      "options": {
+        "level": "kashgar-2"
+      },
+      "frames": 12000,
+      "expected": {
+        "stop": "budget used up",
+        "cycles": 6794818557,
+        "sectors_read": 29988,
+        "xa_played": 383,
+        "macroblocks": 74400,
+        "samples_mixed": 8847392,
+        "voices_keyed": 113,
+        "frame_sha256": "8b672fe961a5abc3c9a7eda23a3630b4ba8d74e8ddc75d8a9bfe58cd1e88503c"
+      }
+    }
+  ]
+}

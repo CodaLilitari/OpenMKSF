@@ -181,6 +181,13 @@
     "0x8005f4ac": "libpad per-vblank refresh flag reader-and-clearer (retail 0x8007d64c's twin). Overridden natively (mksf_p1999_libpad_vblank_flag; bypasses SIO0)",
     "0x8005f90c": "libpad PadSetAct(port, buf, len) (retail 0x8007daac's twin). Overridden natively (mksf_p1999_libpad_set_act; bypasses SIO0)",
     "0x8005f88c": "libpad PadSetActAlign(port, align) (retail 0x8007da2c's twin). Overridden natively (mksf_p1999_libpad_set_act_align; bypasses SIO0)",
-    "0x8005f8c4": "libpad PadSetMainMode(port, offs, lock), called by 0x80015e3c. Overridden natively (mksf_p1999_libpad_set_main_mode; bypasses SIO0)"
+    "0x8005f8c4": "libpad PadSetMainMode(port, offs, lock), called by 0x80015e3c. Overridden natively (mksf_p1999_libpad_set_main_mode; bypasses SIO0)",
+    "0x80033e7c": "begin an agent's story (a0: 0 Jax, 1 Sonya; kept at 0x80095E8C). The list of scenes is at 0x80083564 for Jax (0, 1, 3) and 0x80083570 for Sonya (0, 1, 2), each ended by -1.",
+    "0x80033edc": "the next step of the story: another scene (0x8001712C) or, after the last, the first level (0x80016A84 with 1).",
+    "0x8001712c": "start story scene a0 (0 to 5): cine1, cine2, cine4 or cine5, played in the engine.",
+    "0x80016a84": "start a level: a0 is the menu entry counted from 1, a1 the agent. Looks up the level's number in the table at 0x8007A904 (1 to 7, then 10 to 16) and loads it.",
+    "0x80016be0": "load level number a0 (1 to 16) for an agent: a switch over the numbers. 8 has no files on the disc; 9 is a second part of Kashgar that the menu does not offer.",
+    "0x80052b6c": "draws the developers' SELECT LEVEL menu: WAREHOUSE, SEWER, RESORT, DOCK, CAVERN, HOTEL, KASHGAR, SKIANG, TUNNELS, GATEWAY, TECHNO CLUB, HK SEWERS, SHOKAN SEWERS, SHOKAN GARAGE, FMVS. Nothing calls it, and nothing writes its choice (0x80095C6E). --option level makes that choice.",
+    "0x80052d5c": "draws the developers' SELECT FMV menu: WAREHSE FMV 1 to 6. Nothing calls it, and nothing writes its choice (0x80095C6C)."
   }
 }

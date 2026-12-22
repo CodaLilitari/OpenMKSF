@@ -1,0 +1,89 @@
+# From the title screen through the first section of the Warehouse, to the power switch and the checkpoint behind it
+# (docs/thirteenth-run.md).
+wait 6200
+hold start 10
+wait 6400
+hold cross 10
+wait 14500
+go -9200 -1640          # out of the lift pen, and west
+go -9216 -1100
+go -9393 -700
+beat 186                # two thugs in the corner
+go -9197 -443
+go -9234 -123           # north through the alley beside the side room
+go -8930 208
+go -8305 41
+go -7939 62
+go -7325 24
+go -6858 -248
+go -7067 -513
+go -6965 -908
+go -7095 -1342
+beat 279                # a third
+go -6816 -1726
+go -6862 -2233
+go -6533 -2460
+go -6092 -2396
+go -5696 -2400
+open 64
+go -5397 -2400
+open 166                # the door to the stairs
+go -3327 -2400          # up to the container yard
+beat 558                # three more
+go -2695 -1926
+go -2309 -1920
+go -1860 -1550
+go -335 -1324
+go -352 -60             # down a stairwell
+open 60
+go -352 55
+go -789 55
+go -867 -14
+go -959 -559
+go -932 -1709           # the boilers
+beat 685                # one more
+go -593 -1410
+go 217 -1805
+go 325 -2076
+go 228 -2498            # behind the pipes
+go -703 -2432
+go -703 -2799           # the key
+go -703 -2454
+go 263 -2454
+go 354 -2317
+go 222 -1622
+go -35 -1546
+go -479 -1649
+go -923 -1553
+go -801 -1098
+go -955 -744
+go -856 -256
+go -930 53
+go -334 38
+go -352 -1349           # back up
+go -525 -1498
+go -1391 -1493
+go -2015 -1668
+go -2070 -1738
+go -1930 -2258
+go -2447 -4917          # through the roll-up door
+go -2572 -5185
+beat 778                # one in the corridor
+go -2227 -5635          # past the lockers
+go -2118 -6000
+go -2135 -6460
+go -2733 -6460
+go -2733 -6713
+go -1612 -6739          # the storage hall
+beat 1057               # three dock workers
+go -1636 -7054
+go -1487 -7487
+go 174 -7733
+go 185 -8029
+go 299 -7967
+open 95                 # DANGER, HIGH VOLTAGE
+go 1081 -7966
+go 1081 -7368
+hold up 20
+open 296                # the power switch
+checkpoint

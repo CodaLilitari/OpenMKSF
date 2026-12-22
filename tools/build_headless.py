@@ -173,6 +173,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--card2", help="with --run: memory card image for slot 2")
     parser.add_argument("--disable-device", help="with --run: comma-separated device models to switch off (sio0,cdrom,gpu,...)")
     parser.add_argument("--instant-cd", action="store_true", help="with --run: skip drive latency on non-streaming direct-disc CD reads")
+    parser.add_argument("--option", action="append", default=[], metavar="NAME=VALUE",
+                        help="with --run: an option of the port's own, such as level=gateway to start a new game "
+                             "there (docs/levels.md)")
+    parser.add_argument("--poke", action="append", default=[], metavar="FRAME:ADDRESS=VALUE",
+                        help="with --run: write a word of RAM as that frame starts")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -259,6 +264,9 @@ def main(argv: list[str] | None = None) -> int:
         command += ["--disc", args.disc]
     if args.input:
         command += ["--input", args.input]
+    for name in ("option", "poke"):
+        for value in getattr(args, name):
+            command += ["--" + name, value]
     return run_guest(command, report)
 
 

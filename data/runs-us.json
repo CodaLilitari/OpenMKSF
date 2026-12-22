@@ -51,14 +51,14 @@
       "note": "Jax at the Warehouse gate, with the whole run's sound (eighth run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774491,
+        "cycles": 9059774497,
         "sectors_read": 16702,
         "xa_played": 444,
         "macroblocks": 362400,
         "samples_mixed": 11796576,
         "voices_keyed": 2243,
-        "frame_sha256": "3f22a898af09cca467cd26ced32b9d4dcf4797214f92860ac3090e2a217c80ae",
-        "sound_sha256": "8178b0714083a2994888970595a057ae0a3cd981f32915313250f9d6346be8f7"
+        "frame_sha256": "16d54a2580c4f73c3d9c8c0ef07cf0ce2a510b182df91ac4c25a9f7f075053f9",
+        "sound_sha256": "3e5572fe547b963ed82308756dd7b45d6df95bf13c675be5ba9c01ce88270b45"
       }
     }
   ]

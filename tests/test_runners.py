@@ -1,6 +1,7 @@
 """Synthetic runner results and temporary files. No game data, SDL or compiler needed."""
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import subprocess
@@ -15,6 +16,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_headless  # noqa: E402
 import check_runs  # noqa: E402
+import wander  # noqa: E402
 
 
 REPORT = """stop: budget used up at 80010000 (function 80010000)
@@ -123,6 +125,61 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.check(verify, args=args), 0)
         self.assertNotEqual(self.check(result(frame=FRAME[:-1] + b"X"), args=args), 0)
         self.assertIn("frame_sha256", self.log.getvalue())
+
+    def test_level_cases_pass_options_and_run_side_by_side(self):
+        names = ["sewers", "towers", "gateway"]
+        manifest = self.data / "levels-us.json"
+        manifest.write_text(json.dumps({"cases": [
+            {"name": name, "frames": 3, "options": {"level": name}} for name in names]}), encoding="utf-8")
+        frames = {name: FRAME[:-1] + bytes([n]) for n, name in enumerate(names)}
+
+        def by_level(command, **kwargs):   # whichever case comes first gets its own frame
+            level = command[command.index("--option") + 1].removeprefix("level=")
+            return result(frame=frames[level])(command, **kwargs)
+
+        args = ["--set", "levels", "--jobs", "3"]
+        self.assertEqual(self.check(*[by_level] * 3, args=args + ["--update"]), 0)
+        recorded = json.loads(manifest.read_text(encoding="utf-8"))["cases"]
+        self.assertEqual([c["name"] for c in recorded], names)
+        self.assertEqual([c["expected"]["frame_sha256"] for c in recorded],
+                         [hashlib.sha256(frames[name]).hexdigest() for name in names])
+        self.assertEqual(self.check(*[by_level] * 3, args=args), 0)
+        frames["towers"] = FRAME
+        self.assertNotEqual(self.check(*[by_level] * 3, args=args), 0)
+        self.assertIn("towers: FAIL\n  frame_sha256", self.log.getvalue())
+        self.assertIn("gateway: ok", self.log.getvalue())
+
+    def test_wander_keeps_what_repeats_a_run_that_stops(self):
+        (self.data / "levels-us.json").write_text(json.dumps({"disable_devices": ["gpu"], "cases": [
+            {"options": {"level": "sewers"}}, {"options": {"level": "towers"}}, {"input": "route.txt"}]}), encoding="utf-8")
+
+        def run(command, **kwargs):
+            if command[0] == sys.executable:
+                return subprocess.CompletedProcess(command, 0)
+            if "level=sewers" in command:
+                return result()(command, **kwargs)
+            stop = "stop: error at 80012345 (function 80012300)\n  call to 0\n  called from: 80011111\nvirtual time: "
+            return result(4, report=stop)(command, **kwargs)
+
+        def go(*args):
+            self.log = io.StringIO()
+            argv = ["wander.py", "--exe", "fixture", "--disc", "fixture", "--frames", "300", *args]
+            with (patch.object(sys, "argv", argv), patch.object(wander, "ROOT", self.root),
+                  patch.object(subprocess, "run", run), redirect_stderr(self.log), redirect_stdout(self.log)):
+                return wander.main()
+
+        self.assertEqual(go("--seeds", "2-3", "--jobs", "2"), 1)
+        for line in ("sewers, seed 3: ok", "towers, seed 2: stop: error at 80012345", "  called from: 80011111",
+                     "4 runs, 2 stopped"):
+            self.assertIn(line, self.log.getvalue())
+        kept = {path.name for path in (self.root / "build/wander").iterdir()}
+        self.assertEqual(kept, {f"us-towers-{seed}.{kind}" for seed in (2, 3) for kind in ("txt", "report", "ppm")})
+        self.assertEqual((self.root / "build/wander/us-towers-3.txt").read_text(encoding="utf-8"), wander.script("us", 3, 300))
+        self.assertNotEqual(wander.script("us", 2, 300), wander.script("us", 3, 300))
+        self.assertEqual(go("--levels", "sewers"), 0)
+        with self.assertRaises(SystemExit):
+            go("--levels", "garage")
+        self.assertIn("levels: sewers towers", self.log.getvalue())
 
     def test_launchers_distinguish_guest_stops_from_errors(self):
         report = self.root / "last.txt"

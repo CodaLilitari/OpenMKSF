@@ -59,6 +59,7 @@ let CdPosToInt              0x8006530C
 let CdSearchFile            0x80066AEC
 let CdReadSync              0x80067B1C
 let CdReadFile              0x80067CBC
+let Ring                    0x80140000     # for compare_streams.py: its usual place, 0x80100000, is in use here
 let StSetRing               0x80064A7C
 let CdRead2                 0x80067C0C
 let StUnSetRing             0x80067F6C

@@ -2,6 +2,8 @@
 
 Picking up from the [tenth run](tenth-run.md). Jax fights for the first time and wins: south out of the lift pen, west along the wall, two thugs ambush him in the corner, and a scripted rotation of the four attack buttons puts both down (exp 186 of 253). The whole first area is now mapped in the game's own coordinates, because psyq-recomp's headless runner learned to dump RAM and to log words per frame. The way on from the area is *not* found yet; what was tried and ruled out is listed, so nobody repeats it. Pictures and RAM dumps stay on Andrei's PC.
 
+**Later:** the way out is an alley north of the ambush corner, beside the side room. The [thirteenth run](thirteenth-run.md#the-way-out-of-the-warehouse) follows it to the first checkpoint.
+
 To repeat it:
 
 ```sh

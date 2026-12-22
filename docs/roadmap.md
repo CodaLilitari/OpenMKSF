@@ -14,6 +14,7 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 - Done, 15 December: the overlays with code recompiled with it, each called while it is the one in memory ([third-run.md](third-run.md)).
 - Done, 16 December: the overlay loader followed and every load address confirmed from it ([disc-notes.md](disc-notes.md#overlays)); 19 overlays recompile now (`level21.ovr` is never loaded, `mot_base.ovr` is data).
 - Done, 16 December: Midway's process kernel on host fibers, with the scheduler and its carry-on entry native in `src/` ([fourth-run.md](fourth-run.md)).
+- Done, 21 December: the functions that only a level file names. Four levels stopped on them as they loaded. The executable has 2,316 functions now ([thirteenth-run.md](thirteenth-run.md#four-levels-that-stopped-the-port)).
 
 ## Phase 2: the baseline (done, 16 December 2026)
 
@@ -23,7 +24,8 @@ Disc hashes, file list, the `SF.CDF` format and its tool, the overlay map, the f
 - Done, 16 December: in a window, with katana-recomp's front end brought across to psyq-recomp (`tools/build_play.py`, SDL3): controller input and sound; a run through it is frame-identical to headless (checked against the pinned references, on Windows and in WSL).
 - Done, 16 December: saves — memory cards in psyq-recomp, a 128 KB image per slot behind the BIOS card calls and the `bu00:`/`bu10:` file functions (`--card`); the game's boot checks find the card and look for `BASLUS-00824` ([ninth-run.md](ninth-run.md)).
 - Done, 16 December: the libraries named by behaviour ([libraries-us.tsv](../data/libraries-us.tsv)), and the first one native: libetc's VSync ([tenth-run.md](tenth-run.md)); rewritten on 21 December (phase 3).
-- Done, 16 December: the first fight won and the first Warehouse area mapped in the game's own coordinates (position and experience words found by diffing `--ram` dumps, paths proven with `--watch`); its exit is still unfound ([eleventh-run.md](eleventh-run.md)).
+- Done, 16 December: the first fight won and the first Warehouse area mapped in the game's own coordinates (position and experience words found by diffing `--ram` dumps, paths proven with `--watch`) ([eleventh-run.md](eleventh-run.md)). On 21 December the way out, up to the first checkpoint ([thirteenth-run.md](thirteenth-run.md#the-way-out-of-the-warehouse)).
+- Done, 22 December: every level of both editions started and walked, 33 pinned runs beside the first seven (`tools/check_runs.py --set levels`, [levels.md](levels.md)). No level has been played to its end yet.
 - Done, 16 December: 20 of libcd's 21 game-called functions named by behaviour in the config. Its native version is phase 3's.
 
 ## Phase 3: replacements (done, 21 December 2026)
@@ -38,7 +40,7 @@ Clean-room boundary replacements enforced by psyq-recomp's `--disable-device` sh
 - **Done, 17 December:** `libspu` (`src/libspu_glue.c` over `runtime/libspu.c`) — **SPU MMIO and DMA4 switched off (`spu`)**.
 - **Done, 21 December:** `libetc` (`src/libetc_glue.c` over `runtime/libetc.c`: VSync, callbacks, interrupt masks) — **interrupt controller and DMA controller switched off (`irq`, `dma`)**.
 - **Done, 21 December:** `libapi`'s root counters (`src/libapi_glue.c` over `runtime/libapi.c`) — **timers switched off (`timers`)**. All eight device models are off in both builds.
-- **Done, 21 December:** each of these compared with the original call by call, in both builds, with the scripts in [probes/](../probes/). The library functions that touch no hardware run recompiled from the player's disc. The versions written on 16 and 17 December that followed the library's code are out ([handoff](handoff.md#pick-up-here-21-december-2026)).
+- **Done, 21 December:** each of these compared with the original call by call, in both builds, with the scripts in [probes/](../probes/). The library functions that touch no hardware run recompiled from the player's disc. The versions written on 16 and 17 December that followed the library's code are out ([handoff](handoff.md#the-libraries-21-december)).
 - **Done, 17 December:** hardware-accelerated SDL3 GPU renderer (`psyq-recomp` `runtime/gpu_hw.c`, Vulkan SPIR-V + Direct3D 12 DXIL) wired in `tools/build_play.py` with native HD scaling (`--res-scale 1..8`), 24-bit true color, aspect ratio control, optional bilinear filtering, and live `F1`–`F4` hotkeys.
 
 ## Phase 4. Andrei's goals
@@ -52,6 +54,7 @@ The OpenDemolition set, implemented cleanly across both US retail (`us`) and the
 - **Done, 17 December:** HD texture packs (`--dump-textures DIR`, `--texture-pack DIR`, `F6` live toggle) via position-independent 64-bit VRAM content hashing and zero-dependency C11 PNG I/O, available on Direct3D 12 (DXIL) and Vulkan (SPIR-V).
 - **Done, 17 December:** keyboard (WASD) + mouse aiming (`--mouse`, `--mouse-sens`, `--mouse-invert-y`, `F5` capture toggle) with direct zero-inertia 1st-person/sniper aim, scroll-wheel sniper zoom, and 3rd-person standing turn (`src/mksf_aim.c`).
 - The [Windows launchers](windows-launcher.md) shipped on 19 December. Retail and prototype each verify the player's disc, build a local player offline and store a separate memory card.
+- **Done, 22 December:** start a new game at any level (`--option level=NAME`, [levels.md](levels.md)). A choice in the launcher is still to come.
 - Save states and custom key bindings remain open. Memory cards already support in-game saves.
 
 ## Phase 5: co-op with Stryker (parked)
@@ -67,6 +70,7 @@ Recompiles and runs headless (`tools/build_headless.py --target p1999`) and in t
 Andrei described the prototype as “practically a whole different game” on 16 December. Retail remains the primary reference. Both builds now share the runtime and native replacements. The prototype uses its own [configuration](../config/p1999.json), [overlay table](../data/overlays-p1999.tsv) and per-build addresses in [the native glue](../src/).
 
 - The disc volume dates this build to 11 May 1999. See [the disc evidence](prototypes.md#read-on-16-december-2026-the-disc-itself) for the earlier catalogue date and the differences between builds.
+- **Its levels.** A normal game shows only the first. Fifteen start with `--option level=NAME`, most of them cut from the finished game, in states from finished to bare ([levels.md](levels.md#may-1999-prototype)). A sixteenth, a temple in Kashgar, has its geometry on the disc but not its textures.
 - Sonya is playable in the prototype. Bringing characters or levels into retail remains [separate work](prototypes.md#restoring-sonya-and-the-cut-levels).
 - **No game data.** The prototype is game data like the retail disc; players supply their own copy ([AGENTS.md](../AGENTS.md#never-commit-game-files)).
 

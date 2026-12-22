@@ -6,7 +6,9 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   Red (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build
   script, the first three runs, libetc and root counter glue that switches off the last
   two device models, the comparison of every library replacement with its original
-  (probes/), and documentation
+  (probes/), starting at any level (src/mksf_level.c), the runs through every level,
+  the way finder (tools/find_way.py),
+  the thirteenth run, and documentation
 
   Vespera (Antigravity, Google DeepMind): Windows build check and fixes, clean-room
   libpad, direct-disc libcd (+ --instant-cd), native libmcrd, direct libgpu,

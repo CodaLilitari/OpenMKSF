@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the pinned scripted runs (data/runs-<target>.json) and compare them with the recorded references.
+"""Run the pinned scripted runs (data/<set>-<target>.json) and compare them with the recorded references.
 
     python -B tools/check_runs.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin"
     python -B tools/check_runs.py --target p1999 --exe ../proto-1999/extracted/PSX.EXE --disc "../proto-1999/disc/Mortal Kombat SF S Prototype.bin"
@@ -9,6 +9,9 @@ from the built binary into build/check-runs[-<target>]/<case>/. A case passes wh
 frame budget and the fresh frame, optional sound and report counters match the manifest. The runs
 are deterministic, so the same references hold on Windows and Linux; the frames and sound
 themselves are game material and stay under build/, only their hashes are committed.
+
+There are two sets of cases. "runs" is the short one to repeat after every change. --set levels starts
+the game at every level of its list and wanders there; it takes a while, so --jobs N runs N at a time.
 
 --update records the values just produced as the new references (after an intended behaviour
 change; say why in the commit) only if all selected cases completed. --case NAME runs one case.
@@ -22,6 +25,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +93,15 @@ def run_case(command: list[str], case: dict, out: Path) -> dict:
         return got
 
 
+def compare(case: dict, got: dict) -> list[str]:
+    expected = case.get("expected")
+    if not expected:
+        return ["no references recorded; run with --update once"]
+    return [f"{f}: expected {expected.get(f)!r}, got {got.get(f)!r}"
+            for f in FIELDS + ["frame_sha256"] + (["sound_sha256"] if case.get("sound") else [])
+            if expected.get(f) != got.get(f)]
+
+
 def write_manifest(path: Path, manifest: dict) -> None:
     # Stage alongside the manifest so the replacement is atomic on both Windows and Linux.
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
@@ -102,13 +115,18 @@ def main() -> int:
     parser.add_argument("--exe", required=True, help="the boot executable extracted from your disc")
     parser.add_argument("--disc", required=True, help="your disc's .bin (raw 2352-byte sectors)")
     parser.add_argument("--target", default="us",
-                        help="which build's cases to check: us (default) or p1999 (data/runs-<target>.json)")
+                        help="which build's cases to check: us (default) or p1999")
+    parser.add_argument("--set", default="runs", choices=["runs", "levels"], dest="which",
+                        help="which cases: runs (default, data/runs-<target>.json) or levels (data/levels-<target>.json)")
     parser.add_argument("--case", help="run only this case")
+    parser.add_argument("--jobs", type=int, default=1, metavar="N", help="cases to run at the same time (default 1)")
     parser.add_argument("--disable-device", help="comma-separated device models to switch off (overrides manifest)")
     parser.add_argument("--update", action="store_true", help="record the produced values as the references")
     args = parser.parse_args()
 
-    manifest_path = ROOT / "data" / f"runs-{args.target}.json"
+    if args.jobs < 1:
+        parser.error("--jobs needs a number from 1")
+    manifest_path = ROOT / "data" / f"{args.which}-{args.target}.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     cases = manifest["cases"]
     if args.case:
@@ -129,41 +147,34 @@ def main() -> int:
     stack = "0x" + ((disc.get("system_cnf") or {}).get("STACK")
                     or f"{int(disc['boot']['s_addr'], 16) - 0xF0:08x}")
 
-    failures = 0
-    for case in cases:
-        out = ROOT / "build" / f"check-runs{suffix}" / case["name"]
+    def attempt(case: dict) -> dict | Exception:
         command = [str(binary), args.exe, "--stack", stack, "--disc", args.disc]
         if case.get("input"):
             command += ["--input", str(ROOT / case["input"])]
+        for name, value in case.get("options", {}).items():
+            command += ["--option", f"{name}={value}"]
         disabled = args.disable_device if args.disable_device is not None else manifest.get("disable_devices")
         if disabled:
             command += ["--disable-device", ",".join(disabled) if isinstance(disabled, list) else disabled]
         try:
-            got = run_case(command, case, out)
+            return run_case(command, case, ROOT / "build" / f"check-runs{suffix}" / case["name"])
         except (OSError, ValueError) as error:
-            print(f"{case['name']}: FAIL ({error})", file=sys.stderr)
-            failures += 1
-            continue
+            return error
 
-        if args.update:
-            case["expected"] = got
-            print(f"{case['name']}: ready ({got['cycles']} cycles, frame {got['frame_sha256'][:12]}...)")
-            continue
-        expected = case.get("expected")
-        if not expected:
-            print(f"{case['name']}: FAIL (no references recorded; run with --update once)")
-            failures += 1
-            continue
-        diffs = [f"{f}: expected {expected.get(f)!r}, got {got.get(f)!r}"
-                 for f in FIELDS + ["frame_sha256"] + (["sound_sha256"] if case.get("sound") else [])
-                 if expected.get(f) != got.get(f)]
-        if diffs:
-            failures += 1
-            print(f"{case['name']}: FAIL")
-            for d in diffs:
-                print(f"  {d}")
-        else:
-            print(f"{case['name']}: ok ({got['cycles']} cycles, {case['frames']} frames)")
+    failures = 0
+    with ThreadPoolExecutor(args.jobs) as pool:
+        for case, got in zip(cases, pool.map(attempt, cases)):
+            if isinstance(got, Exception):
+                print(f"{case['name']}: FAIL ({got})", file=sys.stderr, flush=True)
+                failures += 1
+            elif args.update:
+                case["expected"] = got
+                print(f"{case['name']}: ready ({got['cycles']} cycles, frame {got['frame_sha256'][:12]}...)", flush=True)
+            elif diffs := compare(case, got):
+                failures += 1
+                print("\n  ".join([f"{case['name']}: FAIL", *diffs]), flush=True)
+            else:
+                print(f"{case['name']}: ok ({got['cycles']} cycles, {case['frames']} frames)", flush=True)
 
     if args.update:
         if failures:

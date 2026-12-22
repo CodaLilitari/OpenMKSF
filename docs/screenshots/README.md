@@ -122,4 +122,10 @@ Exact same frame as `p1999-sonya-4x-wide.png` with `--texture-pack <temp-4x-pack
 
 `--widescreen --mouse` on `runs/p1999-sonya.txt` + `16020 l1 180` and `--mouse-script` (`16060 -8.0 -1.0 0.0 24`) to frame `16160` (Sonya 1st-person direct mouse look).
 
-Captured on 17 December 2026 at `OpenMKSF` `34575a0` / `psyq-recomp` `50a1abf`.
+The gameplay captures above are of 17 December 2026, at `OpenMKSF` `34575a0` / `psyq-recomp` `50a1abf`.
+
+## The prototype's fifteen levels · 21 December 2026
+
+[p1999-levels.jpg](p1999-levels.jpg) · drawn by the CPU renderer at the PlayStation's own resolution, each picture scaled to 480×360
+
+One picture from each level that [`--option level=NAME`](../levels.md#may-1999-prototype) can start, with Jax: the start of the level, or a few steps in where the start faces a wall (`kashgar`, `shokan-sewers`). The headless build made them on Linux with all eight device models switched off. The white marks at the top of most levels are the prototype's own. They look the same with the original libraries.

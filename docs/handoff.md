@@ -2,19 +2,37 @@
 
 Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Kombat: Special Forces* supporting **both the June 2000 US retail release (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)**. Read [AGENTS.md](../AGENTS.md) before contributing, and [Direction](../AGENTS.md#direction-a-port-not-an-emulation) before anything else.
 
-## Pick up here (21 December 2026)
+## Pick up here (22 December 2026)
 
-Red reviewed everything added since 15 December. The port now runs on a toolkit without translated library code, with all eight models of PlayStation devices switched off, in both builds. Previews 1 and 2 were built before this; no release has it yet.
+Red reviewed everything added since 15 December, and then went through the levels. Two things changed, and no release has either yet:
+
+- **The libraries** (21 December). The port runs on a toolkit without translated library code, with all eight models of PlayStation devices switched off, in both builds. [Below](#the-libraries-21-december).
+- **The levels** (22 December). Every level of both editions starts, and four that stopped the port are fixed. [Below](#the-levels-22-december).
+
+**Next**, in order:
+
+1. **On a real Windows PC**, before the next preview: a build with LLVM clang, Direct3D 12, and the launcher's own compile-and-play path. Linux (gcc and clang) and mingw-w64 builds under Wine are checked.
+2. **A new preview**, once Andrei wants one. Previews 1 and 2 predate all of this.
+3. The [open threads](#open-threads-roughly-in-order).
+
+### The levels (22 December)
+
+- **Four retail levels stopped as they loaded**: Sewer 2, Towers, Office 1 and Office 2. The recompiler had missed functions that only level files name. It finds them now, and eight of the nine roots listed by hand in the config are gone ([thirteenth run](thirteenth-run.md#four-levels-that-stopped-the-port)).
+- **`--option level=NAME`** starts a new game at any level ([mksf_level.c](../src/mksf_level.c)). [levels.md](levels.md) has retail's 18 and the prototype's 15, with what is known about each.
+- **A second set of pinned runs**, `tools/check_runs.py --set levels`, goes through all of them ([retail](../data/levels-us.json), [prototype](../data/levels-p1999.json)). `tools/wander.py` tries other random walks and keeps the script of any run that stops.
+- **The way out of the Warehouse's first section** is found and pinned, up to the first checkpoint ([thirteenth run](thirteenth-run.md#the-way-out-of-the-warehouse)). [find_way.py](../tools/find_way.py) plays it from a list of places, and does it again when the game's timing has changed.
+- **Button codes** hidden in the retail game are read and tried ([levels.md](levels.md#button-codes-in-the-retail-game)).
+
+### The libraries (21 December)
 
 - **What went out.** 237 overrides sent library calls to functions that followed the library's code block by block, in the toolkit's `libetc.c`, `libcd.c`, `libgpu.c` and `libgte.c`. The toolkit dropped them ([its handoff](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/handoff.md) says why), so `src/libcd_glue.c`, `libgpu_glue.c`, `libgte_glue.c` and most of `libetc_glue.c` are gone too. Those library functions run recompiled from the player's disc again.
 - **What came in.** [libetc_glue.c](../src/libetc_glue.c) (VSync, callbacks, interrupt masks) and [libapi_glue.c](../src/libapi_glue.c) (root counters) route to replacements written from behaviour. With them the interrupt controller and the timers are off as well. Retail now has 88 overrides and the prototype 77, plus eight each in the movie overlay.
 - **How it is checked.** [probes/](../probes/) makes the same calls to each library's original and its replacement ([how to run it](../README.md#compare-the-libraries-with-the-originals)). Retail has libetc, libgpu, libspu, libcd, libpad, libpress and libmcrd; the prototype has the same without libmcrd. Everything they compare matches. The first runs did not: about ten faults came out and are fixed, and the toolkit's handoff lists them.
-- **References recorded again.** The movies, the prototype's title and Sonya's run keep their frames. The retail title, the Warehouse and Jax's run show the same scenes at another phase: the game draws random numbers from cycle timing, and VSync takes different time now. Sound differs wherever a CD stream ends, which used to leave a constant offset behind.
-- **Checked on.** Linux with gcc and clang, headless and in the player window with the GPU renderer (Vulkan in software). Windows builds made with mingw-w64 run under Wine to the same cycle counts, frames and sound. **Still to do on a real PC:** a build with LLVM clang, Direct3D 12, and the launcher's own compile-and-play path, before the next preview.
+- **The movie functions**, on 22 December. The toolkit found that its movie ring held less than the original's and never told a game when a movie ended ([its handoff](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/handoff.md#faults-the-two-games-found)). The repaired ones agree with both editions' libraries on made-up movies, 1,500 for retail and 1,000 for the prototype. Retail reads some of the ring's memory later on, before it sets it, so its references from the Warehouse on were recorded again: the same scenes, half of them at another moment. The prototype's stayed as they were, all 19 of them.
+- **References recorded again** on 21 December. The movies, the prototype's title and Sonya's run keep their frames. The retail title, the Warehouse and Jax's run show the same scenes at another phase: the game draws random numbers from cycle timing, and VSync takes different time now. Sound differs wherever a CD stream ends, which used to leave a constant offset behind.
+- **Checked on.** Linux with gcc and clang, headless and in the player window with the GPU renderer (Vulkan in software). Windows builds made with mingw-w64 run under Wine to the same cycle counts, frames and sound.
 
 [test_config.py](../tests/test_config.py) keeps the configs, their notes, `src/` and the build lists in agreement.
-
-**Next**, in order: that Windows check; a new preview once Andrei wants one; then the [open threads](#open-threads-roughly-in-order) below, starting with the Warehouse exit.
 
 ## Earlier handoff (19 December 2026)
 
@@ -62,7 +80,7 @@ Muse Code picked the work up at Andrei's request. The working checkouts are `C:\
 - **The first native library function** (16 December, [tenth-run.md](tenth-run.md)) was libetc's VSync at `0x80081F8C`, after the linked libraries were named by behaviour (`data/libraries-us.tsv`). It was rewritten on 21 December.
 - On 16 December Andrei approved the prototype as a second build target. Its [disc notes](prototypes.md) now identify the May 11 build. See [phase 6](roadmap.md#phase-6-the-may-1999-build-a-second-target) for the current status. Plain addresses and `-us` data still refer to the retail disc.
 - **Done, 16 December:** the Windows check of the second and third runs, by Muse Code following Vespera's note; every line matched Linux (`E:\OpenMKSF-work\RESULTS-muse-code-windows.md`).
-- **The loader is confirmed** (16 December): every level overlay loads to `0x80122600` (the word at `0x80011878`, through `0x800220BC` and the table at `0x800ABBA8`), `movilib.ovr` and the data file `mot_base.ovr` share `0x80127674` (the word at `0x80011870`, through `0x8002203C`), and `level21.ovr` is never loaded. The [third run's open questions](third-run.md#open-questions) are answered in [disc-notes.md](disc-notes.md#overlays): the reader (`0x80021AE8`) position-checks every sector and restarts the member on a mismatch, which is both the sound files' double read and `mot_base.ovr`'s repeated reads after the movies.
+- **The loader is confirmed** (16 December): every level overlay loads to `0x80122600` (the word at `0x80011878`, through `0x800220BC` and the table at `0x800ABBB8`), `movilib.ovr` and the data file `mot_base.ovr` share `0x80127674` (the word at `0x80011870`, through `0x8002203C`), and `level21.ovr` is never loaded. The [third run's open questions](third-run.md#open-questions) are answered in [disc-notes.md](disc-notes.md#overlays): the reader (`0x80021AE8`) position-checks every sector and restarts the member on a mismatch, which is both the sound files' double read and `mot_base.ovr`'s repeated reads after the movies.
 - **Inputs for a new session:** the disc image and the files extracted from it are never in the repositories. On Andrei's PC they are under `E:\OpenMKSF-work\psx-work`:
   - `disc\Mortal Kombat - Special Forces (USA).bin` and `.cue`;
   - `extracted\SLUS_008.24`;
@@ -137,12 +155,13 @@ Follow the [disc and build examples](../README.md#use-your-own-disc) from this e
 
 ## Open threads, roughly in order
 
-1. Trace the Warehouse exit and test later levels on both targets. The [eleventh run](eleventh-run.md) maps the first fight and room.
-2. Continue the [native port](roadmap.md#phase-7-end-state-a-true-port) function by function, comparing behavior against the scripted runs.
-3. Save states and configurable key bindings remain on the [player roadmap](roadmap.md#phase-4-andreis-goals). [Stryker co-op](roadmap.md#phase-5-co-op-with-stryker-parked) remains parked.
+1. **Play on.** The Warehouse from its first checkpoint to the boss, and a save made in the game, which is still unproven. Then what a level needs to be finished, level by level. [find_way.py](../tools/find_way.py) and [psyq-recomp's Python client](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/agent.md#from-python) are the tools for it, and the [thirteenth run](thirteenth-run.md) shows how far they went.
+2. **Choose the level in the launcher**, for both editions. The player already takes the option.
+3. Continue the [native port](roadmap.md#phase-7-end-state-a-true-port) function by function, comparing behavior against the scripted runs.
+4. Save states and configurable key bindings remain on the [player roadmap](roadmap.md#phase-4-andreis-goals). [Stryker co-op](roadmap.md#phase-5-co-op-with-stryker-parked) remains parked.
 
 ## Setting up
 
 - Follow [the source instructions](../README.md#use-your-own-disc) for the two editions. The retail checker targets the US disc. The prototype uses `PSX.EXE` with `--target p1999`.
-- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 44 and 199 tests respectively. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
+- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 56 and 235 tests respectively. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
 - Start with the [bounded headless example](../README.md#recompile-and-run-headless). Pass `--input FILE` to script the pad or use the [reference checker](../README.md#check-a-run-against-its-reference).

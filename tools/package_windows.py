@@ -25,7 +25,7 @@ COMPILER = ("llvm-mingw-20261215-ucrt-x86_64.zip", "3a8a99a53ba23f48e8f9c41214e3
 CSC = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 TITLES = {"us": "OpenMKSF-US", "p1999": "OpenMKSF-Prototype"}
 GLUE = ("libapi_glue libcd_direct_glue libetc_glue libgpu_direct_glue libmcrd_glue libpad_glue libpress_glue "
-        "libspu_glue mksf_aim mksf_game mksf_widescreen process_kernel").split()
+        "libspu_glue mksf_aim mksf_game mksf_level mksf_widescreen process_kernel").split()
 RECOMP = ("__init__.py psxrecomp.py mips/__init__.py mips/isa.py mips/emit.py mips/analysis.py").split()
 
 
