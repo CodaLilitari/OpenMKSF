@@ -1,0 +1,27 @@
+# libpad: a DualShock-type pad in port 1 with nothing pressed, and nothing in port 2.
+ResetCallback?
+poke 0x80180000 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE
+poke 0x80180040 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE
+PadInitDirect! 0x80180000 0x80180040
+PadGetState 0
+PadGetState 0x10
+PadStartCom!
+frames 60
+PadChkVsync
+PadChkVsync
+frames 1
+PadChkVsync
+peek 0x80180000 2
+peek 0x80180040 1
+PadGetState 0
+PadGetState 0x10
+poke 0x80180080 0x0000FF01
+PadSetAct! 0 0x80180080 2
+poke 0x80180084 0xFFFF0100 0x0000FFFF
+PadSetActAlign 0 0x80180084
+PadSetActAlign 0x10 0x80180084
+frames 10
+PadGetState 0
+PadStopCom!
+frames 2
+peek 0x80180000 2

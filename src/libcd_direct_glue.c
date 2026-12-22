@@ -9,7 +9,7 @@
 #include "runtime.h"
 
 /* ---- US retail (SLUS_008.24) ------------------------------------------------------------------ */
-void mksf_cd_direct_init(psx_cpu *c)            { psx_libcd_direct_init(c, 0x80082C4Cu); }
+void mksf_cd_direct_init(psx_cpu *c)            { psx_libcd_direct_init(c, 0x80082C4Cu, 0x8008219Cu); }
 void mksf_cd_direct_st_set_ring(psx_cpu *c)     { psx_libcd_direct_st_set_ring(c, 0x80082C1Cu); }
 void mksf_cd_direct_sync(psx_cpu *c)            { psx_libcd_direct_sync(c, 0x80082EE0u); }
 void mksf_cd_direct_ready(psx_cpu *c)           { psx_libcd_direct_ready(c, 0x80082F00u); }
@@ -34,7 +34,7 @@ void mksf_cd_direct_st_get_next(psx_cpu *c)     { psx_libcd_direct_st_get_next(c
 void mksf_cd_direct_st_cd_interrupt(psx_cpu *c) { psx_libcd_direct_st_cd_interrupt(c, 0x800864DCu); }
 
 /* ---- May 11, 1999 prototype (p1999) ----------------------------------------------------------- */
-void mksf_p1999_cd_direct_init(psx_cpu *c)            { psx_libcd_direct_init(c, 0x80064AACu); }
+void mksf_p1999_cd_direct_init(psx_cpu *c)            { psx_libcd_direct_init(c, 0x80064AACu, 0x80063FFCu); }
 void mksf_p1999_cd_direct_st_set_ring(psx_cpu *c)     { psx_libcd_direct_st_set_ring(c, 0x80064A7Cu); }
 void mksf_p1999_cd_direct_sync(psx_cpu *c)            { psx_libcd_direct_sync(c, 0x80064D40u); }
 void mksf_p1999_cd_direct_ready(psx_cpu *c)           { psx_libcd_direct_ready(c, 0x80064D60u); }

@@ -1,0 +1,62 @@
+# libetc: callbacks, interrupt masks and VSync; libapi: the root counters.
+watch time irq timers
+
+ResetCallback?                  # the first answer is a pointer into the library's own data
+ResetCallback
+VSyncCallback @1
+VSyncCallback @2                # answers the one it replaces
+VSyncCallbacks 0 @3
+VSyncCallbacks 7 @4
+CheckCallback
+VSync -1
+VSync 0
+VSync -1
+VSync 1
+VSync 3
+VSync 2
+frames 3
+VSync 2
+VSync 0
+VSyncCallback 0
+VSync 0
+VSyncCallbacks 0 0
+VSyncCallbacks 7 0
+VSync 0
+
+InterruptCallback 9 @5
+InterruptCallback 9 0
+InterruptCallback 1 @6
+InterruptCallback 1 0
+SetIntrMask 0
+SetIntrMask 9
+watch time irq timers dma
+DMACallback 2 @7
+DMACallback 6 @8
+DMACallback 2 0
+DMACallback 6 0
+
+# every flag SetRCnt reads, for each counter
+SetRCnt 0xF2000000 0x1234 0
+SetRCnt 0xF2000000 0x1235 1
+SetRCnt 0xF2000000 0x1236 0x10
+SetRCnt 0xF2000000 0x1237 0x1000
+SetRCnt 0xF2000000 0x1238 0xFFFF
+SetRCnt 0xF2000001 0x1234 0
+SetRCnt 0xF2000001 0x1235 1
+SetRCnt 0xF2000001 0x1236 0x10
+SetRCnt 0xF2000001 0x1237 0x1000
+SetRCnt 0xF2000001 0x1238 0xFFFF
+SetRCnt 0xF2000002 0x1234 0
+SetRCnt 0xF2000002 0x1235 1
+SetRCnt 0xF2000002 0x1236 0x10
+SetRCnt 0xF2000002 0x1237 0x1000
+SetRCnt 0xF2000002 0x1238 0xFFFF
+SetRCnt 0xF2000003 0x1234 0x1000
+StartRCnt 0xF2000000
+StartRCnt 0xF2000001
+StartRCnt 0xF2000002
+StartRCnt 0xF2000003
+StopRCnt 0xF2000000
+StopRCnt 0xF2000001
+StopRCnt 0xF2000002
+StopRCnt 0xF2000003

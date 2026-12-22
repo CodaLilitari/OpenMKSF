@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 
 assert sys.argv[1] == "--disc" and Path(sys.argv[2]).read_bytes() == b"disc"
-assert sys.argv[3:] == ["--stack", "0x801fff00", "--disable-device", "sio0,cdrom,gpu,mdec,spu,dma", "--agent-stdio"]
+assert sys.argv[3:] == ["--stack", "0x801fff00", "--disable-device", "sio0,cdrom,gpu,mdec,spu,dma,irq,timers", "--agent-stdio"]
 print("guest output", file=sys.stderr)
 frame, buttons = 1, 0
 for line in sys.stdin:

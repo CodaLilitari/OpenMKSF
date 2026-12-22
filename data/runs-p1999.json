@@ -6,7 +6,9 @@
     "gpu",
     "mdec",
     "spu",
-    "dma"
+    "dma",
+    "irq",
+    "timers"
   ],
   "cases": [
     {
@@ -16,7 +18,7 @@
       "note": "inside the first streamed movie",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437281,
+        "cycles": 679437282,
         "sectors_read": 2979,
         "xa_played": 273,
         "macroblocks": 65100,
@@ -49,14 +51,14 @@
       "note": "past START GAME and the mission brief: Jax standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774644,
-        "sectors_read": 40013,
-        "xa_played": 722,
+        "cycles": 9059774484,
+        "sectors_read": 40014,
+        "xa_played": 723,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 623,
-        "frame_sha256": "1423c271ac308d45b8eac3c833887e284c4a77c8884ac154266d9559686db4e8",
-        "sound_sha256": "781980163a3145be2e02e5f7a8934cafa36a8409fa89dc3c863e06cd77f4ec54"
+        "frame_sha256": "7545602fcb5afeb99818c8fbdbeb29ac995898575ba72b82c4f60fbdfea2cec6",
+        "sound_sha256": "a09311139363c779029960962c2144feb57c8d578aa0b054e0aac88a771df57b"
       }
     },
     {
@@ -67,14 +69,14 @@
       "note": "Start opens SELECT YOUR SPECIAL FORCES AGENT; Right and Cross pick Sonya: Sonya standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774526,
-        "sectors_read": 40013,
-        "xa_played": 722,
+        "cycles": 9059774562,
+        "sectors_read": 40014,
+        "xa_played": 721,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 603,
         "frame_sha256": "e339fbe13361118ce31fc76a363c2daee11ffb88dc4f523ce818c94b9a5203b1",
-        "sound_sha256": "1ff770f1a29e6f4013cc7638202cfe7f1fbda442f52db507f187fbc5fac3fac5"
+        "sound_sha256": "5e3e7b820a7265fcc7cc8dd44bb56a2294efb7afb4d27ed3a3c2d18744e99a63"
       }
     }
   ]

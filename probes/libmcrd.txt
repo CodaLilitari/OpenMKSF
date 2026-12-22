@@ -1,0 +1,68 @@
+# libmcrd: a formatted card in port 1 and a blank one in port 2. MemCardSync writes the command and its result.
+# Not compared: reading past the end of a file, an error here (2) where the original reports success.
+card 1
+ResetCallback?
+MemCardInit! 1
+MemCardStart!
+poke 0x80180100 0xEEEEEEEE 0xEEEEEEEE
+
+MemCardExist 0
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardAccept 0
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardAccept 0
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardExist 0
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+
+# a file: before it exists, made, made again, written, read back
+text 0x80180000 BASLUS-00824TEST
+poke 0x80181000 0x03020100 0x07060504 0x0B0A0908 0x0F0E0D0C
+poke 0x80181070 0x73727170 0x77767574 0x7B7A7978 0x7F7E7D7C 0x83828180 0x87868584
+MemCardReadFile 0 0x80180000 0x80182000 0 128
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardCreateFile 0 0x80180000 1
+MemCardCreateFile 0 0x80180000 1
+MemCardWriteFile 0 0x80180000 0x80181000 0 256
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardReadFile 0 0x80180000 0x80182000 0 256
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+peek 0x80182000 4
+peek 0x80182070 8
+MemCardReadFile 0 0x80180000 0x80182000 128 128
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+peek 0x80182000 4
+
+# more blocks than are left, and a name that is not there
+text 0x80180020 BASLUS-00824BIG
+MemCardCreateFile 0 0x80180020 15
+MemCardCreateFile 0 0x80180020 14
+MemCardWriteFile 0 0x80180020 0x80181000 0 128
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+
+# a card that is not formatted
+card 2 0
+MemCardExist 0x10
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardAccept 0x10
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardFormat 0x10
+MemCardAccept 0x10
+MemCardSync 0 0x80180100 0x80180104
+peek 0x80180100 2
+MemCardCreateFile 0x10 0x80180000 1
+
+MemCardSync 1 0x80180100 0x80180104
+MemCardStop!
+MemCardEnd!

@@ -79,7 +79,7 @@ def player_command(directory, manifest):
         stack = f"{int(manifest['boot']['s_addr'], 16) - 0xF0:08x}"
     # Narrow C file I/O only sees relative ASCII names, even under a Unicode user profile.
     return [directory / "play.exe", Path(manifest["boot"]["path"]).name, "--disc", "disc.bin",
-            "--stack", "0x" + stack, "--disable-device", "sio0,cdrom,gpu,mdec,spu,dma"]
+            "--stack", "0x" + stack, "--disable-device", "sio0,cdrom,gpu,mdec,spu,dma,irq,timers"]
 
 
 def check_player(directory, manifest, reference=None):

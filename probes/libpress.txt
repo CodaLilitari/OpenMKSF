@@ -1,0 +1,77 @@
+# libpress: the movie decoder, in movilib.ovr (give --overlay movilib.ovr=FILE@BASE, and load it in the names file).
+ResetCallback?
+DecDCTReset! 0
+DecDCTinSync 0
+DecDCToutSync 0
+# two macroblocks: flat ones and one with detail. 16-bit colour, then with the mask bit, then 24-bit
+poke 0x80180000 0x38000020 0xfe000440 0xfe0007c0 0xfe000500 0xfe000400 0xfe000700 0xfe0005ff 0x4201010
+poke 0x80180020 0xfe000fe0 0x4201010 0xfe000fe0 0x501830 0x504017a0 0x1830fe00 0x17a00050 0xfe005040
+poke 0x80180040 0x501830 0x504017a0 0x1830fe00 0x17a00050 0xfe005040 0xfe00fe00 0xfe00fe00 0xfe00fe00
+poke 0x80180060 0xfe00fe00 0xfe00fe00 0xfe00fe00 0xfe00fe00 0xfe00fe00 0xfe00fe00 0xfe00fe00 0xfe00fe00
+poke 0x80180080 0xfe00fe00
+DecDCTin! 0x80180000 0
+peek 0x80180000 1
+DecDCTout! 0x80190000 256
+DecDCTinSync 0
+DecDCToutSync 0
+peek 0x80190000 8
+peek 0x801900f0 8
+peek 0x80190200 8
+peek 0x80190320 8
+peek 0x801903e0 8
+DecDCTin! 0x80180000 2
+peek 0x80180000 1
+DecDCTout! 0x80190000 256
+DecDCTinSync 0
+DecDCToutSync 0
+peek 0x80190000 8
+peek 0x801900f0 8
+peek 0x80190200 8
+peek 0x80190320 8
+peek 0x801903e0 8
+DecDCTin! 0x80180000 1
+peek 0x80180000 1
+DecDCTout! 0x80190000 384
+DecDCTinSync 0
+DecDCToutSync 0
+peek 0x80190000 8
+peek 0x801900f0 8
+peek 0x80190200 8
+peek 0x80190320 8
+peek 0x801905e0 8
+# a quantisation table of the game's own, then the default again
+poke 0x80181000 0x10101002 0x10101010 0x10101010 0x10101010 0x20202020 0x20202020 0x20202020 0x20202020 0x30303030 0x30303030 0x30303030 0x30303030 0x40404040 0x40404040 0x40404040 0x40404040
+poke 0x80181040 0x18181802 0x18181818 0x18181818 0x18181818 0x28282828 0x28282828 0x28282828 0x28282828 0x38383838 0x38383838 0x38383838 0x38383838 0x48484848 0x48484848 0x48484848 0x48484848
+DecDCTPutEnv! 0x80181000
+DecDCTin! 0x80180000 0
+DecDCTout! 0x80190000 256
+DecDCToutSync 0
+peek 0x80190200 16
+DecDCTReset! 1
+DecDCTin! 0x80180000 0
+DecDCTout! 0x80190000 256
+DecDCToutSync 0
+peek 0x80190200 16
+DecDCTReset! 0
+DecDCTin! 0x80180000 0
+DecDCTout! 0x80190000 256
+DecDCToutSync 0
+peek 0x80190200 16
+# callbacks, one macroblock at a time, asked for before and after the data goes in
+count 1
+count 2
+DecDCTinCallback 0
+DecDCToutCallback 0
+DecDCTinCallback @1
+DecDCToutCallback @2
+DecDCTin! 0x80180000 0
+frames 1
+DecDCTout! 0x80190000 128
+frames 1
+DecDCTout! 0x80190200 128
+frames 1
+DecDCTout! 0x80190000 128
+DecDCTin! 0x80180000 0
+frames 1
+DecDCTinCallback 0
+DecDCToutCallback 0

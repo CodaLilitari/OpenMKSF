@@ -1,0 +1,128 @@
+# libcd: positions, the directory, commands and sector reads from the disc.
+watch irq
+CdInit
+
+# positions
+CdIntToPos 0 0x80180000
+peek 0x80180000 1
+CdPosToInt 0x80180000
+CdIntToPos 16 0x80180000
+peek 0x80180000 1
+CdPosToInt 0x80180000
+CdIntToPos 123456 0x80180000
+peek 0x80180000 1
+CdPosToInt 0x80180000
+CdIntToPos 333000 0x80180000
+peek 0x80180000 1
+CdPosToInt 0x80180000
+poke 0x80180000 0x00000200
+CdPosToInt 0x80180000
+
+# the directory
+poke 0x80180200 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE 0xEEEEEEEE
+text 0x80180100 \SYSTEM.CNF;1
+CdSearchFile? 0x80180200 0x80180100          # the original answers a copy of its own
+peek 0x80180200 7
+text 0x80180100 \SF.CDF;1
+CdSearchFile? 0x80180200 0x80180100          # the original answers a copy of its own
+peek 0x80180200 7
+text 0x80180100 \NOTHERE.XYZ;1
+CdSearchFile 0x80180200 0x80180100
+text 0x80180100 \NODIR\FILE.XYZ;1
+CdSearchFile 0x80180200 0x80180100
+
+# commands: CdControl(command, parameters, result)
+poke 0x80180300 0xEEEEEEEE 0xEEEEEEEE
+CdControl 0x01 0 0x80180300
+CdSync 0 0x80180300
+peek 0x80180300 2
+poke 0x80180310 0x00000080
+CdControl 0x0E 0x80180310 0x80180300
+CdSync 0 0x80180300
+CdControlB 0x0E 0x80180310 0x80180300
+peek 0x80180300 2
+CdControlF 0x01 0
+CdSync 0 0
+poke 0x80180320 0x80808080
+CdMix 0x80180320
+
+# one sector at a time: mode 80h (double speed, 2048 bytes), from sector 16
+CdIntToPos 16 0x80180000
+CdControlB 0x02 0x80180000 0x80180300
+CdControlB 0x06 0 0x80180300
+CdReady 0 0x80180300
+CdGetSector 0x80190000 512
+CdDataSync 0
+peek 0x80190000 12
+CdReady 0 0x80180300
+CdGetSector 0x80190000 4
+CdGetSector 0x80190010 4
+peek 0x80190000 8
+CdControlB 0x09 0 0x80180300
+CdSync 0 0x80180300
+CdReady 1 0
+
+# whole sectors: mode A0h (2340 bytes)
+poke 0x80180310 0x000000A0
+CdControlB 0x0E 0x80180310 0x80180300
+CdIntToPos 23 0x80180000
+CdControlB 0x06 0x80180000 0x80180300
+CdReady 0 0x80180300
+CdGetSector 0x80190000 3
+peek 0x80190000 3
+CdGetSector 0x80190000 512
+peek 0x80190000 8
+CdControlB 0x09 0 0x80180300
+
+# files
+text 0x80180100 \SYSTEM.CNF;1
+poke 0x80190000 0xEEEEEEEE 0xEEEEEEEE
+CdReadFile 0x80180100 0x80190000 0
+CdReadSync 0 0x80180300
+peek 0x80190000 20
+text 0x80180100 \SF.CDF;1
+CdReadFile 0x80180100 0x80190000 5000
+CdReadSync 0 0x80180300
+peek 0x80190000 8
+peek 0x80191800 4
+text 0x80180100 \NOTHERE.XYZ;1
+CdReadFile 0x80180100 0x80190000 0
+CdReadSync 0 0x80180300
+
+# until the game sets callbacks, BIOS events tell it: OpenEvent(class, spec, mode 1000h, handler)
+count 3
+count 4
+OpenEvent? 0xF0000003 0x20 0x1000 @3
+EnableEvent 0xF1000000
+OpenEvent? 0xF0000003 0x40 0x1000 @4
+EnableEvent 0xF1000001
+CdControl 0x01 0 0x80180300
+frames 2
+poke 0x80180310 0x00000080
+CdControl 0x0E 0x80180310 0x80180300
+frames 2
+CdIntToPos 16 0x80180000
+CdControl 0x06 0x80180000 0x80180300
+frames 5
+CdControlB 0x09 0 0x80180300
+frames 2
+
+# and then callbacks of its own, with the code and the result
+count 1
+count 2
+CdSyncCallback? @1
+CdReadyCallback? @2
+CdControl 0x01 0 0x80180300
+frames 2
+CdControl 0x06 0x80180000 0x80180300
+frames 5
+CdSyncCallback 0
+CdReadyCallback 0
+CdControlB 0x09 0 0x80180300
+frames 2
+arguments 5 1
+arguments 6 1
+CdSyncCallback @5
+CdReadyCallback @6
+CdControlF 0x01 0
+frames 2
