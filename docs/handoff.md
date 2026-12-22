@@ -4,16 +4,37 @@ Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Komba
 
 ## Pick up here (22 December 2026)
 
-Red reviewed everything added since 15 December, and then went through the levels. Two things changed, and no release has either yet:
+Red reviewed everything added since 15 December, went through the levels, and then made a new preview of it all:
 
 - **The libraries** (21 December). The port runs on a toolkit without translated library code, with all eight models of PlayStation devices switched off, in both builds. [Below](#the-libraries-21-december).
 - **The levels** (22 December). Every level of both editions starts, and four that stopped the port are fixed. [Below](#the-levels-22-december).
+- **Preview 3** (22 December) is the first release with either, and has a level select. [Below](#preview-3-22-december).
 
-**Next**, in order:
+**Next** are the [open threads](#open-threads-roughly-in-order).
 
-1. **On a real Windows PC**, before the next preview: a build with LLVM clang, Direct3D 12, and the launcher's own compile-and-play path. Linux (gcc and clang) and mingw-w64 builds under Wine are checked.
-2. **A new preview**, once Andrei wants one. Previews 1 and 2 predate all of this.
-3. The [open threads](#open-threads-roughly-in-order).
+### Preview 3 (22 December)
+
+[Windows Preview 3](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.3) is built on [psyq-recomp Preview 4](https://github.com/CodaLilitari/psyq-recomp/releases/tag/v0.1.0-preview.4). Red packaged both ZIPs on Andrei's PC (Windows 11, 24 processors) and tested them there, the first time anything since 19 December ran on a real Windows PC. A first round found four things, all fixed before the release:
+
+- **The level list's field was white** in the picture that Windows makes of a window for a program that asks. Whether it was on the screen too we did not see. The list paints its own field now ([Launcher.cs](../launcher/Launcher.cs)), and it is right in both.
+- **The launcher did not say why a game stopped**, only *exit 70*. The player's messages go into `setup.log` now, and the last one into the window.
+- **The setup window needed a command line.** `Level select.cmd` in the `app` folder opens it with a double-click. It is in there because Preview 2's updater takes no further file beside the launcher.
+- **The game's window** was called *psyq-recomp play* and was small on a 4K screen. It is called OpenMKSF now and takes up to three quarters of the screen.
+
+What the released ZIPs went through there:
+
+- **Setup** from each disc, 40 seconds each. No disc, the other edition's disc, an unknown level and a damaged memory card are refused with a reason.
+- **All seven recorded runs** through the packaged [MCP server](agent.md), ending on the recorded picture and cycle count, and **all 33 levels**, each with a picture that Red looked at.
+- **Direct3D 12** without a window, at 2× and 4×.
+- **A session as a player has it**, in both editions: the launcher started with a level, the game's window, Enter, Space and W sent to that window, a few steps in the level, and the window closed again.
+- **Coming from Preview 2**, by starting the new launcher and through **Check Now**. The disc copy and the memory card stay.
+- **The test suites** of both repositories, 59 and 236 tests.
+
+Not tried: a gamepad, the sound by ear, mouse aiming since the libraries changed, Windows 10, and playing any further than a few steps into a level.
+
+The scripts of this are in `E:\OpenMKSF-work\preview3` on Andrei's PC, `next.py` first of all, with every log and picture. They could become a tool here before the next preview.
+
+**Previews 1 and 2 are withdrawn**, and so are the toolkit's Previews 1 to 3: they were built with the library code that is gone since 21 December. Git still has it under their tags. Take nothing from there.
 
 ### The levels (22 December)
 
@@ -36,13 +57,13 @@ Red reviewed everything added since 15 December, and then went through the level
 
 ## Earlier handoff (19 December 2026)
 
-[Windows Preview 2](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2) uses [psyq-recomp Preview 3](https://github.com/CodaLilitari/psyq-recomp/releases/tag/v0.1.0-preview.3). Start with the [one-time graphical setup](windows-launcher.md) for either edition. The launchers include [optional launcher updates](updates.md) and [MCP over stdio](agent.md). The Windows launchers use [Updates.cs](../launcher/Updates.cs) and [update_mksf.py](../launcher/update_mksf.py). The server needs a player built with `--agent-stdio` from the pinned toolkit. Keep the two editions separate and run `python -B -m unittest discover tests -v` before packaging. Run [check_mcp.py](../tools/check_mcp.py) against each installed package to recheck the controller presets against the original manifests and follow the [release checklist](updates.md#release-checklist) when cutting a new version.
+Windows Preview 2 used psyq-recomp Preview 3. Both were [withdrawn on 22 December](#preview-3-22-december). Start with the [one-time graphical setup](windows-launcher.md) for either edition. The launchers include [optional launcher updates](updates.md) and [MCP over stdio](agent.md). The Windows launchers use [Updates.cs](../launcher/Updates.cs) and [update_mksf.py](../launcher/update_mksf.py). The server needs a player built with `--agent-stdio` from the pinned toolkit. Keep the two editions separate and run `python -B -m unittest discover tests -v` before packaging. Run [check_mcp.py](../tools/check_mcp.py) against each installed package to recheck the controller presets against the original manifests and follow the [release checklist](updates.md#release-checklist) when cutting a new version.
 
-### Published Preview 1
+### Preview 1
 
-[Windows Preview 1](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.1) ships separate US retail and May 11, 1999 prototype launchers. The [Preview 1 setup guide](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.1/docs/windows-launcher.md) covers supported images, local compilation, saves and reproduction. The launcher sources are in [launcher](../launcher/) and the archive builder is [package_windows.py](../tools/package_windows.py).
+Windows Preview 1, withdrawn as well, brought the separate US retail and May 11, 1999 prototype launchers. The launcher sources are in [launcher](../launcher/) and the archive builder is [package_windows.py](../tools/package_windows.py).
 
-The Preview 1 ZIPs were built from [4561a22](https://github.com/CodaLilitari/OpenMKSF/commit/4561a226d1171549b9c64ee78c8d0b7016bd5a30) with [toolkit 38da0d5](https://github.com/CodaLilitari/psyq-recomp/commit/38da0d58033b35cf4dca8358846277524b59d79c). The [toolkit source preview](https://github.com/CodaLilitari/psyq-recomp/releases/tag/v0.1.0-preview.1) adds documentation only. For current work, follow the parent repository's submodule pin.
+The Preview 1 ZIPs were built from [4561a22](https://github.com/CodaLilitari/OpenMKSF/commit/4561a226d1171549b9c64ee78c8d0b7016bd5a30) with [toolkit 38da0d5](https://github.com/CodaLilitari/psyq-recomp/commit/38da0d58033b35cf4dca8358846277524b59d79c). For current work, follow the parent repository's submodule pin.
 
 The two packaged players matched cycle counts and final frame hashes on all [three retail](../data/runs-us.json) and [four prototype](../data/runs-p1999.json) routes. Both passed an offscreen Direct3D 12 startup check at 2× for 120 frames. The headless regression suite also checks the recorded audio hashes for the 16,000-frame cases. Full playthroughs remain open.
 
@@ -156,12 +177,11 @@ Follow the [disc and build examples](../README.md#use-your-own-disc) from this e
 ## Open threads, roughly in order
 
 1. **Play on.** The Warehouse from its first checkpoint to the boss, and a save made in the game, which is still unproven. Then what a level needs to be finished, level by level. [find_way.py](../tools/find_way.py) and [psyq-recomp's Python client](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/agent.md#from-python) are the tools for it, and the [thirteenth run](thirteenth-run.md) shows how far they went.
-2. **Choose the level in the launcher**, for both editions. The player already takes the option.
-3. Continue the [native port](roadmap.md#phase-7-end-state-a-true-port) function by function, comparing behavior against the scripted runs.
-4. Save states and configurable key bindings remain on the [player roadmap](roadmap.md#phase-4-andreis-goals). [Stryker co-op](roadmap.md#phase-5-co-op-with-stryker-parked) remains parked.
+2. Continue the [native port](roadmap.md#phase-7-end-state-a-true-port) function by function, comparing behavior against the scripted runs.
+3. Save states and configurable key bindings remain on the [player roadmap](roadmap.md#phase-4-andreis-goals). [Stryker co-op](roadmap.md#phase-5-co-op-with-stryker-parked) remains parked.
 
 ## Setting up
 
 - Follow [the source instructions](../README.md#use-your-own-disc) for the two editions. The retail checker targets the US disc. The prototype uses `PSX.EXE` with `--target p1999`.
-- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 56 and 235 tests respectively. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
+- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 59 and 236 tests respectively. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
 - Start with the [bounded headless example](../README.md#recompile-and-run-headless). Pass `--input FILE` to script the pad or use the [reference checker](../README.md#check-a-run-against-its-reference).

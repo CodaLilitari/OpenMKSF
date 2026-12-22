@@ -4,17 +4,17 @@ A native PC port of *Mortal Kombat: Special Forces* for PlayStation. **Bring you
 
 ## Windows downloads
 
-**Windows x64** · [Preview 2 release notes](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2)
+**Windows x64** · [Preview 3 release notes](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.3)
 
-**[Download US retail (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-US-win64.zip)**<br>
+**[Download US retail (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.3/OpenMKSF-US-win64.zip)**<br>
 June 2000 · SLUS-00824<br>
 Open `OpenMKSF-US.exe`
 
-**[Download prototype (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/OpenMKSF-Prototype-win64.zip)**<br>
+**[Download prototype (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.3/OpenMKSF-Prototype-win64.zip)**<br>
 May 11, 1999 · Play as Jax or Sonya<br>
 Open `OpenMKSF-Prototype.exe`
 
-[ZIP checksums](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.2/SHA256SUMS.txt) · [Build from source](#use-your-own-disc)
+[ZIP checksums](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.3/SHA256SUMS.txt) · [Build from source](#use-your-own-disc)
 
 ### One-time setup
 
@@ -33,13 +33,15 @@ Open `OpenMKSF-Prototype.exe`
 
 Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of working space per edition in addition to the extracted files. Both unsigned ZIPs include Python, the compiler and SDL. Setup works offline without a terminal.
 
-**Coming from Preview 1?** [Back up your save](docs/windows-launcher.md#saves-and-recovery), extract Preview 2 into a fresh folder and open its EXE. It can rebuild from your existing local disc copy. Preview 1 requires this manual upgrade.
+**Pick a level.** Once the game is set up, open **Level select** in the `app` folder. [All 18 levels of the finished game and all 15 of the prototype](docs/levels.md) are there, most of the prototype's never released.
+
+**Coming from an earlier preview?** [Back up your save](docs/windows-launcher.md#saves-and-recovery), extract Preview 3 into a fresh folder and open its EXE. It rebuilds the game from your existing local disc copy. From Preview 2, **Check Now** in its setup window does the same.
 
 [Automatic checks](docs/updates.md) start off and each download needs approval. Use **Check Now** for a single check. Developers can also [drive an offline MCP session](docs/agent.md) after setup.
 
 ## Screenshots
 
-[See the setup steps and gameplay gallery](docs/screenshots/README.md). The gameplay examples below were captured on 17 December with Direct3D 12 at 4× internal resolution. They show optional widescreen and texture packs. The launcher starts at 4:3.
+[See the setup steps and gameplay gallery](docs/screenshots/README.md). The gameplay examples below were captured in December with Direct3D 12 at 4× internal resolution. They show optional widescreen and texture packs. The launcher starts at 4:3.
 
 ### US Retail — June 2000 (`--target us`)
 
@@ -63,6 +65,12 @@ Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of worki
   <img src="docs/screenshots/us-firstperson-mouse-wide.png" width="360" alt="Jax aiming in first person with the mouse">
 </p>
 
+**Eighteen levels** · Every one of them can be [started directly](docs/levels.md#us-retail) from the level list
+
+<p align="center">
+  <img src="docs/screenshots/us-levels.jpg" width="724" alt="Jax in the eighteen levels of the retail game, from the Warehouse to the last fight in Outworld">
+</p>
+
 ### May 11, 1999 Prototype — Playable Jax & Sonya (`--target p1999`)
 
 **Prototype menus** · Title screen and the agent selection screen cut from retail
@@ -79,7 +87,7 @@ Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of worki
   <img src="docs/screenshots/p1999-sonya-4x-wide.png" width="360" alt="Sonya in prison in widescreen">
 </p>
 
-**Fifteen levels** · Most never made it into the finished game. Each can be [started directly](docs/levels.md#may-1999-prototype) (`--option level=NAME`)
+**Fifteen levels** · Most never made it into the finished game. These can be [started directly](docs/levels.md#may-1999-prototype) too
 
 <p align="center">
   <img src="docs/screenshots/p1999-levels.jpg" width="724" alt="Jax in fifteen levels of the prototype, among them a resort, a dock, a techno club and a Shokan garage">
@@ -108,7 +116,7 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 
 [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) translates the game’s MIPS R3000A code into C ahead of time. The movies, title screens and first gameplay areas have scripted checks, including both prototype characters. Full playthroughs remain unverified.
 
-The current source recompiles the game's code from your own disc. The library calls that would reach the PlayStation's hardware land in native code instead, and each of those replacements is [compared with the original](#compare-the-libraries-with-the-originals). Library functions that only compute are recompiled like the game. Since 21 December both editions run with all eight models of PlayStation devices switched off. Preview 2, the current download, is older and keeps two of them, the interrupt controller and the timers. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
+The current source recompiles the game's code from your own disc. The library calls that would reach the PlayStation's hardware land in native code instead, and each of those replacements is [compared with the original](#compare-the-libraries-with-the-originals). Library functions that only compute are recompiled like the game. Since 21 December both editions run with all eight models of PlayStation devices switched off. Preview 3 is the first download built that way. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
 
 As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
 
@@ -164,11 +172,11 @@ The script checks the boot file, reads overlays from the BIN and builds the sele
 
 Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results. `--set levels --jobs 2` runs the longer set instead, which goes through [every level](docs/levels.md) of the edition, two at a time.
 
-The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 56 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
+The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 59 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
 
 ### Start at any level
 
-Both build tools take `--option level=NAME` with `--run`, and the next new game starts at that level. Retail has 18, from the Warehouse to the last fight in Outworld. The prototype has 15, most of them cut from the finished game. [Levels](docs/levels.md) has the names, the state of each one, and the button codes hidden in the retail game.
+The Windows launchers have a level select. Both build tools take `--option level=NAME` with `--run`, and the next new game starts at that level. Retail has 18, from the Warehouse to the last fight in Outworld. The prototype has 15, most of them cut from the finished game. [Levels](docs/levels.md) has the names, the state of each one, and the button codes hidden in the retail game.
 
 ### Compare the libraries with the originals
 

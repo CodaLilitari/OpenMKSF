@@ -54,7 +54,7 @@ The OpenDemolition set, implemented cleanly across both US retail (`us`) and the
 - **Done, 17 December:** HD texture packs (`--dump-textures DIR`, `--texture-pack DIR`, `F6` live toggle) via position-independent 64-bit VRAM content hashing and zero-dependency C11 PNG I/O, available on Direct3D 12 (DXIL) and Vulkan (SPIR-V).
 - **Done, 17 December:** keyboard (WASD) + mouse aiming (`--mouse`, `--mouse-sens`, `--mouse-invert-y`, `F5` capture toggle) with direct zero-inertia 1st-person/sniper aim, scroll-wheel sniper zoom, and 3rd-person standing turn (`src/mksf_aim.c`).
 - The [Windows launchers](windows-launcher.md) shipped on 19 December. Retail and prototype each verify the player's disc, build a local player offline and store a separate memory card.
-- **Done, 22 December:** start a new game at any level (`--option level=NAME`, [levels.md](levels.md)). A choice in the launcher is still to come.
+- **Done, 22 December:** start a new game at any level, from the Windows launchers' level list or with `--option level=NAME` ([levels.md](levels.md)).
 - Save states and custom key bindings remain open. Memory cards already support in-game saves.
 
 ## Phase 5: co-op with Stryker (parked)

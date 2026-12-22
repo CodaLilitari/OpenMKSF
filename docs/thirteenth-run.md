@@ -29,7 +29,7 @@ A controller script like this is timed to the frame, and the game draws random n
 
 A new game always starts in the Warehouse, so nobody had seen the later levels in the port. Started directly, `sewer-2`, `towers`, `office-1` and `office-2` stopped as they loaded with *call to an address with no function*, and `sewer-2` a second time in a fight. The functions were on the disc, but the recompiler had not found them: their addresses were kept only in level files, or put together across a jump. psyq-recomp now recompiles whatever holds together as a function, whether or not something refers to it ([how](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/handoff.md#functions-the-recompiler-missed)). Retail has 2,316 functions now, 175 more than before, and the seven older reference runs did not change by a cycle.
 
-Previews 1 and 2 were built with the earlier analysis, so they should have the same four gaps. That was not tried.
+Previews 1 and 2 were built with the earlier analysis, so they should have had the same four gaps. That was not tried. Preview 3 has the repaired one.
 
 ## Every level, both editions
 

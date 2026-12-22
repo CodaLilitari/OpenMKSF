@@ -1,8 +1,8 @@
 # OpenMKSF Screenshots
 
-## Preview 2 · One-time setup
+## Preview 3 · One-time setup
 
-[Download the Windows launchers](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2) · [Illustrated setup guide](../windows-launcher.md) · [Updates](../updates.md) · [Offline MCP controls](../agent.md)
+[Download the Windows launchers](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.3) · [Illustrated setup guide](../windows-launcher.md) · [Updates](../updates.md) · [Offline MCP controls](../agent.md)
 
 Extract the complete ZIP and open the EXE beside `app`. Browse for your own matching disc or drop it onto the window. Choose **Set up and play**. Next time, open the same EXE to play.
 
@@ -35,18 +35,22 @@ Both launchers accept the matching raw BIN or a supported CUE with its BIN along
   <img src="setup-p1999-progress.png" width="360" alt="Building the prototype player locally">
 </p>
 
-### 4. Reopen with `--setup` to change settings
+### 4. Open Level select in the `app` folder to pick a level or change settings
 
 <p align="center">
   <img src="setup-us-installed.png" width="360" alt="Retail settings after installation">
   <img src="setup-p1999-installed.png" width="360" alt="Prototype settings after installation">
 </p>
+<p align="center">
+  <img src="setup-us-level.png" width="360" alt="Retail launcher with Sewer 2 picked from the level list">
+  <img src="setup-p1999-level.png" width="360" alt="Prototype launcher with the Hong Kong Techno Club picked from the level list">
+</p>
 
-The first two images show [launcher controls](../../launcher/Launcher.cs) rendered offscreen at simulated 300% DPI and reduced to 1472 × 1136. The remaining images use the packaged Preview 2 forms rendered offscreen at 736 × 568. They use example filenames, progress messages replayed from each actual build and separate test installations for the installed views. The settings window only appears again when requested or when setup needs attention.
+The first two images show [launcher controls](../../launcher/Launcher.cs) rendered offscreen at simulated 300% DPI and reduced to 1472 × 1136. The remaining images are rendered offscreen at 736 × 568. The selected and progress views are the packaged Preview 2 forms, with example filenames and progress messages replayed from each actual build. The forms look the same in Preview 3. The four installed views are Preview 3's, from its test installations. The settings window only appears again when requested or when setup needs attention.
 
 ## Gameplay captures · 17 December 2026
 
-These examples predate Preview 2. The Windows launcher starts at 4:3. The widescreen and local texture pack comparisons show optional renderer features. The commands describe the historical source builds. To write a frame, include `--frame frame.ppm` with the specified `--frames` budget and use an output path outside Git. The packaged launchers derive their stack values from the disc manifests.
+These examples predate the previews. The Windows launcher starts at 4:3. The widescreen and local texture pack comparisons show optional renderer features. The commands describe the historical source builds. To write a frame, include `--frame frame.ppm` with the specified `--frames` budget and use an output path outside Git. The packaged launchers derive their stack values from the disc manifests.
 
 The following gameplay images show OpenMKSF running natively on Windows with LLVM clang 20.1.8 and `psyq-recomp`'s SDL3 GPU hardware renderer (`direct3d12` DXIL backend, `4x` internal resolution scale, 24-bit true color) with six of eight PlayStation hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`), covering **both** the June 2000 US retail release (`--target us`) and Midway's May 11, 1999 prototype (`--target p1999`).
 
@@ -124,8 +128,9 @@ Exact same frame as `p1999-sonya-4x-wide.png` with `--texture-pack <temp-4x-pack
 
 The gameplay captures above are of 17 December 2026, at `OpenMKSF` `34575a0` / `psyq-recomp` `50a1abf`.
 
-## The prototype's fifteen levels · 21 December 2026
+## Every level · 22 December 2026
 
-[p1999-levels.jpg](p1999-levels.jpg) · drawn by the CPU renderer at the PlayStation's own resolution, each picture scaled to 480×360
+[us-levels.jpg](us-levels.jpg) · the retail game's eighteen<br>
+[p1999-levels.jpg](p1999-levels.jpg) · the prototype's fifteen
 
-One picture from each level that [`--option level=NAME`](../levels.md#may-1999-prototype) can start, with Jax: the start of the level, or a few steps in where the start faces a wall (`kashgar`, `shokan-sewers`). The headless build made them on Linux with all eight device models switched off. The white marks at the top of most levels are the prototype's own. They look the same with the original libraries.
+One picture of each level that the [level list](../levels.md) can start, with Jax, soon after a new game has begun there. The player that a Windows launcher built made them on Windows 11 with Direct3D 12 at 4×, without a window (`SDL_VIDEO_DRIVER=dummy`): `--renderer gpu --res-scale 4 --option level=NAME`, the controller input that starts a new game (the first lines of [wander-us.txt](../../runs/wander-us.txt) and [wander-p1999.txt](../../runs/wander-p1999.txt)), and `--frames 9000` for the prototype, 7000 for retail or 7100 for its bosses. Each is scaled to 480 × 360. The white marks at the top of most prototype levels are the prototype's own. They look the same with the original libraries.

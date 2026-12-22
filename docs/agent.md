@@ -4,7 +4,7 @@ The [OpenMKSF MCP server](../tools/mksf_mcp.py) starts a separate, paused player
 
 **Use a trusted client.** The `screenshot` tool sends that client a PNG of the game display. If the client uses a hosted service, it may send the image there. Keep captures private. The server has no desktop capture, general file access tool, shell command or memory editor.
 
-## Windows packages from Preview 2
+## Windows packages, Preview 2 and later
 
 1. Finish [first-run setup](windows-launcher.md) with your own disc. Close the player. Preview 1 predates these tools.
 2. In a client that supports MCP over stdio, add the edition you want. This example uses an `mcpServers` file. Replace both paths with the absolute paths in your extracted folder. For the prototype, substitute `OpenMKSF-Prototype` for `OpenMKSF-US` and use a distinct server name such as `openmksf-prototype`.
@@ -27,13 +27,14 @@ The bundled interpreter needs no pip install. Connecting only lists tools. Call 
 | Tool | Example arguments | Result |
 | --- | --- | --- |
 | `start` | `{"preset":"title"}` | Replays the title route and pauses at frame 6,000. |
+| `start` | `{"preset":"title","level":"gateway"}` | The same, and the next new game starts at [that level](levels.md). Preview 3 or later. |
 | `screenshot` | `{}` | Returns the game image, state and `frame_sha256` without advancing. |
 | `step` | `{"sequence":[{"frames":2,"p1":["start"]},{"frames":60}]}` | Holds Start for two frames and releases it for sixty. |
 | `step` | `{"frames":12,"p1":["up","cross"]}` | Holds both buttons for twelve frames. |
 | `state` | `{}` | Reports `target`, `frame`, guest `cycles` and the last latched `buttons` mask. |
 | `stop` | `{}` | Closes the player and removes session files. |
 
-The default `boot` preset pauses at frame 1. Both editions also support `movie` (1,200), `title` (6,000) and `jax` (16,000). Only the prototype supports `sonya` (16,000). These routes replay the controller inputs in the [retail](../data/runs-us.json) and [prototype](../data/runs-p1999.json) manifests from boot. Check `cycles` and `frame_sha256` there. The hash covers the original CPU frame in P6 PPM format before PNG encoding. It excludes desktop UI and HD presentation.
+The default `boot` preset pauses at frame 1. Both editions also support `movie` (1,200), `title` (6,000) and `jax` (16,000). Only the prototype supports `sonya` (16,000). `level` goes with `boot`, `movie` and `title`; the longer routes play in the Warehouse. These routes replay the controller inputs in the [retail](../data/runs-us.json) and [prototype](../data/runs-p1999.json) manifests from boot. Check `cycles` and `frame_sha256` there. The hash covers the original CPU frame in P6 PPM format before PNG encoding. It excludes desktop UI and HD presentation.
 
 At paused frame F, the next hold applies to F through F + N − 1. Omit `p1` to release all buttons. The default duration is one frame. Each call allows one hold or up to 128 holds in `sequence`, with 7,200 frames total. In ascending bit order, the available buttons are `select`, `l3`, `r3`, `start`, `up`, `right`, `down`, `left`, `l2`, `r2`, `l1`, `r1`, `triangle`, `circle`, `cross` and `square`.
 

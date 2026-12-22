@@ -1,14 +1,14 @@
 # Updating OpenMKSF on Windows
 
-The Preview 2 launcher adds optional checks for new releases. **Automatic checks start off.** The retail and prototype settings are independent. Setup, play and MCP work offline.
+The launchers can check for new releases since Preview 2. **Automatic checks start off.** The retail and prototype settings are independent. Setup, play and MCP work offline.
 
-## Coming from Preview 1
+## Coming from an earlier preview
 
-Preview 1 cannot check for updates. Extract the [matching Preview 2 ZIP](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.2) into a **new, writable folder outside Git** and start its launcher. Keep the old folder until the new copy works. Each version uses the same local disc copy and memory card for that edition. Back up [your save](windows-launcher.md#saves-and-recovery) before changing versions. The launcher may rebuild the local player when you change versions. A rebuild needs about 650 MB free in addition to the new package.
+From Preview 2, open setup and select **Check Now**. Preview 1 cannot check for updates. Extract the [matching Preview 3 ZIP](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.3) into a **new, writable folder outside Git** and start its launcher. Keep the old folder until the new copy works. Each version uses the same local disc copy and memory card for that edition. Back up [your save](windows-launcher.md#saves-and-recovery) before changing versions. The launcher may rebuild the local player when you change versions. A rebuild needs about 650 MB free in addition to the new package.
 
 ## Choose when to check
 
-On the [one-time setup screen](windows-launcher.md#4-play-again-or-change-settings), select **Check Now** for a single request or tick **Automatic Update Checks** to remember your preference. To change it later, reopen setup. You can close the window immediately after changing the check box. In PowerShell, run one of these commands from the corresponding extracted folder.
+On the [one-time setup screen](windows-launcher.md#4-play-again-or-change-settings), select **Check Now** for a single request or tick **Automatic Update Checks** to remember your preference. To change it later, reopen setup with **Level select** in the `app` folder. You can close the window immediately after changing the check box. In PowerShell, run one of these commands from the corresponding extracted folder.
 
 | Action | US retail | May 1999 prototype |
 | --- | --- | --- |

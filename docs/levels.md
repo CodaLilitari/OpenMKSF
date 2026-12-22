@@ -4,13 +4,13 @@ OpenMKSF can start a new game at any level of either edition. This page has the 
 
 ## Start at a level
 
-Add `--option level=NAME` to a [source build](../README.md#or-play-it-in-a-window-retail-or-may-1999-prototype) with `--run`, or to the built player itself:
+The [Windows launchers](windows-launcher.md#5-start-at-any-level) have a level list since Preview 3: open **Level select** in the `app` folder, or start the launcher with `--level NAME`. In a source build, add `--option level=NAME` to the [build script](../README.md#or-play-it-in-a-window-retail-or-may-1999-prototype) with `--run`, or to the built player itself:
 
 ```sh
 python -B tools/build_play.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --sdl ../SDL3 --disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers --option level=gateway --run
 ```
 
-The next new game starts there: choose *start game* on retail's title screen, or an agent in the prototype. A number counts from the top of the table, and a name that does not exist prints the list. The player arrives as at the start of the game, without weapons or experience. The Windows launchers have no setting for this yet.
+The next new game starts there: choose *start game* on retail's title screen, or an agent in the prototype. A number counts from the top of the table, and a name that does not exist prints the list. The player arrives as at the start of the game, without weapons or experience.
 
 It works by giving the game's own level number another value ([mksf_level.c](../src/mksf_level.c)). In retail the same level starts again after a lost life, and the demo at an idle title keeps its own.
 
@@ -40,6 +40,8 @@ The table at `0x800ABBB8` gives each level's overlay, and the names are the game
 | `outworld-2` | Outworld 2 | `level6.ovr` | `outwrld2.cdf` |
 | `outworld-3` | Outworld 3 | `level7.ovr` | `outwrld3.cdf` |
 | `outworld-boss` | Outworld Boss | `level7b.ovr` | `outwrldb.cdf` |
+
+![The start of each of the retail game's eighteen levels, with Jax](screenshots/us-levels.jpg)
 
 `sewer-2`, `towers`, `office-1` and `office-2` stopped the port as they loaded until 21 December ([thirteenth run](thirteenth-run.md)).
 
