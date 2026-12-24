@@ -1,0 +1,19 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Mortal Kombat: Special Forces",
+  "wikidata": "Q1300810",
+  "system": "PS1",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "serial": "SLUS-00824",
+    "sha1": "f6158493b87c456543853754366ce665ca6f28e0"
+  },
+  "project": "OpenMKSF",
+  "status": "in-progress",
+  "targets": ["Windows"],
+  "toolchain": "psyq-recomp",
+  "approach": "Static recompilation, with Sony's PSY-Q libraries replaced by native code",
+  "maintainers": [{ "name": "Andrei Kiralv", "link": "https://github.com/CodaLilitari" }],
+  "notes": "Preview builds. All 18 levels of the finished game start, with widescreen and higher resolutions. A second build target is the May 1999 prototype."
+}
