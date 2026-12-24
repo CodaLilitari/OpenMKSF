@@ -134,3 +134,9 @@ The gameplay captures above are of 17 December 2026, at `OpenMKSF` `34575a0` / `
 [p1999-levels.jpg](p1999-levels.jpg) · the prototype's fifteen
 
 One picture of each level that the [level list](../levels.md) can start, with Jax, soon after a new game has begun there. The player that a Windows launcher built made them on Windows 11 with Direct3D 12 at 4×, without a window (`SDL_VIDEO_DRIVER=dummy`): `--renderer gpu --res-scale 4 --option level=NAME`, the controller input that starts a new game (the first lines of [wander-us.txt](../../runs/wander-us.txt) and [wander-p1999.txt](../../runs/wander-p1999.txt)), and `--frames 9000` for the prototype, 7000 for retail or 7100 for its bosses. Each is scaled to 480 × 360. The white marks at the top of most prototype levels are the prototype's own. They look the same with the original libraries.
+
+## The prototype's unused menus · 23 December 2026
+
+[p1999-unused-menus.png](p1999-unused-menus.png)
+
+The six screens in [the prototype notes](../prototypes.md#the-unused-menus), from the original program and not from the port. It ran in Mednafen 1.29 with OpenBIOS and the GameShark codes given there. The bottom three were taken with the front end's drawing function in the agent selection's place (`80051C7C 2660`) and the screen's number set by hand (`800963AA 0001`, `0004` and `0006`; `800963A8 0001` lights New Game). Each picture is 512 × 240, scaled to 340 × 255.

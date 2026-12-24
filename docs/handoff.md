@@ -2,6 +2,16 @@
 
 Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Kombat: Special Forces* supporting **both the June 2000 US retail release (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)**. Read [AGENTS.md](../AGENTS.md) before contributing, and [Direction](../AGENTS.md#direction-a-port-not-an-emulation) before anything else.
 
+## The two prototypes, from the outside (23 December 2026)
+
+Andrei asked for a contribution to Hidden Palace's wiki, whose pages on the two prototypes were stubs. Red ran both in Mednafen, compared the May 10, 2000 build with retail, and wrote the two pages with Andrei's account. Nothing in the port changed. What is new here:
+
+- [The original in an emulator](prototypes.md#read-on-23-december-2026-the-original-in-an-emulator): six unused menus of the May 1999 build and the codes that open them, one of them a working SOUND SETUP, the cutscenes scene by scene, and its items.
+- [The May 10, 2000 build](prototypes.md#the-may-10-2000-build), which Andrei has: retail with a few changes still to come.
+- [Codes for every level](levels.md#start-at-a-level) in the original programs, and proof that none of the May 1999 maps is in retail.
+
+An idea from it, not started: the port could offer the unused menus of its prototype edition as an option.
+
 ## Pick up here (22 December 2026)
 
 Red reviewed everything added since 15 December, went through the levels, and then made a new preview of it all:
