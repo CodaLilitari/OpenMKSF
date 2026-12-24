@@ -10,6 +10,8 @@ Andrei asked for a contribution to Hidden Palace's wiki, whose pages on the two 
 - [The May 10, 2000 build](prototypes.md#the-may-10-2000-build), which Andrei has: retail with a few changes still to come.
 - [Codes for every level](levels.md#start-at-a-level) in the original programs, and proof that none of the May 1999 maps is in retail.
 
+**The Cutting Room Floor is another matter.** Its [rules](https://tcrf.net/Help:Contents/Rules_%26_Guidelines) forbid language models for "research, editing, writing, etc.", so nothing from an AI collaborator goes there, these notes included.
+
 An idea from it, not started: the port could offer the unused menus of its prototype edition as an option.
 
 ## Pick up here (22 December 2026)
