@@ -12,7 +12,9 @@ So this is no list of things that are broken in OpenMKSF. It is one of the origi
 - **L1 keeps him on his feet.** While he looks through his own eyes a blow is not to make him stagger. That goes by L1, whatever button is set for looking. `blow_lands`
 - **A shotgun asks the wrong one** whether he is in a kombo: the player, not the victim. `shooting.c`
 - **One of four, always the same.** A reaction was to have one of four animations by chance. The game draws the number and then takes the first. `move_reaction_41`
-- **Armor counts oddly against his charge:** 2 is as good as none, 3 as 1. `charge_process`
+- **Armor counts oddly against his charge and the shock wave:** 2 is as good as none, 3 as 1. `charge_process`, `wave_hurts`
+- **Three of four rings.** The last ring of the shock wave gets the age 0, and with that it never begins. The same goes for one of five fireballs. `shock_wave_start`, `fireballs_throw`
+- **A blast right beside somebody**, with the same z, turns him the wrong way round. `character_hit_by_blast`
 - **Catching a ledge in a fall** takes Cross, and R2 with Square, in the same tick. In the next one he lets go again. `character_move`
 - **Fire on Jax lasts longer if he runs**, and the flames drift the wrong way. `character_burns`
 
@@ -22,6 +24,7 @@ So this is no list of things that are broken in OpenMKSF. It is one of the origi
 - **No per cent sign.** The number for the zoom was to end in one, but the text is written in a way that shows nothing. `gun_sight.c`
 - **Only the first rocket in the air has a light**, and the blood of a shot has nowhere to fly: its length is 0. `shooting.c`
 - **The glint of a thrown blade** lacks a wedge on one side, since its corners are in the wrong order. `blade_glint_process`
+- **A weapon that somebody drops** was to fly away from the player. The game works out that way, and then clears it. It falls twice in each frame, and from the wrong height if he had not drawn it. `weapon_falls_process`
 - **HEAD SHOT** and the ammunition were to be shown. The code is there, but it asks for the bit for bare hands, which is always set. `fight_display_draw`
 
 ## Enemies
@@ -50,6 +53,7 @@ So this is no list of things that are broken in OpenMKSF. It is one of the origi
 ## What one sees
 
 - **Smoke, blood and all else that faces the camera** comes out a quarter too low. `world_texture_draw`
+- **Things that break.** For the chunks of each face the game goes on by 40 bytes, but a face has 56. So only those of the first one start in the right place. They bounce as they land, too, but are gone in the next turn. `fixture_shatter`, `chunk_lands`
 - **The camera** eases in and out in the same way whatever the level says, and in a fight its distance goes by the last enemy on the list, not by the farthest. `camera_watch_fight`
 - **Faces near the camera.** To leave out a face with a corner too close, the game asks a register that is never below 0. It seems to have meant the GTE's flags. So such faces are drawn, too. `level_drawing.c`
 - **A movie that is missing** leaves the picture 320 wide. `movie_play`
@@ -73,6 +77,7 @@ So this is no list of things that are broken in OpenMKSF. It is one of the origi
 
 - **A second player's buttons.** Ten functions wait for them, but the game asks for a controller that would be in a multitap, not for the one in the second port. `controllers_read`
 - **Moves that nobody makes:** three throws, a hold with the legs, a catch with the other hand, four special moves. No row of the table of moves leads there.
+- **Blood from Jax's own fists and feet.** Nothing starts it. If something did, only the last of twelve drops would fall as it should. `wounds_drip_process`
 - **Hints from Sonya, a page for a new experience level, the older ways to fight, cheats for one level:** all there, called by nothing. The headers name them, and `GONE` marks those that the port leaves out.
 
 ## Where the port knows better

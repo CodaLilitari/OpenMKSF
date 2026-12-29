@@ -60,7 +60,7 @@ enum { OPTIONS_CONTROLLER, OPTIONS_SOUND, OPTIONS_GAME, OPTIONS_LOAD, OPTIONS_EX
 /* 8005ba2c */ void options_draw(void);
 /* 8005b754 */ void options_draw_background(void);      /* for all of them */
 
-DATA(800b530e, int16_t g_options_choice)                /* OPTIONS_... */
+DATA(800b530e, int16_t g_options_choice)                // 0 to 4: OPTIONS_...
 
 /* ---- which button does what -------------------------------------------------------------------------------------------------- */
 

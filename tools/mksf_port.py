@@ -95,12 +95,12 @@ def added() -> list[Path]:
 
 
 def edition(name: str, code: tuple[tuple[int, int], ...], gp: int, switches: tuple[int, ...], shows: int,
-            memory: tuple[tuple[int, int], ...] = ()) -> port.Edition:
+            memory: tuple[tuple[int, int], ...] = (), usual: tuple[str, ...] = ()) -> port.Edition:
     disc = json.loads((ROOT / "data" / f"disc-{name}.json").read_text(encoding="utf-8"))
     return port.Edition(name=name, exe_sha256=disc["boot"]["sha256"], config=f"config/{CONFIG[name]}.json", code=code, gp=gp,
                         overlays=overlays(name), exe=lambda: Path(files(name)["exe"]), runs=runs(name),
                         own_overlays=lambda overlay: overlay != "movilib.ovr", switches=switches, shows=(shows,),
-                        gives_memory=memory)
+                        gives_memory=memory, usual=usual)
 
 
 GAME = port.Game(
@@ -108,7 +108,8 @@ GAME = port.Game(
     # the game, then Midway's sound driver, which has parts of Sony's libspu in between
     editions=(edition("us", ((0x80010000, 0x8007D590), (0x80090E4C, 0x80096C64), (0x80097B24, 0x8009823C),
                              (0x8009866C, 0x8009B188)), 0x800B43CC, (0x800164C0, 0x80016538), 0x8008AE38,
-                      ((0x80019E2C, 0),)),                      # heap_allocate
+                      ((0x80019E2C, 0),),                       # heap_allocate
+                      ("g_processes_run=1", "g_running=g_processes")),      # a process runs. Without one, the first sleep is a fault.
               edition("p1999", ((0x80010000, 0x8005F3F0), (0x80070C4C, 0x80076A64), (0x80077924, 0x8007803C),
                                 (0x8007846C, 0x8007AF88)), 0x800959B8, (0x800151B0, 0x80015228), 0x8006D228)),
 )

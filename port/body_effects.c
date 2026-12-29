@@ -104,7 +104,7 @@ void charge_process(struct object *body, uint32_t unused, int32_t back, int32_t 
         play_sound(SOUND_CHARGE, &body->place);
     }
     for (int32_t i = 0; i < frames; i++) {
-        if (character->small_charge) {
+        if (character_of(body)->small_charge) {
             smoke_puff(&body->place, SMOKE);
         } else {
             if (light) light_follow(light, body);

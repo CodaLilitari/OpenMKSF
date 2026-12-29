@@ -51,8 +51,8 @@ DATA(800b52f8, int32_t g_body_red)
 /* 8005905c */ void skin_show_near(const struct matrix *limb, const struct short_vector *points, struct shown_point *shown, int32_t count);
 /* 800599a4 */ void skin_show_far(const struct matrix *limb, const struct short_vector *points, struct shown_point *shown, int32_t count);
 
-/* 800592ec */ void skin_draw_near(const struct skin_face *faces, const struct shown_point *shown, const struct short_vector *points, int32_t count);
-/* 80059b64 */ void skin_draw_far(const struct skin_face *faces, const struct shown_point *shown, const struct short_vector *points, int32_t count);
+/* 800592ec */ void skin_draw_near(const struct skin_face *faces, const struct shown_point *shown, const struct short_vector *points, int32_t count);  // count: 0 to 400
+/* 80059b64 */ void skin_draw_far(const struct skin_face *faces, const struct shown_point *shown, const struct short_vector *points, int32_t count);  // count: 0 to 400
 
 /* ---- shadows ------------------------------------------------------------------------------------------------------------------------- */
 

@@ -24,6 +24,7 @@
 #include "numbered_models.h"
 #include "no_face.h"
 #include "particles.h"
+#include "pause_menus.h"
 #include "picture_buffers.h"
 #include "process.h"
 #include "sequence_tracks.h"
@@ -116,6 +117,8 @@ static const struct stretch never_changes[] = {
                                                             /* is, and whether SpuInit has run (the native one never says so); */
     {0x800ADF50u, 0x6010},                                  /* its sines, arctangents and roots, and how it found the GPU */
     ALL_OF(g_quad_divider),                                 /* what DivideF4 is given: library.c says what to try */
+    ALL_OF(g_pause_menu_steps),                             /* which menu follows which */
+    ALL_OF(g_game_over_steps),
     ALL_OF(g_blow_animations),
     ALL_OF(g_sidestep_strides),
     ALL_OF(g_stance_sidestep_strides),

@@ -1,7 +1,7 @@
 /* The libraries the game calls: Sony's, by the names they are known by, and the BIOS.
  *
- * Those that reach the console's hardware are native (src/ and psyq-recomp's runtime). What each does is described in
- * config/slus_00824.json and, for the BIOS and the hardware, in psx-spx. A pointer to a variable of the C is fine for all of
+ * Those that reach the console's hardware are native (src/ and psyq-recomp's runtime), and library.c has the others. What each
+ * does can be read there, and for the BIOS and the hardware in psx-spx. A pointer to a variable of the C is fine for all of
  * them, and so is a text of the C, unless the comment says that the library keeps the address.
  *
  * What C has itself has no prototype here. strcpy, strcat, strcmp, strlen, strchr, memcpy, memset and sprintf work on the
