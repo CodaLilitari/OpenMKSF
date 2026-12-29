@@ -72,6 +72,7 @@ struct animation_track {
     int16_t heading;                                    /* TRACK_TURNED: the way the object faces from the blend on */
     struct quaternion hips;                             /* and how the hips lay before it */
 };
+enum { TRACK_BODY, TRACK_ABOVE_HIPS, TRACK_WEAPON_ARM };                        /* object.tracks and character.animations */
 enum {                                                  /* animation_track.state */
     TRACK_READS,                                        /* the next command of its script */
     TRACK_GOES_FORWARD,
