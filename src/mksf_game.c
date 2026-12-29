@@ -6,6 +6,7 @@
  * stay with --option bodies=stay and blood=stay (mksf_remains.c).
  */
 #include "devices.h"
+#include "port.h"
 
 void mksf_process_kernel_reset(void);
 void mksf_widescreen_reset(void);
@@ -23,7 +24,7 @@ static void mksf_on_frame(psx_cpu *c, uint64_t frame) {
 }
 
 void psx_game_init(psx_cpu *c) {
-    (void)c;
+    port_cpu = c;
     mksf_process_kernel_reset();
     mksf_widescreen_reset();
     mksf_aim_reset();

@@ -95,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--option", action="append", default=[], metavar="NAME=VALUE",
                         help="with --run: an option of the port's own, such as level=gateway to start a new game "
                              "there (docs/levels.md)")
+    parser.add_argument("--no-port", action="store_true", help="build the game all recompiled, without what is in C (port/)")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -118,8 +119,9 @@ def main(argv: list[str] | None = None) -> int:
     for name, path, base in headless.overlays(kit, args.disc, args.cdf, build / f"overlays{suffix}",
                                               ROOT / "data" / f"overlays-{target}.tsv"):
         recompile += ["--overlay", f"{name}={path}@{base:#x}"]
+    port = headless.port_arguments(target, not args.no_port)
     sys.stdout.flush()
-    subprocess.run(recompile, check=True)
+    subprocess.run(recompile + port, check=True)
 
     cc = args.cc or headless.find_cc()
     if not cc:
@@ -135,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
              for name in RUNTIME_SOURCES]
     jobs += [(source, objects_dir / f"src_{source.stem}.o", flags + ["-O2", "-Wall"])
              for source in sorted((ROOT / "src").glob("*.c"))]
-    headers = [*(kit / "runtime").glob("*.h"), *generated.glob("*.h")]
+    jobs += headless.port_jobs(generated, objects_dir, flags, port)
+    headers = [*(kit / "runtime").glob("*.h"), *generated.glob("*.h"), *(ROOT / "port").glob("*.h")]
     newest_header = max(h.stat().st_mtime for h in headers)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         messages = [m for m in pool.map(lambda j: headless.compile_one(cc, j[2], j[0], j[1], newest_header), jobs) if m]

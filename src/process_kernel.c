@@ -12,8 +12,9 @@
  *   the mask at 0x800B4C08, a negative state starts it (registers from the structure, a0..a3
  *   from s0..s3, ra from s7) and a zero state resumes it (registers from the structure);
  * - each process runs on its own host fiber, so its chain of C calls stays where it stopped.
- *   Resuming restores the stack pointer as it was when the process yielded, not the saved
- *   caller's stack pointer, so sleep's own epilogue returns it to its caller normally;
+ *   Resuming restores the stack pointer and the registers as they were when the process
+ *   yielded, not the ones in the structure, so sleep returns to its caller normally. They are
+ *   kept here since sleep in C (port/process.c) has no registers to put into the structure;
  * - the carry-on entry, called at the end of sleep and of the two process-exit functions
  *   (0x80017394, 0x800173F0), yields to the dispatcher, which carries on from the next-process
  *   word at 0x800B4C18, exactly as the guest loop does;
@@ -70,6 +71,7 @@ typedef struct proc_slot {
     uint32_t proc;                 /* the guest structure's address; 0 = free slot */
     psx_fiber *fiber;
     uint32_t yield_sp;             /* sp when the carry-on last yielded: where a resume goes back */
+    uint32_t yield_kept[10];       /* and s0 to s7, gp and fp */
     uint32_t exit_to;              /* what ra (s7) named at the start: run when the entry returns */
     int finished;                  /* the fiber's entry returned */
 } proc_slot;
@@ -128,7 +130,20 @@ static void proc_fiber_entry(void *arg) {
     slot->finished = 1;
 }
 
-/* Load the registers both guest paths load (0x8001657C / 0x800165CC), except sp. */
+/* The registers that a function gives back as it found them */
+static void keep_registers(const psx_cpu *c, proc_slot *slot) {
+    memcpy(slot->yield_kept, &c->r[16], 8 * sizeof(uint32_t));
+    slot->yield_kept[8] = c->r[28];
+    slot->yield_kept[9] = c->r[30];
+}
+
+static void give_back_registers(psx_cpu *c, const proc_slot *slot) {
+    memcpy(&c->r[16], slot->yield_kept, 8 * sizeof(uint32_t));
+    c->r[28] = slot->yield_kept[8];
+    c->r[30] = slot->yield_kept[9];
+}
+
+/* Load the registers a new process gets (0x8001657C), except sp. */
 static void load_registers(psx_cpu *c, uint32_t proc) {
     c->r[30] = rd(proc + P_FP, kpc(0x8001658Cu));
     c->r[28] = rd(proc + P_GP, kpc(0x80016590u));
@@ -162,7 +177,7 @@ static void run_one(psx_cpu *c, uint32_t proc, int32_t state, uint32_t stamp) {
                      "process at %08x is runnable (resume pc %08x) but has no host stack", proc,
                      rd(proc + P_PC, kpc(0x80016584u)));
         c->r[29] = slot->yield_sp;   /* back inside sleep, whose epilogue returns it to its caller */
-        load_registers(c, proc);
+        give_back_registers(c, slot);
         c->r[4] = proc;              /* a0 held the process in the guest loop */
     }
     running_slot = slot;
@@ -232,6 +247,7 @@ static void carry_on(psx_cpu *c, const mksf_kernel_layout *layout) {
     c->cycles += 18;
     psx_trace_event(K->carry_pc, "process %08x yields", running_slot->proc);
     running_slot->yield_sp = c->r[29];
+    keep_registers(c, running_slot);
     psx_fiber_switch(psx_fiber_main());
     /* Resumed by the dispatcher with yield_sp and the saved registers back in place: return
      * into sleep (or the exit function), which finishes the guest's own bookkeeping. */

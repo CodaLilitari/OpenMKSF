@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
                    "cdrom.c", "spu.c", "audio_pack.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "net.c",
                    "libetc.c", "libapi.c", "libcd_direct.c", "libgpu_direct.c", "libpad.c", "libmcrd.c",
-                   "libpress.c", "libspu.c", "headless.c"]
+                   "libpress.c", "libspu.c", "port.c", "headless.c"]
 
 
 def toolkit() -> Path:
@@ -101,6 +101,17 @@ def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path,
                                  "does not match the overlay table")
             (out / name).write_bytes(blob)
     return [(name, out / name, base) for name, (_, base) in sorted(wanted.items(), key=lambda kv: kv[1][1])]
+
+
+def port_arguments(target: str, wanted: bool = True) -> list[str]:
+    """what the recompiler has to know of the port, the game's own functions in C (docs/port.md)"""
+    return ["--port", str(ROOT / "port")] if target == "us" and wanted else []
+
+
+def port_jobs(generated: Path, objects: Path, flags: list[str], port: list[str]) -> list[tuple[Path, Path, list[str]]]:
+    """[(source, object, flags)] of the port"""
+    sources = [*sorted((ROOT / "port").glob("*.c")), generated / "port_glue.c"] if port else []
+    return [(source, objects / f"port_{source.stem}.o", [*flags, "-I", str(ROOT / "port"), "-O2", "-Wall"]) for source in sources]
 
 
 def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_header: float) -> str | None:
@@ -178,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
                              "there (docs/levels.md)")
     parser.add_argument("--poke", action="append", default=[], metavar="FRAME:ADDRESS=VALUE",
                         help="with --run: write a word of RAM as that frame starts")
+    parser.add_argument("--no-port", action="store_true", help="build the game all recompiled, without what is in C (port/)")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
@@ -201,8 +213,9 @@ def main(argv: list[str] | None = None) -> int:
     for name, path, base in overlays(kit, args.disc, args.cdf, build / f"overlays{suffix}",
                                      ROOT / "data" / f"overlays-{target}.tsv"):
         recompile += ["--overlay", f"{name}={path}@{base:#x}"]
+    port = port_arguments(target, not args.no_port)
     sys.stdout.flush()
-    subprocess.run(recompile, check=True)
+    subprocess.run(recompile + port, check=True)
 
     cc = args.cc or find_cc()
     if not cc:
@@ -216,7 +229,8 @@ def main(argv: list[str] | None = None) -> int:
              for name in RUNTIME_SOURCES]
     jobs += [(source, objects_dir / f"src_{source.stem}.o", flags + ["-O2", "-Wall"])
              for source in sorted((ROOT / "src").glob("*.c"))]
-    headers = [*(kit / "runtime").glob("*.h"), *generated.glob("*.h")]
+    jobs += port_jobs(generated, objects_dir, flags, port)
+    headers = [*(kit / "runtime").glob("*.h"), *generated.glob("*.h"), *(ROOT / "port").glob("*.h")]
     newest_header = max(h.stat().st_mtime for h in headers)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         messages = [m for m in pool.map(lambda j: compile_one(cc, j[2], j[0], j[1], newest_header), jobs) if m]
