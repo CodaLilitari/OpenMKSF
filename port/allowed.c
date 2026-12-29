@@ -7,6 +7,8 @@
  */
 #include "animation_scripts.h"
 #include "character_making.h"
+#include "enemy_posts.h"
+#include "follow_camera.h"
 #include "heap.h"
 #include "library.h"
 #include "picture_buffers.h"
@@ -92,6 +94,7 @@ int port_never_changes(uint32_t address) {
         if (address - names[i] < 8) return 1;
     if (address - 0x800B3FE0u < 12) return 1;               /* constants of the library's sprintf; ours is that of C */
     if (IN(g_animation_commands) || IN(g_animation_states)) return 1;
+    if (IN(g_post_conditions) || IN(g_post_actions) || IN(g_order_commands) || IN(g_shakes)) return 1;
     if (IN(g_motion_banks[9])) return 1;                    /* always 0: there are only nine files */
     return address == 0x800B4C20u;                          /* g_big_stack */
 }
