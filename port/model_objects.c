@@ -159,6 +159,9 @@ struct object *body_object_new(const struct body_model *model, const struct bone
     return body;
 }
 
+/* Nothing calls this. So for the check somebody gets the part of the player that all his others hang on. */
+CHECK_WITH(body_build, "model=g_models[1]", "g_models[1]->file->joint_count=1", "skeleton=&g_skeleton_body",
+           "body=g_characters->object", "parts=&g_player->object->parts")
 void body_build(const struct body_model *model, const struct bone *skeleton, struct object *body, const ref *parts) {
     ref own[MOST_LIMBS];
     forget_limbs(body);
