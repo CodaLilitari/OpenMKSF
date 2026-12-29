@@ -30,6 +30,7 @@ enum {
     PARTICLE_BLOOD_CLOUD = 19,
     PARTICLE_LARGE_SMOKE = 21,
     PARTICLE_GROWING_SMOKE = 22,
+    PARTICLE_OTHER_SMOKE = 23,                          /* is taken care of like the large one, but nothing makes it */
     PARTICLE_PURPLE_EXPLOSION = 24,                     /* the same as the other in purple */
     PARTICLE_PURPLE_EXPLOSION_AROUND = 25,
     PARTICLE_PURPLE_FLAME = 26,
@@ -39,7 +40,7 @@ enum {
 };
 
 struct particle_kind {
-    uint16_t life;                                      /* frames */
+    uint16_t life;                                      /* the age at which it is over. That goes up in two frames of every four. */
     int16_t texture, palette;                           /* counted from the first ones of "fxmaps" */
     int16_t size;
     int16_t moving;                                     /* 1: a texture for each age, one behind the other */
