@@ -7,6 +7,7 @@
 
 #include "game.h"
 #include "picture_buffers.h"
+#include "text_fonts.h"
 #include "texture_files.h"
 
 /* ---- where the textures are ------------------------------------------------------------------------------------------- */
@@ -55,28 +56,6 @@ DATA(800a0bbc, struct vector g_drawing_area_stretch)    /* what that part's shap
 /* 80036058 */ void drawing_area_set(int32_t x, int32_t y, int32_t width, int32_t height, uint32_t *entry);
 /* 800361fc */ void drawing_area_reset(uint32_t *entry);
 
-/* ---- texts ------------------------------------------------------------------------------------------------------------- */
-
-/* Where and how the next letter is written, for all functions that write (80068A3C to 8006A8B4) */
-DATA(800b53b6, int16_t g_text_x)
-DATA(800b53bc, int16_t g_text_y)
-DATA(800b53c2, int16_t g_text_left)                     /* where lines begin */
-DATA(800b53a0, uint8_t g_text_red)                      /* 128 for the letters as they are */
-DATA(800b539d, uint8_t g_text_green)
-DATA(800b539c, uint8_t g_text_blue)
-DATA(800b53a8, uint8_t g_text_space_width)
-DATA(800b53be, uint8_t g_text_letter_width)             /* from one letter to the next */
-DATA(800b53bf, uint8_t g_text_line_height)
-DATA(800b53ce, uint16_t g_text_first_texture)           /* the letters that can be stretched, */
-DATA(800b53cc, uint16_t g_text_first_palette)
-DATA(800b4968, int16_t g_text_size_x)                   /* and how big those are */
-DATA(800b496a, int16_t g_text_size_y)
-DATA(800b496c, uint16_t g_text_flags)                   /* 1 for translucent */
-DATA(801183b0, char g_text_line[512])                   /* where a text is put together. How long it is is not known. */
-
-enum { LETTER_CROSS = 1, LETTER_SQUARE, LETTER_CIRCLE, LETTER_TRIANGLE, LETTER_L1, LETTER_L2, LETTER_R1, LETTER_R2,
-       LETTER_SELECT };                                 /* pictures of buttons */
-
 /* ---- objects that are flat ---------------------------------------------------------------------------------------------- */
 
 /* A texture that is repeated all over the screen and moves slowly up and to the left. Nothing draws one, but the objects of
@@ -96,14 +75,14 @@ struct backdrop {
 };
 /* 80034764 */ void backdrop_draw(struct backdrop *backdrop);
 
-/* A text (80059E84 draws it) */
+/* A text (text_object_draw) */
 struct text_object {
     union {
         FIELD(0x64, int16_t x)
         FIELD(0x66, int16_t y)
-        FIELD(0x6A, uint16_t how)                       /* TEXT_CENTERED, TEXT_IN_SMALL_LETTERS */
-        FIELD(0x6C, uint16_t size)                      /* for the letters that can be stretched */
-        FIELD(0x6E, uint16_t texture)                   /* of the first letter, and its palette */
+        FIELD(0x6A, uint16_t how)                       /* TEXT_CENTERED, TEXT_THIN_CENTERED */
+        FIELD(0x6C, uint16_t cell)                      /* these three are only for the letters of one width, which it does not use */
+        FIELD(0x6E, uint16_t texture)                   /* counted from g_first_texture and g_first_palette */
         FIELD(0x70, uint16_t palette)
         FIELD(0x72, uint16_t letter_width)              /* counts only for how long a centered text is */
         FIELD(0x74, uint16_t line_height)
@@ -112,9 +91,12 @@ struct text_object {
         FIELD(0x7C, char text[4])                       /* and on, up to its 0 */
     };
 };
-enum { TEXT_CENTERED = 1, TEXT_IN_SMALL_LETTERS = 0x80 };
+enum {
+    TEXT_CENTERED = 1,                                  /* `x` is its middle. Its letters are those of "mkfont". */
+    TEXT_THIN_CENTERED = 0x80                           /* in the thin letters and in the middle of the screen, whatever `x` says */
+};
 
-/* 80039a28 */ struct object *text_object_new(const char *text, int32_t x, int32_t y, int32_t how, int32_t size, int32_t texture, int32_t palette, int32_t letter_width, int32_t line_height, int32_t space_width);
+/* 80039a28 */ struct object *text_object_new(const char *text, int32_t x, int32_t y, int32_t how, int32_t cell, int32_t texture, int32_t palette, int32_t letter_width, int32_t line_height, int32_t space_width);
 /* 80039b80 */ void text_object_color(struct object *object, uint8_t red, uint8_t green, uint8_t blue);
 
 #endif

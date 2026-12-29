@@ -104,8 +104,6 @@ DATA(800b4ce0, int32_t g_presses_first)
 DATA(800b4cd8, int32_t g_presses_end)
 DATA(8009b1b8, ref g_press_processes[32])               /* the function that a process begins with for each button, or 0 */
 
-enum { PRESS_PROCESS = 144 };                           /* it runs while the game is paused as well */
-
 /* 80017ef4 */ void presses_start_processes(void);
 
 /* These are the processes. Only three do anything: the others were for the makers of the game, and are empty now. */

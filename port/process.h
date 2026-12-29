@@ -66,9 +66,9 @@ enum { MOST_PROCESSES = 100 };
  * permanent_sequences_load and sequences_of 38, numbered_model 34, enemy_posts_process 3,
  * post_fill 1110, enemy_order_go_on 16, enemy_come_out 1110, inventory_object_new 27, status_object_add 28, thing_object_new 21,
  * sky_object_new 22, item_object_new 23, body_object_new 24, 25, text_object_new 26, pose_between_motions 41, 42,
- * character_animate 36, the three ways a character goes 300, character_push_out_of_walls 32121, sight_new 222, and from
- * 80050B98 on: 800526A0 301, 80054850 166, 80055134 40, 8005665C 45, 80056870 44, 80058CB0 and 800595FC 134, 8006C994 29,
- * 80072288 545, 80072930 43, 80076D7C 160. */
+ * character_animate 36, the three ways a character goes 300, character_push_out_of_walls 32121, sight_new 222, enemy_process 301,
+ * calm_follows_orders 166, behavior_run 40, limbs_locate_as_process 45, spots_find 44, body_draw_near and body_draw_far 134,
+ * prompt_begin 29, mind_reset 545, way_search_process 43, patrol_die 160. */
 /* 8001c408 */ void fault(int32_t number);
 
 /* Checks that find a mistake while the game is made */
