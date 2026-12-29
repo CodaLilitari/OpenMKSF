@@ -145,7 +145,7 @@ int port_never_changes(uint32_t address) {
     const uint32_t in_plans = address - g_floor_plans;
     if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
         in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
-    return IS_IN(never_changes, address);
+    return is_of_a_model(address) || IS_IN(never_changes, address);
 }
 
 /* ---- what never comes back ------------------------------------------------------------------------------------------------ */
