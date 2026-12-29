@@ -67,6 +67,6 @@ void streak_show(struct object *object, uint32_t limbs, int32_t color, uint32_t 
 /* 800509b8 */ void cue_blood_right_fist(struct object *object, int16_t frames, int32_t track);       /* Jax's only. In no script, nor is the next. */
 /* 80050a08 */ void cue_blood_left_fist(struct object *object, int16_t frames, int32_t track);
 
-/* 8004fc70 */ void nothing_as_blow_begins(void);       /* called when Jax strikes at somebody. It is empty. */
+/* 8004fc70 */ void nothing_as_blow_begins(void);       /* It is empty. The original calls it when Jax strikes at somebody, the C does not. */
 
 #endif

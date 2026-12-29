@@ -48,7 +48,7 @@ DATA(800b548c, uint32_t g_weapons_at_end)
 DATA(800b5494, uint32_t g_items_left)                   /* items_left as it is now */
 DATA(800b5492, int16_t g_area_is_loaded)                /* so the function for a new area leaves the geometry as it is */
 
-/* 8006f02c */ void game_new(void);                     /* src/mksf_level.c has a hook on it, for the level a game begins with */
+/* 8006f02c */ void game_new(void);                     /* what a new game begins with */
 /* 8006ed28 */ void game_keep(int32_t x, int32_t y, int32_t z, int16_t checkpoint);  /* `checkpoint` is 0 at the end of a level. The player begins again at that place. */
 /* 8006eb84 */ void game_keep_for_next_level(void);
 /* 8006e9a4 */ void player_take_kept(void);             /* gives him what g_kept has, and all there is with the cheats on */

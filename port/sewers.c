@@ -18,6 +18,7 @@
 #include "texture_files.h"
 #include "vector_math.h"
 #include "walls_and_floors.h"
+#include "warehouse.h"
 
 /* ---- how each begins and ends -------------------------------------------------------------------------------------- */
 
@@ -68,26 +69,7 @@ void sewer_boss_process(void) {
 
 /* ---- what moves in the third level --------------------------------------------------------------------------------- */
 
-/* The places in the texture go on along x. None gets below 0 or above 255 here: then the original would spoil what is beside it. */
-static uint32_t slid(uint32_t uv, int32_t by) { return (uv & ~0xFFu) | ((uv & 0xFF) + by); }
-
-static void slide_word(uint16_t *uv, int32_t by) {
-    uint32_t word;
-    memcpy(&word, uv, sizeof word);
-    word = slid(word, by);
-    memcpy(uv, &word, sizeof word);
-}
-
-void sewer_3_fixture_slide_texture(int32_t fixture, int32_t by) {
-    const struct fixture *slides = fixture_numbered(fixture);
-    struct level_face *face = AT(struct level_face, slides->faces);
-    for (int32_t i = 0; i < slides->face_count; i++, face++) {
-        slide_word(&face->uv_0, by);
-        slide_word(&face->uv_1, by);
-        face->uv_2 = slid(face->uv_2, by);
-        face->uv_3 = slid(face->uv_3, by);
-    }
-}
+void sewer_3_fixture_slide_texture(int32_t fixture, int32_t by) { fixture_slide_texture(fixture, by); }
 
 /* The leaves themselves stay where they are. Only their textures slide, and the walls that go with them. */
 void sewer_3_leaves_slide_process(const struct door *leaf, const struct door *other) {

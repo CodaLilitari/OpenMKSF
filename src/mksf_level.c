@@ -1,8 +1,9 @@
 /* OpenMKSF: start a new game at any level of the game's own list, with --option level=NAME (docs/levels.md).
  *
- * Retail. "Start game" resets the player (0x8006F02C), writes level 0 at 0x801195D0, plays the intro and then
- * loads whatever level that number names. A hook on the reset notes the moment, and with the intro under way the
- * chosen number goes in. The demo at an idle title and a loaded save keep their own levels.
+ * Retail. "Start game" resets the player, sets the level to 0, plays the intro and then loads whatever level that
+ * number names. The game's C asks for the level to set (extra_first_level). The demo at an idle title and a loaded
+ * save keep their own levels. With the game all recompiled, to compare, nobody asks: then a hook on the reset
+ * (0x8006F02C) notes the moment, and with the intro under way the chosen number goes in at 0x801195D0.
  *
  * Prototype. The developers' SELECT LEVEL menu is still in the build (0x80052B6C draws it), but nothing opens it
  * and nothing writes its choice (0x80095C6E) any more; the first level is always the first entry of the table that

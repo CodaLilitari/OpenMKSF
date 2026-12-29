@@ -69,9 +69,10 @@ int32_t floor_plans_load(uint16_t area) {
     const uint8_t *at = file + sizeof g_floor_plan_count;
     memcpy(&g_floor_plan_count, file, sizeof g_floor_plan_count);
     g_floor_plans = ADDRESS(heap_allocate(g_floor_plan_count * (int32_t)sizeof(struct floor_plan)));
+    struct floor_plan *plans = AT(struct floor_plan, g_floor_plans);
     int32_t any = 0;
-    for (int32_t i = 0; g_floor_plans && i < g_floor_plan_count; i++) {
-        struct floor_plan *plan = plan_of(i);
+    for (int32_t i = 0; plans && i < g_floor_plan_count; i++) {
+        struct floor_plan *plan = &plans[i];
         memcpy(&plan->columns, at, NUMBERS);
         at += NUMBERS;
         const int32_t cells = plan->columns * plan->rows;
