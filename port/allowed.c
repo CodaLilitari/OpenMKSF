@@ -94,7 +94,6 @@ static const struct stretch never_changes[] = {
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
     ALL_OF(g_behaviors),
     ALL_OF(g_behaviors_of),
-    ALL_OF(g_way_out_chances),                              /* rows of a table with four of them */
     ALL_OF(g_sounds),                                       /* The way to play one is a row of the next table. */
     ALL_OF(g_sound_ways),
     ALL_OF(g_way_out_chances),                              /* numbers of rows of g_ways_out */
@@ -110,7 +109,9 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_sidestep_strides),
     ALL_OF(g_stance_sidestep_strides),
     ALL_OF(g_ledge_strides),
-    {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
+    {0x800ADF50u, 0x804},                                   /* The library's tables: sines, */
+    {0x800AE770u, 0x4B24},                                  /* square roots, both together, angles */
+    {0x800B3FE0u, 12},                                      /* constants of its sprintf; ours is that of C */
     {0x800B4744u, 3},                                       /* "%c", with a number behind it in the same word; */
     {0x800B4794u, 4},                                       /* the sign for Cross; */
     {0x800B49DCu, 8},                                       /* and that with " - %s". The check does not see that these are texts. */
@@ -149,12 +150,13 @@ static int is_of_a_model(uint32_t address) {
 }
 
 int port_never_changes(uint32_t address) {
-    /* The tree of a level: which nodes follow a node, and which leaf it is. With other numbers it could lead back to itself, where
-     * the original goes on until its stack is full, or to no leaf at all. */
+    /* The tree of a level: which nodes follow a node, which leaf it is, and the ball around it. With other numbers it could lead
+     * back to itself, where the original goes on until its stack is full, to no leaf at all, or to where no captured call was. */
     enum { MOST_NODES = 256 };                              /* The number that belongs to a captured call is not always there. */
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
-        in_node < offsetof(struct level_node, light_note)) return 1;
+        in_node < offsetof(struct level_node, plane) &&
+        (in_node < offsetof(struct level_node, light_note) || in_node >= offsetof(struct level_node, center))) return 1;
     /* How many faces a fixture has, which, and its solid. With more than there are, a texture that slides would take along all
      * that lies behind them. */
     enum { MOST_FIXTURES = 64 };
