@@ -31,7 +31,7 @@ static const struct { int32_t model, limb, on; } rings[4] = {
 };
 
 void arms_glow_process(struct object *object, int32_t unused_1, int32_t unused_2, int32_t frames) {
-    enum { REDDER = 3040, BLUER = 15810, FARTHER = 984 };       /* how much brighter the light gets, and how much farther it shines */
+    enum { REDDER = 3040, BLUER = 15810, FARTHER = 984 };       /* the light gets so much brighter and reaches so much farther */
     (void)object, (void)unused_1, (void)unused_2;
     struct object *glow = object_new(364);
     if (!glow) process_end();

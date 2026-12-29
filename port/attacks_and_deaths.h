@@ -46,7 +46,7 @@ DATA(800b4b70, int32_t g_boss_holds_frames)             /* so long a boss still 
 struct object *limb_meets(struct object *object, int32_t limb, struct object *target, int target_first);
 /* 8004c474 */ struct object *limb_strikes(struct object *object, int32_t limb, struct object *target);      /* the same, and does not try the target first */  // limb: -29 to 29
 /* 8004c7d4 */ void blow_hurts(struct character *attacker, struct character *victim, int32_t how_hard, int32_t damage);          /* how_hard: -5 to 5. It is the column of the attacker's character_kind.damage; if it is below 0, `damage` counts and not that. Callers give a fifth argument, a blow_report, that is not read. */
-/* 8004c338 */ int32_t move_spin(struct character *character, struct move *move);            /* a kick has turned it by a quarter */
+/* 8004c338 */ int32_t move_spin(struct character *character, struct move *move);            /* a sweep turns it by a quarter */
 /* 80047474 */ void player_blow_over_process(void);                                          /* 14 frames after he struck: g_known_of_player.blow_over. Nothing starts it. */
 /* 8004ca38 */ int32_t blow_deadly_hit(struct character *victim, const struct blow_report *report);          /* REACTION_... for one that kills. Nothing calls it. */
 GONE(8004c7cc, "does nothing, and nothing calls it")

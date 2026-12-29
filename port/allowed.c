@@ -22,6 +22,7 @@
 #include "model_objects.h"
 #include "numbered_models.h"
 #include "no_face.h"
+#include "particles.h"
 #include "picture_buffers.h"
 #include "process.h"
 #include "sequence_tracks.h"
@@ -96,6 +97,7 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_way_out_chances),                              /* rows of a table with four of them */
     ALL_OF(g_sounds),                                       /* The way to play one is a row of the next table. */
     ALL_OF(g_sound_ways),
+    ALL_OF(g_way_out_chances),                              /* numbers of rows of g_ways_out */
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
@@ -153,6 +155,10 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
+    /* A particle that is free has no kind, and no age either. */
+    const uint32_t in_particles = address - ADDRESS_g_particles;
+    if (in_particles < sizeof g_particles && in_particles % sizeof(struct particle) == offsetof(struct particle, kind) &&
+        g_particles[in_particles / sizeof(struct particle)].kind == -1) return 1;
     /* The floor plans of a level: the numbers of each belong to its cells, which are 128 or 256 wide. */
     enum { MOST_FLOOR_PLANS = 3 };
     if (address - g_floor_plans < MOST_FLOOR_PLANS * sizeof(struct floor_plan)) return 1;

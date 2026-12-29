@@ -140,10 +140,12 @@ void sewers_keypad_use(uint32_t unused, REF(struct trigger) trigger) {
     process_start_with(COMPUTER_PROCESS, FUNCTION(sewers_keypad_process), PROCESS_WORDS, trigger, 0, 0, 0);
 }
 
-/* With 5555 as the code, and with a button that he presses again and again */
-CHECK_WITH(sewers_keypad_process, "g_pressed=0x40", "g_buttons=0", "0x8012344c=0x50005", "0x80123450=0x50005", "0x80123454=-1")
+/* With 5555 as the code, and with a button that he presses again and again. Without the sounds the check gets farther. */
+CHECK_WITH(sewers_keypad_process, "g_pressed=0x40", "g_buttons=0", "0x8012344c=0x50005", "0x80123450=0x50005", "0x80123454=-1",
+           "g_sounds[202].way=-1", "g_sounds[203].way=-1")
 CHECK_WITH(sewers_keypad_process, "g_pressed=0x40", "g_buttons=0", "0x8012344c=0x50004")
 CHECK_WITH(sewers_keypad_process, "g_pressed=0x1000", "g_buttons=0x40")
+CHECK_WITH(sewers_keypad_process, "g_pressed=0x1000", "g_buttons=0")
 CHECK_WITH(sewers_keypad_process, "g_pressed=0x2000", "g_buttons=0")
 CHECK_WITH(sewers_keypad_process, "g_pressed=0x4000", "g_buttons=0")
 CHECK_WITH(sewers_keypad_process, "g_pressed=0x8000", "g_buttons=0")
@@ -212,9 +214,9 @@ void towers_keypad_use(REF(int16_t) code, REF(struct trigger) trigger) {
 
 /* The same with 55555 */
 CHECK_WITH(towers_keypad_process, "a0=0x801234b0", "g_pressed=0x40", "0x801234b0=0x50005", "0x801234b4=0x50005",
-           "0x801234b8=0xffff0005")
+           "0x801234b8=0xffff0005", "g_sounds[202].way=-1", "g_sounds[203].way=-1")
 CHECK_WITH(towers_keypad_process, "a0=0x801234bc", "g_pressed=0x40", "0x801234bc=0x50005", "0x801234c0=0x50005",
-           "0x801234c4=0xffff0005")
+           "0x801234c4=0xffff0005", "g_sounds[202].way=-1", "g_sounds[203].way=-1")
 CHECK_WITH(towers_keypad_process, "g_pressed=0x1000")
 CHECK_WITH(towers_keypad_process, "g_pressed=0x2000")
 CHECK_WITH(towers_keypad_process, "g_pressed=0x4000")
