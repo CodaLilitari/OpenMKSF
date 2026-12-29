@@ -9,12 +9,14 @@
 #include "character_making.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
+#include "experience.h"
 #include "follow_camera.h"
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
 #include "model_objects.h"
 #include "numbered_models.h"
+#include "no_face.h"
 #include "picture_buffers.h"
 #include "process.h"
 
@@ -70,6 +72,8 @@ static const struct stretch never_changes[] = {
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
+    {0x800B49F8u, 0xB0},                                    /* short texts: of messages and pages, names of kombos and levels, */
+    {0x800B4AB0u, 8},                                       /* and what is said about the memory card */
     ALL_OF(g_big_stack),
     ALL_OF(g_running),                                      /* while one process runs, and when it goes on after a sleep */
     ALL_OF(g_animation_commands),
@@ -79,6 +83,9 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_post_actions),
     ALL_OF(g_order_commands),
     ALL_OF(g_shakes),
+    ALL_OF(g_kombos),
+    ALL_OF(g_experience_levels),
+    ALL_OF(g_old_fight_specials),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     ALL_OF(g_skeleton_body),
     ALL_OF(g_skeleton_body_2),
