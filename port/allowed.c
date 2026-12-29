@@ -6,6 +6,7 @@
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
 #include "animation_scripts.h"
+#include "behaviors.h"
 #include "character_making.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
@@ -84,6 +85,8 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_animation_states),
     {0x800A0E70u, 0x12F8},                                  /* the scripts of the animations, */
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
+    ALL_OF(g_behaviors),
+    ALL_OF(g_behaviors_of),
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),

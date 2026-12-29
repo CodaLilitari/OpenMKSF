@@ -53,7 +53,7 @@ DATA(800b4852, int16_t g_patrol_command_now)            /* the number of the las
 
 /* ---- what ORDER_CALL calls --------------------------------------------------------------------------------------------- */
 
-enum { POSE_STANDS_ABOUT = 11, POSE_NONE = 12 };
+enum { POSE_SMOKES = 6, POSE_THINKS = 7, POSE_LOOKS_AT_WATCH = 8, POSE_STANDS_ABOUT = 11, POSE_NONE = 12 };           /* some of them */
 
 /* Poses are what somebody does who has nothing to do: 0 to 10 are the animations 138 to 148. POSE_STANDS_ABOUT is animation 137, for
  * which he also begins to wait; with POSE_NONE he only stands, and with any other number he takes one by chance. The behaviors of
