@@ -147,8 +147,8 @@ static int32_t cell_size(const struct character *character) {
 }
 
 /* on a way, and close to the next spot of it */
-CHECK_WITH(character_walk_to, "character->mind->way_length=3", "character->object->angles[1]=0", "character->object->place.x=1030",
-           "character->object->place.z=1030", "place->x=1030", "place->z=1130")
+CHECK_WITH(character_walk_to, "character->mind->way_length=3", "character->object->angles[1]=0",
+           "character->object->place.x=1030", "character->object->place.z=1030", "place->x=1030", "place->z=1130")
 int32_t character_walk_to(struct character *character, const struct point *place) {
     character->flags &= ~(FLAG_BLOCKS | FLAG_LOW_PUNCH);
     const int32_t cell = cell_size(character);
