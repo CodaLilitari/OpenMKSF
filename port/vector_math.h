@@ -26,6 +26,9 @@ DATA(8009b4f4, struct matrix g_quarter_turn)            /* tips something over *
 
 /* ---- directions --------------------------------------------------------------------------------------------------------------------------- */
 
+/* How far one has to turn to get from one direction to another, the shorter way round: -2048 to 2047 */
+static inline int32_t yaw_between(int32_t from, int32_t to) { return ((to - from + 2048) & 4095) - 2048; }
+
 /* 80019544 */ int32_t yaw_toward(const struct point *from, const struct point *to);
 /* Pitch and yaw */
 /* 8001940c */ void angles_toward(const struct point *from, const struct point *to, int16_t angles[2]);
