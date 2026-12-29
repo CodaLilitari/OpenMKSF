@@ -58,8 +58,8 @@ DATA(800b43f0, struct rect g_video_memory)              /* all of it */
  * number of words that they all take, 13 each. */
 /* 80010000 */ int32_t quad_split(struct poly_gt4 *quad, uint32_t *order, int32_t times);       // times: 1 to 2
 
-/* Takes the empty entries out of the chain that goes through an ordering table. Nothing calls it. */
-/* 80016778 */ void order_table_skip_empty(uint32_t *table, int32_t entries);
+/* Takes the empty entries out of the chain that goes through an ordering table, and some that are not. Nothing calls it. */
+/* 80016778 */ void order_table_skip_empty(uint32_t *table, int32_t entries);          // entries: 1 to 4128
 
 /* ---- fades ------------------------------------------------------------------------------------------------------------------------ */
 
@@ -99,7 +99,7 @@ DATA(801068f8, struct matrix g_floor_view)
 
 /* They fill the walls in red and the floors in blue. level_draw calls them if g_show_surfaces is set, which only the makers of the
  * game did. A list has the number of its entries first. */
-/* 8001b614 */ void walls_show(const uint16_t *list, int32_t brightness);
-/* 8001bb14 */ void floors_show(const uint16_t *list, int32_t brightness);
+/* 8001b614 */ void walls_show(const uint16_t *list, int32_t brightness);              // brightness: 0 to 255
+/* 8001bb14 */ void floors_show(const uint16_t *list, int32_t brightness);             // brightness: 0 to 255
 
 #endif

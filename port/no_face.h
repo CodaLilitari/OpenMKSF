@@ -22,20 +22,22 @@ enum {                                                  /* character.behavior, f
 };
 enum { SPECIAL_AIMED_FLAMES = 9, SPECIAL_DYNAMITE = 10, SPECIAL_FLAMES_TOO = 13, SPECIAL_FLAMES = 14 }; /* his own special moves: special_start */
 
+/* No Face, Kano, Jarek and Tremor all run to one of four places again and again, and share some words. Tasia has the third one, too. */
+DATA(800b4aec, int32_t g_boss_place)                    /* the one that he runs to */
+DATA(800b4af4, int32_t g_boss_delay)                    /* 0: he could wait so many frames before he does anything */
+DATA(800b4afc, int32_t g_boss_throw_wait)               /* frames until he can throw something again */
+DATA(800b4af8, int32_t g_boss_throws)                   /* since he got there. No Face goes on after five. */
+DATA(800b4b08, int32_t g_boss_has_goal)                 /* 1 as soon as he knows where to rush to: */
+DATA(80119810, struct point g_rush_goal)                /* where the player was as he began to */
+DATA(800b4af0, int32_t g_boss_unread)
+
 DATA(800abdc0, struct vector g_no_face_places[4])
 DATA(800b4ae8, int32_t g_no_face_place_count)
-DATA(800b4aec, int32_t g_no_face_place)                 /* the one he runs to */
 DATA(800b4ade, uint16_t g_no_face_strikes_from)         /* 164: nearer than that he strikes with his hands, */
 DATA(800b4ae4, uint16_t g_no_face_burns_from)           /* nearer than 625 with flames, */
 DATA(800b4ae2, uint16_t g_no_face_burns_from_rushing)   /* and than 400 as he rushes to him */
-DATA(800b4af4, int32_t g_no_face_delay)                 /* 0: he could wait so many frames before he does anything */
-DATA(800b4af8, int32_t g_no_face_throws)                /* since he got there. After five he goes on. */
-DATA(800b4afc, int32_t g_no_face_throw_wait)            /* frames until the next one */
 DATA(800b4b00, int32_t g_no_face_sprays)                /* how often he is still to spray flames */
 DATA(800b4b04, int32_t g_no_face_spray_wait)
-DATA(800b4b08, int32_t g_no_face_has_goal)              /* 1 as soon as he knows where to rush to */
-DATA(800b4af0, int32_t g_no_face_unread)
-DATA(80119810, struct point g_rush_goal)                /* where the player was as a boss began to rush there; other bosses use it too */
 
 /* 80075618 */ void no_face_choose_place(const struct character *character);    /* the one in the direction that is least like that of the player */
 /* 800756f4 */ void no_face_begin(struct character *character);

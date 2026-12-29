@@ -58,6 +58,16 @@ enum {                                                  /* how a blend takes the
 DATA(8009b580, ref g_animation_commands[41])            /* the functions below, by their numbers in scripts */
 DATA(8009b624, ref g_animation_states[6])               /* and those for each state of a track */
 DATA(800b4d98, ref g_script)                            /* the next word of the script at hand: this and other kinds of them */
+static inline int16_t script_half(void) {
+    int16_t half = *AT(const int16_t, g_script);
+    g_script += 2;
+    return half;
+}
+static inline int32_t script_word(void) {
+    int32_t word = *AT(const int32_t, g_script);
+    g_script += 4;
+    return word;
+}
 DATA(80114a30, struct matrix g_object_matrix)           /* a place to work out an object's matrix in, for a moment */
 
 /* 8001caec */ void animation_start(struct object *object, REF(int16_t) script, int32_t track);  // track: 0 to 2

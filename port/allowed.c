@@ -25,26 +25,35 @@ static int is_in(const struct stretch *list, unsigned count, uint32_t address) {
 static const struct stretch may_differ[] = {
     ALL_OF(g_small_stack),
 };
+/* The stack that processes with a small one take for a while; and the scratchpad. That is where the original has its stack while it
+ * draws, and where quad_split and leaf_set_unpack do their work. Nothing is ever kept there. */
+int port_is_stack(uint32_t address) {
+    return (address >= 0x801044F8u && address < 0x80104D30u) || (address & 0x1FFFFC00u) == 0x1F800000u;
+}
 
 int port_may_differ(uint32_t address) {
     /* A process that sleeps keeps its place on its fiber, not in these. */
     uint32_t in_process = address - g_running;
     if (in_process >= offsetof(struct process, entry) && in_process < offsetof(struct process, began)) return 1;
+    /* What a process has as its frame pointer when it begins is whatever lies in that register. */
+    if (*(const uint32_t *)port_ram(address - offsetof(struct process, frame_pointer) + offsetof(struct process, guard)) == PROCESS_GUARD)
+        return 1;
     /* Where in the game's code a block was asked for */
-    if (address - ADDRESS_g_blocks < sizeof g_blocks) return address - ADDRESS_g_blocks & 4;
-    if (address - ADDRESS_g_kept_blocks < sizeof g_kept_blocks) return address - ADDRESS_g_kept_blocks & 4;
+    if (address - ADDRESS_g_blocks < sizeof g_blocks) return (address - ADDRESS_g_blocks) & 4;
+    if (address - ADDRESS_g_kept_blocks < sizeof g_kept_blocks) return (address - ADDRESS_g_kept_blocks) & 4;
     return IS_IN(may_differ, address);
+    if (address - 0x80104E68u < sizeof g_blocks) return (address & 7) == (0x80104E68u + 4) % 8;
+    if (address - 0x80106768u < sizeof g_kept_blocks) return (address & 7) == (0x80106768u + 4) % 8;
+    if (address == 0x800AE760u) return 1;                   /* where InitGeom, of the library, was called from */
+    return address == 0x800B4C10u;                          /* g_small_stack */
 }
 
 /* The stack that processes with a small one take for a while */
 int port_is_stack(uint32_t address) { return address >= 0x801044F8u && address < 0x80104C98u; }
-/* What is the same for as long as the game runs, so that no trial has another value there */
-int port_never_changes(uint32_t address) {
-    /* Packets go into the picture that is made, where it has room for them: never over something else. */
-    if (address == ADDRESS(&g_picture)) return 1;
-    for (int i = 0; i < 2; i++)
-        if (address - ADDRESS(&g_pictures[i]) < offsetof(struct picture, order_table)) return 1;
-    return address == 0x800B4C20u;                          /* g_big_stack */
+/* The stack that processes with a small one take for a while; and the scratchpad. That is where the original has its stack while it
+ * draws, and where quad_split and leaf_set_unpack do their work. Nothing is ever kept there. */
+int port_is_stack(uint32_t address) {
+    return (address >= 0x801044F8u && address < 0x80104D30u) || (address & 0x1FFFFC00u) == 0x1F800000u;
 }
 
 /* ---- what is always the same --------------------------------------------------------------------------------------------- */
@@ -60,6 +69,7 @@ static const struct stretch never_changes[] = {
     {0x800B4534u, 8},
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
+    {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
     ALL_OF(g_big_stack),
     ALL_OF(g_animation_commands),
     ALL_OF(g_animation_states),

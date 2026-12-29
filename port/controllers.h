@@ -27,7 +27,7 @@ struct pad_data {
     uint8_t more[26];
 };
 enum { PAD_DIGITAL = 4, PAD_ANALOG_JOYSTICK = 5, PAD_ANALOG = 7 };
-enum { PAD_GONE = 0, PAD_LOOKED_FOR = 1, PAD_WITHOUT_SETTINGS = 2, PAD_READY = 6 }; /* what PadGetState gives, as far as the game asks */
+enum { PAD_GONE = 0, PAD_LOOKED_FOR = 1, PAD_WITHOUT_SETTINGS = 2, PAD_WITHOUT_ACTUATORS = 4, PAD_READY = 6 };     /* what PadGetState gives */
 
 DATA(80104db0, struct pad_data g_pads[2])
 DATA(800b4c54, uint32_t g_buttons)                      /* those that are down, on both controllers */

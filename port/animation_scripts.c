@@ -110,22 +110,9 @@ void animation_tick(struct object *object) {
     }
 }
 
-/* A halfword or a word of the script, which goes on behind it */
-static int16_t next_half(void) {
-    int16_t half = *AT(const int16_t, g_script);
-    g_script += 2;
-    return half;
-}
-
-static int32_t next_word(void) {
-    int32_t word = *AT(const int32_t, g_script);
-    g_script += 4;
-    return word;
-}
-
 int32_t animation_reads(struct object *object, int32_t track) {
     g_script = object->tracks[track].at;
-    int32_t command = next_half(), argument = next_half();
+    int32_t command = script_half(), argument = script_half();
     return CALL(g_animation_commands[command], ADDRESS(object), argument, track);
 }
 
@@ -267,8 +254,8 @@ int32_t animate_speed(struct object *object, int16_t speed, int32_t track) {
 }
 
 int32_t animate_speed_by_who(struct object *object, int16_t speed, int32_t track) {
-    next_half();                                        /* a number that nobody uses */
-    int16_t speed_of_others = next_half();
+    script_half();                                      /* a number that nobody uses */
+    int16_t speed_of_others = script_half();
     int is_jax = AT(const struct character, object->character)->who == WHO_JAX;
     return animate_speed(object, is_jax ? speed : speed_of_others, track);
 }
@@ -327,7 +314,7 @@ int32_t animate_repeat(struct object *object, int16_t frame, int32_t track) {
 }
 
 static int32_t jump(struct animation_track *track) {
-    track->script = track->at = next_word();
+    track->script = track->at = script_word();
     return GOES_ON;
 }
 
@@ -365,7 +352,7 @@ int32_t animate_default(struct object *object, int16_t unused, int32_t track) {
     return RESTS;
 }
 
-static void take_motion(struct animation_track *track) { track->motion = g_motions[next_word()]; }
+static void take_motion(struct animation_track *track) { track->motion = g_motions[script_word()]; }
 
 int32_t animate_motion(struct object *object, int16_t frame, int32_t track) {
     struct animation_track *it = &object->tracks[track];
@@ -423,8 +410,8 @@ static void blend_in(struct animation_track *track, int32_t ticks) {
 static int32_t blend(struct object *object, int32_t track) {
     struct animation_track *it = &object->tracks[track];
     it->last = -1;
-    blend_in(it, next_half());
-    animation_mirror(object, next_half(), track);
+    blend_in(it, script_half());
+    animation_mirror(object, script_half(), track);
     if (it->flags & TRACK_TURNED) {
         struct character *character = AT(struct character, object->character);
         object->angles[1] = it->heading;
@@ -483,7 +470,7 @@ void animation_mirror(struct object *object, int16_t how, int32_t track) {
 int32_t animate_blend_below(struct object *object, int16_t unused, int32_t track) {
     struct animation_track *it = &object->tracks[track];
     const struct animation_track *below = &object->tracks[animation_track_below(object, track)];
-    int32_t ticks = next_word(), frame = below->frame;
+    int32_t ticks = script_word(), frame = below->frame;
     (void)unused;
     if (plays(below)) {
         int32_t last = below->last < 0 ? below->until : below->last;
@@ -517,7 +504,7 @@ int32_t animate_sound(struct object *object, int16_t sound, int32_t track) {
 }
 
 int32_t animate_sound_perhaps(struct object *object, int16_t sound, int32_t track) {
-    int32_t percent = next_word();
+    int32_t percent = script_word();
     if (random_below(100) < percent) make_sound(object, sound);
     return go_on(&object->tracks[track]);
 }
@@ -528,7 +515,7 @@ int32_t animate_voice(struct object *object, int16_t voice, int32_t track) {
 }
 
 int32_t animate_voice_perhaps(struct object *object, int16_t voice, int32_t track) {
-    int32_t percent = next_word();
+    int32_t percent = script_word();
     if (random_below(100) < percent) {
         if (is_mute(object)) play_voice_of_mute(voice, object->voice, &object->place);
         else play_voice(voice, object->voice, &object->place);
@@ -545,7 +532,7 @@ int32_t animate_step(struct object *object, int16_t step, int32_t track) {
 
 /* The function gets what a command gets. It may have the script go on somewhere else. */
 static void call(struct object *object, int32_t argument, int32_t track) {
-    ref function = next_word();
+    ref function = script_word();
     go_on(&object->tracks[track]);
     CALL(function, ADDRESS(object), argument, track);
 }
