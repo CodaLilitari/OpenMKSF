@@ -510,7 +510,7 @@ enum { PRESENCE_ACTS = 1, PRESENCE_SHOULD_WAIT = 2, PRESENCE_WAITS = 4, PRESENCE
 
 enum { DEATH_BURNING = 1, DEATH_BY_KOMBO = 2, DEATH_OTHER = 3 };                /* character.death; 0 for most. No script asks for the last two. */
 
-/* character.fire. It costs health in every frame, and is over sooner if one runs. Nothing sets the last one. */
+/* character.fire. It costs health in every frame, and lasts longer if one runs. Nothing sets the last one. */
 enum { FIRE_CATCHES = 1, FIRE_BURNS = 2, FIRE_GOES_OUT = 3, FIRE_CONSUMES = 4 };
 
 enum { HURT_BY_SHOT = 5, HURT_BY_BLAST = 6 };           /* character.hurt_by, besides 0 to 4 */
