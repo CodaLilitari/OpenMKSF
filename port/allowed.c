@@ -165,12 +165,6 @@ int port_never_changes(uint32_t address) {
     if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) &&
         (in_fixture < offsetof(struct fixture, angles) ||
          (in_fixture >= offsetof(struct fixture, solid) && in_fixture < offsetof(struct fixture, toughness)))) return 1;
-    /* A fixture's faces and solids, and what it and its chunks look like when it breaks: numbers in the level's file. With more
-     * faces than there are, a texture that slides would take along all that lies behind them. */
-    enum { MOST_FIXTURES = 64 };
-    const uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
-    if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) && (in_fixture < offsetof(struct fixture, angles) ||
-        (in_fixture >= offsetof(struct fixture, solid) && in_fixture < offsetof(struct fixture, toughness)))) return 1;
     /* The posts of an area: the condition of one and its action are numbers of rows of small tables. */
     enum { MOST_POSTS = 34 };
     const uint32_t in_posts = address - g_area_posts, in_post = in_posts % sizeof(struct enemy_post);
