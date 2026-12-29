@@ -119,6 +119,7 @@ void game_keep_for_next_level(void) {
     game_keep(start.x, start.y, start.z, 0);
 }
 
+CHECK_WITH(player_take_kept, "g_cheats_on=1")
 void player_take_kept(void) {
     the_player()->weapons = g_weapons_at_end = g_kept.weapons;
     for (int i = 0; i < 6; i++) g_ammunition[i] = g_kept.ammunition[i];

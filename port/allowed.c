@@ -6,7 +6,9 @@
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
 #include "animation_scripts.h"
+#include "behaviors.h"
 #include "character_making.h"
+#include "chip_voices.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
 #include "experience.h"
@@ -84,6 +86,8 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_animation_states),
     {0x800A0E70u, 0x12F8},                                  /* the scripts of the animations, */
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
+    ALL_OF(g_behaviors),
+    ALL_OF(g_behaviors_of),
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
@@ -103,10 +107,12 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_skeleton_goro),
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_outputs),                                      /* The tables of the sound driver, */
-    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
     ALL_OF(g_quiet_functions),
     ALL_OF(g_chip_functions),
     ALL_OF(g_sound_command_bytes),
+    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
+    {ADDRESS_g_tracks_to_look_at, 16},                      /* and where all of that is, as it was noted when the instruments */
+    {ADDRESS_g_chip_state, 44},                             /* were loaded */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
@@ -130,6 +136,10 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
+    /* The floor plans of a level: the numbers of each belong to its cells, which are 128 or 256 wide. */
+    enum { MOST_FLOOR_PLANS = 3 };
+    if (address - g_floor_plans < MOST_FLOOR_PLANS * sizeof(struct floor_plan)) return 1;
+    return is_of_a_model(address) || IS_IN(never_changes, address);
     /* How many columns and rows a floor plan has. With others, a cell would lie behind the end of the plan. */
     const uint32_t in_plans = address - g_floor_plans;
     if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&

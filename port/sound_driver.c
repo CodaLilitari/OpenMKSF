@@ -152,15 +152,6 @@ int32_t driver_file_seek(int32_t file, int32_t bytes, int32_t from) { return CAL
 int32_t driver_file_size(int32_t file) { return CALL(g_driver_files.size, file); }
 void driver_file_close(int32_t file) { CALL(g_driver_files.close, file); }
 
-int32_t sample_bank_file_open(const char *name) { return driver_file_open(name); }
-
-int32_t sample_bank_file_transfer(int32_t file, uint32_t to, int32_t bytes, int32_t at) {
-    CALL(g_driver_files.seek, file, at, 0);
-    return CALL(g_driver_files.transfer, file, to, bytes);
-}
-
-void sample_bank_file_close(int32_t file) { driver_file_close(file); }
-
 void driver_set_unpacker(ref function) { g_unpacker = function; }
 
 CHECK_WITH(driver_unpack, "g_unpacker=g_driver_files.size")

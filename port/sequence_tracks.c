@@ -193,11 +193,12 @@ void track_counter_set(struct playing_track *track) {
 
 /* ---- for all tracks of the sequence ---------------------------------------------------------------------------------- */
 
-static struct track_walk walk_with(const struct playing_track *track) {
+static struct track_walk tracks_with(const struct playing_track *track) {
     const struct playing_sequence *sequence = sequence_of(track);
     const struct sound_state *state = AT(const struct sound_state, g_tracks_state);
-    const struct sequence_row *rows = AT(const struct sequence_row, AT(const struct instrument_file_head, state->file)->sequences);
-    return track_walk_begin(sequence, g_tracks, rows[sequence->sequence].tracks);
+    const struct instrument_file_head *file = AT(const struct instrument_file_head, state->file);
+    const struct sequence_row *row = AT(const struct sequence_row, file->sequences) + sequence->sequence;
+    return track_walk_begin(sequence, g_tracks, row->tracks);
 }
 
 /* Where the track goes on after the call */
@@ -207,15 +208,15 @@ static void track_remember(struct playing_track *track) {
 }
 
 void all_tracks_tempo(struct playing_track *track) {
-    struct track_walk walk = walk_with(track);
+    struct track_walk walk = tracks_with(track);
     for (struct playing_track *each; (each = track_walk_next(&walk));) track_set_tempo(each, command_value(track, 1));
 }
 
-/* Only the track that has this command comes back to the right place. The others are at commands of their own. */
+/* Only the track that has this command could come back to the right place, since the others are at commands of their own. */
 void all_tracks_call(struct playing_track *track) {
     int16_t label = command_value(track, 1);
     if (!has_label(track, label)) return;
-    struct track_walk walk = walk_with(track);
+    struct track_walk walk = tracks_with(track);
     for (struct playing_track *each; (each = track_walk_next(&walk));) {
         track_remember(each);
         track_go_to(each, label);
@@ -225,13 +226,13 @@ void all_tracks_call(struct playing_track *track) {
 void all_tracks_jump(struct playing_track *track) {
     int16_t label = command_value(track, 1);
     if (!has_label(track, label)) return;
-    struct track_walk walk = walk_with(track);
+    struct track_walk walk = tracks_with(track);
     for (struct playing_track *each; (each = track_walk_next(&walk));) track_go_to(each, label);
 }
 
-/* The steps that stand behind the call are not left out here, as they are in track_return. They would be taken for a command. */
+/* Unlike track_return it does not skip the steps behind the call: they would be taken for a command. No sequence has this one. */
 void all_tracks_return(struct playing_track *track) {
-    struct track_walk walk = walk_with(track);
+    struct track_walk walk = tracks_with(track);
     for (struct playing_track *each; (each = track_walk_next(&walk));) {
         each->next_call -= sizeof(ref);
         each->at = *AT(const ref, each->next_call);
@@ -246,7 +247,7 @@ void all_tracks_stop(struct playing_track *track) {
     const struct playing_sequence *sequence = AT(const struct playing_sequence, state->sequence_list) + track->sequence;
     struct track_walk walk = track_walk_begin(sequence, g_tracks, state->most_tracks);
     for (struct playing_track *each; (each = track_walk_next(&walk));) track_output_tell(each, TELL_TRACK_STOPS);
-    if (stays) track->flags |= PLAYING_TRACK_JUMPED;
+    if (stays) track->flags |= PLAYING_TRACK_JUMPED;                            /* It waits at this command. */
 }
 
 /* ---- for the track that says it -------------------------------------------------------------------------------------- */

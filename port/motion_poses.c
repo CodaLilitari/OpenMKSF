@@ -94,8 +94,8 @@ void motion_turn_at(const struct motion_key *keys, int32_t frame, int32_t frames
     else quaternion_between_as_given(&from, &to, where.part, result);
 }
 
-void motion_turn_at_mirrored(const struct motion_key *keys, int32_t frame, int32_t frames, struct quaternion *result, int32_t scaled,
-                             int32_t scale) {
+void motion_turn_at_mirrored(const struct motion_key *keys, int32_t frame, int32_t frames, struct quaternion *result,
+                             int32_t scaled, int32_t scale) {
     motion_turn_at(keys, frame, frames, result, scaled, scale);
     result->x = -result->x;
     result->w = -result->w;
@@ -148,14 +148,12 @@ static struct part *root_of(const struct object *object) { return AT(struct part
  * else now. */
 static void travel_turn(struct object *object) {
     if (object->travel_angle == object->angles[1]) return;
-    struct point way = {
-        object->place.x - object->travel_place.x, object->place.y - object->travel_place.y, object->place.z - object->travel_place.z
-    };
+    struct point *from = &object->travel_place;
+    const struct point *to = &object->place;
+    struct point way = {to->x - from->x, to->y - from->y, to->z - from->z};
     vector_turn(-object->travel_angle, &way);
     vector_turn(object->angles[1], &way);
-    object->travel_place.x = object->place.x - way.x;
-    object->travel_place.y = object->place.y - way.y;
-    object->travel_place.z = object->place.z - way.z;
+    *from = (struct point){to->x - way.x, to->y - way.y, to->z - way.z};
     object->travel_angle = object->angles[1];
 }
 

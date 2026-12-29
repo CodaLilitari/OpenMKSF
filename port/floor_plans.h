@@ -81,7 +81,7 @@ DATA(800abd74, int8_t g_cells_of_throw[25][2])
 /* 8007456c */ int32_t line_is_blocked(const struct point *from, const struct point *to);  /* up to one cell before the end */
 /* 80074124 */ int32_t line_begins_blocked(const struct point *from, const struct point *to);  /* only the first 256 of it */
 /* 80074abc */ int32_t line_begins_blocked_too(const struct point *from, const struct point *to);  /* the same in greater steps */
-/* 80073cf8 */ int32_t line_begins_with(const struct point *from, const struct point *to, uint8_t marks);  /* looks for these bits of a cell, not in the first one. Nobody calls it. */
+GONE(80073cf8, "nothing calls it; line_begins_blocked for any bits of a cell, but not those of the first one")
 
 /* Is there room for a step in that direction, as seen by somebody who looks towards `heading`? */
 enum { STEP_AHEAD, STEP_BACK, STEP_LEFT, STEP_RIGHT };
