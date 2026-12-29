@@ -40,12 +40,14 @@ DATA(level4:801226bc, struct short_vector g_sewer_3_leaf_way)                   
 /* A detonator lies about somewhere by chance, and as soon as he has none left, another one. */
 /* level4b:801229e4 */ void sewer_boss_detonators_process(void);
 
-/* ---- nothing calls these ---------------------------------------------------------------------------------------------------------- */
+/* ---- nothing calls these in the original ------------------------------------------------------------------------------ */
 
-/* level4:80122f34 */ void sewer_3_wall_take_away(int32_t wall);                /* as the bridge does it: 1000 up */  // wall: 0 to 31
+/* These three are written out once more in the processes above. */
+/* level4:80122f34 */ void sewer_3_wall_take_away(int32_t wall);                /* 1000 up */  // wall: 0 to 31
 /* level4:80122f84 */ void sewer_3_fixture_slide_texture(int32_t fixture, int32_t by);  /* as in the Warehouse */  // fixture: 0 to 17
-/* level4b:80122840 */ void sewer_boss_skip(void);      /* the level is done */
 /* level4b:80122988 */ void sewer_boss_detonator_place(void);
+
+/* level4b:80122840 */ void sewer_boss_skip(void);      /* the level is done */
 /* level4b:80122860 */ void sewer_boss_blast_process(const struct shot *shot);  /* perhaps an earlier detonator: hurts everybody near, others than him as a blow of his */
 
 #endif

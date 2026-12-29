@@ -24,7 +24,7 @@ static uint8_t *cell_at(const struct floor_plan *plan, uint32_t column, uint32_t
 }
 static uint16_t cell_number(const struct floor_plan *plan, uint32_t column, uint32_t row) { return column + row * plan->columns; }
 
-/* ---- the plans --------------------------------------------------------------------------------------------------------- */
+/* ---- the plans ----------------------------------------------------------------------------------------------------- */
 
 void *block_drop(void *block) {
     if (block) heap_free(block);
@@ -100,7 +100,7 @@ void floor_plans_exchange(uint16_t area) {
 
 void floor_plans_nothing(void) {}
 
-/* ---- places and cells -------------------------------------------------------------------------------------------------- */
+/* ---- places and cells ---------------------------------------------------------------------------------------------- */
 
 int32_t storey_at(const struct point *place) {
     const int32_t y = place->y >> 8;
@@ -206,7 +206,7 @@ int32_t place_has_room(const struct point *place) {
     return 1;
 }
 
-/* ---- lines ------------------------------------------------------------------------------------------------------------- */
+/* ---- lines --------------------------------------------------------------------------------------------------------- */
 
 /* Somebody who goes along a line, on the plan of the storey where it begins */
 struct walk {
@@ -305,7 +305,7 @@ int32_t step_is_free(const struct point *place, int32_t direction, int32_t headi
     return !line_begins_blocked_too(place, &to);
 }
 
-/* ---- minds ------------------------------------------------------------------------------------------------------------- */
+/* ---- minds --------------------------------------------------------------------------------------------------------- */
 
 static struct mind *mind_of(const struct character *character) { return AT(struct mind, character->mind); }
 static struct plan_cell *cell_of_mind(struct mind *mind) { return (struct plan_cell *)mind; }
@@ -381,7 +381,7 @@ int32_t mind_has_arrived(const struct mind *mind, const struct point *place, con
     return !mind->way_length && distance < cell_width(plan_of(mind->storey)) * 3 / 2;
 }
 
-/* ---- his way ----------------------------------------------------------------------------------------------------------- */
+/* ---- his way ------------------------------------------------------------------------------------------------------- */
 
 void mind_step_to(struct mind *mind, int32_t column, int32_t row) {
     int16_t direction = 0;
@@ -477,7 +477,7 @@ void mind_stay_on_storey(const struct character *character, const struct point *
     *result = mind->storey == mind->wanted_storey ? *spot : object_of(character)->place;
 }
 
-/* ---- the search for a way ---------------------------------------------------------------------------------------------- */
+/* ---- the search for a way ------------------------------------------------------------------------------------------ */
 
 void way_search(struct mind *mind) {
     enum { STACK = 500 };
