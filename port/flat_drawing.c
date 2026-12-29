@@ -4,9 +4,13 @@
  */
 #include "flat_drawing.h"
 
+#include "objects.h"
 #include "packets.h"
+#include "process.h"
+#include "screen_drawing.h"
+#include "title_and_options.h"
 
-/* ---- textures ---------------------------------------------------------------------------------------------------------- */
+/* ---- textures -------------------------------------------------------------------------------------------------------- */
 
 static const struct texture *texture_of_set(int32_t number) { return &g_textures[number + g_first_texture]; }
 static uint16_t palette_of_set(int32_t number) { return g_palettes[number + g_first_palette].id; }
@@ -64,7 +68,13 @@ void flat_texture_draw_shaded(REF(struct poly_gt4) at, int32_t number, int32_t p
     *y += height;
 }
 
-/* ---- where in its page a texture is ------------------------------------------------------------------------------------- */
+void placed_texture_draw(const struct placed_texture *placed, int32_t depth) {
+    const struct texture *texture = texture_of_set(placed->texture);
+    screen_texture_draw(g_first_texture + placed->texture, g_first_palette + placed->palette, placed->x, placed->y, texture->width,
+                        texture->height, BLENDS_NOT, depth);
+}
+
+/* ---- where in its page a texture is ---------------------------------------------------------------------------------- */
 
 struct corners { uint8_t left, top, right, bottom; };
 
@@ -105,7 +115,7 @@ void poly_gt4_set_texture(struct poly_gt4 *packet, int32_t u, int32_t v, int32_t
     SET_TEXTURE(packet, u, v, width, height);
 }
 
-/* ---- tiles and lines ---------------------------------------------------------------------------------------------------- */
+/* ---- tiles and lines ------------------------------------------------------------------------------------------------- */
 
 static void tile_draw(int kind, int32_t x, int32_t y, int32_t width, int32_t height, struct color color, int32_t depth) {
     struct poly_f4 *packet = packet_new();
@@ -148,7 +158,7 @@ void flat_outline_draw(const int32_t *x, const int32_t *y, int32_t width, int32_
     flat_line_draw(&right, &top, 0, height, red, green, blue, depth);
 }
 
-/* ---- drawing into a part of the screen ------------------------------------------------------------------------------------- */
+/* ---- drawing into a part of the screen ------------------------------------------------------------------------------- */
 
 /* g_draw_env is that of the picture before. */
 static const struct draw_env *env_of_picture(void) {
@@ -178,7 +188,7 @@ void drawing_area_reset(uint32_t *entry) {
     draw_into(&env->clip, env->offset, entry);
 }
 
-/* ---- the backdrop -------------------------------------------------------------------------------------------------------------- */
+/* ---- the backdrop ---------------------------------------------------------------------------------------------------- */
 
 /* The rows lie over each other by one point. */
 void backdrop_draw(struct backdrop *backdrop) {
@@ -202,7 +212,31 @@ void backdrop_draw(struct backdrop *backdrop) {
     backdrop->y -= 1;
 }
 
-/* ---- texts -------------------------------------------------------------------------------------------------------------------- */
+/* ---- texts ----------------------------------------------------------------------------------------------------------- */
+
+struct object *text_object_new(const char *text, int32_t x, int32_t y, int32_t how, int32_t cell, int32_t texture, int32_t palette,
+                               int32_t letter_width, int32_t line_height, int32_t space_width) {
+    int32_t bytes = (int32_t)strlen(text) + 1;
+    struct object *object = object_new((int32_t)offsetof(struct text_object, text) + ((bytes + 3) & ~3));
+    if (!object) {
+        fault(26);
+        return NULL;
+    }
+    struct text_object *line = (struct text_object *)object;
+    object->draw = object->draws_as = FUNCTION(text_object_draw);
+    line->x = x;
+    line->y = y;
+    line->how = how;
+    line->cell = cell;
+    line->texture = texture;
+    line->palette = palette;
+    line->letter_width = letter_width;
+    line->line_height = line_height;
+    line->space_width = space_width;
+    text_object_color(object, 128, 128, 128);
+    memcpy(line->text, text, bytes);
+    return object;
+}
 
 void text_object_color(struct object *object, uint8_t red, uint8_t green, uint8_t blue) {
     struct text_object *text = (struct text_object *)object;
