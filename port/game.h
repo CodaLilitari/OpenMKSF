@@ -394,8 +394,6 @@ enum {
 /* character.mode. Nothing sets another one, but a fire goes out at once in 4 and 5: in water, perhaps. */
 enum { MODE_GROUND = 1, MODE_AIR = 2, MODE_HOLDS = 3 };
 
-enum { PLAYED_BY_COMPUTER = 16 };                       /* character.played_by, or more */
-
 enum {                                                  /* character.state */
     STATE_STANDS = 1,
     STATE_WALKS = 2,
