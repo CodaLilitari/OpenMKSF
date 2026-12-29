@@ -8,6 +8,7 @@
 #include "animation_scripts.h"
 #include "character_making.h"
 #include "enemy_posts.h"
+#include "floor_plans.h"
 #include "follow_camera.h"
 #include "heap.h"
 #include "level_geometry.h"
@@ -112,6 +113,11 @@ int port_never_changes(uint32_t address) {
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
     return is_of_a_model(address) || IS_IN(never_changes, address);
+    /* How many columns and rows a floor plan has. With others, a cell would lie behind the end of the plan. */
+    const uint32_t in_plans = address - g_floor_plans;
+    if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
+        in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
+    return IS_IN(never_changes, address);
 }
 
 /* ---- what never comes back ------------------------------------------------------------------------------------------------ */
