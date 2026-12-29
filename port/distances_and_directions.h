@@ -29,7 +29,7 @@ enum { FACES_PLUS_X = 0, FACES_MINUS_X = 1, FACES_MINUS_Z = 2, FACES_PLUS_Z = 3 
 /* 80067e30 */ int32_t character_faces_axis(const struct character *character); /* FACES_...: the nearest one */
 
 /* 80066870 */ void character_turn_by(struct character *character, int16_t angle);  /* in this frame */
-/* 80066724 */ void player_turn_with_stick(void);       /* to where it points, by up to 256 in a frame. He stands and aims. */
+/* 80066724 */ void player_turn_with_stick(void);       /* to where it points, by up to 256 in a frame: while he aims or blocks */
 /* 80063c20 */ void player_turn_to_aim(void);           /* the same to his `aim`. Nothing calls it, */
 /* 800666c0 */ void player_step_with_stick(void);       /* nor this: one of g_stick_steps, */
 /* 800667f0 */ void character_move_by(struct character *character, int16_t x, int16_t y, int16_t z);  /* which was all that needed this */
