@@ -97,7 +97,6 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_way_out_chances),                              /* rows of a table with four of them */
     ALL_OF(g_sounds),                                       /* The way to play one is a row of the next table. */
     ALL_OF(g_sound_ways),
-    ALL_OF(g_way_out_chances),                              /* numbers of rows of g_ways_out */
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
