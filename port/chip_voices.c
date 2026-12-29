@@ -19,19 +19,21 @@ enum {                                                  /* the parts of g_voice_
 static struct sound_state *the_sounds(void) { return AT(struct sound_state, g_chip_state); }
 static uint32_t the_time(void) { return *AT(const uint32_t, g_chip_time); }
 static uint32_t bit_of(const struct playing_voice *voice) { return 1u << (voice->number & 31); }
-static const struct instrument_zone *zone_of(const struct playing_voice *voice) { return AT(struct instrument_zone, voice->zone); }
+static const struct instrument_zone *zone_of(const struct playing_voice *voice) {
+    return AT(const struct instrument_zone, voice->zone);
+}
 
 /* The voices that sound for a track, one after the other */
-struct voice_walk { struct playing_voice *next; int32_t places; uint8_t track, left; };
+struct voice_walk { struct playing_voice *next; const struct playing_track *track; int32_t places; uint8_t left; };
 
 static struct voice_walk voices_of(const struct playing_track *track) {
-    return (struct voice_walk){AT(struct playing_voice, g_chip_voices), g_chip_voice_count, track->number, track->voices};
+    return (struct voice_walk){AT(struct playing_voice, g_chip_voices), track, g_chip_voice_count, track->voices};
 }
 
 static struct playing_voice *next_voice(struct voice_walk *walk) {
     while (walk->left && walk->places-- > 0) {
         struct playing_voice *voice = walk->next++;
-        if (!(voice->flags & PLAYING_VOICE_USED) || voice->track != walk->track) continue;
+        if (!(voice->flags & PLAYING_VOICE_USED) || voice->track != walk->track->number) continue;
         walk->left--;
         return voice;
     }
@@ -68,6 +70,7 @@ void chip_end(REF(struct sound_state) state) {
 void chip_tick(REF(struct playing_track) tracks) {
     (void)tracks;
     struct playing_voice *voices = AT(struct playing_voice, g_chip_voices);
+    /* Those that must have faded by now, */
     int left = the_sounds()->voices;
     for (int32_t i = 0; left && i < g_chip_voice_count; i++) {
         if (!(voices[i].flags & PLAYING_VOICE_USED) || !(voices[i].flags & PLAYING_VOICE_FADES)) continue;
@@ -75,6 +78,7 @@ void chip_tick(REF(struct playing_track) tracks) {
         voice_give_back(&voices[i]);
         left--;
     }
+    /* and those that are silent, as after a sample that ends by itself */
     if (g_driver_watches_voices) {
         SpuGetAllKeysStatus(g_voice_states);
         for (unsigned i = 0; i < sizeof g_voice_states; i++)
@@ -113,11 +117,13 @@ static void put_volume(const struct playing_voice *voice, const struct playing_t
     enum { MIDDLE = 64 };
     const struct instrument_zone *zone = zone_of(voice);
     int32_t volume = volume_on_curve(voice->velocity) * volume_on_curve(zone->volume) * volume_on_curve(track->volume);
-    volume = volume * volume_on_curve(track->kind == TRACK_OF_EFFECT ? g_volume_of_effects : g_volume_of_music) >> 21;
+    volume *= volume_on_curve(track->kind == TRACK_OF_EFFECT ? g_volume_of_effects : g_volume_of_music);
+    volume >>= 21;                                      /* Each of the four has 7 bits, and so has this again. */
     if (!volume) {
         g_voice_change.volume_left = g_voice_change.volume_right = 0;
     } else if (g_speakers == SPEAKERS_MONO) {
-        g_voice_change.volume_left = g_voice_change.volume_right = g_chip_has_pan_curve ? volume_on_side(volume, MIDDLE) : volume << 6;
+        int32_t both = g_chip_has_pan_curve ? volume_on_side(volume, MIDDLE) : volume << 6;
+        g_voice_change.volume_left = g_voice_change.volume_right = both;
     } else {
         int32_t pan = track->pan + zone->pan - MIDDLE;
         pan = pan < 0 ? 0 : pan > 127 ? 127 : pan;
@@ -153,8 +159,8 @@ void chip_track_pan(struct playing_track *track) {
 
 /* ---- how high -------------------------------------------------------------------------------------------------------- */
 
-/* The note of a voice with the pitch of its track, as the library wants it: 128ths of a half tone in the lower byte. At a pitch of
- * 8192 it is as many half tones away as the zone says. */
+/* The note of a voice with the pitch of its track, as the library wants it: 128ths of a half tone in the lower byte. At a pitch
+ * of 8192 it is as many half tones away as the zone says. */
 static uint16_t note_with_pitch(const struct playing_voice *voice, int16_t pitch) {
     const struct instrument_zone *zone = zone_of(voice);
     int32_t bend = pitch > 0 ? (pitch * zone->bends_up + 32) >> 6 : -((32 - pitch * zone->bends_down) >> 6);
@@ -316,8 +322,8 @@ void voice_give_back(struct playing_voice *voice) {
 
 /* ---- letting the keys go --------------------------------------------------------------------------------------------- */
 
-/* How long a voice takes to fall silent at the chip's slowest rate, in thousandths of a second: one that falls ever more slowly, and
- * one that falls evenly. At each rate below it takes half as long. */
+/* How long a voice takes to fall silent at the chip's slowest rate, in thousandths of a second: one that falls ever more slowly,
+ * and one that falls evenly. At each rate below it takes half as long. */
 enum { SLOWEST_RATE = 31, SLOWEST_RELEASE = 0x10000000, SLOWEST_EVEN_RELEASE = 0x5DC0000 };
 
 static void voice_fades_for(struct playing_voice *voice, int32_t time) {
@@ -340,8 +346,9 @@ void voice_hush(struct playing_voice *voice) {
 void voice_let_go(struct playing_voice *voice) {
     enum { RATE = 0x1F, FALLS_EVER_MORE_SLOWLY = 0x20 };
     uint16_t envelope = zone_of(voice)->envelope_2;
+    int32_t slowest = envelope & FALLS_EVER_MORE_SLOWLY ? SLOWEST_RELEASE : SLOWEST_EVEN_RELEASE;
     voice_keys_let_go(bit_of(voice));
-    voice_fades_for(voice, (envelope & FALLS_EVER_MORE_SLOWLY ? SLOWEST_RELEASE : SLOWEST_EVEN_RELEASE) >> (SLOWEST_RATE - (envelope & RATE)));
+    voice_fades_for(voice, slowest >> (SLOWEST_RATE - (envelope & RATE)));
 }
 
 void voice_keys_let_go(uint32_t voices) { g_voice_keys_to_let_go |= voices; }

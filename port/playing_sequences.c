@@ -30,7 +30,8 @@ struct playing_walk {
 static struct playing_walk playing(enum meant meant, int32_t which) {
     return (struct playing_walk){
         .meant = meant, .which = which,
-        .next = AT(struct playing_sequence, the_sounds()->sequence_list), .places = g_most_sequences, .left = the_sounds()->sequences,
+        .next = AT(struct playing_sequence, the_sounds()->sequence_list), .places = g_most_sequences,
+        .left = the_sounds()->sequences,
     };
 }
 
@@ -73,7 +74,8 @@ int32_t sequence_play_alone_as(int32_t sequence, const struct sound_how *how) {
 }
 
 CHECK_WITH(sequence_begin, "g_most_sequences=0")
-int32_t sequence_begin(const struct sequence_row *row, int32_t sequence, int32_t group, int32_t kept, const struct sound_how *how) {
+int32_t sequence_begin(const struct sequence_row *row, int32_t sequence, int32_t group, int32_t kept,
+                       const struct sound_how *how) {
     if (!sequence_is_loaded(sequence)) return 0;
     struct sound_state *state = the_sounds();
     driver_lock();
@@ -121,7 +123,9 @@ int32_t sequence_begin(const struct sequence_row *row, int32_t sequence, int32_t
 }
 
 /* 1 if a track is one of those that are not to be heard */
-static int is_muted(const struct playing_track *track, const struct sound_how *how) { return track->mutes >> (how->mute & 31) & 1; }
+static int is_muted(const struct playing_track *track, const struct sound_how *how) {
+    return track->mutes >> (how->mute & 31) & 1;
+}
 
 CHECK_WITH(track_prepare, "loaded->head->mutes=255", "how->what|=16")
 void track_prepare(struct playing_track *track, const struct loaded_track *loaded, const struct sound_how *how) {
@@ -207,7 +211,7 @@ void sound_group_change(int32_t group, const struct sound_how *how) {
 uint8_t effects_volume(void) { return instruments_are_loaded() ? g_volume_of_effects : 0; }
 uint8_t music_volume(void) { return instruments_are_loaded() ? g_volume_of_music : 0; }
 
-/* Tells the chip how loud all tracks of a kind are now. A track's output only does so if the volume is another one than before. */
+/* Tells the chip how loud all tracks of a kind are now. Their output only does that if a volume is another one than before. */
 static void tracks_sound_anew(int kind) {
     driver_lock();
     struct playing_walk walk = playing(ALL_THAT_PLAY, 0);
