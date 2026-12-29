@@ -325,7 +325,7 @@ static void begin_menu(void) {
 void inventory_process(void) {
     const struct masks all = {-1, 0xFFFFFFFF, 0xFFFFFFFF}, only_this = {PROCESSES_IN_PAUSE, ANIMATED_IN_PAUSE, DRAWN_IN_THE_DARK};
     struct masks before = all;
-    struct spot goal = at_signs;
+    struct spot goal = {0, 0};
     silence();
     g_inventory_128 = 128;
     g_inventory_x = at_signs.x;
