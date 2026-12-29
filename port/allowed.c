@@ -11,6 +11,7 @@
 #include "character_making.h"
 #include "character_movement.h"
 #include "chip_voices.h"
+#include "disc_files.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
 #include "experience.h"
@@ -159,6 +160,13 @@ static int is_of_a_model(uint32_t address) {
     return 0;
 }
 
+/* The library in movilib.ovr, with its table of codes. At other times motions lie there. */
+static int is_of_the_movie_library(uint32_t address) {
+    enum { LIBRARY_BYTES = 72624 };
+    const uint32_t motions = 0xABCD0123u;
+    return address - g_movie_region < LIBRARY_BYTES && *AT(const uint32_t, g_movie_region) != motions;
+}
+
 int port_never_changes(uint32_t address) {
     /* The tree of a level: which nodes follow a node, which leaf it is, and the ball around it. With other numbers it could lead
      * back to itself, where the original goes on until its stack is full, to no leaf at all, or to where no captured call was. */
@@ -187,7 +195,7 @@ int port_never_changes(uint32_t address) {
     /* The floor plans of a level: the numbers of each belong to its cells, which are 128 or 256 wide. */
     enum { MOST_FLOOR_PLANS = 3 };
     if (address - g_floor_plans < MOST_FLOOR_PLANS * sizeof(struct floor_plan)) return 1;
-    return is_of_a_model(address) || IS_IN(never_changes, address);
+    return is_of_a_model(address) || is_of_the_movie_library(address) || IS_IN(never_changes, address);
 }
 
 /* ---- what never comes back ------------------------------------------------------------------------------------------------ */
