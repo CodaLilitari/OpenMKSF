@@ -72,7 +72,8 @@ DATA(800b5278, int16_t g_crate_way)                     /* 1 he pushes it, -1 he
 /* 8004d630 */ void character_put_place(struct character *character);        /* unless something else moves the object */
 /* 8004da98 */ void character_smooth_place(struct character *character);     /* object.drawn_place, where Jax is drawn */
 
-/* These do nothing. They are called where a character begins, at the end of each of Jax's frames, and on the ground. */
+/* What is left of functions. They do nothing, though the original still called them: where a character begins, at the end of each of
+ * Jax's frames, and on the ground. */
 /* 8004d55c */ void nothing_as_character_begins(void);
 /* 8004d564 */ void nothing_as_frame_ends(void);
 /* 8004d56c */ void nothing_on_ground(void);

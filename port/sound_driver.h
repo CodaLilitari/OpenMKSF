@@ -205,7 +205,7 @@ GONE(80092844, "divides numbers of 64 bits, and gives the rest too")
 /* ---- files ----------------------------------------------------------------------------------------------------------------------------- */
 
 /* 8009268c */ int32_t driver_file_open(const char *name);                      /* The driver takes 0 for a failure. The game's function gives -1. */
-/* 800926bc */ int32_t driver_file_read(void *to, int32_t bytes, int32_t file); /* gives how many it got */
+/* 800926bc */ int32_t driver_file_read(void *to, int32_t bytes, int32_t file); /* gives how many it got */  // bytes: 0 to 20000
 /* 800926e8 */ int32_t driver_file_seek(int32_t file, int32_t bytes, int32_t from);  /* 0 if it worked */
 /* 80092710 */ int32_t driver_file_size(int32_t file);  /* nobody calls it */
 /* 80092738 */ void driver_file_close(int32_t file);

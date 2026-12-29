@@ -903,12 +903,11 @@ static int32_t find_plain_wall(const uint16_t *walls, const struct point *from, 
     for (struct visit at = walls_on(walls); next_surface(&at);) {
         struct point here;
         if (at.surface->flags & WALL_SPECIAL || !line_meets(from, to, &at, &here)) continue;
-        const int32_t squared = squared_between(from, &here);
-        const int32_t distance = found ? SquareRoot0(squared) : 0;
+        const int32_t distance = SquareRoot0(squared_between(from, &here));
         if (found && distance >= *nearest) continue;
         *met = here;
         g_plain_wall_plane = ADDRESS(&at.surface->plane);
-        *nearest = found ? distance : SquareRoot0(squared);
+        *nearest = distance;
         found = 1;
     }
     return found;

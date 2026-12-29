@@ -22,10 +22,10 @@ int32_t flat_texture_height(int32_t texture) { return texture_of_set(texture)->h
 static void texture_draw(struct poly_ft4 *packet, int kind, int32_t number, int32_t palette, int32_t *x, int32_t *y,
                          struct color color, uint32_t *entry) {
     const struct texture *texture = texture_of_set(number);
-    int32_t width = texture->width, height = texture->height;
+    int32_t u = texture->u, v = texture->v, width = texture->width, height = texture->height;
     PACKET_BEGIN(packet, kind);
     PACKET_RECTANGLE(packet, *x, *y, *x + width, *y + height);
-    poly_ft4_set_texture(packet, texture->u, texture->v, width, height);
+    poly_ft4_set_texture(packet, u, v, width, height);
     packet->texture_page = texture->texture_page;
     packet->palette = palette_of_set(palette);
     packet->r = color.r, packet->g = color.g, packet->b = color.b;
@@ -50,11 +50,11 @@ void flat_texture_draw_shaded(REF(struct poly_gt4) at, int32_t number, int32_t p
                               const struct color *top_left, const struct color *top_right, const struct color *bottom_left,
                               const struct color *bottom_right, uint32_t *entry) {
     const struct texture *texture = texture_of_set(number);
-    int32_t width = texture->width, height = texture->height;
+    int32_t u = texture->u, v = texture->v, width = texture->width, height = texture->height;
     struct poly_gt4 *packet = AT(struct poly_gt4, at);
     PACKET_BEGIN(packet, POLY_GT4);
     PACKET_RECTANGLE(packet, *x, *y, *x + width, *y + height);
-    poly_gt4_set_texture(packet, texture->u, texture->v, width, height);
+    poly_gt4_set_texture(packet, u, v, width, height);
     packet->texture_page = texture->texture_page;
     packet->palette = palette_of_set(palette);
     packet->r0 = packet->r1 = packet->r2 = packet->r3 = top_left->r;

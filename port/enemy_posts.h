@@ -31,7 +31,7 @@ struct enemy_post {
     uint8_t who;                                        /* WHO_..., his number in g_character_kinds */
     int16_t x, y, z;
     uint8_t order;                                      /* which of the level's `orders` */
-    uint8_t drops;                                      /* which of level.drops he leaves when he dies, 255 for nothing */
+    uint8_t drops;                                      /* which of level.drops he leaves when he dies, or DROPS_NOTHING */
 };
 struct enemy_area {
     int16_t post_count;
