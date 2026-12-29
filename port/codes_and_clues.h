@@ -25,6 +25,7 @@ DATA(800b53e4, int16_t g_keypad_answer)                 /* CODE_... */
 DATA(800b53f4, int32_t g_keypad_in_use)                 /* 1 from when he comes to it until it is gone: no second one begins meanwhile */
 
 /* A keypad is a COMPUTER_PROCESS with a COMPUTER_OBJECT. ..._use is what trigger_act starts. */
+enum { PAGE_IS_BUSY = 1, PAGE_HAS_KEYPAD = 3 };         /* g_page_busy. A computer whose text is complete ends only the first. */
 
 /* level2:80123214 */ void sewers_keypad_use(uint32_t unused, REF(struct trigger) trigger);
 /* level2:80122c78 */ void sewers_keypad_process(struct trigger *trigger);      /* opens both g_sewer_gates, and sewers_leave_process begins to wait for him */
@@ -49,6 +50,7 @@ DATA(level11:801243fa, int16_t g_towers_keypad_first_palette)
 /* level2:8012314c */ void sewers_computer_2_use(void);
 /* level2:801231c0 */ void sewers_computer_3_use(void);
 DATA(level2:80123458, struct message g_sewers_code_messages[3])
+DATA(level2:801242e4, char g_sewers_door_unlocked_text[14])
 
 /* ---- the license plates in Towers --------------------------------------------------------------------------------------- */
 
