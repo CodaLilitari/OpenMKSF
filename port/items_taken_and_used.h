@@ -23,7 +23,7 @@ enum { SOUND_ITEM_TAKEN = 82, SOUND_MEDIPAK = 153, SOUND_THING_FALLS = 191, SOUN
 /* No weapon behind the grenade launcher lies anywhere, nor does somebody leave one: there are no messages for them, and no rows of
  * g_weapon_kinds. */
 /* 80063688 */ void weapon_take(int32_t item);          // item: 2 to 6
-/* 80063654 */ void jaxhammer_take(int32_t item);       /* it is a key as well */  // item: 12 to 12
+/* 80063654 */ void jaxhammer_take(int32_t item);       /* it is a key as well */  // item: 2 to 12
 /* 800631e8 */ void weapon_use(int32_t place);          // place: 0 to 31
 /* 800631d8 */ void weapon_put_away(void);              /* the player's, when it is empty */
 /* 80062e40 */ void weapon_falls_process(struct character *character);          /* one who is beaten or hurt lets go of it, and it can be taken where it lies */

@@ -6,6 +6,7 @@
 
 #include "attacks_and_deaths.h"
 #include "bearings.h"
+#include "enemy_posts.h"
 #include "floor_plans.h"
 #include "gte_matrices.h"
 #include "particles.h"

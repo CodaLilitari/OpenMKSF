@@ -60,7 +60,7 @@ DATA(800b4abc, int16_t g_floor_plans_area)              /* nobody reads it */
 /* 80073398 */ void place_to_middle(struct point *place, uint16_t storey);      /* from a corner to the middle of the cell */  // storey: 0 to 2
 
 /* 80073b9c */ int32_t place_is_blocked(const struct point *place);             /* 1 also outside of the plan */
-/* 80073c50 */ int32_t place_is_blocked_on(const struct point *place, uint8_t storey);  /* nobody calls it */  // storey: 0 to 2
+/* 80073c50 */ int32_t place_is_blocked_on(const struct point *place, uint8_t storey);  /* in the original nobody calls it */  // storey: 0 to 2
 /* 800739d8 */ int32_t cell_is_free(uint16_t storey, uint16_t column, uint16_t row);  /* somebody can be in it all the same */  // storey: 0 to 2
 /* 80075110 */ int32_t place_has_room(const struct point *place);               /* nothing is blocked for two cells to each side: enough for a throw */
 
