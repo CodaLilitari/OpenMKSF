@@ -92,6 +92,7 @@ static const struct stretch never_changes[] = {
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
     ALL_OF(g_behaviors),
     ALL_OF(g_behaviors_of),
+    ALL_OF(g_way_out_chances),                              /* numbers of rows of g_ways_out */
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
