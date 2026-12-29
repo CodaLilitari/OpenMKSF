@@ -29,7 +29,7 @@ DATA(800b5348, uint16_t g_wounds)                       /* 1 the left fist, 2 th
 
 /* Processes, for the one who was hit */
 /* 80062964 */ void head_shot_bleeds_process(struct character *character);
-/* 80062ab0 */ void shotgun_throws_back_process(struct character *character, int32_t damage);  /* from close by: it bleeds from the belly, and flies until it meets a wall */
+/* 80062ab0 */ void shotgun_throws_back_process(struct character *character, int32_t damage);  /* from close by: it flies for up to 10 frames, as long as no wall and no step stops it, and bleeds from the belly for 60 */
 
 DATA(800b5370, struct short_vector g_shotgun_push)      /* how far it flies in a frame. character_shoot sets it. */
 
@@ -72,7 +72,7 @@ struct chunk {
 };
 enum {                                                  /* chunk.flags */
     CHUNK_OF_LEVEL = 1,                                 /* its model is a fixture, with faces of 56 bytes */
-    CHUNK_OF_THING = 2,                                 /* or a mesh, with faces of 36 */
+    CHUNK_OF_THING = 2,                                 /* or a mesh, with faces of 36. Only chunks_fall_process has these, which nothing starts. */
     CHUNK_SMOKES = 4                                    /* perhaps, where it lands */
 };
 enum { MOST_CHUNKS = 64 };
