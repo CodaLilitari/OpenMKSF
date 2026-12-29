@@ -1,4 +1,4 @@
-# The Towers: an edge caught in a fall, held on to and let go, and blows at somebody behind him.
+# The Towers: blows at somebody behind him, and an edge caught in a fall.
 # tools/mksf_port.py plays it (data/play-us.json): --option level=towers --frames 900
 151 poke 0x800b4458=0x00000102
 377 poke 0x800b4ab8=0x00000001

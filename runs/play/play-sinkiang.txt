@@ -1,4 +1,4 @@
-# SinKiang: enemies fought, crushed under a jump and shot, blocks, and Jax with hardly any health.
+# SinKiang: fights, shots and blocks, a body that is crushed, and Jax with hardly any health.
 # tools/mksf_port.py plays it (data/play-us.json): --option level=sinkiang --frames 1980
 151 poke 0x800b4458=0x00000102
 377 poke 0x800b4ab8=0x00000001

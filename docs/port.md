@@ -127,7 +127,7 @@ What the check knows of real calls comes from runs that the headless runner play
 | | |
 | --- | --- |
 | `data/runs-us.json`, `data/levels-us.json` | the 23 pinned runs of `tools/check_runs.py`, with the values expected of them |
-| `data/play-us.json`, `runs/play/*.txt` | 33 for the port alone, 81,194 frames together. They have no expected values: they are there to call many functions and go through many parts of them. The notes say what each is for. |
+| `data/play-us.json`, `runs/play/*.txt` | 35 for the port alone, 83,221 frames together. They have no expected values: they are there to call many functions and go through many parts of them. The notes say what each is for. |
 
 ```
 python3 -B tools/mksf_port.py seen                             # what all runs together reach. Plays those that are new or were changed.
@@ -135,15 +135,16 @@ python3 -B tools/mksf_port.py seen --missing 80031eb0-80035000 # the functions t
 python3 -B tools/mksf_port.py seen --try -- --input a.txt --option level=gateway --frames 3000   # what another run would add
 ```
 
-The 23 call 1,029 of the 1,918 functions that are watched and go through 7,888 of their 15,756 parts, all together 1,379 and 11,537.
+The 23 call 1,029 of the 1,918 functions that are watched and go through 7,888 of their 15,756 parts, all together 1,379 and 11,547. These numbers are of the game's own functions; `seen` also counts the 51 of the libraries that the port has its own C for.
 
 The new scripts were found by a search: from one moment of the game several short pieces of play were tried, and the one that came to the most new parts was kept. Their pokes put Jax somewhere, refill his health or his ammunition, or point the sight. They write to objects where these are in memory at that moment, so **a change of the game's timing or of its heap can lead a script astray**. Then `seen` shows fewer parts, and the run has to be made anew. A run with a memory card gets a new one each time it is played, since it writes to it.
 
 What no run reaches, as far as is known:
 
 - **The sticks and a controller that is pulled out**: the headless runner has neither. These are half of `controllers_read`, and `CONTROLLER DISCONNECTED`.
-- **The second controller.** The game asks `PadGetState(1)`, but the second port is `10h`, so its ten functions never start.
+- **The second controller.** `controllers_read` asks `PadGetState(1)`, which is a place in a multitap. The second port is `10h`. So the ten functions for its buttons never start.
 - **Moves that nobody makes.** No row of `g_move_rules` leads to the three throws (animations 69 to 71), the hold with the legs (79) or the catch with the other hand (44), and only functions that nobody calls start the special moves 6, 7, 22 and 23.
+- **Hanging from an edge.** He can catch one as he falls, if Cross and R2 with Square are pressed in the same tick. But he only holds on while Cross is pressed anew, so in the next tick he lets go.
 - **What the levels do not have**: the jaxhammer (item 12), the thug who comes again (`who` 4), posts with action 1.
 - About 330 functions that are only called by others of these, or by nobody.
 

@@ -1,5 +1,5 @@
-# The Tunnels: the emerald, the amethyst and the ruby, computers, crates pushed and pulled, two kombos to the end, and
-# the way out.
+# The Tunnels: the emerald, the amethyst and the ruby, computers, crates pushed and pulled, a kombo that ends in a
+# lunge, and the way out.
 # tools/mksf_port.py plays it (data/play-us.json): --option level=tunnels --frames 2760
 151 poke 0x800b4458=0x00000102
 377 poke 0x800b4ab8=0x00000001

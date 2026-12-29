@@ -98,7 +98,7 @@
         "level": "sewers"
       },
       "frames": 1200,
-      "note": "the Sewers: a fall along an edge that he catches, the same blow again and again, and the sight"
+      "note": "the Sewers: through the gun sight, and a jump at an edge"
     },
     {
       "name": "play-sewer-2",
@@ -152,7 +152,7 @@
         "level": "towers"
       },
       "frames": 900,
-      "note": "the Towers: an edge caught in a fall, held on to and let go, and blows at somebody behind him"
+      "note": "the Towers: blows at somebody behind him, and an edge caught in a fall"
     },
     {
       "name": "play-office-1",
@@ -161,7 +161,7 @@
         "level": "office-1"
       },
       "frames": 3840,
-      "note": "the first Offices: the locker, the computer, the women who do not care, throwers of dynamite, and the way out"
+      "note": "the first Offices: the locker, the computer, the women who see him and do not care, smoke, fights, and the way out"
     },
     {
       "name": "play-office-1-2",
@@ -197,7 +197,7 @@
         "level": "sinkiang"
       },
       "frames": 1980,
-      "note": "SinKiang: enemies fought, crushed under a jump and shot, blocks, and Jax with hardly any health"
+      "note": "SinKiang: fights, shots and blocks, a body that is crushed, and Jax with hardly any health"
     },
     {
       "name": "play-sinkiang-2",
@@ -215,7 +215,7 @@
         "level": "tunnels"
       },
       "frames": 2760,
-      "note": "the Tunnels: the emerald, the amethyst and the ruby, computers, crates pushed and pulled, two kombos to the end, and the way out"
+      "note": "the Tunnels: the emerald, the amethyst and the ruby, computers, crates pushed and pulled, a kombo that ends in a lunge, and the way out"
     },
     {
       "name": "play-gateway",
@@ -287,7 +287,7 @@
         "level": "outworld-boss"
       },
       "frames": 1020,
-      "note": "Kano: a leap that is shot at"
+      "note": "Kano: shot at, his leap, and blocks"
     },
     {
       "name": "play-outworld-boss-3",
@@ -297,6 +297,21 @@
       },
       "frames": 1312,
       "note": "Kano: struck down and up again, and blocked"
+    },
+    {
+      "name": "play-warehouse-crates",
+      "input": "runs/play/play-warehouse-crates.txt",
+      "frames": 947,
+      "note": "the Warehouse: crates pushed and pulled until something is in the way"
+    },
+    {
+      "name": "play-tunnels-crates",
+      "input": "runs/play/play-tunnels-crates.txt",
+      "options": {
+        "level": "tunnels"
+      },
+      "frames": 1080,
+      "note": "the Tunnels: crates pushed and pulled until something is in the way"
     }
   ]
 }

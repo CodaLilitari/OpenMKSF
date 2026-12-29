@@ -1,4 +1,4 @@
-# Kano: a leap that is shot at.
+# Kano: shot at, his leap, and blocks.
 # tools/mksf_port.py plays it (data/play-us.json): --option level=outworld-boss --frames 1020
 151 poke 0x800b4458=0x00000102
 377 poke 0x800b4ab8=0x00000001

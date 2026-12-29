@@ -1,4 +1,4 @@
-# The Sewers: a fall along an edge that he catches, the same blow again and again, and the sight.
+# The Sewers: through the gun sight, and a jump at an edge.
 # tools/mksf_port.py plays it (data/play-us.json): --option level=sewers --frames 1200
 151 poke 0x800b4458=0x00000102
 377 poke 0x800b4ab8=0x00000001

@@ -1,4 +1,4 @@
-# The first Offices: the locker, the computer, the women who do not care, throwers of dynamite, and the way out.
+# The first Offices: the locker, the computer, the women who see him and do not care, smoke, fights, and the way out.
 # tools/mksf_port.py plays it (data/play-us.json): --option level=office-1 --frames 3840
 151 poke 0x800b4458=0x00000102
 377 poke 0x800b4ab8=0x00000001
