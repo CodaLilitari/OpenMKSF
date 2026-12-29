@@ -7,6 +7,7 @@
  */
 #include "animation_scripts.h"
 #include "heap.h"
+#include "level_geometry.h"
 #include "library.h"
 #include "picture_buffers.h"
 #include "process.h"
@@ -65,7 +66,15 @@ static const struct stretch never_changes[] = {
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
 };
 
-int port_never_changes(uint32_t address) { return IS_IN(never_changes, address); }
+int port_never_changes(uint32_t address) {
+    /* The tree of a level: which nodes follow a node, and which leaf it is. With other numbers it could lead back to itself, where
+     * the original goes on until its stack is full, or to no leaf at all. */
+    enum { MOST_NODES = 256 };                              /* The number that belongs to a captured call is not always there. */
+    uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
+    if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
+        in_node < offsetof(struct level_node, light_note)) return 1;
+    return IS_IN(never_changes, address);
+}
 
 /* ---- how much counts ----------------------------------------------------------------------------------------------------- */
 
