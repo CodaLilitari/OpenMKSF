@@ -257,12 +257,6 @@ void cue_keep_hips(struct object *object, int32_t unused, int32_t track) {
 
 /* ---- where it turns --------------------------------------------------------------------------------------------------- */
 
-/* The shorter way from one direction to another: -2048 to 2047 */
-static int32_t turn_between(int32_t from, int32_t to) {
-    int32_t turn = (to - from) & 4095;
-    return turn < 2048 ? turn : turn - 4096;
-}
-
 static void turn_at(struct object *object, struct character *character, int32_t speed) {
     object->turning[0] = object->turning[2] = 0;
     character->turning[0] = character->turning[2] = 0;
@@ -276,7 +270,7 @@ void cue_turn_speed(struct object *object, int32_t speed, int32_t track) {
 
 void cue_turn_in(struct object *object, int16_t frames, int32_t track) {
     struct character *character = cued(object, track);
-    if (character) turn_at(object, character, turn_between(object->angles[1], character->turns_to) / frames);
+    if (character) turn_at(object, character, yaw_between(object->angles[1], character->turns_to) / frames);
 }
 
 /* Turns a character to where its blow goes, by the same angle in each frame, as long as the animation of the blow goes on. */
@@ -284,7 +278,7 @@ void turn_to_target_process(struct object *object, int32_t animation) {
     struct character *character = AT(struct character, object->character);
     if (!character) process_end();
     int32_t heading = character->blow_heading, frames = character->blow_turn_frames;
-    int32_t step = frames > 0 ? turn_between(object->angles[1], heading) / frames : 0;
+    int32_t step = frames > 0 ? yaw_between(object->angles[1], heading) / frames : 0;
     while (frames > 0) {
         if (character->animations[TRACK_BODY] != animation) return;
         if (--frames == 0) break;

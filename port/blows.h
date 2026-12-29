@@ -42,6 +42,7 @@ DATA(80114a50, struct blow_report g_blow_report)
 /* Where the thing in a hand meets others: character.left_weapon_spot and right_weapon_spot */
 struct weapon_spot { int16_t unused_0, place[3], unused_8, unused_A; };         /* nobody reads but the place */
 DATA(800a2788, struct weapon_spot g_weapon_spots[5])
+enum { SPOT_OF_NOTHING, SPOT_OF_TASIAS_SWORD, SPOT_OF_SWORD, SPOT_OF_LEFT_HAND, SPOT_OF_WRENCH };      /* its rows */
 
 /* ---- a blow, from the script on --------------------------------------------------------------------------------------- */
 
