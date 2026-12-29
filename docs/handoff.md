@@ -2,6 +2,10 @@
 
 Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Kombat: Special Forces* supporting **both the June 2000 US retail release (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)**. Read [AGENTS.md](../AGENTS.md) before contributing, and [Direction](../AGENTS.md#direction-a-port-not-an-emulation) before anything else.
 
+## The toolkit of 26 December (28 December 2026)
+
+Coda brought psyq-recomp to Previews 5 and 6 on 25 and 26 December, mostly for OpenEhrgeiz: arcade boards, replacement sound packs, native functions that can call the original they replace, launchers with several editions, and packages for Linux. Red went through those commits and moved the port to them. It took one line, `audio_pack.c` in [build_headless.py](../tools/build_headless.py). All 40 recorded runs of both editions came out as before, picture, sound and cycle count. So did both windows' renderers.
+
 ## The two prototypes, from the outside (23 December 2026)
 
 Andrei asked for a contribution to Hidden Palace's wiki, whose pages on the two prototypes were stubs. Red ran both in Mednafen, compared the May 10, 2000 build with retail, and wrote the two pages with Andrei's account. Nothing in the port changed. What is new here:
