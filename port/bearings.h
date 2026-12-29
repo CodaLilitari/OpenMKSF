@@ -29,8 +29,9 @@
 
 /* ---- going somewhere --------------------------------------------------------------------------------------------------------- */
 
-/* These two set what it does until it is asked again. They answer how far it still is, or -1 if a wall stops it or it lies on
- * the floor. */
+/* These two set what it does until it is asked again. They answer how far it still is, or CANNOT_GO if a wall stops it or it lies
+ * on the floor. */
+enum { CANNOT_GO = -1 };
 /* 800558e0 */ int32_t character_walk_to(struct character *character, const struct point *place);
 /* 80055d14 */ int32_t character_run_to(struct character *character, const struct point *place);  /* the last bit it walks */
 
