@@ -15,6 +15,7 @@
 #include "disc_files.h"
 #include "disc_streams.h"
 #include "experience.h"
+#include "extras.h"
 #include "floor_plans.h"
 #include "frame_timing.h"
 #include "game_sounds.h"
@@ -242,6 +243,7 @@ static void characters_free_all(void) {
 }
 
 void level_end(void) {
+    extra_level_ends();
     game_sounds_hush();
     processes_end_all();
     objects_free_all(g_objects);

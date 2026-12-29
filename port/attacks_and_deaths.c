@@ -15,6 +15,7 @@
 #include "enemy_posts.h"
 #include "enemy_presence.h"
 #include "experience.h"
+#include "extras.h"
 #include "game_loop.h"
 #include "game_sounds.h"
 #include "gte_matrices.h"
@@ -459,10 +460,10 @@ static void one_enemy_less(void) {
     if (g_enemies_there) g_enemies_there--;
 }
 
-static void end_character(struct object *object) {
+static void end_character(struct object *object, int body_may_stay) {
     character_free(character_of(object));
     object->character = 0;
-    object_free_as_process(object);
+    if (!body_may_stay || !extra_keeps_body(object)) object_free_as_process(object);
     one_enemy_less();
 }
 
@@ -509,7 +510,7 @@ void dead_body_process(struct object *object) {
     }
     process_start_with(SHOTS_PROCESS, FUNCTION(beaten_points_process), 124, character->who, 0, 0, 0);
     if (ADDRESS(character) == g_boss) g_boss = 0;
-    end_character(object);
+    end_character(object, 1);
     process_end();
 }
 
@@ -547,7 +548,7 @@ void character_store(struct object *object) {
         shooter_is_gone(character);
     }
     end_shadow(object);
-    end_character(object);
+    end_character(object, 0);
 }
 
 void character_store_process(struct object *object) {
