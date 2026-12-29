@@ -197,7 +197,7 @@ void pose_from_motion(struct object *object, const struct motion *motion, int32_
                       int32_t travels, int32_t scaled) {
     enum { LIMBS_OF_GORO = 22 };
     const struct moment moment = {motion, frame, mirrored, scaled};
-    int32_t limbs = AT(struct character, object->character)->who == WHO_GORO ? LIMBS_OF_GORO : motion->limbs;
+    int32_t limbs = character_of(object)->who == WHO_GORO ? LIMBS_OF_GORO : motion->limbs;
     for (int32_t limb = LIMB_PELVIS; limb <= limbs; limb++) {
         struct part *part = AT(struct part, object->limbs[limb]);
         if (part && object->limb_tracks[limb] == track) limb_at(&moment, part->limb, object->limb_scales[limb], &part->turn);
@@ -223,6 +223,7 @@ void pose_between_motions(struct object *object, const struct motion *from, int3
                           int32_t to_frame, int32_t weight, int32_t track, int32_t from_mirrored, int32_t to_mirrored,
                           int32_t travels, int32_t from_scaled, int32_t to_scaled) {
     const struct moment before = {from, from_frame, from_mirrored, from_scaled}, after = {to, to_frame, to_mirrored, to_scaled};
+    if (!to) fault(41);                                 /* there is no such motion */
     int32_t limb = LIMB_PELVIS;
     do {
         struct part *part = AT(struct part, object->limbs[limb]);
