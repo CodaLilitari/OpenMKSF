@@ -4,13 +4,62 @@
  */
 #include "model_objects.h"
 
+#include "draw_bodies.h"
+#include "draw_meshes.h"
 #include "gte_matrices.h"
+#include "heap.h"
 #include "inventory.h"
+#include "limb_places.h"
 #include "objects.h"
 #include "picture_buffers.h"
 #include "process.h"
 
-/* ---- bodies ------------------------------------------------------------------------------------------------------------- */
+/* ---- things ---------------------------------------------------------------------------------------------------------- */
+
+static void begin_thing(struct object *object, ref draw) {
+    enum { USUAL_SIGHT_RADIUS = 768 };
+    object->draw = object->draws_as = draw;
+    object->find_matrix = FUNCTION(object_matrix);
+    object->speed = (struct point){0, 0, 0};
+    for (int i = 0; i < 3; i++) object->angles[i] = object->turning[i] = 0;
+    object->sight_radius = USUAL_SIGHT_RADIUS;
+}
+
+struct object *thing_object_new(const struct model *model) {
+    struct object *thing = object_new(THING_BYTES);
+    if (!thing) {
+        fault(21);
+        return NULL;
+    }
+    begin_thing(thing, FUNCTION(thing_draw));
+    thing->mesh = model->meshes;
+    return thing;
+}
+
+/* One that has several meshes: an item that lies somewhere. The sky is made just like that. */
+static struct object *lying_object_new(const struct model *model, ref draw, int32_t number_of_fault) {
+    enum { FRAMES_TO_LIE = 150 };
+    struct object *object = object_new(sizeof(struct item_object));
+    if (!object) {
+        fault(number_of_fault);
+        return NULL;
+    }
+    begin_thing(object, draw);
+    struct item_object *item = (struct item_object *)object;
+    item->mesh_count = model->mesh_count;
+    item->meshes = model->meshes;
+    item->item = 0;
+    item->marks = 0;
+    item->frames_left = FRAMES_TO_LIE;
+    item->flags = 0;
+    item->frames = 0;
+    return object;
+}
+
+struct object *sky_object_new(const struct model *model) { return lying_object_new(model, FUNCTION(sky_draw), 22); }
+struct object *item_object_new(const struct model *model) { return lying_object_new(model, FUNCTION(item_draw), 23); }
+
+/* ---- bodies ---------------------------------------------------------------------------------------------------------- */
 
 static const struct bone *skeleton_of(int32_t kind) {
     switch (kind) {
@@ -32,6 +81,91 @@ static const struct joint *joint_of(const struct body_model *model, int32_t numb
     return AT(struct joint, skin_of(model)->joints) + number;
 }
 
+/* One for each joint. No skin has more of them than a body can have limbs. */
+static int32_t parts_needed(const struct body_model *model) {
+    int32_t joints = skin_of(model)->joint_count;
+    return joints < MOST_LIMBS ? joints : MOST_LIMBS;
+}
+
+static void forget_limbs(struct object *body) {
+    for (int i = 0; i < MOST_LIMBS; i++) {
+        body->limbs[i] = 0;
+        body->limb_tracks[i] = 0;
+        body->limb_scales[i] = 0;
+    }
+    body->track_count = 0;
+    for (int i = 0; i < 3; i++) body->tracks[i].flags = 0;
+}
+
+/* Each joint of the skin gets one of the parts, which hangs on the one that the skeleton says. */
+static void put_together(const struct body_model *model, const struct bone *skeleton, struct object *body, const ref parts[]) {
+    body->skin = model->skin;
+    for (int32_t i = 0; i < parts_needed(model); i++) {
+        struct part *part = AT(struct part, parts[i]);
+        int limb = skeleton[i].limb, on = skeleton[i].on;
+        if (limb >= 0) {
+            part->limb = limb;
+            body->limbs[limb] = parts[i];
+            body->limb_tracks[limb] = 0;
+        } else {
+            part->limb = -1;
+        }
+        part->find_matrix = FUNCTION(part_matrix_by_quaternion);
+        part->point_count = joint_of(model, i)->point_count;
+        part->first_point = joint_of(model, i)->first_point;
+        part->turn = (struct quaternion){0, 0, 0, 0};
+        for (int axis = 0; axis < 3; axis++)
+            part->place[axis] = on < 0 ? 0 : joint_of(model, i)->place[axis] - joint_of(model, on)->place[axis];
+        if (on < 0) {
+            part_add(part, body);
+        } else {
+            part_hang(part, AT(struct part, parts[on]));
+            part->object = ADDRESS(body);
+        }
+    }
+    body->draw = body->draws_as = FUNCTION(body_draw);
+    body->find_matrix = FUNCTION(object_matrix);
+    body->shadow = 0;
+    body->hips_place[0] = 0;
+    body->hips_place[1] = 10;
+    body->hips_place[2] = 0;
+    spots_forget(body);
+}
+
+struct object *body_object_new(const struct body_model *model, const struct bone *skeleton) {
+    struct object *body = object_new(CHARACTER_BYTES);
+    if (!body) {
+        fault(24);
+        return NULL;
+    }
+    forget_limbs(body);
+    ref parts[MOST_LIMBS] = {0};
+    int32_t count = parts_needed(model), made = 0;
+    while (made < count && (parts[made] = ADDRESS(part_new()))) made++;
+    if (made < count) {
+        fault(25);
+        /* The original gives them back in the wrong way, but nobody ever sees that: a fault starts the console again. */
+        for (int32_t i = 0; i < made; i++) heap_free(AT(struct part, parts[i]));
+        heap_free(body);
+        return NULL;
+    }
+    put_together(model, skeleton, body, parts);
+    /* Goro's lower arms do what the upper ones do. */
+    for (int32_t i = 0; i < count; i++) {
+        struct part *part = AT(struct part, parts[i]);
+        if (part->limb >= LIMB_LOWER_LEFT_ARM && part->limb <= LIMB_LOWER_RIGHT_FIST)
+            part->limb -= LIMB_LOWER_LEFT_ARM - LIMB_LEFT_ARM;
+    }
+    return body;
+}
+
+void body_build(const struct body_model *model, const struct bone *skeleton, struct object *body, const ref *parts) {
+    ref own[MOST_LIMBS];
+    forget_limbs(body);
+    for (int32_t i = 0; i < parts_needed(model); i++) own[i] = parts[i];
+    put_together(model, skeleton, body, own);
+}
+
 void body_take_build(const struct model *of, struct object *body) {
     const struct bone *skeleton = skeleton_of(of->kind);
     if (skeleton) body_set_places((const struct body_model *)of, skeleton, body);
@@ -48,7 +182,7 @@ void body_set_places(const struct body_model *of, const struct bone *skeleton, s
     }
 }
 
-/* ---- objects of any kind --------------------------------------------------------------------------------------------------- */
+/* ---- objects of any kind --------------------------------------------------------------------------------------------- */
 
 static void turns_by_angles(struct object *body, int limb) {
     AT(struct part, body->limbs[limb])->find_matrix = FUNCTION(part_matrix_zyx);
@@ -80,7 +214,7 @@ struct object *model_object_new_as_process(const struct model *model) {
     return object;
 }
 
-/* ---- limbs ------------------------------------------------------------------------------------------------------------------ */
+/* ---- limbs ----------------------------------------------------------------------------------------------------------- */
 
 void part_is_limb(struct part *part, struct object *body) {
     if (part->limb >= 0 && part->limb < MOST_LIMBS) body->limbs[part->limb] = ADDRESS(part);
@@ -97,7 +231,7 @@ void body_find_limbs_as_process(struct object *body) {
     stack_small();
 }
 
-/* ---- tracks ------------------------------------------------------------------------------------------------------------------ */
+/* ---- tracks ---------------------------------------------------------------------------------------------------------- */
 
 void body_limbs_to_track(struct object *body, const int16_t *limbs, int32_t track) {
     for (; *limbs > 0; limbs++) body->limb_tracks[*limbs] = track;
@@ -159,7 +293,7 @@ void body_turns_by_matrices_as_process(struct object *body, int32_t track) {
     stack_small();
 }
 
-/* ---- where they stand ------------------------------------------------------------------------------------------------------ */
+/* ---- where they stand ------------------------------------------------------------------------------------------------ */
 
 /* Turns the three columns of a matrix by the rotation that the GTE has. */
 static void turn_columns(const struct matrix *of, struct matrix *result) {
