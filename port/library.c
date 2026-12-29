@@ -52,10 +52,10 @@ int32_t RotTransPers(const struct short_vector *v, uint32_t *place, int32_t *dep
 void RotTrans(const struct short_vector *v, struct vector *result, int32_t *flags) { psyq_rot_trans(THREE(v), VECTOR(result), flags); }
 
 /* What the library keeps in the room while it works, behind the three numbers that it is given, C has in variables. The game asks
- * for 1 or 3 times. With more than 5 the library writes behind its room. */
-CHECK_WITH(DivideF4, "g_quad_divider.times=1", "g_quad_divider.width=512", "g_quad_divider.height=240")
-CHECK_WITH(DivideF4, "g_quad_divider.times=3", "g_quad_divider.width=512", "g_quad_divider.height=240")
-CHECK_WITH(DivideF4, "g_quad_divider.times=5", "g_quad_divider.width=320", "g_quad_divider.height=200")
+ * for 1 or 3 times. With 0, or with more than 5, the library writes behind its room. */
+CHECK_ONLY_WITH(DivideF4, "g_quad_divider.times=1", "g_quad_divider.width=512", "g_quad_divider.height=240")
+CHECK_ONLY_WITH(DivideF4, "g_quad_divider.times=3", "g_quad_divider.width=512", "g_quad_divider.height=240")
+CHECK_ONLY_WITH(DivideF4, "g_quad_divider.times=5", "g_quad_divider.width=320", "g_quad_divider.height=200")
 ref DivideF4(const struct short_vector *a, const struct short_vector *b, const struct short_vector *c, const struct short_vector *d, const uint32_t *color, ref packets, ref order, ref room) {
     const int16_t *const corners[4] = {THREE(a), THREE(b), THREE(c), THREE(d)};
     const int32_t *how = AT(const int32_t, room);
@@ -68,6 +68,8 @@ ref DivideF4(const struct short_vector *a, const struct short_vector *b, const s
 void SetDefDrawEnv(struct draw_env *env, int32_t x, int32_t y, int32_t w, int32_t h) { psyq_set_def_draw_env((psyq_draw_env *)env, x, y, w, h, 0); }
 void SetDefDispEnv(struct disp_env *env, int32_t x, int32_t y, int32_t w, int32_t h) { psyq_set_def_disp_env((psyq_disp_env *)env, x, y, w, h); }
 
+/* The library goes by what its ResetGraph has written down: 1024 by 512 points of video memory. The native one did not always. */
+CHECK_ONLY_WITH(SetDrawArea, "0x800b3e90=0x102", "0x800b3e94=0x2000400")
 void SetDrawArea(struct draw_mode *packet, const struct rect *area) { psyq_set_draw_area(packet, (const psyq_rect *)area); }
 void SetDrawOffset(struct draw_mode *packet, const int16_t offset[2]) { psyq_set_draw_offset(packet, offset); }
 void SetDrawTPage(struct draw_mode *packet, int32_t draw_shown, int32_t dither, uint32_t texture_page) { psyq_set_draw_tpage(packet, draw_shown, dither, texture_page); }
