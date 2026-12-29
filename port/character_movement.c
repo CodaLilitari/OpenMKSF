@@ -1064,6 +1064,9 @@ static void aim_or_not(struct character *character) {
     if (character->flags2 & FLAG2_AIMS) character->flags &= ~(FLAG_LOW_KICK | FLAG_LOW_PUNCH | FLAG_STICK_AHEAD | FLAG_HOLDS_ON);
 }
 
+CHECK_WITH(character_move, "character->mode=3", "character->state=9", "character->flags|=2")            /* at a ledge */
+CHECK_WITH(character_move, "character->mode=3", "character->state=10", "character->flags|=2", "character->pace=1", "character->side=2")
+CHECK_WITH(character_move, "character->mode=2", "character->state=16")                                  /* thrown into the air */
 void character_move(struct character *character) {
     enum { HAS_GONE_AWAY = 5 };
     character->flags &= ~FLAG_MET_SOMEBODY;
