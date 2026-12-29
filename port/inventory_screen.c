@@ -478,6 +478,7 @@ enum { LINES_OF_TEXT = 5 };                             /* so many of a message 
 
 /* One more letter in each picture. When five lines are full, Cross goes on to the next ones. */
 static void show_more_of_message(void) {
+    if (!g_message_shown_to) return;                    /* The menu opens at the sign for messages before any has been chosen. */
     if (*AT(const char, g_message_shown_to) && g_message_lines < LINES_OF_TEXT) g_message_shown_to++;
     if (*AT(const char, g_message_shown_to) != '\n') return;
     if (g_message_lines < 100) g_message_lines++;
