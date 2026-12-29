@@ -40,11 +40,11 @@ static void limbs_find(struct object *object, const int16_t *limbs, int32_t coun
     spots_find(object);
 }
 
-/* The first one that any of them meets; the target comes before all others. `with` says which limb it was. */
+/* The first one that any of them meets, whether that is the target or not. `with` says which limb it was. */
 static struct object *limbs_meet(struct object *object, const int16_t *limbs, int32_t count, int32_t *with) {
     const struct character *character = character_of(object);
     for (*with = 0; *with < count; ++*with) {
-        struct object *met = limb_strikes(object, -limbs[*with], AT(struct object, character->target));
+        struct object *met = limb_meets(object, -limbs[*with], AT(struct object, character->target), 0);
         if (met) return met;
     }
     return NULL;
@@ -255,7 +255,7 @@ void armed_blow_process(struct object *object, int32_t when, int32_t animation, 
         if (!limb_of(object, limb)) blow_ends_without_limb(&blow);
         if (blow_can_land(&blow)) {
             flash_put(&place, PARTICLE_FLASH);
-            struct object *met = limb_strikes(object, -limb, AT(struct object, character->target));
+            struct object *met = limb_meets(object, -limb, AT(struct object, character->target), 1);
             if (met) flash_put(&place, PARTICLE_FLASH);
             if (met && may_strike(character, met)) blow_strikes(&blow, met, limb, &was);
         }
