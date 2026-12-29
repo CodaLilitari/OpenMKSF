@@ -161,6 +161,7 @@ void movie_region_load(const char *name) {
     clear_the_way();
     archive_open("sf.cdf");
     archive_read(name, AT(void, g_movie_region));
+    port_overlay_loaded(name);
 }
 
 /* Whole sectors would be too long for its place, so it is read to somewhere else first. */
@@ -172,6 +173,7 @@ void level_program_load(const char *name) {
     archive_read(name, program);
     memcpy(AT(void, g_level_region), program, bytes);
     heap_free(program);
+    port_overlay_loaded(name);
 }
 
 /* ---- the level's archive, in memory ---------------------------------------------------------------------------------- */

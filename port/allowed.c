@@ -152,21 +152,18 @@ int port_never_changes(uint32_t address) {
     /* The tree of a level: which nodes follow a node, which leaf it is, and the ball around it. With other numbers it could lead
      * back to itself, where the original goes on until its stack is full, to no leaf at all, or to where no captured call was. */
     enum { MOST_NODES = 256 };                              /* The number that belongs to a captured call is not always there. */
-    uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
+    const uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, plane) &&
         (in_node < offsetof(struct level_node, light_note) || in_node >= offsetof(struct level_node, center))) return 1;
-    /* How many faces a fixture has, which, and its solid. With more than there are, a texture that slides would take along all
-     * that lies behind them. */
+    /* What belongs to a fixture: how many faces it has and which, its solid, and what it and its chunks look like when it breaks.
+     * These are numbers in the level's file. With more faces than there are, a texture that slides would take along all that lies
+     * behind them. */
     enum { MOST_FIXTURES = 64 };
-    uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
-    if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) &&
-        (in_fixture < offsetof(struct fixture, angles) || in_fixture == offsetof(struct fixture, solid))) return 1;
-        in_node < offsetof(struct level_node, light_note)) return 1;
-    /* Which solids belong to a fixture, and what it and its chunks look like when it breaks: numbers in the level's file */
     const uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
-    if (in_fixtures < g_fixture_count * sizeof(struct fixture) && in_fixture >= offsetof(struct fixture, solid) &&
-        in_fixture < offsetof(struct fixture, toughness)) return 1;
+    if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) &&
+        (in_fixture < offsetof(struct fixture, angles) ||
+         (in_fixture >= offsetof(struct fixture, solid) && in_fixture < offsetof(struct fixture, toughness)))) return 1;
     /* A particle that is free has no kind, and no age either. */
     const uint32_t in_particles = address - ADDRESS_g_particles;
     if (in_particles < sizeof g_particles && in_particles % sizeof(struct particle) == offsetof(struct particle, kind) &&
