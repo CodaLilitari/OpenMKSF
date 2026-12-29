@@ -151,24 +151,28 @@ struct character *enemy_make_from_note(struct enemy *enemy) {
 
 /* ---- his process --------------------------------------------------------------------------------------------------------- */
 
+/* What he keeps in mind for his shadow: how high he was in the last frame, and the floor that was last found below him. It stays
+ * there while none is. */
+struct shadow_height { int32_t his, floor; };
+
 /* While he goes up or down the shadow has to be looked for, else it only follows him. */
-static void shadow_follow(const struct character *character, int32_t *height) {
+static void shadow_follow(const struct character *character, struct shadow_height *height) {
     struct object *object = object_of(character);
-    if (object->place.y == *height) {
+    if (object->place.y == height->his) {
         struct object *shadow = AT(struct object, object->shadow);
         shadow->place.x = object->place.x;
         shadow->place.z = object->place.z;
         return;
     }
     enum { FROM_ABOVE = -100 };
-    *height = object->place.y;
-    int32_t floor = UNSET(object->place.y);             /* in case there is none below him */
-    if (character->mode != MODE_GROUND) floor_under(&object->place, &floor, FROM_ABOVE);
-    shadow_place(object, floor, 0);
+    height->his = object->place.y;
+    const int is_on_ground = character->mode == MODE_GROUND;
+    if (!is_on_ground) floor_under(&object->place, &height->floor, FROM_ABOVE);
+    shadow_place(object, is_on_ground ? height->his : height->floor, 0);
 }
 
 /* A frame of his life. 1 if he is to have another one at once: then he has slept in between. */
-static int live(struct character *character, int32_t *height) {
+static int live(struct character *character, struct shadow_height *height) {
     enum { BELOW_ALL = 20000, STACK_WORDS = 124, REST_FRAMES = 120 };
     if (place_of(character)->y > BELOW_ALL) {           /* He has fallen out of the level: the player gets his points. */
         character->presence = PRESENCE_WAITS;
@@ -209,7 +213,8 @@ void enemy_process(struct character *character) {
     character->flags |= FLAG_CAN_ACT;
     const struct script_set *scripts = AT(const struct script_set, character->scripts);
     animation_start(object_of(character), *AT(const ref, scripts->tables[TRACK_BODY]), TRACK_BODY);
-    int32_t height = place_of(character)->y + 100;      /* any other than his own: the shadow has to be put somewhere first */
+    const int32_t y = place_of(character)->y;
+    struct shadow_height height = {.his = y + 100, .floor = UNSET(y)};     /* another one than his own, so that the shadow is put there */
     for (;;) {
         process_sleep(1);
         while (live(character, &height)) continue;
