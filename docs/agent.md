@@ -38,7 +38,7 @@ The bundled interpreter needs no pip install. Connecting only lists tools. Call 
 | `state` | `{}` | Reports `target`, `frame`, guest `cycles` and the last latched `buttons` mask. |
 | `stop` | `{}` | Closes the player and removes session files. |
 
-The default `boot` preset pauses at frame 1. Both editions also support `movie` (1,200), `title` (6,000) and `jax` (16,000). Only the prototype supports `sonya` (16,000). `level` goes with `boot`, `movie` and `title`; the longer routes play in the Warehouse. These routes replay the controller inputs in the [retail](../data/runs-us.json) and [prototype](../data/runs-p1999.json) manifests from boot. Check `cycles` and `frame_sha256` there. The hash covers the original CPU frame in P6 PPM format before PNG encoding. It excludes desktop UI and HD presentation.
+The default `boot` preset pauses at frame 1. Both editions also support `movie` (1,200), `title` (6,000) and `jax` (16,000). Only the prototype supports `sonya` (16,000). `level` goes with `boot`, `movie` and `title`; the longer routes play in the Warehouse. These routes replay the controller inputs in the [retail](../data/runs-us.json) and [prototype](../data/runs-p1999.json) manifests from boot. Check `cycles` and `frame_sha256` there, in the files of the version you run: up to v0.2.0 the picture was [drawn by other rules](handoff.md#the-picture-as-a-console-draws-it-29-december-2026), and [its files](https://github.com/CodaLilitari/OpenMKSF/tree/v0.2.0/data) have other hashes. The hash covers the original CPU frame in P6 PPM format before PNG encoding. It excludes desktop UI and HD presentation.
 
 At paused frame F, the next hold applies to F through F + N − 1. Omit `p1` to release all buttons. The default duration is one frame. Each call allows one hold or up to 128 holds in `sequence`, with 7,200 frames total. In ascending bit order, the available buttons are `select`, `l3`, `r3`, `start`, `up`, `right`, `down`, `left`, `l2`, `r2`, `l1`, `r1`, `triangle`, `circle`, `cross` and `square`.
 
@@ -55,7 +55,7 @@ For work on the port itself, psyq-recomp's [Python client](https://github.com/Co
 
 ## Verify a packaged player
 
-After setup, run the [package check](../tools/check_mcp.py) from the source tree with a trusted extracted download. Omit `--preset` to check every route for that edition. It compares cycle counts and frame hashes, checks that a PNG came back and exercises button press and release. Captures stay in memory on the client side.
+After setup, run the [package check](../tools/check_mcp.py) from the source tree of the same version with a trusted extracted download. Omit `--preset` to check every route for that edition. It compares cycle counts and frame hashes, checks that a PNG came back and exercises button press and release. Captures stay in memory on the client side.
 
 ```sh
 python -B tools/check_mcp.py --package ../OpenMKSF --preset movie
