@@ -8,6 +8,7 @@
 #include "controllers.h"
 #include "disc_files.h"
 #include "disc_streams.h"
+#include "extras.h"
 #include "flat_drawing.h"
 #include "game_loop.h"
 #include "game_sounds.h"
@@ -181,7 +182,7 @@ void title_process(void) {
     }
     game_new();
     g_title_leftover = 3;
-    g_level_number = LEVEL_WAREHOUSE;
+    g_level_number = extra_first_level(LEVEL_WAREHOUSE);
     fade_out_and_end_level();
     process_sleep(2);
     movie_region_load("movilib.ovr");
