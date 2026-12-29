@@ -8,14 +8,19 @@
 #include "animation_scripts.h"
 #include "character_making.h"
 #include "enemy_posts.h"
+#include "floor_plans.h"
 #include "experience.h"
 #include "follow_camera.h"
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
+#include "model_objects.h"
+#include "numbered_models.h"
 #include "no_face.h"
 #include "picture_buffers.h"
 #include "process.h"
+#include "sequence_tracks.h"
+#include "sound_driver.h"
 
 struct stretch { uint32_t address, bytes; };
 #define ALL_OF(data) {ADDRESS_##data, sizeof data}
@@ -31,6 +36,8 @@ static int is_in(const struct stretch *list, unsigned count, uint32_t address) {
 static const struct stretch may_differ[] = {
     ALL_OF(g_small_stack),
     {0x800AE760u, 4},                                       /* where InitGeom, of the library, was called from */
+    {0x80121F28u, 0x110},                                   /* The functions of the sound driver kept their variables in fixed */
+    {0x80122050u, 0xC0},                                    /* places: sequence_tracks.c and chip_voices.c. */
 };
 
 int port_may_differ(uint32_t address) {
@@ -84,11 +91,35 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_experience_levels),
     ALL_OF(g_old_fight_specials),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
+    ALL_OF(g_skeleton_body),
+    ALL_OF(g_skeleton_body_2),
+    ALL_OF(g_skeleton_tasia),
+    ALL_OF(g_skeleton_with_flaps),
+    ALL_OF(g_skeleton_tremor),
+    ALL_OF(g_skeleton_short_body),
+    ALL_OF(g_skeleton_short_body_2),
+    ALL_OF(g_skeleton_goro),
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
+    ALL_OF(g_outputs),                                      /* The tables of the sound driver, */
+    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
+    ALL_OF(g_quiet_functions),
+    ALL_OF(g_chip_functions),
+    ALL_OF(g_sound_command_bytes),
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
 };
+
+/* What is noted of a loaded model, and the head of its file: with another kind or more joints, parts would be made of things that
+ * are none. */
+static int is_of_a_model(uint32_t address) {
+    for (int i = 0; i < MOST_MODELS; i++) {
+        const struct model *model = AT(struct model, g_models[i]);
+        if (!model) continue;
+        if (address - g_models[i] < sizeof *model || address - model->file < sizeof(struct skin_file)) return 1;
+    }
+    return 0;
+}
 
 int port_never_changes(uint32_t address) {
     /* The tree of a level: which nodes follow a node, and which leaf it is. With other numbers it could lead back to itself, where
@@ -97,6 +128,11 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
+    return is_of_a_model(address) || IS_IN(never_changes, address);
+    /* How many columns and rows a floor plan has. With others, a cell would lie behind the end of the plan. */
+    const uint32_t in_plans = address - g_floor_plans;
+    if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
+        in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
     return IS_IN(never_changes, address);
 }
 

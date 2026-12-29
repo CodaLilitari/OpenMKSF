@@ -126,10 +126,7 @@ static void frame_go_on(void) {
     timing_sounds_begin();
     sound_sources_tick();
     timing_sounds_end();
-    while (g_vblanks < g_ticks - MOST_AHEAD) {
-        random_stir_while_waiting();
-        port_wait();
-    }
+    while (g_vblanks < g_ticks - MOST_AHEAD) random_stir_while_waiting();       /* The interrupts come during these calls. */
     if (g_game_state == GAME_STOPPED || (g_vblanks > g_ticks && !g_picture_left_out)) g_picture_left_out = 1;
     else picture_make();
     g_left_out_lately = g_left_out_lately << 1 | g_picture_left_out;
@@ -144,10 +141,8 @@ void game_tick(void) {
     controllers_read();
     presses_start_processes();
     if (g_ticks & 1) frame_go_on();
-    while (!g_left_out_lately && g_vblanks < g_ticks) {         /* after a picture that was left out it hurries for a second */
-        random_stir_while_waiting();
-        port_wait();
-    }
+    /* It does not wait for a second after a picture that was left out: there is something to catch up with. */
+    while (!g_left_out_lately && g_vblanks < g_ticks) random_stir_while_waiting();
     g_vblanks_this_tick = 0;
 }
 
