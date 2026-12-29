@@ -131,7 +131,7 @@ DATA(800b40a4, uint32_t g_most_calls_of_track)          /* 0 */
 /* What the game tells the driver at first */
 struct driver_setup {
     ref open, read, seek, size, close;                  /* functions for files, with the arguments of C's fopen and so on */
-    ref transfer;                                       /* one that brings samples to the chip: (file, to, bytes) */
+    ref transfer;                                       /* one that brings samples to the chip: (file, to, bytes). Nobody calls it from here. */
     REF(const uint8_t) volume_curve;                    /* 128 numbers each; 0 for a straight line */
     REF(const int16_t) pan_curve;
     int32_t ticks;                                      /* so many times a second comes the interrupt */
@@ -206,10 +206,10 @@ GONE(80092844, "divides numbers of 64 bits, and gives the rest too")
 /* 80092710 */ int32_t driver_file_size(int32_t file);  /* nobody calls it */
 /* 80092738 */ void driver_file_close(int32_t file);
 
-/* The same for a file with all samples, which this game does not have */
-/* 80092760 */ int32_t sample_bank_file_open(const char *name);
-/* 80092790 */ int32_t sample_bank_file_transfer(int32_t file, uint32_t to, int32_t bytes, int32_t at);  /* to the chip; gives how many it got */
-/* 800927fc */ void sample_bank_file_close(int32_t file);
+/* The game does not have a file with all samples (sound_banks.h). */
+GONE(80092760, "nothing calls it; it would open that file")
+GONE(80092790, "nothing calls it; it would bring a piece of that file to the chip, with `transfer`")
+GONE(800927fc, "nothing calls it; it would close that file")
 
 /* Files can be packed, each in one of 255 ways. None is, and there is no function to unpack one. */
 DATA(80121f20, ref g_unpacker)                          /* 0 */
