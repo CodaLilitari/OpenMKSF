@@ -23,6 +23,8 @@ int32_t boss_turned_away(const struct character *boss, int32_t heading);        
 /* He lies there, or fire or a wave has thrown him down: then the bosses leave him alone. */
 static inline int player_is_out(void) { return the_player()->spared || the_player()->down; }
 
+enum { BOSS_IS_THERE = 192 };                           /* nearer than that to the place that he runs to */
+
 void boss_does(struct character *boss, int32_t behavior, int32_t alert);        /* from the next frame on */
 void boss_waits(void);                                  /* for g_boss_delay frames */
 void boss_marks_goal(void);                             /* where the player is now: g_rush_goal */
