@@ -27,10 +27,11 @@ struct playing_walk {
     struct track_walk tracks;
 };
 
-static struct playing_walk playing(enum meant meant, int32_t which) {
+static struct playing_walk walk_through(enum meant meant, int32_t which) {
     return (struct playing_walk){
         .meant = meant, .which = which,
-        .next = AT(struct playing_sequence, the_sounds()->sequence_list), .places = g_most_sequences, .left = the_sounds()->sequences,
+        .next = AT(struct playing_sequence, the_sounds()->sequence_list), .places = g_most_sequences,
+        .left = the_sounds()->sequences,
     };
 }
 
@@ -73,7 +74,8 @@ int32_t sequence_play_alone_as(int32_t sequence, const struct sound_how *how) {
 }
 
 CHECK_WITH(sequence_begin, "g_most_sequences=0")
-int32_t sequence_begin(const struct sequence_row *row, int32_t sequence, int32_t group, int32_t kept, const struct sound_how *how) {
+int32_t sequence_begin(const struct sequence_row *row, int32_t sequence, int32_t group, int32_t kept,
+                       const struct sound_how *how) {
     if (!sequence_is_loaded(sequence)) return 0;
     struct sound_state *state = the_sounds();
     driver_lock();
@@ -121,7 +123,9 @@ int32_t sequence_begin(const struct sequence_row *row, int32_t sequence, int32_t
 }
 
 /* 1 if a track is one of those that are not to be heard */
-static int is_muted(const struct playing_track *track, const struct sound_how *how) { return track->mutes >> (how->mute & 31) & 1; }
+static int is_muted(const struct playing_track *track, const struct sound_how *how) {
+    return track->mutes >> (how->mute & 31) & 1;
+}
 
 CHECK_WITH(track_prepare, "loaded->head->mutes=255", "how->what|=16")
 void track_prepare(struct playing_track *track, const struct loaded_track *loaded, const struct sound_how *how) {
@@ -199,7 +203,7 @@ void track_change(struct playing_track *track, const struct sound_how *how) {
 void sound_group_change(int32_t group, const struct sound_how *how) {
     if (!instruments_are_loaded()) return;
     driver_lock();
-    struct playing_walk walk = playing(IN_GROUP, group);
+    struct playing_walk walk = walk_through(IN_GROUP, group);
     for (struct playing_track *track; (track = next_track(&walk));) track_change(track, how);
     driver_unlock();
 }
@@ -207,10 +211,10 @@ void sound_group_change(int32_t group, const struct sound_how *how) {
 uint8_t effects_volume(void) { return instruments_are_loaded() ? g_volume_of_effects : 0; }
 uint8_t music_volume(void) { return instruments_are_loaded() ? g_volume_of_music : 0; }
 
-/* Tells the chip how loud all tracks of a kind are now. A track's output only does so if the volume is another one than before. */
+/* Tells the chip how loud all tracks of a kind are now. Their output only does that if a volume is another one than before. */
 static void tracks_sound_anew(int kind) {
     driver_lock();
-    struct playing_walk walk = playing(ALL_THAT_PLAY, 0);
+    struct playing_walk walk = walk_through(ALL_THAT_PLAY, 0);
     for (struct playing_track *track; (track = next_track(&walk));) {
         if (track->kind != kind) continue;
         uint8_t volume = track->volume;
@@ -250,7 +254,7 @@ CHECK_WITH(sequence_hold, "hush=1")
 void sequence_hold(int32_t sequence, int32_t hush) {
     if (!sequence_is_loaded(sequence)) return;
     driver_lock();
-    struct playing_walk walk = playing(WITH_NUMBER, sequence);
+    struct playing_walk walk = walk_through(WITH_NUMBER, sequence);
     for (struct playing_track *track; (track = next_track(&walk));) {
         track_hold(track, walk.now);
         if (hush == 1) track_output_tell(track, TELL_TRACK_HUSHES);
@@ -261,7 +265,7 @@ void sequence_hold(int32_t sequence, int32_t hush) {
 void sequence_go_on(int32_t sequence) {
     if (!sequence_is_loaded(sequence)) return;
     driver_lock();
-    struct playing_walk walk = playing(WITH_NUMBER, sequence);
+    struct playing_walk walk = walk_through(WITH_NUMBER, sequence);
     for (struct playing_track *track; (track = next_track(&walk));) track_go_on(track, walk.now);
     driver_unlock();
 }
@@ -270,7 +274,7 @@ void sequences_hold(int32_t hush, uint32_t kinds) {
     if (!instruments_are_loaded()) return;
     driver_lock();
     if (hush == 1) cut_off_voices_note(kinds);
-    struct playing_walk walk = playing(ALL_THAT_PLAY, 0);
+    struct playing_walk walk = walk_through(ALL_THAT_PLAY, 0);
     for (struct playing_track *track; (track = next_track(&walk));) {
         if (hush == 1) track_output_tell(track, TELL_TRACK_HUSHES);
         track_hold(track, walk.now);
@@ -282,7 +286,7 @@ void sequences_hold(int32_t hush, uint32_t kinds) {
 void sequences_go_on(int32_t with_voices) {
     if (!instruments_are_loaded()) return;
     driver_lock();
-    struct playing_walk walk = playing(ALL_THAT_PLAY, 0);
+    struct playing_walk walk = walk_through(ALL_THAT_PLAY, 0);
     for (struct playing_track *track; (track = next_track(&walk));) {
         track_go_on(track, walk.now);
         if (with_voices) cut_off_voices_sound(walk.now->sequence, track->number, track);
@@ -297,7 +301,7 @@ static void stop_in(enum meant meant, int32_t which, int32_t slowly, int32_t tim
     if (the_sounds()->sequences) {
         int32_t before = chip_release_time();
         if (slowly) chip_set_release_time(time);
-        struct playing_walk walk = playing(meant, which);
+        struct playing_walk walk = walk_through(meant, which);
         for (struct playing_track *track; (track = next_track(&walk));) track_output_tell(track, TELL_TRACK_STOPS);
         if (slowly) chip_set_release_time(before);
     }
@@ -330,7 +334,7 @@ void sequences_fade_out(int32_t time) { sequences_stop_in(1, time); }
 static int32_t state_of(enum meant meant, int32_t which) {
     int32_t state = SEQUENCE_SILENT;
     driver_lock();
-    struct playing_walk walk = playing(meant, which);
+    struct playing_walk walk = walk_through(meant, which);
     for (struct playing_sequence *it; (it = next_sequence(&walk));) {
         if (it->runs == 0) state = SEQUENCE_HELD;
         if (it->runs == 1) state = SEQUENCE_PLAYS;

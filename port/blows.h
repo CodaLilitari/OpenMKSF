@@ -138,8 +138,8 @@ DATA(800b47b8, int16_t g_hands_that_catch[4])           /* 9, 7; 8, 6 */
 /* 8003f814 */ void hold_at_angle_process(struct object *object, struct object *other, int32_t how, int32_t animations);        /* by g_hold_angle; nor this */
 /* 8003f838 */ void hold_while_both_move(struct object *object, struct object *other, int32_t how, int32_t animations, int32_t other_angle);
 /* 8003f9e0 */ void hold_in_place(struct character *holder, struct character *held, int32_t distance, int32_t turn, int32_t pull, int32_t angle, int32_t other_angle);  /* turn: 0 to 256; pull: 0 to 256 */
-/* 8003fc44 */ void hold_in_place_and_push(struct character *holder, struct character *held, int32_t distance, int32_t turn, int32_t pull, int32_t angle, int32_t other_angle);  /* turn: 0 to 256; pull: 0 to 256 */
-/* The last two go only that part of the way, of 256, each time. Nobody calls the last one. */
+/* It goes only that part of the way, of 256, each time. */
+GONE(8003fc44, "nothing calls it; hold_in_place, but the one who is held staggers for a frame before he is moved")
 DATA(800b47c0, int32_t g_hold_angle)                    /* 0 */
 
 /* Cues of the one to whom it is done. character.hit_by is who does it. */

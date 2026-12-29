@@ -18,7 +18,7 @@
 /* ---- how loud, and from where ---------------------------------------------------------------------------------------- */
 
 static int32_t distance_to_player(const struct point *place) {
-    const struct point *player = &AT(const struct object, AT(const struct character, g_player)->object)->place;
+    const struct point *player = &object_of(the_player())->place;
     int32_t x = place->x - player->x, y = place->y - player->y, z = place->z - player->z;
     return SquareRoot12(x * x + y * y + z * z) >> 6;    /* the root has 6 bits behind the point here */
 }
@@ -190,6 +190,7 @@ void music_stop(void) { music_play(0); }
 
 /* ---- sounds that go on ----------------------------------------------------------------------------------------------- */
 
+CHECK_WITH(sound_source_runs, "g_sound_sources=&g_enemy_notes[28]", "g_sound_sources->next=0", "g_sound_sources->mask=100")
 int32_t sound_source_runs(int32_t kind) {
     const struct sound_source_kind *it = &g_sound_source_kinds[kind];
     for (ref at = g_sound_sources; at; at = AT(const struct sound_source, at)->next) {
@@ -219,6 +220,8 @@ struct sound_source *sound_source_start(int32_t kind) {
     return source;
 }
 
+CHECK_WITH(sound_source_stop, "g_sound_sources=&g_enemy_notes[28]", "g_sound_sources->next=0", "g_sound_sources->mask=100",
+           "g_sound_sources->plays=1")
 int32_t sound_source_stop(int32_t kind) {
     int32_t any = 0;
     for (ref at = g_sound_sources, next; at; at = next) {
@@ -232,6 +235,8 @@ int32_t sound_source_stop(int32_t kind) {
     return any;
 }
 
+CHECK_WITH(sound_sources_tick, "g_sound_sources=&g_enemy_notes[28]", "g_sound_sources->next=0", "g_sound_sources->mask=100",
+           "g_sound_sources->tick=sound_source_plays_once", "g_sound_sources->wait=1")
 void sound_sources_tick(void) {
     for (ref at = g_sound_sources, next; at; at = next) {
         struct sound_source *source = AT(struct sound_source, at);
@@ -319,6 +324,7 @@ static void sequence_memory_free(void) {
     if (g_sequence_memory) heap_free(AT(void, g_sequence_memory));
 }
 
+CHECK_WITH(game_sounds_free, "g_sound_sources=&g_enemy_notes[28]", "g_sound_sources->next=0")
 void game_sounds_free(void) {
     g_music_allowed = 0;
     for (ref at = g_sound_sources, next; at; at = next) {
