@@ -17,7 +17,7 @@ enum {
     LEVEL = 4096                                        /* plane.y of a floor that is level: it points straight down */
 };
 
-static int32_t size_of(int32_t n) { return n < 0 ? -n : n; }
+static int32_t absolute(int32_t n) { return n < 0 ? -n : n; }
 static struct point point_of(const struct vector *v) { return (struct point){v->x, v->y, v->z}; }
 
 /* The square of how far two places are from each other in the plane */
@@ -57,8 +57,9 @@ static int next_surface(struct visit *at) {
 /* Does a line meet the surface? `met` is where. */
 static int line_meets(const struct point *start, const struct point *end, const struct visit *at, struct point *met) {
     struct point minus;
-    if (!surface_crossed(-start->x, -start->y, -start->z, -end->x, -end->y, -end->z, at->surface, &minus.x, &minus.y, &minus.z)) return 0;
-    if (!surface_holds(minus.x, minus.y, minus.z, at->surface, at->solid)) return 0;
+    int crossed = surface_crossed(-start->x, -start->y, -start->z, -end->x, -end->y, -end->z, at->surface,
+                                  &minus.x, &minus.y, &minus.z);
+    if (!crossed || !surface_holds(minus.x, minus.y, minus.z, at->surface, at->solid)) return 0;
     *met = (struct point){-minus.x, -minus.y, -minus.z};
     return 1;
 }
@@ -161,7 +162,8 @@ int32_t surface_holds(int32_t x, int32_t y, int32_t z, const struct surface *sur
     const uint32_t flags = surface->flags;
     x = -x, y = -y, z = -z;
     if (flags & SURFACE_FIXED && flags & SURFACE_RECTANGLE) {
-        const struct flat point = seen_along(flags & SURFACE_ACROSS_X ? AXIS_X : flags & SURFACE_ACROSS_Y ? AXIS_Y : AXIS_Z, x, y, z);
+        const int32_t axis = flags & SURFACE_ACROSS_X ? AXIS_X : flags & SURFACE_ACROSS_Y ? AXIS_Y : AXIS_Z;
+        const struct flat point = seen_along(axis, x, y, z);
         return point.a >= surface->low_1 && point.a <= surface->high_1 && point.b >= surface->low_2 && point.b <= surface->high_2;
     }
 
@@ -186,7 +188,7 @@ void plane_from_edges(const struct point *edge, const struct point *next_edge, s
     enum { MOST = 16384 };                              /* The library squares them. */
     struct vector product = {edge->y * next_edge->z - edge->z * next_edge->y, edge->z * next_edge->x - edge->x * next_edge->z,
                              edge->x * next_edge->y - edge->y * next_edge->x, 0};
-    while (size_of(product.x) > MOST || size_of(product.y) > MOST || size_of(product.z) > MOST) {
+    while (absolute(product.x) > MOST || absolute(product.y) > MOST || absolute(product.z) > MOST) {
         product.x >>= 1;
         product.y >>= 1;
         product.z >>= 1;
@@ -219,7 +221,7 @@ void solid_moved(struct solid *solid) {
         else if (!plane->y && !plane->z) plane->x = one_with_sign_of(plane->x);
         else if (!plane->x && !plane->z) plane->y = one_with_sign_of(plane->y);
 
-        int32_t x = size_of(plane->x), y = size_of(plane->y), z = size_of(plane->z);
+        int32_t x = absolute(plane->x), y = absolute(plane->y), z = absolute(plane->z);
         surface->axis = x > y && x > z ? AXIS_X : y > x && y > z ? AXIS_Y : AXIS_Z;
         plane->distance = distance;
     }
@@ -231,7 +233,8 @@ int32_t objects_distance(const struct object *a, const struct object *b) {
 
 /* ---- walls ------------------------------------------------------------------------------------------------------------- */
 
-int32_t wall_meets_character(const struct character *character, const struct point *place, const struct point *from, int32_t radius) {
+int32_t wall_meets_character(const struct character *character, const struct point *place, const struct point *from,
+                             int32_t radius) {
     return character->flags2 & FLAG2_PASSES_WALLS ? 0 : wall_meets(place, from, radius);
 }
 
@@ -313,7 +316,8 @@ int32_t wall_find_special(const struct point *place, const struct point *from, i
 }
 
 /* A line that goes straight through the wall at a place, from in front of it to behind it */
-static void line_through_wall(const struct surface *wall, const struct point *place, int32_t radius, struct point *start, struct point *end) {
+static void line_through_wall(const struct surface *wall, const struct point *place, int32_t radius, struct point *start,
+                              struct point *end) {
     const struct plane *plane = &wall->plane;
     int32_t x = radius * plane->x >> 12, y = radius * plane->y >> 12, z = radius * plane->z >> 12;
     *start = (struct point){place->x - x, place->y - y, place->z - z};
@@ -340,31 +344,41 @@ int32_t walls_count(const struct point *place, const struct point *from, int32_t
 /* Where a body gets that goes farther by its radius, straight into a surface */
 static struct point reach_into(const struct surface *surface, const struct vector *place, int32_t radius) {
     const struct plane *plane = &surface->plane;
-    return (struct point){place->x + (radius * plane->x >> 12), place->y + (radius * plane->y >> 12), place->z + (radius * plane->z >> 12)};
+    return (struct point){place->x + (radius * plane->x >> 12), place->y + (radius * plane->y >> 12),
+                          place->z + (radius * plane->z >> 12)};
 }
 
-/* The same line for a body that goes from one place to another: does it touch the wall? `reached` is where the line ends. */
+/* Where that body is when it goes back by as much as the end of its line has gone past the point where it met the surface */
+static struct vector back_from(const struct vector *place, const struct point *reached, const struct point *met) {
+    return (struct vector){place->x + met->x - reached->x, place->y + met->y - reached->y, place->z + met->z - reached->z, 0};
+}
+
+/* The line for a body that goes from one place to another: does it touch the wall? `back` is where it stays off the wall then.
+ * But the line is above it by BODY_MIDDLE, and nobody takes that off again: back->y is so much too high. */
 static int body_meets(const struct visit *at, const struct point *from, const struct vector *place, int32_t radius,
-                      struct point *reached, struct point *met) {
-    *reached = reach_into(at->surface, place, radius);
-    const struct point start = {from->x, from->y - BODY_MIDDLE, from->z}, end = {reached->x, reached->y - BODY_MIDDLE, reached->z};
-    return line_meets(&start, &end, at, met);
+                      struct vector *back) {
+    const struct point reached = reach_into(at->surface, place, radius);
+    const struct point start = {from->x, from->y - BODY_MIDDLE, from->z}, end = {reached.x, reached.y - BODY_MIDDLE, reached.z};
+    struct point met;
+    if (!line_meets(&start, &end, at, &met)) return 0;
+    *back = back_from(place, &reached, &met);
+    return 1;
 }
 
-/* Puts a body back by as much as it has gone too far, along x or z: along the one in which the wall points more */
-static void put_back(const struct surface *wall, const struct vector *place, const struct point *reached, const struct point *met,
-                     struct vector *result) {
-    if (size_of(wall->plane.z) >= size_of(wall->plane.x)) result->z = place->z + met->z - reached->z;
-    else result->x = place->x + met->x - reached->x;
+/* Puts a body back along x or z only, whichever the wall points along more */
+static void put_back(const struct surface *wall, const struct vector *back, struct vector *result) {
+    if (absolute(wall->plane.z) >= absolute(wall->plane.x)) result->z = back->z;
+    else result->x = back->x;
 }
 
-static int32_t keep_off(const uint16_t *walls, const struct vector *place, const struct point *from, struct vector *result, int32_t radius,
-                        int32_t count) {
+/* `count` is how many walls it has met before those of this list. */
+static int32_t keep_off(const uint16_t *walls, const struct vector *place, const struct point *from, struct vector *result,
+                        int32_t radius, int32_t count) {
     enum { MOST_NOTED = 4 };
     for (struct visit at = walls_on(walls); next_surface(&at);) {
-        struct point reached, met;
-        if (!body_meets(&at, from, place, radius, &reached, &met)) continue;
-        put_back(at.surface, place, &reached, &met, result);
+        struct vector back;
+        if (!body_meets(&at, from, place, radius, &back)) continue;
+        put_back(at.surface, &back, result);
         count++;
         if (count > MOST_NOTED) continue;
         g_wall_directions[count - 1] = (struct flat_point){at.surface->plane.x, at.surface->plane.z};
@@ -436,13 +450,16 @@ void wall_test_keep(struct wall_test *test) {
     put_on(test, &g_kept_wall_tests);
 }
 
-static int same_point(const struct point *a, const struct point *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+static int same_question(const struct wall_test *a, const struct wall_test *b) {
+    return a->place.x == b->place.x && a->place.y == b->place.y && a->place.z == b->place.z &&
+           a->from.x == b->from.x && a->from.y == b->from.y && a->from.z == b->from.z && a->radius == b->radius;
+}
 
 struct wall_test *wall_test_find(const struct wall_test *question) {
     enum { MOST_WORTH = 1000 };
     for (ref at = g_kept_wall_tests; at; at = AT(struct wall_test, at)->next) {
         struct wall_test *test = AT(struct wall_test, at);
-        if (same_point(&test->place, &question->place) && same_point(&test->from, &question->from) && test->radius == question->radius) {
+        if (same_question(test, question)) {
             if (test->worth < MOST_WORTH) test->worth += g_wall_test_worth;
             return test;
         }
@@ -508,8 +525,8 @@ int32_t wall_meets(const struct point *place, const struct point *from, int32_t 
 struct highest_floor { int32_t found, height, flags; };
 
 /* Goes on with the search for the highest floor at a place. `from` only counts for floors that are level. */
-static void find_highest(const uint16_t *floors, const struct point *place, const struct point *from, int32_t below, int32_t above,
-                         struct highest_floor *highest) {
+static void find_highest(const uint16_t *floors, const struct point *place, const struct point *from, int32_t below,
+                         int32_t above, struct highest_floor *highest) {
     const struct point bottom = {place->x, place->y + below, place->z}, top = {place->x, place->y + above, place->z};
     for (struct visit at = floors_on(floors); next_surface(&at);) {
         const uint32_t flags = at.surface->flags;
@@ -589,10 +606,10 @@ int32_t fall_meets(const struct vector *place, const struct point *from, struct 
     return any;
 }
 
-/* The line goes from below `place` to above `from`, which may be somewhere else. But if it meets a floor that leans, only the height
- * of that point is taken, as if it were right at `place`. */
-static struct surface *find_camera_floor(const uint16_t *floors, const struct point *place, const struct point *from, int32_t below,
-                                         int32_t above, REF(struct solid) *solid) {
+/* The line goes from below `place` to above `from`, which may be somewhere else. But if it meets a floor that leans, only the
+ * height of that point is taken, as if it were right at `place`. */
+static struct surface *find_camera_floor(const uint16_t *floors, const struct point *place, const struct point *from,
+                                         int32_t below, int32_t above, REF(struct solid) *solid) {
     const struct point bottom = {place->x, place->y + below, place->z}, top = {from->x, from->y + above, from->z};
     for (struct visit at = floors_on(floors); next_surface(&at);) {
         if (!(at.surface->flags & FLOOR_FOR_CAMERA)) continue;
@@ -601,8 +618,9 @@ static struct surface *find_camera_floor(const uint16_t *floors, const struct po
             if (height >= bottom.y || height <= top.y || !level_floor_holds(&at, place)) continue;
         } else {
             struct point minus;
-            if (!surface_crossed(-bottom.x, -bottom.y, -bottom.z, -top.x, -top.y, -top.z, at.surface, &minus.x, &minus.y, &minus.z)) continue;
-            if (!surface_holds(-place->x, minus.y, -place->z, at.surface, at.solid)) continue;
+            int crossed = surface_crossed(-bottom.x, -bottom.y, -bottom.z, -top.x, -top.y, -top.z, at.surface,
+                                          &minus.x, &minus.y, &minus.z);
+            if (!crossed || !surface_holds(-place->x, minus.y, -place->z, at.surface, at.solid)) continue;
         }
         *solid = ADDRESS(at.solid);
         return at.surface;
@@ -610,7 +628,8 @@ static struct surface *find_camera_floor(const uint16_t *floors, const struct po
     return NULL;
 }
 
-struct surface *camera_floor_at(const struct point *place, struct point *from, int32_t below, int32_t above, REF(struct solid) *solid) {
+struct surface *camera_floor_at(const struct point *place, struct point *from, int32_t below, int32_t above,
+                                REF(struct solid) *solid) {
     const struct point over = {place->x, place->y + above, place->z};
     const uint16_t *floors = floors_near(&over);
     struct surface *found = find_camera_floor(floors, place, from, below, above, solid);
@@ -623,19 +642,18 @@ struct surface *camera_floor_at(const struct point *place, struct point *from, i
 
 /* ---- what flies ---------------------------------------------------------------------------------------------------------- */
 
-/* The first of the four parts of flight_meets: the walls near where it comes from. They change `place`, too, and each goes on from
- * where the one before has put it. The flags of a wall that is special end it; for others `any` is set. */
-static int32_t fly_by_walls(const uint16_t *walls, struct vector *place, const struct point *from, struct vector *result, int32_t radius,
-                            int32_t *any) {
+static int same_place(const struct vector *a, const struct vector *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
+
+/* The first of the four parts of flight_meets: the walls near where it comes from. They change `place`, too, and each goes on
+ * from where the one before has put it. The flags of a wall that is special end it; for others `any` is set. */
+static int32_t fly_by_walls(const uint16_t *walls, struct vector *place, const struct point *from, struct vector *result,
+                            int32_t radius, int32_t *any) {
     for (struct visit at = walls_on(walls); next_surface(&at);) {
         const struct plane *plane = &at.surface->plane;
-        struct point reached, met;
-        if (!body_meets(&at, from, place, radius, &reached, &met)) continue;
-        /* The point is one of the line that was raised by BODY_MIDDLE, and nobody lowers it again. So at a wall that leans it goes
-         * up by that. */
-        const struct vector back = {place->x + met.x - reached.x, place->y + met.y - reached.y, place->z + met.z - reached.z, 0};
-        if (plane->y) {
-            if (back.x == place->x && back.y == place->y && back.z == place->z) continue;
+        struct vector back;
+        if (!body_meets(&at, from, place, radius, &back)) continue;
+        if (plane->y) {                                 /* It leans: that puts it up or down as well. */
+            if (same_place(&back, place)) continue;
             *place = *result = back;
         } else {
             if (back.x == place->x && back.z == place->z) continue;
@@ -651,13 +669,14 @@ static int32_t fly_by_walls(const uint16_t *walls, struct vector *place, const s
 }
 
 /* The second: the walls where it goes, if those are others. The first one ends it. */
-static int32_t fly_into_wall(const uint16_t *walls, const struct vector *place, const struct point *from, struct vector *result, int32_t radius) {
+static int32_t fly_into_wall(const uint16_t *walls, const struct vector *place, const struct point *from, struct vector *result,
+                             int32_t radius) {
     enum { SPECIAL_FARTHER_OFF = 0x80 };
     for (struct visit at = walls_on(walls); next_surface(&at);) {
-        struct point reached, met;
-        if (!body_meets(&at, from, place, radius, &reached, &met)) continue;
-        result->y = place->y + met.y - reached.y;       /* raised here as well, whether the wall leans or not */
-        put_back(at.surface, place, &reached, &met, result);
+        struct vector back;
+        if (!body_meets(&at, from, place, radius, &back)) continue;
+        result->y = back.y;                             /* whether the wall leans or not */
+        put_back(at.surface, &back, result);
         g_wall_direction_x = at.surface->plane.x;
         g_wall_direction_z = at.surface->plane.z;
         return at.surface->flags & WALL_SPECIAL ? SPECIAL_FARTHER_OFF : FLIGHT_MEETS_WALL;
@@ -666,17 +685,17 @@ static int32_t fly_into_wall(const uint16_t *walls, const struct vector *place, 
 }
 
 /* The third and the fourth: the floors, near where it comes from and where it goes. The latter change only its height. */
-static int32_t fly_into_floors(const uint16_t *floors, const struct vector *place, const struct point *from, struct vector *result, int32_t radius,
-                               int only_height) {
+static int32_t fly_into_floors(const uint16_t *floors, const struct vector *place, const struct point *from,
+                               struct vector *result, int32_t radius, int only_height) {
     int32_t any = 0;
     for (struct visit at = floors_on(floors); next_surface(&at);) {
         if (at.surface->flags & FLOOR_NOT_REAL) continue;
         const struct point reached = reach_into(at.surface, place, radius);
         struct point met;
         if (!line_meets(from, &reached, &at, &met)) continue;
-        const struct vector back = {place->x + met.x - reached.x, place->y + met.y - reached.y, place->z + met.z - reached.z, 0};
+        const struct vector back = back_from(place, &reached, &met);
         if (only_height) result->y = back.y;
-        else if (back.x == place->x && back.y == place->y && back.z == place->z) continue;
+        else if (same_place(&back, place)) continue;
         else *result = back;
         any = FLIGHT_MEETS_FLOOR;
     }
@@ -820,7 +839,8 @@ static int32_t keep_camera_off(const uint16_t *walls, const struct point *from, 
         RotMatrix_gte(&angles, &camera);
         int32_t margin = near ? 90 : camera_margin(wall.surface, &camera);
         int32_t x = margin * wall.surface->plane.x >> 12, z = margin * wall.surface->plane.z >> 12;
-        const struct point start = {from->x, from->y - BODY_MIDDLE, from->z}, end = {at->x + x, at->y - BODY_MIDDLE, at->z + z};
+        const struct point start = {from->x, from->y - BODY_MIDDLE, from->z};
+        const struct point end = {at->x + x, at->y - BODY_MIDDLE, at->z + z};
         struct point met;
         if (!line_meets(&start, &end, &wall, &met)) continue;
         at->x = met.x - x;
@@ -877,28 +897,30 @@ int32_t wall_within(const struct point *place, const struct point *from, int32_t
     return result;
 }
 
-/* `nearest` is the distance of the one that was found so far, -1 for none. */
-static void find_plain_wall(const uint16_t *walls, const struct point *from, const struct point *to, struct point *met, int32_t *nearest) {
+/* `nearest` is how far away the one is that was found so far, if there is any: `found`. */
+static int32_t find_plain_wall(const uint16_t *walls, const struct point *from, const struct point *to, struct point *met,
+                               int32_t *nearest, int32_t found) {
     for (struct visit at = walls_on(walls); next_surface(&at);) {
         struct point here;
         if (at.surface->flags & WALL_SPECIAL || !line_meets(from, to, &at, &here)) continue;
-        int32_t squared = flat_distance_squared(from, &here), first = *nearest < 0;
-        int32_t distance = first ? 0 : SquareRoot0(squared);
-        if (!first && distance >= *nearest) continue;
+        const int32_t squared = flat_distance_squared(from, &here);
+        const int32_t distance = found ? SquareRoot0(squared) : 0;
+        if (found && distance >= *nearest) continue;
         *met = here;
         g_plain_wall_plane = ADDRESS(&at.surface->plane);
-        *nearest = first ? SquareRoot0(squared) : distance;
+        *nearest = found ? distance : SquareRoot0(squared);
+        found = 1;
     }
+    return found;
 }
 
 int32_t plain_wall_on_line(const struct point *from, const struct point *to, struct point *met) {
     if (g_no_walls) return 0;
-    int32_t nearest = -1;
+    int32_t nearest;
     const uint16_t *walls = walls_near(from);
-    find_plain_wall(walls, from, to, met, &nearest);
+    int32_t found = find_plain_wall(walls, from, to, met, &nearest, 0);
     const uint16_t *others = walls_near(to);
-    if (others != walls) find_plain_wall(others, from, to, met, &nearest);
-    return nearest >= 0;
+    return others == walls ? found : find_plain_wall(others, from, to, met, &nearest, found);
 }
 
 int32_t belt_at(const struct point *place, int32_t *height, struct point *way) {
@@ -909,7 +931,7 @@ int32_t belt_at(const struct point *place, int32_t *height, struct point *way) {
         if (!(belt->flags & FLOOR_BELT)) continue;
         if (!level_floor_holds(&at, place)) continue;
         *height = level_height(belt);
-        if (size_of(belt->plane.y) != LEVEL) {
+        if (absolute(belt->plane.y) != LEVEL) {
             struct point minus;
             if (!surface_crossed(-place->x, -place->y + WITHIN, -place->z, -place->x, -place->y - WITHIN, -place->z, belt,
                                  &minus.x, &minus.y, &minus.z)) {
