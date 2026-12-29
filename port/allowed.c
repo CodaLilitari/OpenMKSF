@@ -29,6 +29,8 @@ static int is_in(const struct stretch *list, unsigned count, uint32_t address) {
 static const struct stretch may_differ[] = {
     ALL_OF(g_small_stack),
     {0x800AE760u, 4},                                       /* where InitGeom, of the library, was called from */
+    {0x80121F28u, 0x110},                                   /* The functions of the sound driver kept their variables in fixed */
+    {0x80122050u, 0xC0},                                    /* places: sequence_tracks.c and chip_voices.c. */
 };
 
 int port_may_differ(uint32_t address) {

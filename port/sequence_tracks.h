@@ -60,6 +60,36 @@ DATA(800b41bc, ref g_chip_functions[19])                /* the second: chip_voic
 DATA(800b4174, uint8_t g_sound_command_bytes[36])       /* how long each command is */
 DATA(800b4198, uint8_t g_sound_commands_unread[36])     /* each number from 0 to 35 once, in no order that we know of */
 
+/* What follows the command that is next: a byte, or two of them with the upper one last */
+static inline uint8_t command_byte(const struct playing_track *track, int place) { return AT(const uint8_t, track->at)[place]; }
+static inline int16_t command_value(const struct playing_track *track, int place) {
+    return command_byte(track, place) | command_byte(track, place + 1) << 8;
+}
+
+/* Tells the output of a track something: the command that is next, or one of TELL_... */
+static inline void track_output_tell(const struct playing_track *track, int what) {
+    CALL(AT(const ref, g_outputs[track->output])[what], ADDRESS(track));
+}
+
+/* Goes through the tracks that a sequence still has. They stand anywhere among the first so many places of its list.
+ *
+ *     struct track_walk walk = track_walk_begin(sequence, state->track_list, state->most_tracks);
+ *     for (struct playing_track *track; (track = track_walk_next(&walk));) ...
+ */
+struct track_walk { const uint8_t *next; struct playing_track *tracks; int32_t places; uint8_t left; };
+static inline struct track_walk track_walk_begin(const struct playing_sequence *sequence, REF(struct playing_track) tracks, int32_t places) {
+    return (struct track_walk){AT(const uint8_t, sequence->track_list), AT(struct playing_track, tracks), places, sequence->tracks};
+}
+static inline struct playing_track *track_walk_next(struct track_walk *walk) {
+    while (walk->places-- > 0) {
+        uint8_t number = *walk->next++;
+        if (number == NO_TRACK) continue;
+        if (--walk->left == 0) walk->places = 0;
+        return walk->tracks + number;
+    }
+    return NULL;
+}
+
 /* These were taken from the sound_state as the instruments were loaded. */
 DATA(800b4170, REF(struct sound_state) g_tracks_state)
 DATA(800b416c, REF(struct playing_sequence) g_tracks_sequences)
