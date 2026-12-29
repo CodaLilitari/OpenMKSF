@@ -26,6 +26,16 @@ static inline void gte_load_matrix(const struct matrix *m) {
     gte_load_translation(m);
 }
 
+/* The three columns of a rotation, turned by the one that the GTE has. The result may be the same matrix. */
+static inline void gte_turn_columns(const struct matrix *of, struct matrix *result) {
+    enum { FROM_IR = 3, NOTHING_ADDED = 3 };
+    for (int column = 0; column < 3; column++) {
+        for (int row = 0; row < 3; row++) gte_set(GTE_IR1 + row, of->m[row][column]);
+        gte_do(GTE_MVMVA(1, 0, FROM_IR, NOTHING_ADDED, 0));
+        for (int row = 0; row < 3; row++) result->m[row][column] = gte_get(GTE_IR1 + row);
+    }
+}
+
 /* One of its three vectors: 0 to 2 */
 static inline void gte_load_vector(int which, const struct short_vector *v) {
     uint32_t words[2];
