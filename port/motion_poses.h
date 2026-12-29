@@ -39,6 +39,6 @@ DATA(800a0d88, int16_t g_part_of[80])                   /* 4096 / n; the first o
 /* 8003c1dc */ void motion_key_place(const struct motion_key *key, int16_t result[3]);
 /* 8003c270 */ void motion_place_between(const int16_t from[3], const int16_t to[3], int32_t weight, int16_t result[3]);  // weight: 0 to 4096
 
-/* 800400d8 */ void motion_place_print(int32_t number, int32_t frame, const char *name);     /* for whoever makes the game; nothing calls it */
+GONE(800400d8, "prints where a motion has the hips at a frame: nothing calls it")
 
 #endif

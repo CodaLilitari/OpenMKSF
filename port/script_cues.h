@@ -12,7 +12,7 @@
 /* What a script is, and its commands: animation_scripts.h. Commands 8 and 9 call a cue with the object, the argument, the track
  * and the cue's own address. Nobody looks at what it gives back: what the original leaves there means nothing.
  *
- * Most cues do nothing if the object has no character, and nothing in another track than 0, that of the whole body. */
+ * Most cues do nothing if the object has no character, and nothing in another track than that of the whole body. */
 
 /* The animations of a kind of characters: for each track a table of scripts, by the numbers in character.animations */
 struct script_set { REF(ref) tables[3]; };              /* 186 for the whole body, 5 for the upper body, 4 for the right arm */
@@ -100,7 +100,7 @@ DATA(800a2138, int16_t g_script_over[24])               /* stands and waits for 
 
 /* 8003c378 */ void cue_change_weapon(struct object *object);        /* now character.weapon_wanted is in the hand */
 /* 8003c3ac */ void cue_weapon_is_out(struct object *object);        /* the hand is off the holster */
-/* 8003c3f4 */ void cue_join_body(struct object *object, int32_t unused, int32_t track);
+/* 8003c3f4 */ void cue_join_body(struct object *object, int32_t unused, int32_t track);     // track: 0 to 2
 /* 800402b8 */ void cue_shoot_in_special(struct object *object);        /* cue_shoot (shooting.h) of the special moves: sets FLAG_HAS_SHOT as well */
 /* 8003c51c */ void cue_cry(struct object *object, int16_t sound, int32_t track);          /* a dead one only has sound 3; below 0 none */
 /* 80043b58 */ void cue_ledge_sound(struct object *object, int32_t unused, int32_t track); /* only in one place, whatever the level */
@@ -108,19 +108,12 @@ DATA(800a2138, int16_t g_script_over[24])               /* stands and waits for 
 /* 8003c980 */ void cue_lose_health(struct object *object, int16_t amount);                  /* 24 for each */
 /* 8003c8e0 */ void health_drain_process(struct object *object, int32_t frames);             /* 24 a frame; nobody starts it */
 
-/* ---- standing about: one of the idle moves is a smoke ----------------------------------------------------------------- */
-
-DATA(800a7c2c, struct short_vector g_cigarette_drop)    /* where it falls, seen from the left foot */
-DATA(800a7c34, struct short_vector g_mouth_spot)        /* seen from the head */
-DATA(800b47c4, int16_t g_cigarette_frames)              /* 10: how long it takes to get there */
-
-/* 80041fc8 */ void cue_smoke(struct object *object);
-/* 80041f8c */ void cue_drop_cigarette(struct object *object);
-/* 80041b94 */ void cigarette_process(struct character *smoker);
-
 /* ---- special moves ---------------------------------------------------------------------------------------------------- */
 
-DATA(800a6f5c, uint16_t g_special_animations[36])       /* the animation for each special move. 6 is a low kick instead. */
+enum { SPECIAL_LOW_KICK = 6, SPECIALS = 36 };
+enum { ANIMATION_FIRST_SPECIAL = 109 };
+
+DATA(800a6f5c, uint16_t g_special_animations[36])       /* the animation for each special move but SPECIAL_LOW_KICK */
 
 /* 800400b4 */ void special_start(struct character *character, int32_t special);             /* only on the ground */
 /* 80040154 */ int32_t move_special(struct character *character, struct move *move);              /* a question of the rows of g_move_rules */
