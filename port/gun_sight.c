@@ -399,11 +399,6 @@ void sight_close_process(void) {
 
 static void mark_draw(int32_t from, int32_t to, int32_t y, int32_t green) { sight_draw_stroke(from, y, to, y, 0, green, 0); }
 
-static void text_at(int32_t x) {
-    g_text_x = g_text_left = x;
-    g_text_y = MIDDLE - 4;
-}
-
 static void numbers_begin(void) {
     g_text_cell_width = g_text_cell_height = 8;
     g_text_letter_width = 9;
@@ -419,9 +414,9 @@ static void numbers_begin(void) {
 static void tilt_draw(void) {
     char text[16];
     int32_t degrees = g_look_tilt * 720 >> 13, points = g_look_tilt * 720 >> 12;
-    text_at(20);
+    text_at(20, MIDDLE - 4);
     text_draw_fixed(g_look_tilt < 0 ? "-" : " ");
-    text_at(29);
+    text_at(29, MIDDLE - 4);
     sprintf(text, "%03d", degrees < 0 ? -degrees : degrees);
     text_draw_fixed(text);
     while (points < 0) points += 20;
@@ -439,7 +434,7 @@ static void zoom_draw(void) {
     int32_t per_cent = g_look_zoom_shown >> 1;
     if (per_cent > MOST) per_cent = MOST;
     sprintf(text, "%03d", per_cent);
-    text_at(457);
+    text_at(457, MIDDLE - 4);
     if (sight()->place.x > 40) text_draw_fixed(text);
     for (int32_t off = 280000 / (per_cent * 4 - 300); off > 0; off = off * 3 >> 2) {
         int32_t lines = off >= FARTHEST_MARK ? 0 : off > 50 ? 3 : off > 20 ? 2 : 1;
