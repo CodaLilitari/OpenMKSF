@@ -21,6 +21,7 @@ struct texture {
         FIELD(0x06, int16_t y)
         FIELD(0x08, uint8_t words)                      /* its width there in words of 16 bits, */
         FIELD(0x09, uint8_t width)                      /* and in points. 0 is 256, or not known: only some with 16 colors have it. */
+        FIELD(0x008, uint16_t widths)                   /* both in one */
         FIELD(0x0A, int16_t height)
         FIELD(0x0C, int16_t kind)
         FIELD(0x0E, int16_t loaded)                     /* 1. Nobody reads it. */
@@ -64,20 +65,21 @@ DATA(800b4c00, ref g_tint_name)                         /* the texture whose pal
  * the palettes (palette_record and its colors), and last the number of pieces and those (texture_piece). */
 struct texture_file { int32_t textures, palettes, names; };
 struct texture_record {
-    uint32_t place;                                     /* u and v in 10 bits each, the page in 8, and the top bit if it has 16 colors */
+    uint32_t place;                                     /* u and v in 10 bits each, the page in 8, and TEXTURE_RECORD_16_COLORS */
     uint8_t stored_width, width;                        /* of what is in the file, and of what shows; 0 is 256 */
     int16_t height;
     int16_t number;                                     /* The game puts it there. */
     int16_t same_as;                                    /* the number of the texture that this one shares everything with, or -1 */
 };
+#define TEXTURE_RECORD_16_COLORS 0x80000000u            /* else it has 256 */
 struct palette_record { int16_t colors, number; int32_t same_as; };
 struct texture_piece { int16_t number, width, height, u, v, page, has_16_colors; }; /* a part of another texture. No file has any. */
 
 /* 800153f4 */ void textures_unpack(struct texture_file *file);
 /* Pages are 128 words wide and 256 high, two rows of eight. In one there is room for two pages of 16 colors: from u 128 on it is
- * the second. */
-/* 80014e68 */ void texture_load_256(ref points, int32_t width, int32_t height, int16_t number, int32_t u, int32_t v, int32_t page);
-/* 8001508c */ void texture_load_16(ref points, int32_t width, int32_t height, int16_t number, int32_t u, int32_t v, int32_t page);
+ * the second. `widths` is stored_width with `width` above it. */
+/* 80014e68 */ void texture_load_256(ref points, int32_t widths, int32_t height, int16_t number, int32_t u, int32_t v, int32_t page);
+/* 8001508c */ void texture_load_16(ref points, int32_t widths, int32_t height, int16_t number, int32_t u, int32_t v, int32_t page);
 /* 80014f94 */ void texture_piece_256(int16_t width, int32_t height, int16_t number, int32_t u, int32_t v, int32_t page);
 /* 800151f4 */ void texture_piece_16(int16_t width, int32_t height, int16_t number, int32_t u, int32_t v, int32_t page);
 /* 80015ae8 */ void palette_load(ref colors, int16_t count, int16_t number);        /* wherever there is room */
