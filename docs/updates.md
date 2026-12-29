@@ -2,8 +2,6 @@
 
 The launcher can look for a new version. It does so only if you ask: with **Updates** on its first page, or once a day if you choose that under **Settings**, **Game**. Setup, play and [agent sessions](agent.md) never need a network.
 
-> This describes v0.2.0 and later. Preview 3's launchers work [a little differently](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/updates.md).
-
 - **What is sent.** One request to GitHub for [the latest release](https://api.github.com/repos/CodaLilitari/OpenMKSF/releases/latest). Nothing about you, your disc or your saves goes with it.
 - **What happens then.** If there is a new version, the launcher says so. It is downloaded only when you press **Download and open** on its page.
 - **What is checked.** The size and the SHA-256 that GitHub publishes, that the archive has the files of a launcher and nothing outside its folder, and the package's own digest. This trusts GitHub and the project's account. The packages are not signed.

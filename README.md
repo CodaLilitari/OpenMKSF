@@ -2,55 +2,30 @@
 
 A native PC port of *Mortal Kombat: Special Forces* for PlayStation. **Bring your own disc image.** The launcher checks it and builds the game from it on your computer.
 
-## Windows downloads
+## Download
 
-**Windows x64** · [Preview 3 release notes](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.3)
+**[Windows x64 (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/latest/download/OpenMKSF-win64.zip)** · **[Linux x64 (tar.gz)](https://github.com/CodaLilitari/OpenMKSF/releases/latest/download/OpenMKSF-linux-x64.tar.gz)** · [What is new](https://github.com/CodaLilitari/OpenMKSF/releases/latest) · [Build from source](#use-your-own-disc)
 
-**[Download US retail (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.3/OpenMKSF-US-win64.zip)**<br>
-June 2000 · SLUS-00824<br>
-Open `OpenMKSF-US.exe`
+One launcher plays both editions: the finished game of **June 2000** (SLUS-00824) and Midway's **prototype of May 11, 1999**, with Sonya and other levels.
 
-**[Download prototype (ZIP)](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.3/OpenMKSF-Prototype-win64.zip)**<br>
-May 11, 1999 · Play as Jax or Sonya<br>
-Open `OpenMKSF-Prototype.exe`
-
-[ZIP checksums](https://github.com/CodaLilitari/OpenMKSF/releases/download/v0.1.0-preview.3/SHA256SUMS.txt) · [Build from source](#use-your-own-disc)
-
-### One-time setup
-
-1. **Extract the entire ZIP** into its own folder. Double-click the EXE beside the `app` folder.
-2. **Choose your disc.** Click **Browse** or drop your raw BIN onto the launcher. A single-track MODE2/2352 CUE also works with its BIN alongside it.
-3. **Click Set up and play.** Allow a few minutes for the local build. The game starts automatically.
-
-**Next time, double-click the same EXE.** Each edition keeps its own disc copy and memory card.
-
-[Setup guide](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/windows-launcher.md) · [Screenshots](#screenshots)
+1. **Extract the whole download** and open **OpenMKSF**.
+2. **Drop your disc image on it**, an unmodified BIN, or a CUE with its BIN beside it. The launcher sees which edition it is.
+3. **Press Set up and play.** The first time takes a few minutes. Nothing is uploaded, and no network is needed.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/CodaLilitari/OpenMKSF/v0.1.0-preview.3/docs/launcher-us.png" width="360" alt="Preview 3's US retail launcher with green Set up and play button">
-  <img src="https://raw.githubusercontent.com/CodaLilitari/OpenMKSF/v0.1.0-preview.3/docs/launcher-p1999.png" width="360" alt="Preview 3's May 1999 prototype launcher with amber Set up and play button">
+  <img src="docs/launcher-us.png" width="360" alt="The launcher with the US retail edition chosen, in green">
+  <img src="docs/launcher-p1999.png" width="360" alt="The launcher with the May 1999 prototype chosen, in amber">
 </p>
 
-Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of working space per edition in addition to the extracted files. Both unsigned ZIPs include Python, the compiler and SDL. Setup works offline without a terminal.
+After that it is **Play**, with [settings](docs/launcher.md#settings) for the picture, the controls and the game, and [every level](docs/levels.md) of both editions one click away. In the finished game, [the dead and the blood can stay](docs/fourteenth-run.md).
 
-**Pick a level.** Once the game is set up, open **Level select** in the `app` folder. [All 18 levels of the finished game and all 15 of the prototype](docs/levels.md) are there, most of the prototype's never released.
+It needs 64-bit Windows 10 or 11, or Linux with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36), and 650 MB free while an edition is set up. The packages are not signed, so Windows may ask first.
 
-**Coming from an earlier preview?** [Back up your save](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/windows-launcher.md#saves-and-recovery), extract Preview 3 into a fresh folder and open its EXE. It rebuilds the game from your existing local disc copy. From Preview 2, **Check Now** in its setup window does the same.
-
-[Automatic checks](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/updates.md) start off and each download needs approval. Use **Check Now** for a single check. Developers can also [drive an offline MCP session](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/agent.md) after setup.
-
-## Next: v0.2.0
-
-**One launcher for both editions, on Windows and Linux.** It has settings for the picture, the controls and the game, the levels of both editions, and two new options: the dead stay where they fell, and blood stays on the floor. It is finished here and not released yet. [The launcher](docs/launcher.md) · [What a fight leaves behind](docs/fourteenth-run.md)
-
-<p align="center">
-  <img src="docs/screenshots/launcher-ready.png" width="360" alt="The new launcher, with a tab for each edition">
-  <img src="docs/screenshots/launcher-picture.png" width="360" alt="The new launcher's picture settings">
-</p>
+**Coming from a preview?** Extract this version into a new folder and start it. It finds your disc copies and saves. [The guide](docs/launcher.md) · [Updates](docs/updates.md) · [Offline sessions for agents](docs/agent.md)
 
 ## Screenshots
 
-[See the setup steps and gameplay gallery](docs/screenshots/README.md). The gameplay examples below were captured in December with Direct3D 12 at 4× internal resolution. They show optional widescreen and texture packs. The launcher starts at 4:3.
+[See the setup steps and gameplay gallery](docs/screenshots/README.md). The gameplay examples below were captured in December with Direct3D 12 at 4× internal resolution. They show optional widescreen and texture packs.
 
 ### US Retail — June 2000 (`--target us`)
 
@@ -125,7 +100,7 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 
 [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) translates the game’s MIPS R3000A code into C ahead of time. The movies, title screens and first gameplay areas have scripted checks, including both prototype characters. Full playthroughs remain unverified.
 
-The current source recompiles the game's code from your own disc. The library calls that would reach the PlayStation's hardware land in native code instead, and each of those replacements is [compared with the original](#compare-the-libraries-with-the-originals). Library functions that only compute are recompiled like the game. Since 21 December both editions run with all eight models of PlayStation devices switched off. Preview 3 is the first download built that way. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
+The current source recompiles the game's code from your own disc. The library calls that would reach the PlayStation's hardware land in native code instead, and each of those replacements is [compared with the original](#compare-the-libraries-with-the-originals). Library functions that only compute are recompiled like the game. Since 21 December both editions run with all eight models of PlayStation devices switched off. Downloads since Preview 3 are built that way. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
 
 As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
 

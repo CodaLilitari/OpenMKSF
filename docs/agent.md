@@ -6,8 +6,6 @@ The [OpenMKSF MCP server](../tools/mksf_mcp.py) starts a separate, paused player
 
 ## With the download
 
-This is for v0.2.0. Preview 3 has [its own paths](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/agent.md).
-
 1. [Set the edition up](launcher.md) with your own disc.
 2. In a client that supports MCP over stdio, add the edition you want. This example uses an `mcpServers` file. Replace both paths with the absolute paths in your extracted folder. For the prototype, use `p1999` in place of `us` and another server name, such as `openmksf-prototype`.
 

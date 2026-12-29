@@ -2,8 +2,6 @@
 
 One launcher plays both editions of the game, on Windows and on Linux. It asks for your own disc image once, builds the game from it on your computer, and has the settings, the levels and your save from then on.
 
-> **This describes v0.2.0**, which is not out yet. The current download, Preview 3, has a separate launcher for each edition: see [its guide](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/windows-launcher.md).
-
 <p align="center">
   <img src="launcher-us.png" width="400" alt="The launcher with the US retail edition chosen, in green">
   <img src="launcher-p1999.png" width="400" alt="The launcher with the May 1999 prototype chosen, in amber">
