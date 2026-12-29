@@ -36,7 +36,7 @@ DATA(800b470c, int32_t g_inventory_eye)                 /* four times how far th
 DATA(800a0bcc, struct matrix g_inventory_matrix)        /* for what turns */
 DATA(800b4710, struct short_vector g_shown_item_angles)
 DATA(800b477c, int16_t g_shown_item_roll)               /* only for a matrix that is made and not used */
-DATA(800b4780, int16_t g_backdrop_y)                    /* -127 to 0: the pattern moves down. 80070C14 draws the same one elsewhere. */
+DATA(800b4780, int16_t g_backdrop_y)                    /* -127 to 0: the pattern moves down. save_backdrop_draw draws the same one. */
 DATA(800b478e, int16_t g_items_sign_x)
 DATA(800b4790, int16_t g_items_sign_y)
 DATA(800b4782, int16_t g_kombos_sign_x)

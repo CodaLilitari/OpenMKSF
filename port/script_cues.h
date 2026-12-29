@@ -68,8 +68,6 @@ DATA(800a2138, int16_t g_script_over[24])               /* stands and waits for 
 
 /* ---- where it goes and where it turns --------------------------------------------------------------------------------- */
 
-enum { MOVED_BY_CUE_PROCESS = 50, TURN_PROCESS = 204 };
-
 /* 8003c2ec */ void cue_sidestep_to(struct object *object, int16_t left, int32_t track);   /* goes on with the steps to that side */
 /* 80043914 */ void cue_stop(struct object *object, int32_t unused, int32_t track);
 /* 8003c5cc */ void cue_creep(struct object *object, int16_t speed, int32_t track);        /* in no script; `speed` has 12 bits behind the point */
@@ -103,7 +101,7 @@ enum { MOVED_BY_CUE_PROCESS = 50, TURN_PROCESS = 204 };
 /* 8003c378 */ void cue_change_weapon(struct object *object);        /* now character.weapon_wanted is in the hand */
 /* 8003c3ac */ void cue_weapon_is_out(struct object *object);        /* the hand is off the holster */
 /* 8003c3f4 */ void cue_join_body(struct object *object, int32_t unused, int32_t track);
-/* 800402b8 */ void cue_shoot(struct object *object);
+/* 800402b8 */ void cue_shoot_in_special(struct object *object);        /* cue_shoot (shooting.h) of the special moves: sets FLAG_HAS_SHOT as well */
 /* 8003c51c */ void cue_cry(struct object *object, int16_t sound, int32_t track);          /* a dead one only has sound 3; below 0 none */
 /* 80043b58 */ void cue_ledge_sound(struct object *object, int32_t unused, int32_t track); /* only in one place, whatever the level */
 /* 8003fed0 */ void cue_rumble(void);                                /* the player's controller */
@@ -111,8 +109,6 @@ enum { MOVED_BY_CUE_PROCESS = 50, TURN_PROCESS = 204 };
 /* 8003c8e0 */ void health_drain_process(struct object *object, int32_t frames);             /* 24 a frame; nobody starts it */
 
 /* ---- standing about: one of the idle moves is a smoke ----------------------------------------------------------------- */
-
-enum { THROWN_THING_PROCESS = 114 };
 
 DATA(800a7c2c, struct short_vector g_cigarette_drop)    /* where it falls, seen from the left foot */
 DATA(800a7c34, struct short_vector g_mouth_spot)        /* seen from the head */

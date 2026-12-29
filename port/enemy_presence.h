@@ -13,8 +13,6 @@
 #include "enemy_posts.h"
 #include "game.h"
 
-enum { ENEMIES_PROCESS = 116 };
-
 /* enemy.seen. Bosses always count as seen at the edge. */
 enum { ENEMY_UNSEEN, ENEMY_AT_EDGE, ENEMY_IN_VIEW };
 
@@ -47,7 +45,7 @@ DATA(800b45e4, int32_t g_edge_inner_top)
 DATA(800b45e8, int32_t g_edge_inner_right)
 DATA(800b45ec, int32_t g_edge_inner_left)
 
-/* 80026010 */ void enemies_process(void);              /* lets the nearest one come out who is on Jax's storey and at the edge */
+/* 80026010 */ void enemies_come_out_process(void);     /* lets the nearest one come out who is on Jax's storey and at the edge */
 /* 80025b80 */ void enemy_note_seen(struct enemy *enemy);       /* works out his `distance`, `in_view` and `seen` */
 /* 800264bc */ int32_t enemy_seen(struct enemy *enemy, int32_t radius);  /* from `in_view` and `distance`; leaves marks in `seen` */
 /* 80025e2c */ void enemy_come_out(struct enemy *enemy);        /* NULL: only sees to those who are to leave */

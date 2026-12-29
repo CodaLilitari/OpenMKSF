@@ -25,7 +25,7 @@ DATA(800b4528, uint8_t g_effects_volume)                /* 0 to 127, as the play
 DATA(800b4529, uint8_t g_music_volume)                  /* movies are softer, speech more so */
 DATA(800b452c, int32_t g_sound_timer_event)
 DATA(8009b6ec, uint8_t g_volume_curve[128])             /* for the driver: how loud each volume is */
-DATA(8009b76c, uint16_t g_pan_curve[128])               /* and each place between left and right: a quarter of a sine */
+DATA(8009b76c, int16_t g_pan_curve[128])                /* and each place between left and right: a quarter of a sine */
 DATA(801075b0, uint8_t g_instrument_memory[15808])      /* what the driver keeps of mkmsf.wmd */
 DATA(8010b370, uint8_t g_sequence_table_memory[4400])   /* and of mkmsf.wsd */
 DATA(80010dc0, char g_instrument_file_name[12])         /* mkmsf.wmd */
