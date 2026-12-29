@@ -411,7 +411,7 @@ int32_t blow_lands(struct object *attacker, struct object *victim, int32_t limb,
     const struct blow_effect *effect = effect_of(blow, from);
     if (effect->blow == BLOW_FROM_KNEE) {               /* that is the end */
         blow_hurts(character_of(attacker), struck, -1, 2000);
-        return 1;
+        return 1;                                       /* The original leaves this open, and nobody asks after a knee. */
     }
     /* As long as he looks through his own eyes nothing makes the player stagger. That goes by L1, whatever button he has chosen
      * to look. */

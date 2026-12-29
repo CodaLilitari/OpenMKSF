@@ -326,7 +326,7 @@ void computer_draw(struct object *object) {
     text_at(X, LAST_LINE);
     text_draw_small(AT(const char, g_computer_notice));
     if (!g_keypad_there) {
-        text_color(128, 128, 128);
+        text_gray(128);
         text_at(205, 176);
         text_draw_red("\x01 - EXIT");                   /* the first one is the sign of Cross */
     }

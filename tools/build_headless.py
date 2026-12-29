@@ -110,8 +110,11 @@ def port_arguments(target: str, wanted: bool = True) -> list[str]:
 
 def port_jobs(generated: Path, objects: Path, flags: list[str], port: list[str]) -> list[tuple[Path, Path, list[str]]]:
     """[(source, object, flags)] of the port"""
-    sources = [*sorted((ROOT / "port").glob("*.c")), generated / "port_glue.c"] if port else []
-    return [(source, objects / f"port_{source.stem}.o", [*flags, "-I", str(ROOT / "port"), "-O2", "-Wall"]) for source in sources]
+    if not port:
+        return []
+    sources = [*sorted((ROOT / "port").glob("*.c")), *sorted((ROOT / "src" / "added").glob("*.c")), generated / "port_glue.c"]
+    return [(source, objects / f"{source.parent.name if source.parent.name == 'added' else 'port'}_{source.stem}.o",
+             [*flags, "-I", str(ROOT / "port"), "-O2", "-Wall"]) for source in sources]
 
 
 def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_header: float) -> str | None:

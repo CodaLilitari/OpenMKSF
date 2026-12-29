@@ -163,15 +163,16 @@ struct draw_mode { uint32_t tag, words[2]; };           /* also what sets the ar
 
 /* ---- the BIOS ----------------------------------------------------------------------------------------------------------------- */
 
-/* 8008d59c */ int32_t bios_rand(void);                 /* 0 to 32767 */
-/* 8008d5ac */ void bios_srand(uint32_t seed);
-/* 8008d5bc */ ref bios_malloc(int32_t bytes);
-/* 8008defc */ void FlushCache(void);
-/* 8008df3c */ void WarmBoot(void);
-/* 8008df5c */ int32_t OpenEvent(uint32_t class, uint32_t spec, uint32_t mode, ref function);
-/* 8008df6c */ int32_t CloseEvent(int32_t event);
-/* 8008df9c */ int32_t EnableEvent(int32_t event);
-/* 8008dfac */ int32_t DisableEvent(int32_t event);
+/* 8008d59c A0:2F */ int32_t bios_rand(void);                 /* 0 to 32767 */
+/* 8008d5ac A0:30 */ void bios_srand(uint32_t seed);
+/* 8008deec A0:39 */ void InitHeap(ref first, uint32_t bytes);     /* what bios_malloc has to give */
+/* 8008d5bc A0:33 */ ref bios_malloc(int32_t bytes);
+/* 8008defc A0:44 */ void FlushCache(void);
+/* 8008df3c A0:A0 */ void WarmBoot(void);
+/* 8008df5c B0:08 */ int32_t OpenEvent(uint32_t class, uint32_t spec, uint32_t mode, ref function);
+/* 8008df6c B0:09 */ int32_t CloseEvent(int32_t event);
+/* 8008df9c B0:0C */ int32_t EnableEvent(int32_t event);
+/* 8008dfac B0:0D */ int32_t DisableEvent(int32_t event);
 /* 8008dffc */ int32_t EnterCriticalSection(void);
 /* 8008e00c */ void ExitCriticalSection(void);
 
@@ -185,7 +186,6 @@ HOST(8008d5dc, sprintf)
 /* 8007da2c */ int32_t PadSetActAlign(int32_t port, ref align);
 /* 8007daac */ void PadSetAct(int32_t port, ref motors, int32_t count);     /* keeps the address */
 /* 8007d64c */ int32_t PadChkVsync(void);
-/* 80081f60 */ void PadStop(void);                       /* stops the BIOS's own way to read them, which the game does not use */
 
 /* ---- memory cards ------------------------------------------------------------------------------------------------------------------ */
 

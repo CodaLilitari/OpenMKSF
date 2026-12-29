@@ -1,21 +1,12 @@
 {
-  "comment": "Recompiler settings for SLUS_008.24 (US). roots: function starts the analysis misses; hooks: native code in src/ that runs when a guest function is entered; wrappers: native code in src/ that can call the guest function it stands around; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
+  "comment": "Recompiler settings for SLUS_008.24 (US). roots: function starts the analysis misses; hooks: native code in src/ that runs when a guest function is entered; overrides: guest functions answered by native code in src/. Addresses are the game's own; nothing here is game data.",
   "roots": ["0x80084bbc"],
   "hooks": {
-    "0x8001a510": "mksf_on_level_end",
-    "0x8001a814": "mksf_draw_blood",
-    "0x8004ffa0": "mksf_on_blood",
     "0x8006f02c": "mksf_on_new_game"
-  },
-  "wrappers": {
-    "0x8001ad00": "mksf_free_body"
   },
   "overrides": {
     "0x800164c0": "mksf_process_dispatch",
     "0x80016538": "mksf_process_carry_on",
-    "0x800196e8": "mksf_frustum_cull_view",
-    "0x800197cc": "mksf_frustum_classify_view",
-    "0x80019940": "mksf_frustum_classify_world",
     "0x80081f8c": "mksf_libetc_vsync",
     "0x8008219c": "mksf_libetc_reset_callback",
     "0x800821cc": "mksf_libetc_interrupt_callback",
@@ -438,14 +429,14 @@
     "0x80019fdc": "give back a block of the heap.",
     "0x8001aea4": "new object(bytes): zeroed links and flags, at most 64 at a time (0x800B4D44 counts them). Objects of 152 and 580 bytes come from pools (0x800B4468, 0x800B4464).",
     "0x8001ad34": "free object: takes it and its parts off every list, and gives it back to its pool or the heap.",
-    "0x8001ad00": "0x8001AD34 with the process kernel locked. Wrapped natively (mksf_free_body): with --option bodies=stay a body that 0x8004D30C is done with is not freed.",
+    "0x8001ad00": "0x8001AD34 with the process kernel locked.",
     "0x8001a784": "take an object off the list of what is animated (0x80107028).",
     "0x8001af68": "put an object on the list of what is drawn (0x801069A0).",
-    "0x8001a814": "draw every object on the list at 0x801069A0 whose flags (+12) the mask at 0x800B4D38 passes, by the function at +16. Hooked natively (mksf_draw_blood): --option blood=stay adds the stains on the floor.",
-    "0x8001a510": "take the level down: every object, character, process and block of the heap. Hooked natively (mksf_on_level_end): what a fight left goes with it.",
+    "0x8001a814": "draw every object on the list at 0x801069A0 whose flags (+12) the mask at 0x800B4D38 passes, by the function at +16.",
+    "0x8001a510": "take the level down: every object, character, process and block of the heap.",
     "0x8004d1e0": "start a death: ends the character's own processes and starts 0x8004D30C for its object, once (character + 556).",
     "0x8004d30c": "the process that takes a body away: after fifteen times eight ticks, or as soon as it is out of view, it returns the mind and the character to their pools, starts 0x8006E784 for the points and frees the object.",
-    "0x8004ffa0": "the process of a burst of blood (object, limb): an object drawn by 0x80062714 for 16 to 29 ticks. Hooked natively (mksf_on_blood): --option blood=stay lets some of it fall.",
+    "0x8004ffa0": "the process of a burst of blood (object, limb): an object drawn by 0x80062714 for 16 to 29 ticks.",
     "0x80050960": "start a burst of blood, as a process at 0x8004FFA0.",
     "0x80062714": "draw a burst of blood: seven pictures in turn from number 33 on, through 0x80067498.",
     "0x80067498": "draw a flat picture facing the camera (picture, palette, size, depth, place, blending, colour): the pictures are 16 bytes each at 0x800FF478 (texture page, corner, width, height), the palettes 8 bytes each at 0x800FE478.",

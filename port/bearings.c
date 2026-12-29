@@ -52,6 +52,7 @@ static struct point eyes_of(const struct character *character) {
     return eyes;
 }
 
+CHECK_WITH(character_cannot_see, "g_player_is_invisible=1")
 int32_t character_cannot_see(const struct character *who, const struct character *whom) {
     if (g_player_is_invisible) return 1;
     const struct point from = eyes_of(who), to = eyes_of(whom);

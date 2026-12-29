@@ -118,11 +118,21 @@ void charge_process(struct object *body, uint32_t unused, int32_t back, int32_t 
     }
 }
 
+static void rush_hits(const struct character *character, const struct short_vector *to_him) {
+    enum { SOUND_RUSH_HITS = 171 };
+    camera_shake(2, 0);
+    smoke_puff(&object_of(character)->place, 64);
+    smoke_puff(&object_of(character)->place, 96);
+    smoke_puff(&object_of(character)->place, 120);
+    play_sound(SOUND_RUSH_HITS, &object_of(character)->place);
+    blow_lands(object_of(character), object_of(the_player()), LIMB_WAIST, to_him, BLOW_RUSH, 1);
+}
+
 /* Whoever is in his way makes him slower, until that is the end of it. */
 CHECK_WITH(rush_player_process, "body->character->state=18", "g_player->object->place.x=body->character->object->place.x",
            "g_player->object->place.z=body->character->object->place.z")
 void rush_player_process(struct object *body, uint32_t unused, uint32_t unused_2, int32_t frames) {
-    enum { SPEED = 112, SLOWER = 48, REACH = 190, QUARTER_TURN = 1024, SOUND_RUSH = 228, SOUND_RUSH_HITS = 171 };
+    enum { SPEED = 112, SLOWER = 48, REACH = 190, QUARTER_TURN = 1024, SOUND_RUSH = 228 };
     (void)unused, (void)unused_2;
     struct character *character = character_of(body);
     play_sound(SOUND_RUSH, &object_of(character)->place);
@@ -133,19 +143,14 @@ void rush_player_process(struct object *body, uint32_t unused, uint32_t unused_2
             speed -= SLOWER;
             if (speed < SLOWER) return;
         }
-        struct object *here = object_of(character), *player = object_of(the_player());
+        const struct object *here = object_of(character), *player = object_of(the_player());
         const int32_t heading = yaw_toward(&here->place, &player->place);
         struct point way = {0, 0, -speed};
         vector_turn(heading + HALF_TURN, &way);
         const struct short_vector to_him = {player->place.x - here->place.x, 0, player->place.z - here->place.z, 0};
         const int reaches_him = to_him.x * to_him.x + to_him.z * to_him.z < REACH * REACH;
         if (reaches_him && abs(yaw_between(here->angles[1], heading)) < QUARTER_TURN) {
-            camera_shake(2, 0);
-            smoke_puff(&here->place, 64);
-            smoke_puff(&here->place, 96);
-            smoke_puff(&here->place, 120);
-            play_sound(SOUND_RUSH_HITS, &here->place);
-            blow_lands(here, player, LIMB_WAIST, &to_him, BLOW_RUSH, 1);
+            rush_hits(character, &to_him);
             return;
         }
         shove(character, &way);

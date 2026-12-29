@@ -62,10 +62,6 @@ int32_t boss_place_away(const struct character *boss, const struct vector places
 
 /* ---- blows -------------------------------------------------------------------------------------------------------------- */
 
-void boss_punches(struct character *boss) {
-    boss->flags |= boss->grabbed ? FLAG_LOW_PUNCH | STYLE_OF_ANSWER : FLAG_LOW_PUNCH;
-}
-
 void boss_blocks(struct character *boss) {
     enum { FRAMES = 10 };
     boss->decision_frames = FRAMES;
@@ -74,85 +70,111 @@ void boss_blocks(struct character *boss) {
     boss->flags |= FLAG_BLOCKS;
 }
 
+void boss_stops_blocking(struct character *boss) { boss->flags &= ~(FLAG_BLOCKS | FLAG_CAN_BLOCK); }
+
+void boss_punches(struct character *boss) {
+    boss->flags |= boss->grabbed ? FLAG_LOW_PUNCH | STYLE_OF_ANSWER : FLAG_LOW_PUNCH;
+}
+
+void boss_strikes(struct character *boss) {
+    boss_stops_blocking(boss);
+    boss_punches(boss);
+}
+
 /* ---- what they throw ---------------------------------------------------------------------------------------------------- */
 
-struct item_object *thrown_begin(struct character *boss, int32_t item) {
+struct item_object *item_in_hand(struct character *boss, int32_t item) {
     struct object *object = object_of(boss);
     limbs_locate(object, 1, LIMB_LEFT_FIST, -1);
     const struct point hand = AT(struct part, object->limbs[LIMB_LEFT_FIST])->spot_found;
     return (struct item_object *)item_place(item, 0, hand.x, hand.y, hand.z);
 }
 
-void thrown_hurts_player(const struct item_object *thrown, const struct character *by, int32_t ammunition) {
+void item_lets_go(struct item_object *item) {
+    if (!item->companion) return;
+    object_free(AT(struct object, item->companion));
+    item->companion = 0;
+}
+
+void item_hurts_player(const struct item_object *item, const struct character *by, int32_t ammunition) {
     struct shot blast = {0};
-    blast.place = (struct vector){thrown->place.x, thrown->place.y, thrown->place.z, 0};
-    blast.object = ADDRESS(thrown);
+    blast.place = (struct vector){item->place.x, item->place.y, item->place.z, 0};
+    blast.object = ADDRESS(item);
     blast.by = ADDRESS(by);
     blast.ammunition = ammunition;
     blast.frames = 1;
     blast_hurts_player(&blast);
 }
 
-void thrown_lets_go(struct item_object *thrown) {
-    if (!thrown->companion) return;
-    object_free(AT(struct object, thrown->companion));
-    thrown->companion = 0;
+void light_set(struct moving_light *light, const struct glow *glow, const struct point *place) {
+    if (!light) return;
+    light->red = glow->red;
+    light->green = glow->green;
+    light->blue = glow->blue;
+    light->reach = glow->reach;
+    light->flicker = glow->flicker;
+    light->frames = glow->frames;
+    light->place.x = place->x;
+    light->place.y = place->y;
+    light->place.z = place->z;
+}
+
+const struct character *boss_target(const struct character *boss) {
+    return boss->target ? character_of(AT(struct object, boss->target)) : NULL;
+}
+
+struct point target_place(const struct character *target) { return target ? *place_of(target) : (struct point){0}; }
+
+int32_t thrown_looks(struct thrown *thrown) {
+    const struct point from = thrown->item->place, to = target_place(thrown->target);
+    thrown->toward = (struct short_vector){to.x - from.x, 0, to.z - from.z, 0};
+    return VectorNormalSS(&thrown->toward, &thrown->toward);
+}
+
+void thrown_steps(struct thrown *thrown, int32_t speed) {
+    thrown->step = (struct short_vector){thrown->toward.x * speed >> 12, 0, thrown->toward.z * speed >> 12, 0};
+}
+
+void thrown_turns(struct thrown *thrown, int32_t speed) {
+    thrown_steps(thrown, speed);
+    thrown->follows = thrown->toward;
+}
+
+void thrown_follows(struct thrown *thrown, int32_t speed) {
+    enum { NEARLY_IN_FRONT = 4000 };                    /* the cosine of 12 degrees */
+    const int32_t in_front = (thrown->toward.x * thrown->follows.x + thrown->toward.z * thrown->follows.z) >> 12;
+    if (!target_is_down(thrown->target) && in_front > NEARLY_IN_FRONT) thrown_turns(thrown, speed);
+}
+
+void thrown_moves(struct thrown *thrown) {
+    thrown->item->place.x += thrown->step.x;
+    thrown->item->place.z += thrown->step.z;
 }
 
 int is_in_hall(const struct point *place, const struct vector corners[2]) {
     return place->x > corners[0].x && place->x < corners[1].x && place->z > corners[0].z && place->z < corners[1].z;
 }
 
-/* ---- orbs --------------------------------------------------------------------------------------------------------------- */
-
-void orb_begin(struct item_object *item) {
-    enum { SPIN = 320 };
-    item->turning[1] = SPIN;
-    item->flags = (item->flags & ~LYING_CAN_BE_TAKEN) | LYING_TRANSLUCENT;
-}
-
-int32_t orb_looks(struct flying_orb *orb) {
-    const struct point *from = &orb->item->place, *to = place_of(orb->target);
-    orb->toward = (struct short_vector){to->x - from->x, 0, to->z - from->z, 0};
-    return VectorNormalSS(&orb->toward, &orb->toward);
-}
-
-void orb_steps(struct flying_orb *orb, int32_t speed) {
-    orb->step = (struct short_vector){orb->toward.x * speed >> 12, 0, orb->toward.z * speed >> 12, 0};
-}
-
-void orb_turns(struct flying_orb *orb, int32_t speed) {
-    orb_steps(orb, speed);
-    orb->follows = orb->toward;
-}
-
-void orb_follows(struct flying_orb *orb, int32_t speed) {
-    enum { LITTLE = 4000 };                             /* the cosine of 12 degrees */
-    const int32_t ahead = (orb->toward.x * orb->follows.x + orb->toward.z * orb->follows.z) >> 12;
-    if (!orb->target->down && ahead > LITTLE) orb_turns(orb, speed);
-}
-
-int orb_turns_at_border(struct flying_orb *orb, const struct vector hall[2], int32_t speed) {
-    if (is_in_hall(&orb->item->place, hall)) return 0;
-    orb->item->place.x -= orb->step.x;
-    orb->item->place.z -= orb->step.z;
-    orb_looks(orb);
-    orb_turns(orb, speed);
+int thrown_turns_at_border(struct thrown *thrown, const struct vector hall[2], int32_t speed) {
+    if (is_in_hall(&thrown->item->place, hall)) return 0;
+    thrown->item->place.x -= thrown->step.x;
+    thrown->item->place.z -= thrown->step.z;
+    thrown_looks(thrown);
+    thrown_turns(thrown, speed);
     return 1;
 }
 
-void orb_shines(const struct flying_orb *orb) {
-    struct moving_light *light = orb->light;
-    if (!light) return;
-    light->red = 8160;
-    light->green = 4080;
-    light->blue = 0;
-    light->reach = 1280;
-    light->flicker = 768;
-    light->frames = 0;
-    light->place.x = orb->item->place.x;
-    light->place.y = orb->item->place.y;
-    light->place.z = orb->item->place.z;
+/* ---- orbs --------------------------------------------------------------------------------------------------------------- */
+
+void orb_begin(struct item_object *orb) {
+    enum { SPIN = 320 };
+    orb->turning[1] = SPIN;
+    orb->flags = (orb->flags & ~LYING_CAN_BE_TAKEN) | LYING_TRANSLUCENT;
+}
+
+void orb_shines(const struct thrown *orb) {
+    static const struct glow yellow = {.red = 8160, .green = 4080, .reach = 1280, .flicker = 768};
+    light_set(orb->light, &yellow, &orb->item->place);
 }
 
 void player_caught(void) {
@@ -175,22 +197,22 @@ static int16_t color_nearer(int16_t color, int16_t to) {
 }
 
 static void light_reddens(struct moving_light *light) {
+    if (!light) return;
     light->red = color_nearer(light->red, 8160);
     light->green = color_nearer(light->green, 510);
     if (light->blue > 0) light->blue -= 128;
     if (light->blue < 0) light->blue = 0;
 }
 
-void orb_glows(struct flying_orb *orb, int32_t frames) {
+void orb_glows(struct thrown *orb, int32_t frames) {
     enum { SPEED = 10 };
     g_boss_holds_frames = frames;
-    thrown_lets_go(orb->item);
+    item_lets_go(orb->item);
     while (g_boss_holds_frames > 0) {
-        if (orb->light) light_reddens(orb->light);
-        orb_looks(orb);
-        orb_steps(orb, SPEED);
-        orb->item->place.x += orb->step.x;
-        orb->item->place.z += orb->step.z;
+        light_reddens(orb->light);
+        thrown_looks(orb);
+        thrown_steps(orb, SPEED);
+        thrown_moves(orb);
         g_boss_holds_frames--;
         process_sleep(1);
     }

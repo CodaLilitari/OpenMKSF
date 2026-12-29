@@ -6,6 +6,7 @@
 
 #include "blood_and_debris.h"
 #include "blows.h"
+#include "extras.h"
 #include "gte_matrices.h"
 #include "limb_places.h"
 #include "objects.h"
@@ -117,6 +118,7 @@ void blood_burst_start(struct object *object, int32_t limb, int32_t other_limb, 
 
 void blood_burst_process(struct object *object, uint32_t limbs) {
     int32_t limb = limbs & 0xFFFF;
+    extra_bleeds(object, limb);
     struct blood_burst *burst = effect_new(FUNCTION(blood_burst_draw));
     burst->time = 0;
     burst->size = random_up_to(24) + 192;
