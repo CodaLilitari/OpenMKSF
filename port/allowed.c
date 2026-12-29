@@ -7,6 +7,7 @@
  */
 #include "animation_scripts.h"
 #include "behaviors.h"
+#include "attacks_and_deaths.h"
 #include "character_making.h"
 #include "chip_voices.h"
 #include "enemy_posts.h"
@@ -97,6 +98,7 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_kombos),
     ALL_OF(g_experience_levels),
     ALL_OF(g_old_fight_specials),
+    ALL_OF(g_blow_animations),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {0x800B4794u, 4},                                       /* two texts that begin with the sign for Cross. The check knows */
     {0x800B49DCu, 8},                                       /* only those that have nothing but letters. */
