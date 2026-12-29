@@ -126,10 +126,6 @@ DATA(800b409c, uint32_t g_most_listeners)
 DATA(800b40a0, uint32_t g_most_tracks_of_sequence)      /* 16 */
 DATA(800b40a4, uint32_t g_most_calls_of_track)          /* 0 */
 
-/* The driver's functions keep in fixed places what C has in local variables. Nobody looks at these after the function is done. */
-DATA(80121f28, uint8_t g_sequence_work[224])            /* those of sequence_tracks.h */
-DATA(80122008, uint8_t g_chip_work[264])                /* and of chip_voices.h */
-
 /* ---- beginning and end ---------------------------------------------------------------------------------------------------------- */
 
 /* What the game tells the driver at first */
