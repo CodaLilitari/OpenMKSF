@@ -50,6 +50,11 @@ int port_may_differ(uint32_t address) {
 
 /* The stack that processes with a small one take for a while */
 int port_is_stack(uint32_t address) { return address >= 0x801044F8u && address < 0x80104C98u; }
+/* The stack that processes with a small one take for a while; and the scratchpad. That is where the original has its stack while it
+ * draws, and where quad_split and leaf_set_unpack do their work. Nothing is ever kept there. */
+int port_is_stack(uint32_t address) {
+    return (address >= 0x801044F8u && address < 0x80104D30u) || (address & 0x1FFFFC00u) == 0x1F800000u;
+}
 
 /* ---- what is always the same --------------------------------------------------------------------------------------------- */
 
@@ -64,6 +69,7 @@ static const struct stretch never_changes[] = {
     {0x800B4534u, 8},
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
+    {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
     ALL_OF(g_big_stack),
     ALL_OF(g_animation_commands),
     ALL_OF(g_animation_states),

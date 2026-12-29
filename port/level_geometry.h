@@ -71,7 +71,14 @@ DATA(800b511c, uint32_t g_unpacked_from)                /* where the bytes of th
 
 /* 8002790c */ const uint8_t *level_seen_from(const struct point *place, int32_t node);  /* the place must have been given to gte_measure_from */  // node: 0 to 0
 /* 80029994 */ void leaf_set_unpack(const uint8_t *packed, uint8_t *leaves);
-/* 8002860c */ void gte_measure_from(const struct point *place);    /* the GTE's light matrix times a plane is then how far the place is from it */
+/* 8002860c */ void gte_measure_from(const struct point *place);    /* puts it into the GTE's light matrix: then gte_measure says how far it is */
+static inline int32_t gte_measure(const struct plane *plane) {                  /* from a plane, below 0 on the negative side */
+    gte_set(GTE_IR1, plane->x);
+    gte_set(GTE_IR2, plane->y);
+    gte_set(GTE_IR3, plane->z);
+    gte_do(GTE_MVMVA(1, 1, 3, 3, 1));
+    return (int32_t)gte_get(GTE_MAC1) + plane->distance;
+}
 /* 80028680 */ void gte_measure_test(void);             /* nothing calls it */
 DATA(80113b00, int32_t g_measure_test[3])
 
