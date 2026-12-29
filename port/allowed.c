@@ -10,7 +10,7 @@
 /* The stack that processes with a small one take for a while; and the scratchpad. That is where the original has its stack while it
  * draws, and where quad_split and leaf_set_unpack do their work. Nothing is ever kept there. */
 int port_is_stack(uint32_t address) {
-    return (address >= 0x801044F8u && address < 0x80104C98u) || (address & 0x1FFFFC00u) == 0x1F800000u;
+    return (address >= 0x801044F8u && address < 0x80104D30u) || (address & 0x1FFFFC00u) == 0x1F800000u;
 }
 
 int port_may_differ(uint32_t address) {
