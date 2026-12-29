@@ -65,11 +65,8 @@ void ammunition_reset(void) {
     for (int i = 0; i < AMMUNITION_KINDS; i++) g_ammunition[i] = 0;
 }
 
-/* Takes a round away, if there is one. */
-static int use_round(int32_t kind) {
-    if (!g_ammunition[kind]) return 0;
+static void use_round(int32_t kind) {
     if (g_ammunition[kind] != NO_END_OF_AMMUNITION) g_ammunition[kind]--;
-    return 1;
 }
 
 void detonator_use(int32_t place, int32_t item) {
@@ -79,7 +76,8 @@ void detonator_use(int32_t place, int32_t item) {
         return;
     }
     play_sound(SOUND_MENU_CHOSEN, NULL);
-    if (!use_round(AMMUNITION_DETONATORS)) return;
+    if (!g_ammunition[AMMUNITION_DETONATORS]) return;
+    use_round(AMMUNITION_DETONATORS);
     const struct point *at = place_of_player();
     process_start_with(DETONATOR_PROCESS, FUNCTION(detonator_process), 500, at->x, at->y, at->z, 0);
 }
@@ -566,11 +564,16 @@ int32_t shot_meets_somebody(const struct shot *shot) {
     return 0;
 }
 
+struct step { struct point from; struct vector to; };   /* how far it flies in a frame */
+
+static struct step step_of(const struct shot *shot) {
+    const struct vector *from = &shot->place;
+    return (struct step){*place_of(shot), {from->x + shot->speed.x, from->y + shot->speed.y, from->z + shot->speed.z, 0}};
+}
+
 /* Moves it on, with what is shown there. Gives what is in the way, as flight_meets. */
-static int32_t shot_moves(struct shot *shot, struct point *from) {
-    *from = *place_of(shot);
-    struct vector there = {from->x + shot->speed.x, from->y + shot->speed.y, from->z + shot->speed.z, 0};
-    int32_t met = flight_meets(&there, from, &shot->place, 0);
+static int32_t shot_moves(struct shot *shot, struct step *step) {
+    int32_t met = flight_meets(&step->to, &step->from, &shot->place, 0);
     AT(struct object, shot->object)->place = *place_of(shot);
     return met;
 }
@@ -583,11 +586,11 @@ static void shot_goes_off(struct shot *shot) {
 }
 
 static void rocket_goes_on(struct shot *shot) {
-    struct point from;
+    struct step step = step_of(shot);
     smoke_puff(place_of(shot), 24);
     if (g_rocket_light) light_goes_along(AT(struct moving_light, g_rocket_light), shot);
     int is_late = shot->frames >= g_ammunition_kinds[AMMUNITION_ROCKETS].frames;
-    if (!is_late && !shot_meets_somebody(shot) && !shot_moves(shot, &from)) return;
+    if (!is_late && !shot_meets_somebody(shot) && !shot_moves(shot, &step)) return;
     if (g_rocket_light) {
         AT(struct moving_light, g_rocket_light)->frames = 1;
         g_rocket_light = 0;
@@ -623,13 +626,13 @@ static void grenade_leaves_floor(struct shot *shot, int32_t floor) {
 
 static void grenade_goes_on(struct shot *shot) {
     enum { GRAVITY = 2 };
+    struct step step = step_of(shot);
     int32_t why = shot->frames < g_ammunition_kinds[AMMUNITION_GRENADES].frames ? 0 : TIME_IS_OVER;
     if (shot->frames % 4) smoke_puff(place_of(shot), 12);
     if (!why) why = shot_meets_somebody(shot);
     if (!why) {
-        struct point from;
-        int32_t met = shot_moves(shot, &from), floor;
-        if (met & 3) grenade_leaves_wall(shot, &from);
+        int32_t met = shot_moves(shot, &step), floor;
+        if (met & 3) grenade_leaves_wall(shot, &step.from);
         if (shot->speed.y > 0 && floor_at(place_of(shot), place_of(shot), 32, -32, &floor)) grenade_leaves_floor(shot, floor);
         shot->speed.y += GRAVITY;
         why = met;                                      /* A wall with nothing but one of these two flags sets it off, too. */

@@ -84,7 +84,7 @@ static void block_or_strike(struct character *kano) {
     boss_blocks(kano);
 }
 
-static void throw_blade(struct character *kano, int32_t turned_away) {
+static void aim_and_throw(struct character *kano, int32_t turned_away) {
     enum { FRAMES_BETWEEN = 8 };
     character_turn_about(kano, place_of(the_player()));
     if (turned_away < g_facing_angle && g_kano_throw_wait <= 0) {
@@ -96,7 +96,7 @@ static void throw_blade(struct character *kano, int32_t turned_away) {
     if (g_kano_throw_wait > 0) g_kano_throw_wait--;
 }
 
-static void leap(struct character *kano, int32_t turned_away) {
+static void aim_and_leap(struct character *kano, int32_t turned_away) {
     character_turn_about(kano, place_of(the_player()));
     if (turned_away >= g_facing_angle) return;
     special_start(kano, SPECIAL_KANO_LEAPS);
@@ -120,7 +120,7 @@ void kano_throw(struct character *kano) {
         if (kano->times_down) block_or_strike(kano);
         else boss_does(kano, KANO_FIGHTS, 0);
     } else if (g_kano_throws < THROWS) {
-        if (player.distance >= g_kano_throws_from) throw_blade(kano, turned_away);
+        if (player.distance >= g_kano_throws_from) aim_and_throw(kano, turned_away);
         else change_place(kano, KANO_RUNS_OFF);
     } else if (player.distance < g_kano_leaps_from) {
         change_place(kano, KANO_RUNS_OFF);
@@ -129,7 +129,7 @@ void kano_throw(struct character *kano) {
     } else if (g_kano_leaps > 0) {
         change_place(kano, KANO_TAUNTS);
     } else {
-        leap(kano, turned_away);
+        aim_and_leap(kano, turned_away);
     }
 }
 
@@ -142,15 +142,10 @@ void kano_taunt(struct character *kano) {
     boss_does(kano, KANO_RUNS_OFF, 0);
 }
 
-static void strike(struct character *kano) {
-    boss_stops_blocking(kano);
-    boss_punches(kano);
-}
-
 void kano_stop(struct character *kano) {
     const struct player_seen player = boss_looks(kano);
     if (kano->state == STATE_SPECIAL) return;
-    if (player.distance < g_kano_strikes_from && !the_player()->down) strike(kano);
+    if (player.distance < g_kano_strikes_from && !the_player()->down) boss_strikes(kano);
     boss_does(kano, KANO_RUNS_OFF, 0);
     character_turn_about(kano, his_place());
 }
@@ -200,7 +195,7 @@ void kano_rush(struct character *kano) {
         change_place(kano, KANO_RUNS_OFF);
         g_boss_has_goal = 0;
     } else if (player.distance < g_kano_strikes_from && !player_is_out()) {
-        strike(kano);
+        boss_strikes(kano);
     } else {
         leap_if_right(kano, player);
     }

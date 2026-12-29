@@ -213,11 +213,6 @@ static void throw_dynamite(struct character *tasia, int32_t heading) {
     special_start(tasia, SPECIAL_TASIA_THROWS);
 }
 
-static void strike(struct character *tasia) {
-    boss_stops_blocking(tasia);
-    boss_punches(tasia);
-}
-
 CHECK_WITH(tasia_fight, "g_tasia_stays=200", "g_tasia_orb_flies=0", "g_player->down=0", "g_tasia_aims=20")
 CHECK_WITH(tasia_fight, "g_tasia_stays=100", "tasia->grabbed=1")
 CHECK_WITH(tasia_fight, "g_tasia_stays=400", "g_tasia_orb_flies=1", "tasia->object->place.x=200", "tasia->object->place.z=0",
@@ -234,9 +229,9 @@ void tasia_fight(struct character *tasia) {
     const struct point *player = &object_of(the_player())->place;
     const int32_t distance = characters_apart(tasia, the_player());
     if (distance < STRIKES_FROM) {
-        strike(tasia);
+        boss_strikes(tasia);
     } else if (g_tasia_stays < FOLLOWS_AT_LAST) {
-        if (character_run_to(tasia, player) < STRIKES_FROM) strike(tasia);
+        if (character_run_to(tasia, player) < STRIKES_FROM) boss_strikes(tasia);
     } else if (g_tasia_stays < SENDS_ORBS_AT_LAST && !g_tasia_orb_flies && !the_player()->down) {
         if (++g_tasia_aims < FRAMES_TO_AIM) return;
         g_tasia_aims = 0;
@@ -278,13 +273,13 @@ static struct point beside(const struct character *tasia, struct point aside, in
     return (struct point){place->x + aside.x, place->y - height, place->z + aside.z};
 }
 
-static void orb_goes_out(struct tasia_orb *orb, const struct flying_orb *flying) {
+static void orb_goes_out(struct tasia_orb *orb, const struct thrown *flying) {
     smoke_puff_of_any_size(&flying->item->place);
     orb->state = ORB_AWAY;
     player_let_go();
 }
 
-static void orb_catches_player(struct tasia_orb *orb, struct flying_orb *flying) {
+static void orb_catches_player(struct tasia_orb *orb, struct thrown *flying) {
     enum { FRAMES = 20 };
     play_sound(SOUND_ORB_HOLDS, &object_of(the_player())->place);
     player_caught();
@@ -303,20 +298,21 @@ CHECK_WITH(tasia_orb_process, "number=1", "g_tasia_orbs[1].shines=1", "tasia->pl
            "tasia->place.z=g_player->object->place.z")
 void tasia_orb_process(const struct object *tasia, int32_t number) {
     enum { ABOVE = 70, ABOVE_AT_FIRST = 75, FAR_ABOVE = 10070 };
-    enum { SPEED = 20, FASTER = 22, FAR = 1024 * 1024 };
+    enum { SPEED = 20, FASTER = 22 };
+    enum { NOTICES = 512 * 512, FAR = 1024 * 1024 };    /* squares of distances */
     const struct character *character = character_of(tasia);
     struct tasia_orb *orb = &g_tasia_orbs[number];
     struct point aside = {0}, next = beside(character, aside, ABOVE_AT_FIRST);
-    struct flying_orb flying = {0};
+    struct thrown flying = {0};
     flying.item = (struct item_object *)item_place(ITEM_ORB, 0, next.x, next.y, next.z);
     if (!flying.item) return;
     orb_begin(flying.item);
-    flying.target = character_of(AT(struct object, character->target));
+    flying.target = boss_target(character);
     if (orb->shines) flying.light = moving_light_new();
 
     for (;; process_sleep(1)) {
-        int32_t squared = orb_looks(&flying);
-        if (orb->state != ORB_FLIES) orb_steps(&flying, SPEED);
+        int32_t squared = thrown_looks(&flying);
+        if (orb->state != ORB_FLIES) thrown_steps(&flying, SPEED);
         if (character->health <= 0) break;
         if (orb->state == ORB_AWAY) {
             next = beside(character, aside, FAR_ABOVE);
@@ -326,7 +322,7 @@ void tasia_orb_process(const struct object *tasia, int32_t number) {
             aside = orb_circles(orb);
             next = beside(character, aside, ABOVE);
         } else if (orb->state == ORB_FLIES) {
-            orb_follows(&flying, FASTER);
+            thrown_follows(&flying, FASTER);
             next = flying.item->place;
             next.x += flying.step.x;
             next.z += flying.step.z;
@@ -335,14 +331,14 @@ void tasia_orb_process(const struct object *tasia, int32_t number) {
         flying.item->place = next;
 
         const struct character *player = the_player();
-        if (squared < ORB_REACHES && !player->down && !player->in_kombo && !player->kombo_ends) {
+        if (squared < THROWN_REACHES && !player->down && !player->in_kombo && !player->kombo_ends) {
             orb_catches_player(orb, &flying);
-        } else if (squared < ORB_NOTICES && !flying.target->down && !g_tasia_orb_flies) {
+        } else if (squared < NOTICES && !flying.target->down && !g_tasia_orb_flies) {
             orb->state = ORB_FLIES;
             orb->frames = 1;
             g_tasia_orb_flies = 1;
         } else if (orb->state == ORB_FLIES) {
-            orb_turns_at_border(&flying, g_tasia_hall, SPEED);
+            thrown_turns_at_border(&flying, g_tasia_hall, SPEED);
         }
     }
     sounds_of_orbs_stop();
@@ -359,17 +355,8 @@ void cue_tasia_throw_dynamite(const struct object *object, int16_t shines) {
 
 static void dynamite_shines(const struct item_object *dynamite) {
     if (!dynamite->shines) return;
-    struct moving_light *light = moving_light_new();
-    if (!light) return;
-    light->red = 3072;
-    light->green = 0;
-    light->blue = 8160;
-    light->frames = 2;
-    light->reach = dynamite->shines;
-    light->flicker = 512;
-    light->place.x = dynamite->place.x;
-    light->place.y = dynamite->place.y;
-    light->place.z = dynamite->place.z;
+    const struct glow blue = {.red = 3072, .blue = 8160, .reach = dynamite->shines, .flicker = 512, .frames = 2};
+    light_set(moving_light_new(), &blue, &dynamite->place);
 }
 
 /* One frame of its flight. 0 when it is there. */
@@ -392,15 +379,14 @@ void tasia_dynamite_process(struct character *tasia) {
     enum { HEIGHT_AT_LAST = 75, SPEED = 50, REACH_OF_LIGHT = 1280, CRIES_OF_100 = 30, SOUNDS_OF_CRY = 1 };
     const struct point *from = &object_of(tasia)->place;
     const int32_t lowest = from->y - HEIGHT_AT_LAST;
-    struct item_object *dynamite = thrown_begin(tasia, ITEM_DYNAMITE);
+    struct item_object *dynamite = item_in_hand(tasia, ITEM_DYNAMITE);
     if (!dynamite) return;
     if (random_up_to(100) < CRIES_OF_100) play_sound(FIRST_SOUND_OF_CRY - 1 + random_up_to(SOUNDS_OF_CRY), &dynamite->place);
     struct object *object = (struct object *)dynamite;
     *(struct vector *)&object->fixed_place = (struct vector){0};
     dynamite->flags &= ~LYING_CAN_BE_TAKEN;
 
-    struct point target = {0};                          /* If she is shot before tasia_begin is through, she has none. */
-    if (tasia->target) target = object_of(character_of(AT(struct object, tasia->target)))->place;
+    const struct point target = target_place(boss_target(tasia));
     const struct short_vector way = {target.x - from->x, lowest - dynamite->place.y, target.z - from->z, 0};
     struct short_vector speed = {0};
     short_vector_set_length(&way, SPEED, &speed);
@@ -412,8 +398,8 @@ void tasia_dynamite_process(struct character *tasia) {
     process_sleep(1);
     dynamite->shines = 0;
     explosion_start(&dynamite->place, PARTICLE_PURPLE_EXPLOSION);
-    thrown_hurts_player(dynamite, tasia, AMMUNITION_SHELLS);
-    thrown_lets_go(dynamite);
+    item_hurts_player(dynamite, tasia, AMMUNITION_SHELLS);
+    item_lets_go(dynamite);
     object_free(object);
 }
 

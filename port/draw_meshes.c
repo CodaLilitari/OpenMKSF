@@ -26,7 +26,7 @@ static void set_place(int16_t *x_and_y, int gte_register) {
     memcpy(x_and_y, &place, sizeof place);
 }
 
-/* Shows the first three corners, as those of `packet` if the face is seen from its front. Its depth is that of these three. */
+/* Puts the first three corners on the screen. The result is false if that shows the back of the face. */
 static int show_three_corners(const struct model_face *face) {
     for (int i = 0; i < 3; i++) gte_load_vector(i, &face->corners[i]);
     gte_do(GTE_RTPT);
@@ -177,14 +177,14 @@ static void turn(struct item_object *item) {
     for (int i = 0; i < 3; i++) item->angles[i] += item->turning[i];
 }
 
-/* So far above or below the camera, or farther, nothing of it is drawn. */
+/* What is higher or lower than that is not drawn. */
 static int is_level_with_camera(const struct item_object *item) {
     enum { FAR = 4096 };
     int32_t up = item->place.y - g_camera.place.y;
     return up >= -FAR && up <= FAR;
 }
 
-/* Whether the player can take it: he has to stand next to it, and its place has to be between his feet and his hips. */
+/* Whether the player can take it: he has to be near, and it has to hang between his feet and a little over his head. */
 static int is_at_player(const struct item_object *item) {
     const struct object *player = object_of(the_player());
     if (objects_distance(player, (const struct object *)item) >= item->near) return 0;

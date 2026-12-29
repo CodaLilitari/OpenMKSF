@@ -37,44 +37,57 @@ int32_t boss_place_away(const struct character *boss, const struct vector places
 
 enum { STYLE_OF_ANSWER = 5 << 24 };                     /* FLAG_STYLE of the punch for somebody who has just grabbed him */
 
-void boss_punches(struct character *boss);
 void boss_blocks(struct character *boss);
-static inline void boss_stops_blocking(struct character *boss) { boss->flags &= ~(FLAG_BLOCKS | FLAG_CAN_BLOCK); }
+void boss_stops_blocking(struct character *boss);
+void boss_punches(struct character *boss);
+void boss_strikes(struct character *boss);              /* stops blocking and punches */
 
 /* ---- what they throw ---------------------------------------------------------------------------------------------------- */
 
-struct item_object *thrown_begin(struct character *boss, int32_t item);         /* in his left hand. NULL if there is no room. */
+struct item_object *item_in_hand(struct character *boss, int32_t item);         /* the left one. NULL if there is no room. */
+void item_lets_go(struct item_object *item);            /* of its companion */
 /* As a blast of that sort of ammunition */
-void thrown_hurts_player(const struct item_object *thrown, const struct character *by, int32_t ammunition);
-void thrown_lets_go(struct item_object *thrown);        /* of its companion */
+void item_hurts_player(const struct item_object *item, const struct character *by, int32_t ammunition);
+
+struct glow { int16_t red, green, blue, reach, flicker, frames; };              /* as in struct moving_light */
+void light_set(struct moving_light *light, const struct glow *glow, const struct point *place);  /* nothing without a light */
+
+/* A blade or an orb: it flies to somebody, flat over the floor. */
+struct thrown {
+    struct item_object *item;
+    struct moving_light *light;                         /* NULL if it has none */
+    const struct character *target;                     /* boss_target */
+    struct short_vector toward;                         /* the direction of the target, 4096 long */
+    struct short_vector follows;                        /* and what that was when it last turned to the target */
+    struct short_vector step;                           /* how far it goes in a frame */
+};
+enum { THROWN_REACHES = 64 * 64 };                      /* the square of a distance, as thrown_looks gives it */
+
+/* character.target. A boss who is shot at before he has begun has none yet. Then the original takes what it finds at address 0:
+ * something that stands in the middle of the level. Here that is NULL. */
+const struct character *boss_target(const struct character *boss);
+struct point target_place(const struct character *target);
+static inline int target_is_down(const struct character *target) { return target && target->down; }
+
+int32_t thrown_looks(struct thrown *thrown);            /* sets `toward`. Gives the square of the distance. */
+void thrown_steps(struct thrown *thrown, int32_t speed);                        /* sets `step` for that */
+void thrown_turns(struct thrown *thrown, int32_t speed);                        /* sets `follows` as well */
+/* It turns after a target that stands, but only while that is nearly in front of it. */
+void thrown_follows(struct thrown *thrown, int32_t speed);
+void thrown_moves(struct thrown *thrown);               /* by a step */
+int thrown_turns_at_border(struct thrown *thrown, const struct vector hall[2], int32_t speed);          /* 1 if it was there */
 int is_in_hall(const struct point *place, const struct vector corners[2]);
 
 /* ---- orbs --------------------------------------------------------------------------------------------------------------- */
 
 enum { SOUND_ORB_FLIES = 229, SOUND_ORB_HOLDS = 230, SOUND_ORB_FAILS = 231 };
 
-struct flying_orb {
-    struct item_object *item;
-    struct moving_light *light;                         /* NULL if it has none */
-    const struct character *target;
-    struct short_vector toward;                         /* the direction of the target, 4096 long */
-    struct short_vector follows;                        /* and what that was when the orb last turned to it */
-    struct short_vector step;                           /* how far it goes in a frame, flat over the floor */
-};
-enum { ORB_REACHES = 64 * 64, ORB_NOTICES = 512 * 512 };                        /* squares of distances */
+void orb_begin(struct item_object *orb);                /* it spins, and one sees through it */
+void orb_shines(const struct thrown *orb);
 
-void orb_begin(struct item_object *item);
-int32_t orb_looks(struct flying_orb *orb);              /* sets `toward`. Gives the square of the distance. */
-void orb_steps(struct flying_orb *orb, int32_t speed);  /* sets `step` for that */
-void orb_turns(struct flying_orb *orb, int32_t speed);  /* sets `follows` as well */
-/* It turns after a target that stands, but only while that is nearly in front of it. */
-void orb_follows(struct flying_orb *orb, int32_t speed);
-int orb_turns_at_border(struct flying_orb *orb, const struct vector hall[2], int32_t speed);            /* 1 if it was there */
-void orb_shines(const struct flying_orb *orb);
-
-/* It holds the player, and glows red meanwhile. */
+/* An orb that has got to the player holds him, and glows red meanwhile. */
 void player_caught(void);
-void orb_glows(struct flying_orb *orb, int32_t frames);
+void orb_glows(struct thrown *orb, int32_t frames);
 void player_let_go(void);
 
 #endif

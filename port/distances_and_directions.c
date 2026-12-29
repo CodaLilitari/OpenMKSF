@@ -27,7 +27,9 @@ uint32_t distance_squared(const struct point *from, const struct point *to) {
 
 int32_t flat_length(int32_t x, int32_t z) { return SquareRoot0(x * x + z * z); }
 
-int32_t flat_direction(int32_t from_x, int32_t from_z, int32_t to_x, int32_t to_z) { return ratan2(to_x - from_x, to_z - from_z); }
+int32_t flat_direction(int32_t from_x, int32_t from_z, int32_t to_x, int32_t to_z) {
+    return ratan2(to_x - from_x, to_z - from_z);
+}
 
 void flat_vector(int32_t length, int16_t angle, struct point *result) {
     result->x = length * rsin(angle) >> 12;
