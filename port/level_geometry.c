@@ -188,20 +188,23 @@ void gte_measure_from(const struct point *place) {
 }
 
 /* The leaf where the GTE measures from: the side of a plane on which that is comes first, and the other one only if there is no
- * leaf there. In a level there always is one. */
+ * leaf there. In a level there always is one. If not it would be the last node that it has looked at. */
 static const struct level_node *leaf_measured_from(int32_t node) {
-    if (node < 0) return NULL;
     const struct level_node *at = node_at(node);
     const int is_behind = gte_measure(&at->plane) >= 0;
-    const struct level_node *leaf = leaf_measured_from(is_behind ? at->positive : at->negative);
-    if (leaf) return leaf;
-    return at->leaf >= 0 ? at : leaf_measured_from(is_behind ? at->negative : at->positive);
+    const int32_t here = is_behind ? at->positive : at->negative, other = is_behind ? at->negative : at->positive;
+    if (here >= 0) {
+        const struct level_node *leaf = leaf_measured_from(here);
+        if (leaf->leaf >= 0) return leaf;
+    }
+    return at->leaf >= 0 || other < 0 ? at : leaf_measured_from(other);
 }
 
 const uint8_t *level_seen_from(const struct point *place, int32_t node) {
     (void)place;                                        /* The GTE has it already. */
+    if (node < 0) return NULL;
     const struct level_node *leaf = leaf_measured_from(node);
-    return leaf ? AT(uint8_t, g_seen_sets + 4 * leaf->seen) : NULL;
+    return AT(uint8_t, leaf->leaf >= 0 ? g_seen_sets + 4 * leaf->seen : (ref)leaf->leaf);
 }
 
 /* A packed set begins with a number of 4 bytes: where its bytes are. The bits in between say how to go on, the highest one of
@@ -212,11 +215,11 @@ void leaf_set_unpack(const uint8_t *packed, uint8_t *leaves) {
     uint8_t *const window = AT(uint8_t, 0x1F800000);    /* in the scratchpad. No file asks for a byte that is not there yet. */
     uint32_t last = 1;
     memcpy(&g_unpacked_from, packed, sizeof g_unpacked_from);
-    const uint8_t *bytes = packed + g_unpacked_from;
+    ref bytes = ADDRESS(packed) + g_unpacked_from;
     for (const uint8_t *next_bits = packed + 4;;) {
         const uint8_t bits = *next_bits++;
         for (uint32_t bit = 0x80; bit; bit >>= 1) {
-            const uint8_t byte = *bytes++;
+            const uint8_t byte = *AT(uint8_t, bytes++);
             if (bits & bit) {
                 *leaves++ = window[last++ % WINDOW] = byte;
                 continue;

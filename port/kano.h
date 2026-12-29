@@ -18,8 +18,8 @@
 
 enum {                                                  /* character.behavior, for him */
     KANO_BEGINS, KANO_RUNS_OFF, KANO_THROWS, KANO_TAUNTS,
-    KANO_RUSHES,                                       /* nothing sets this one, nor KANO_THROWS_TOO */
-    KANO_FIGHTS, KANO_THROWS_TOO,
+    KANO_RUSHES,                                        /* This one and KANO_THROWS_TOO are what alert_fights, which is made for */
+    KANO_FIGHTS, KANO_THROWS_TOO,                       /* all others, goes over to from KANO_FIGHTS_TOO. */
     KANO_FIGHTS_TOO                                     /* after a shot from afar has met him (enemy_takes_hit) */
 };
 enum { SPECIAL_KANO_LEAPS = 29, SPECIAL_KANO_THROWS = 30, SPECIAL_KANO_TAUNTS = 31 }; /* his special moves */
