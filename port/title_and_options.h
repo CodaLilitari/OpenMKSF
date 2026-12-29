@@ -37,7 +37,7 @@ enum { TITLE_WAIT_FRAMES = 900 };                       /* without a button, unt
 DATA(800b5300, int16_t g_title_ready)                   /* -1 until its textures are found: no text is drawn before */
 DATA(800b5302, int16_t g_title_first_palette)           /* the first of the set `title` */
 DATA(800b5304, int16_t g_title_first_texture)
-DATA(800b5326, int16_t g_title_choice)                  /* TITLE_ */
+DATA(800b5326, int16_t g_title_choice)                  /* TITLE_... */
 DATA(800b531e, int16_t g_title_leftover)                /* 3 when a game starts; nothing reads it */
 DATA(800b48a4, int16_t g_title_logo_x)                  /* 0 and -30: how far the logo is moved */
 DATA(800b48a6, int16_t g_title_logo_y)
@@ -55,7 +55,7 @@ enum { OPTIONS_CONTROLLER, OPTIONS_SOUND, OPTIONS_GAME, OPTIONS_LOAD, OPTIONS_EX
 /* 8005ba2c */ void options_draw(void);
 /* 8005b754 */ void options_draw_background(void);      /* for all of them */
 
-DATA(800b530e, int16_t g_options_choice)                /* OPTIONS_ */
+DATA(800b530e, int16_t g_options_choice)                /* OPTIONS_... */
 
 /* ---- which button does what -------------------------------------------------------------------------------------------------- */
 
@@ -64,7 +64,7 @@ enum { CONTROLLER_RESET = 8, CONTROLLER_EXIT = 9 };     /* the lines after those
 /* 8005cbd4 */ void controller_options_run(void);
 /* 8005c604 */ void controller_options_draw(void);
 
-DATA(800b531c, int16_t g_controller_choice)             /* a button, or CONTROLLER_ */
+DATA(800b531c, int16_t g_controller_choice)             /* a button, or CONTROLLER_... */
 DATA(800b530c, int16_t g_controller_changes)            /* set while the chosen button is given another action */
 DATA(800aaee8, REF(char) g_action_names[8])
 DATA(800aaf08, int16_t g_button_textures[8])            /* counted from g_title_first_texture */
@@ -72,13 +72,13 @@ DATA(800aaf18, int16_t g_button_palettes[8])
 
 /* ---- sound ------------------------------------------------------------------------------------------------------------------------ */
 
-enum { SOUND_MUSIC, SOUND_EFFECTS, SOUND_EXIT };
+enum { SOUND_OPTION_MUSIC, SOUND_OPTION_EFFECTS, SOUND_OPTION_EXIT };
 enum { LOUDEST = 127 };
 
 /* 8005cf58 */ void sound_options_run(void);
 /* 8005bf20 */ void sound_options_draw(void);
 
-DATA(800b5316, int16_t g_sound_choice)                  /* SOUND_ */
+DATA(800b5316, int16_t g_sound_choice)                  /* SOUND_OPTION_... */
 
 /* ---- game settings ------------------------------------------------------------------------------------------------------------------ */
 
@@ -88,7 +88,7 @@ enum { SETTING_DIFFICULTY, SETTING_VIBRATION, SETTING_CHEATS_OR_EXIT, SETTING_EX
 /* 8005d1ec */ void game_options_run(void);             /* plays all movies in a row as well, if a code asks for them */
 /* 8005c29c */ void game_options_draw(void);
 
-DATA(800b5308, int16_t g_setting_choice)                /* SETTING_ */
+DATA(800b5308, int16_t g_setting_choice)                /* SETTING_... */
 DATA(800aaed4, REF(char) g_difficulty_names[3])
 DATA(800aaee0, REF(char) g_off_and_on[2])               /* those two words */
 

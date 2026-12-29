@@ -46,7 +46,8 @@ struct process {
 };
 enum { PROCESS_GUARD = 0x67894321 };
 
-/* What processes are for (process.id). Those with bit 80h go on while the game is paused. Levels have more of their own. */
+/* What processes are for (process.id). Those with bit 80h go on while the game is paused. The scripts of the offices have 90 to 93 for
+ * fires and smoke (patrols.h). */
 enum {
     CAMERA_PROCESS = 33, CAMERA_SHAKE_PROCESS = 35, ENEMY_POSTS_PROCESS = 36, TEXTURE_FILMS_PROCESS = 37,
     SIGHT_CLOSE_PROCESS = 38, PLAYER_PROCESS = 49,
@@ -58,8 +59,9 @@ enum {
     BOSS_EFFECT_PROCESS = 86,                           /* flames and swords */
     DEATH_PROCESS = 88,                                 /* takes away one who is dead or out of sight */
     ARMS_GLOW_PROCESS = 89,
-    LEVEL_PROCESS = 96,                                 /* the title, fades, triggers and what they start: whatever only one thing at a time does */
-    DETONATOR_PROCESS = 104, BREAKING_PROCESS = 105, PARTICLES_PROCESS = 112,
+    LEVEL_PROCESS = 96,                                 /* the title, fades, triggers and what they start */
+    FLICKER_PROCESS = 97,
+    DETONATOR_PROCESS = 104, BREAKING_PROCESS = 105, WAREHOUSE_AREA_PROCESS = 107, PARTICLES_PROCESS = 112,
     SHOTS_PROCESS = 113,                                /* rockets and grenades, and what follows a shot or a death: a wait, blood, the points */
     THROWN_THING_PROCESS = 114,                         /* a cigarette, dynamite, a weapon that somebody drops */
     ENEMIES_COME_OUT_PROCESS = 116, WAY_SEARCH_PROCESS = 117,
@@ -192,14 +194,16 @@ enum {                                                  /* object.flags */
 };
 /* What objects are for (object.id). g_drawn_ids and g_animated_ids are masks for these bits. */
 enum {
-    COMPUTER_OBJECT = 0x10001, MENU_OBJECT = 0x10003, BIG_MESSAGE_OBJECT = 0x10006, MENU_BACKGROUND_OBJECT = 0x10007,
+    COMPUTER_OBJECT = 0x10001, LIFT_PANEL_OBJECT = 0x10002, MENU_OBJECT = 0x10003, BIG_MESSAGE_OBJECT = 0x10006, MENU_BACKGROUND_OBJECT = 0x10007,
     QUESTION_OBJECT = 0x10008,
     NOTE_OBJECT = 0x10009,                              /* and "loading..." */
     SAVE_BACKDROP_OBJECT = 0x1000A,
     CHARACTER_OBJECTS = 0x30000, PLAYER_OBJECT = 0x30001, ENEMY_OBJECT = 0x30021,           /* the first is what the other two share */
     ITEM_OBJECT = 0x40002,                              /* and all else that lies or flies about */
     SIGHT_OBJECT = 0x50002, SHADOW_OBJECT = 0x60011, EFFECT_OBJECT = 0x60012, PARTICLES_OBJECT = 0x70000, PAGE_OBJECT = 0x80000,
-    LEVEL_OBJECT = 0x140002, SPARKS_OBJECT = 0x140008, POSITION_TEXT_OBJECT = 0x140008, CHUNKS_OBJECT = 0x140009,
+    LEVEL_OBJECT = 0x140002,
+    SPARKS_OBJECT = 0x140008, POSITION_TEXT_OBJECT = 0x140008, PROCESS_LIST_OBJECT = 0x140008,              /* nothing makes any of these */
+    CHUNKS_OBJECT = 0x140009,
     FADE_OBJECT = 0x140010,
     SCREEN_MESSAGE_OBJECT = 0x140011,                   /* a text over the game, like the points for an enemy */
     PAUSE_TEXT_OBJECT = 0xF005001, CONTROLLER_TEXT_OBJECT = 0xF005002,
@@ -593,7 +597,8 @@ enum {                                                  /* places in g_ammunitio
 };
 
 DATA(800b5248, REF(struct character) g_player)
-DATA(80114a68, REF(struct character) g_characters)
+DATA(80114a68, REF(struct character) g_characters)      /* the first of all. The word is the `next` of a whole struct character, the head of */
+                                                        /* the list, whose health is 0: some loops begin with that, and it does not matter. */
 DATA(800b47c8, REF(struct character) g_free_characters_list)
 DATA(800b4924, REF(struct character) g_boss)            /* the last one of WHO_FIRST_BOSS or above that was made */
 
