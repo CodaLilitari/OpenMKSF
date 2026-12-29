@@ -287,17 +287,6 @@ void computer_process(const ref *text, uint32_t marks) {
     object_free(computer);
 }
 
-static void text_at(int32_t x, int32_t y) {
-    g_text_x = g_text_left = (int16_t)x;
-    g_text_y = (int16_t)y;
-}
-
-static void text_color(uint8_t red, uint8_t green, uint8_t blue) {
-    g_text_red = red;
-    g_text_green = green;
-    g_text_blue = blue;
-}
-
 /* The letters that make up the digits of the code, over the same ones in the texts of the three computers */
 struct code_letter { char text[2]; int16_t x, y; };
 static const struct code_letter code_letters[3][7] = {
