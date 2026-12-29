@@ -13,12 +13,16 @@
 #include "inventory.h"
 #include "library.h"
 
+enum { SOUND_ITEM_TAKEN = 82, SOUND_MEDIPAK = 153, SOUND_THING_FALLS = 191, SOUND_DETONATOR_BEEPS = 196 };
+
 /* 80063260 */ int32_t carried_item_amount(int32_t place);                      /* how many there are, for a weapon how many rounds; -1 if they are not counted */  // place: 0 to 31
 
 /* ---- weapons ------------------------------------------------------------------------------------------------------------------- */
 
 /* 800635c4 */ int32_t item_or_its_ammunition(int16_t item);                    /* a weapon that he has already is taken as ammunition, a quarter of it */
-/* 80063688 */ void weapon_take(int32_t item);          // item: 2 to 12
+/* No weapon behind the grenade launcher lies anywhere, nor does somebody leave one: there are no messages for them, and no rows of
+ * g_weapon_kinds. */
+/* 80063688 */ void weapon_take(int32_t item);          // item: 2 to 6
 /* 80063654 */ void jaxhammer_take(int32_t item);       /* it is a key as well */  // item: 12 to 12
 /* 800631e8 */ void weapon_use(int32_t place);          // place: 0 to 31
 /* 800631d8 */ void weapon_put_away(void);              /* the player's, when it is empty */

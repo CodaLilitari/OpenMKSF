@@ -44,10 +44,9 @@
 
 /* 8005a51c */ void matrix_transpose(const struct matrix *of, struct matrix *result);  /* of the rotation alone; the result may be the same matrix */
 /* 8005a574 */ int32_t limb_angles_toward(struct object *object, int32_t limb, const struct point *place, int16_t angles[3]);  // limb: 0 to 29
-/* 8005a670 */ int32_t limb_in_sight(const struct character *from, int32_t limb, const struct character *of, int32_t also);  // limb: 0 to 29
+GONE(8005a670, "nothing calls it, and it forgets an argument; it would tell which limb of somebody, waist or else pelvis, can be seen from a limb of another one")
 
 /* limb_angles_toward gives the angles, seen from what the limb hangs on, with which it points to a place; 0 if there is no such
- * limb. limb_in_sight gives the limb of the other one, waist or else pelvis, if nothing is in the way to it, and 0 if there is;
- * `also` goes on to limbs_locate as it is, as another limb whose place is wanted. Nobody calls either of them. */
+ * limb, or it hangs on nothing. Nobody calls it either. */
 
 #endif
