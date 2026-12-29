@@ -6,6 +6,7 @@
 
 #include "footing.h"
 #include "lengths_and_blends.h"
+#include "process.h"
 #include "walls_and_floors.h"
 
 /* ---- quaternions ------------------------------------------------------------------------------------------------------ */
@@ -93,8 +94,8 @@ void motion_turn_at(const struct motion_key *keys, int32_t frame, int32_t frames
     else quaternion_between_as_given(&from, &to, where.part, result);
 }
 
-void motion_turn_at_mirrored(const struct motion_key *keys, int32_t frame, int32_t frames, struct quaternion *result, int32_t scaled,
-                             int32_t scale) {
+void motion_turn_at_mirrored(const struct motion_key *keys, int32_t frame, int32_t frames, struct quaternion *result,
+                             int32_t scaled, int32_t scale) {
     motion_turn_at(keys, frame, frames, result, scaled, scale);
     result->x = -result->x;
     result->w = -result->w;
@@ -147,14 +148,12 @@ static struct part *root_of(const struct object *object) { return AT(struct part
  * else now. */
 static void travel_turn(struct object *object) {
     if (object->travel_angle == object->angles[1]) return;
-    struct point way = {
-        object->place.x - object->travel_place.x, object->place.y - object->travel_place.y, object->place.z - object->travel_place.z
-    };
+    struct point *from = &object->travel_place;
+    const struct point *to = &object->place;
+    struct point way = {to->x - from->x, to->y - from->y, to->z - from->z};
     vector_turn(-object->travel_angle, &way);
     vector_turn(object->angles[1], &way);
-    object->travel_place.x = object->place.x - way.x;
-    object->travel_place.y = object->place.y - way.y;
-    object->travel_place.z = object->place.z - way.z;
+    *from = (struct point){to->x - way.x, to->y - way.y, to->z - way.z};
     object->travel_angle = object->angles[1];
 }
 
@@ -196,7 +195,7 @@ void pose_from_motion(struct object *object, const struct motion *motion, int32_
                       int32_t travels, int32_t scaled) {
     enum { LIMBS_OF_GORO = 22 };
     const struct moment moment = {motion, frame, mirrored, scaled};
-    int32_t limbs = AT(struct character, object->character)->who == WHO_GORO ? LIMBS_OF_GORO : motion->limbs;
+    int32_t limbs = character_of(object)->who == WHO_GORO ? LIMBS_OF_GORO : motion->limbs;
     for (int32_t limb = LIMB_PELVIS; limb <= limbs; limb++) {
         struct part *part = AT(struct part, object->limbs[limb]);
         if (part && object->limb_tracks[limb] == track) limb_at(&moment, part->limb, object->limb_scales[limb], &part->turn);
@@ -222,6 +221,7 @@ void pose_between_motions(struct object *object, const struct motion *from, int3
                           int32_t to_frame, int32_t weight, int32_t track, int32_t from_mirrored, int32_t to_mirrored,
                           int32_t travels, int32_t from_scaled, int32_t to_scaled) {
     const struct moment before = {from, from_frame, from_mirrored, from_scaled}, after = {to, to_frame, to_mirrored, to_scaled};
+    if (!to) fault(41);                                 /* there is no such motion */
     int32_t limb = LIMB_PELVIS;
     do {
         struct part *part = AT(struct part, object->limbs[limb]);
@@ -229,6 +229,7 @@ void pose_between_motions(struct object *object, const struct motion *from, int3
         struct quaternion turn_before, turn_after;
         if (limb == LIMB_PELVIS && object->tracks[track].flags & TRACK_TURNED) turn_before = object->tracks[track].hips;
         else limb_at(&before, limb, object->limb_scales[limb], &turn_before);
+        if (limb == LIMB_PELVIS && !to) fault(41);
         limb_at(&after, limb, object->limb_scales[limb], &turn_after);
         quaternion_between(&turn_before, &turn_after, weight, &part->turn);
     } while (++limb <= from->limbs);

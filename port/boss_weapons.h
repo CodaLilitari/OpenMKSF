@@ -38,18 +38,18 @@ DATA(800a7560, int16_t g_flame_spots[2][3])             /* where it ends and whe
 /* 8004207c */ void cue_throw_gravel(struct object *object);
 /* 800421cc */ void cue_quake(struct object *object);
 
-/* ---- Tasia: light around her swords. No script calls these. ----------------------------------------------------------- */
+/* ---- Tasia: light around her swords. No script calls these any more. -------------------------------------------------- */
 
 DATA(800a76f0, int16_t g_sword_spots[2][3])             /* seen from the hand with the sword */
 
-/* 80041a24 */ void cue_right_sword_spot(struct object *object);
-/* 80041514 */ void right_sword_spot_process(struct object *object, ref script);     /* only works out where it is */
 /* 80041a64 */ void cue_left_sword_trail(struct object *object);
 /* 800415fc */ void left_sword_trail_process(struct object *object, ref script);
 /* 80041aa4 */ void cue_right_sword_sparks(struct object *object);                   /* they fly to the player */
 /* 80041718 */ void right_sword_sparks_process(struct object *object, ref script);
-/* 80041ae4 */ void cue_right_sword_direction(struct object *object);
-/* 80041874 */ void right_sword_direction_process(struct object *object, ref script);    /* does nothing with what it works out */
+GONE(80041a24, "nothing calls it; it starts 80041514")
+GONE(80041514, "works out twice in every frame where Tasia's right sword is, and does nothing with it")
+GONE(80041ae4, "nothing calls it; it starts 80041874")
+GONE(80041874, "the same for the direction in which the sword points")
 
 /* ---- standing about: one of the idle moves is a smoke ----------------------------------------------------------------- */
 
