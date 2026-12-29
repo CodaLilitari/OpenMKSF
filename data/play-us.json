@@ -312,6 +312,12 @@
       },
       "frames": 1080,
       "note": "the Tunnels: crates pushed and pulled until something is in the way"
+    },
+    {
+      "name": "play-warehouse-sticks",
+      "input": "runs/play/play-warehouse-sticks.txt",
+      "frames": 6660,
+      "note": "the Warehouse: walking, running, aiming and fighting with the stick, the menus as well, and a controller that is pulled out in the middle of the game"
     }
   ]
 }

@@ -1,66 +1,47 @@
 /* OpenMKSF: clean-room direct mouse aiming & sniper zoom glue for US retail and p1999 (Phase 4).
  *
  * Driven per vblank via psx_game_frame_hook (zero guest RAM writes when --mouse is off).
- *
- * Verified guest addresses:
- *   US retail (SLUS_008.24, gp = 0x800B43CC):
- *     - 0x800B4EB0: camera mode (4 = first-person look / gun aim / sniper zoom, 1 = third-person)
- *     - gp + 3764 (0x800B5280): max sniper zoom distance
- *     - gp + 3768 (0x800B5284): zoom sensitivity divisor (4096 = 1x, scales linearly with zoom)
- *     - gp + 3776 (0x800B528C): enter-look transition timer (>= 14 = active aiming)
- *     - gp + 3780 / 3784: yaw / pitch stick inertia velocities
- *     - gp + 3812 / 3816: first-person yaw (0..4095) and pitch (clamped [-568, +685])
- *     - gp + 3832: target sniper zoom (clamped [200, max_zoom])
- *     - 0x800B5248: player pointer; *(player + 8) = transform object; *(int16_t*)(obj + 122) = rot_y
- *
- *   May 11, 1999 prototype (PSX.EXE, gp = 0x800959B8):
- *     - 0x80095F58: camera mode (4 = first-person look / sniper zoom, 1 = third-person)
- *     - gp + 2408 (0x80096320): max sniper zoom distance
- *     - gp + 2416 (0x80096328): zoom sensitivity divisor (4096 = 1x)
- *     - gp + 2428 (0x80096334): enter-look transition timer (>= 14 = active aiming)
- *     - gp + 2432 / 2436: yaw / pitch stick inertia velocities
- *     - gp + 2460 / 2464: first-person yaw (0..4095) and pitch (clamped [-600, +700])
- *     - gp + 2476: target sniper zoom (clamped [200, max_zoom])
- *     - 0x80096300: player pointer; *(player + 8) = transform object; *(int16_t*)(obj + 114) = rot_y
  */
 #include <stdint.h>
 
 #include "devices.h"
 
+int mksf_is_prototype(void);                                /* mksf_level.c */
+
+/* Where each edition keeps what the mouse moves. Retail's have names in port/: follow_camera.h, gun_sight.h and game.h. */
 typedef struct aim_layout {
-    uint32_t gp;
-    uint32_t mode_addr;
-    uint32_t max_zoom_off;
-    uint32_t zoom_div_off;
-    uint32_t timer_off;
-    uint32_t yaw_vel_off;
-    uint32_t pitch_vel_off;
-    uint32_t yaw_off;
-    uint32_t pitch_off;
-    uint32_t zoom_target_off;
+    uint32_t mode_addr;                                     /* 4 = first-person look / gun aim / sniper zoom, 1 = third-person */
+    uint32_t max_zoom_addr;                                 /* how far the sniper scope can go */
+    uint32_t zoom_div_addr;                                 /* 4096 = 1x, scales linearly with the zoom */
+    uint32_t timer_addr;                                    /* since the look began: 14 and he can aim */
+    uint32_t yaw_vel_addr, pitch_vel_addr;                  /* what the stick or the pad has turned on */
+    uint32_t yaw_addr, pitch_addr;                          /* first-person yaw (0..4095) and pitch, between the limits below */
+    uint32_t zoom_target_addr;                              /* the wanted sniper zoom, from 200 to the farthest */
     int32_t pitch_min, pitch_max;
-    uint32_t player_ptr_addr;
-    uint32_t obj_rot_y_off;
+    uint32_t player_ptr_addr;                               /* the player; *(player + 8) = its transform object */
+    uint32_t obj_rot_y_off;                                 /* *(int16_t*)(object + this) = which way it faces */
 } aim_layout;
 
 static const aim_layout us_aim = {
-    0x800B43CCu, 0x800B4EB0u,
-    3764u, 3768u, 3776u, 3780u, 3784u, 3812u, 3816u, 3832u,
+    0x800B4EB0u, 0x800B5280u, 0x800B5284u, 0x800B528Cu,
+    0x800B5290u, 0x800B5294u, 0x800B52B0u, 0x800B52B4u, 0x800B52C4u,
     -568, 685,
     0x800B5248u, 122u,
 };
 
 static const aim_layout p1999_aim = {
-    0x800959B8u, 0x80095F58u,
-    2408u, 2416u, 2428u, 2432u, 2436u, 2460u, 2464u, 2476u,
+    0x80095F58u, 0x80096320u, 0x80096328u, 0x80096334u,
+    0x80096338u, 0x8009633Cu, 0x80096354u, 0x80096358u, 0x80096364u,
     -600, 700,
     0x80096300u, 114u,
 };
 
+static const aim_layout *layout;
 static float frac_yaw;
 static float frac_pitch;
 
 void mksf_aim_reset(void) {
+    layout = mksf_is_prototype() ? &p1999_aim : &us_aim;
     frac_yaw = 0.0f;
     frac_pitch = 0.0f;
     if (psx_mouse_is_enabled()) psx_mouse_game_handled = 1;
@@ -78,19 +59,14 @@ void mksf_aim_on_frame(psx_cpu *c) {
     psx_mouse_consume(&md);
     if (!md.captured) return;
 
-    const aim_layout *L = NULL;
-    if (c->r[28] == us_aim.gp) L = &us_aim;
-    else if (c->r[28] == p1999_aim.gp) L = &p1999_aim;
-    else return;
-
-    uint32_t gp = L->gp;
+    const aim_layout *L = layout;
     uint32_t cam_mode = psx_lw(c, L->mode_addr, 0);
-    int32_t timer = (int32_t)psx_lw(c, gp + L->timer_off, 0);
+    int32_t timer = (int32_t)psx_lw(c, L->timer_addr, 0);
 
     if (cam_mode == 4u && timer >= 14) {
         /* Mode 1: First-person Look / Gun Aim / Sniper Zoom — raw zero-inertia mouse look. */
         if (md.dx != 0.0f || md.dy != 0.0f) {
-            int32_t zoom_scale = (int32_t)psx_lw(c, gp + L->zoom_div_off, 0);
+            int32_t zoom_scale = (int32_t)psx_lw(c, L->zoom_div_addr, 0);
             float zoom_div = (zoom_scale > 1024) ? ((float)zoom_scale / 4096.0f) : 1.0f;
             /* Base scale: ~2.0 PS1 angle units/px (~0.175 deg/px) at 1x zoom, scaling down with zoom. */
             float rate = (2.0f * psx_mouse_sensitivity()) / zoom_div;
@@ -105,24 +81,24 @@ void mksf_aim_on_frame(psx_cpu *c) {
             frac_pitch -= (float)dpitch;
 
             if (dyaw != 0) {
-                int32_t yaw = (int32_t)psx_lw(c, gp + L->yaw_off, 0);
+                int32_t yaw = (int32_t)psx_lw(c, L->yaw_addr, 0);
                 yaw = (yaw + dyaw) & 0x0FFF;
-                psx_sw(c, gp + L->yaw_off, (uint32_t)yaw, 0);
-                psx_sw(c, gp + L->yaw_vel_off, 0u, 0);
+                psx_sw(c, L->yaw_addr, (uint32_t)yaw, 0);
+                psx_sw(c, L->yaw_vel_addr, 0u, 0);
             }
             if (dpitch != 0) {
-                int32_t pitch = (int32_t)psx_lw(c, gp + L->pitch_off, 0);
+                int32_t pitch = (int32_t)psx_lw(c, L->pitch_addr, 0);
                 pitch += dpitch;
                 if (pitch < L->pitch_min) pitch = L->pitch_min;
                 if (pitch > L->pitch_max) pitch = L->pitch_max;
-                psx_sw(c, gp + L->pitch_off, (uint32_t)pitch, 0);
-                psx_sw(c, gp + L->pitch_vel_off, 0u, 0);
+                psx_sw(c, L->pitch_addr, (uint32_t)pitch, 0);
+                psx_sw(c, L->pitch_vel_addr, 0u, 0);
             }
         }
         /* Mouse wheel zooms the sniper scope smoothly in/out. */
         if (md.wheel_y != 0.0f) {
-            int32_t cur_zoom = (int32_t)psx_lw(c, gp + L->zoom_target_off, 0);
-            int32_t max_zoom = (int32_t)psx_lw(c, gp + L->max_zoom_off, 0);
+            int32_t cur_zoom = (int32_t)psx_lw(c, L->zoom_target_addr, 0);
+            int32_t max_zoom = (int32_t)psx_lw(c, L->max_zoom_addr, 0);
             if (max_zoom < 200) max_zoom = 200;
             if (cur_zoom < 200) cur_zoom = 200;
             float factor = 1.0f;
@@ -134,7 +110,7 @@ void mksf_aim_on_frame(psx_cpu *c) {
             int32_t nz = (int32_t)((float)cur_zoom * factor + 0.5f);
             if (nz < 200) nz = 200;
             if (nz > max_zoom) nz = max_zoom;
-            psx_sw(c, gp + L->zoom_target_off, (uint32_t)nz, 0);
+            psx_sw(c, L->zoom_target_addr, (uint32_t)nz, 0);
         }
     } else if (cam_mode == 1u && md.dx != 0.0f) {
         /* Mode 2: Third-person hip-fire / standing turn via Mouse X when not overriding WASD movement. */

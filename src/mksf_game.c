@@ -35,4 +35,7 @@ void psx_game_init(psx_cpu *c) {
     /* The library's own ResetGraph writes down how large video memory is. The native one does not, and what is still recompiled
      * goes by it: without it, SetDrawArea leaves nothing to draw in. */
     psx_libgpu_direct_init_guest_env(mksf_is_prototype() ? 0x800954DCu : 0x800B3E90u);
+    /* Retail walks and aims with a stick, but only once the player has pressed ANALOG, which no gamepad of today has. The
+     * prototype asks for it itself. */
+    if (!mksf_is_prototype()) psx_libpad_begin_analog(1);
 }
