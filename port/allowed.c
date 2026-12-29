@@ -163,6 +163,11 @@ int port_never_changes(uint32_t address) {
     uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
     if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) &&
         (in_fixture < offsetof(struct fixture, angles) || in_fixture == offsetof(struct fixture, solid))) return 1;
+        in_node < offsetof(struct level_node, light_note)) return 1;
+    /* Which solids belong to a fixture, and what it and its chunks look like when it breaks: numbers in the level's file */
+    const uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
+    if (in_fixtures < g_fixture_count * sizeof(struct fixture) && in_fixture >= offsetof(struct fixture, solid) &&
+        in_fixture < offsetof(struct fixture, toughness)) return 1;
     /* A particle that is free has no kind, and no age either. */
     const uint32_t in_particles = address - ADDRESS_g_particles;
     if (in_particles < sizeof g_particles && in_particles % sizeof(struct particle) == offsetof(struct particle, kind) &&
