@@ -24,8 +24,8 @@ struct matrix { int16_t m[3][3], pad; int32_t t[3]; };          /* a rotation, a
 /* 8008702c */ int32_t rsin(int32_t angle);
 /* 800870fc */ int32_t rcos(int32_t angle);
 /* 800892dc */ int32_t ratan2(int32_t y, int32_t x);
-/* 8008767c */ int32_t SquareRoot0(int32_t of);
-/* 8008733c */ int32_t SquareRoot12(int32_t of);                /* 4096 for 1 */
+/* 8008733c */ int32_t SquareRoot0(int32_t of);                 /* of 10000 it is 100 */
+/* 8008767c */ int32_t SquareRoot12(int32_t of);                /* 4096 for 1: of 4096 it is 4096 */
 /* 80087458 */ void VectorNormalS(const struct vector *v, struct short_vector *result);
 /* 8008746c */ void VectorNormal(const struct vector *v, struct vector *result);
 /* 8008749c */ int32_t VectorNormalSS(const struct short_vector *v, struct short_vector *result);
@@ -195,15 +195,15 @@ HOST(8008d5dc, sprintf)
 
 /* ---- the disc ------------------------------------------------------------------------------------------------------------------------ */
 
-struct cd_position { uint8_t minute, second, sector, track; };      /* two decimal digits each */
+struct cd_position { uint8_t minute, second, sector, pad; };        /* two decimal digits each */
 struct cd_file { struct cd_position position; uint32_t bytes; char name[16]; };
 
 /* 80082c4c */ int32_t CdInit(void);
 /* 80082ee0 */ int32_t CdSync(int32_t mode, uint8_t result[8]);
 /* 80082f00 */ int32_t CdReady(int32_t mode, uint8_t result[8]);
-/* 80082f48 */ int32_t CdControl(uint8_t command, const uint8_t parameter[4], uint8_t result[8]);
-/* 80083084 */ int32_t CdControlF(uint8_t command, const uint8_t parameter[4]);
-/* 800831b8 */ int32_t CdControlB(uint8_t command, const uint8_t parameter[4], uint8_t result[8]);
+/* 80082f48 */ int32_t CdControl(uint8_t command, const uint8_t parameter[3], uint8_t result[8]);
+/* 80083084 */ int32_t CdControlF(uint8_t command, const uint8_t parameter[3]);
+/* 800831b8 */ int32_t CdControlB(uint8_t command, const uint8_t parameter[3], uint8_t result[8]);
 /* 80083304 */ int32_t CdMix(const uint8_t volumes[4]);
 /* 80083324 */ int32_t CdGetSector(ref to, int32_t words);
 /* 80083388 */ int32_t CdDataSync(int32_t mode);

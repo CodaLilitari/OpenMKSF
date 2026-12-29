@@ -50,7 +50,7 @@ DATA(800b52d0, ref g_level_block)                       /* one more, freed with 
 /* 80019bb0 */ void heap_free_all(void);
 /* 80019cc8 */ void *heap_allocate_kept(int32_t bytes);         // bytes: 0 to 200000
 /* 80019e2c */ void *heap_allocate(int32_t bytes);              // bytes: 0 to 200000
-/* 80019d78 */ void *heap_allocate_quietly(int32_t bytes);      // bytes: 0 to 200000
+/* 80019d78 */ int32_t heap_has_room(int32_t bytes);      // bytes: 0 to 200000
 /* 80019fdc */ void heap_free(void *block);
 /* 8001a0c4 */ int32_t heap_block_whole(const uint32_t *block);
 /* 8001a0e8 */ int32_t heap_free_count(void);

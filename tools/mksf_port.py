@@ -65,20 +65,20 @@ def sources() -> list[Path]:
     return [*(KIT / "runtime" / name for name in build_headless.RUNTIME_SOURCES), *sorted((ROOT / "src").glob("*.c"))]
 
 
-def edition(name: str, code: tuple[tuple[int, int], ...], gp: int, switches: tuple[int, ...]) -> port.Edition:
+def edition(name: str, code: tuple[tuple[int, int], ...], gp: int, switches: tuple[int, ...], shows: int) -> port.Edition:
     disc = json.loads((ROOT / "data" / f"disc-{name}.json").read_text(encoding="utf-8"))
     return port.Edition(name=name, exe_sha256=disc["boot"]["sha256"], config=f"config/{CONFIG[name]}.json", code=code, gp=gp,
                         overlays=overlays(name), exe=lambda: Path(files(name)["exe"]), runs=runs(name),
-                        own_overlays=lambda overlay: overlay != "movilib.ovr", switches=switches)
+                        own_overlays=lambda overlay: overlay != "movilib.ovr", switches=switches, shows=(shows,))
 
 
 GAME = port.Game(
     name="OpenMKSF", root=ROOT, script="tools/mksf_port.py", work=WORK, sources=sources,
     # the game, then Midway's sound driver, which has parts of Sony's libspu in between
     editions=(edition("us", ((0x80010000, 0x8007D590), (0x80090E4C, 0x80096CE4), (0x80097B24, 0x800982EC),
-                             (0x8009866C, 0x8009B188)), 0x800B43CC, (0x800164C0, 0x80016538)),
+                             (0x8009866C, 0x8009B188)), 0x800B43CC, (0x800164C0, 0x80016538), 0x8008AE38),
               edition("p1999", ((0x80010000, 0x8005F3F0), (0x80070C4C, 0x80076AE4), (0x80077924, 0x800780EC),
-                                (0x8007846C, 0x8007AF88)), 0x800959B8, (0x800151B0, 0x80015228))),
+                                (0x8007846C, 0x8007AF88)), 0x800959B8, (0x800151B0, 0x80015228), 0x8006D228)),
 )
 
 

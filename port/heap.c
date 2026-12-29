@@ -73,11 +73,12 @@ static void *take_after_all(uint32_t bytes) {
 }
 
 /* Nothing calls it. */
-void *heap_allocate_quietly(int32_t bytes) {
-    if (g_most_blocks >= MOST_BLOCKS) return NULL;
+int32_t heap_has_room(int32_t bytes) {
+    if (g_most_blocks >= MOST_BLOCKS) return 0;
     void *block = take_after_all(((bytes + 3) & ~3) + 8);
-    if (block) heap_give(block);
-    return block;
+    if (!block) return 0;
+    heap_give(block);
+    return 1;
 }
 
 void *heap_allocate(int32_t bytes) {

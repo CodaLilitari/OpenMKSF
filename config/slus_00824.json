@@ -176,7 +176,7 @@
     "0x80087c8c": "libgte translation-vector setter, by behaviour: copies the three words at a0+20..a0+28 to GTE control registers 5..7 (SetTransMatrix's shape).",
     "0x80087dbc": "libgte geometry-offset setter, by behaviour: writes a0 and a1 shifted up 16 bits to GTE control registers 24 and 25 (OFX, OFY; SetGeomOffset's shape).",
     "0x80087ddc": "libgte projection-plane setter, by behaviour: writes a0 to GTE control register 26 (H; SetGeomScreen's shape).",
-    "0x8008767c": "libgte square root, by behaviour: the leading-zero count of a0 made even picks a normalizing shift, a halfword table at 0x800ae770 gives the normalized root and a second shift puts it back; zero answers 0 (SquareRoot0's shape).",
+    "0x8008767c": "libgte square root, by behaviour: the leading-zero count of a0 made even picks a normalizing shift, a halfword table at 0x800ae770 gives the normalized root and a second shift puts it back, 4096 standing for 1; zero answers 0 (SquareRoot12's shape: 4096 gives 4096, 65536 gives 16384).",
     "0x8008746c": "libgte vector normalize, long form, by behaviour: loads the three words at a0, normalizes them through the shared body at 0x800874cc and stores them to a1.",
     "0x8008749c": "libgte vector normalize, short form, by behaviour: the halfword twin of 0x8008746c.",
     "0x800874cc": "libgte normalize body, by behaviour: squares and sums the components in the GTE (SQR), scales by the reciprocal root of the sum from the halfword table at 0x800ae904 through GPF and shifts back by the leading-zero count",
