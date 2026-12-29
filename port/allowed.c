@@ -9,10 +9,15 @@
 #include "character_making.h"
 #include "chip_voices.h"
 #include "enemy_posts.h"
+#include "floor_plans.h"
+#include "experience.h"
 #include "follow_camera.h"
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
+#include "model_objects.h"
+#include "numbered_models.h"
+#include "no_face.h"
 #include "picture_buffers.h"
 #include "process.h"
 #include "sequence_tracks.h"
@@ -72,6 +77,8 @@ static const struct stretch never_changes[] = {
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
+    {0x800B49F8u, 0xB0},                                    /* short texts: of messages and pages, names of kombos and levels, */
+    {0x800B4AB0u, 8},                                       /* and what is said about the memory card */
     ALL_OF(g_big_stack),
     ALL_OF(g_running),                                      /* while one process runs, and when it goes on after a sleep */
     ALL_OF(g_animation_commands),
@@ -81,7 +88,18 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_post_actions),
     ALL_OF(g_order_commands),
     ALL_OF(g_shakes),
+    ALL_OF(g_kombos),
+    ALL_OF(g_experience_levels),
+    ALL_OF(g_old_fight_specials),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
+    ALL_OF(g_skeleton_body),
+    ALL_OF(g_skeleton_body_2),
+    ALL_OF(g_skeleton_tasia),
+    ALL_OF(g_skeleton_with_flaps),
+    ALL_OF(g_skeleton_tremor),
+    ALL_OF(g_skeleton_short_body),
+    ALL_OF(g_skeleton_short_body_2),
+    ALL_OF(g_skeleton_goro),
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_outputs),                                      /* The tables of the sound driver, */
     ALL_OF(g_quiet_functions),
@@ -95,6 +113,17 @@ static const struct stretch never_changes[] = {
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
 };
 
+/* What is noted of a loaded model, and the head of its file: with another kind or more joints, parts would be made of things that
+ * are none. */
+static int is_of_a_model(uint32_t address) {
+    for (int i = 0; i < MOST_MODELS; i++) {
+        const struct model *model = AT(struct model, g_models[i]);
+        if (!model) continue;
+        if (address - g_models[i] < sizeof *model || address - model->file < sizeof(struct skin_file)) return 1;
+    }
+    return 0;
+}
+
 int port_never_changes(uint32_t address) {
     /* The tree of a level: which nodes follow a node, and which leaf it is. With other numbers it could lead back to itself, where
      * the original goes on until its stack is full, or to no leaf at all. */
@@ -102,6 +131,11 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
+    return is_of_a_model(address) || IS_IN(never_changes, address);
+    /* How many columns and rows a floor plan has. With others, a cell would lie behind the end of the plan. */
+    const uint32_t in_plans = address - g_floor_plans;
+    if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
+        in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
     return IS_IN(never_changes, address);
 }
 
