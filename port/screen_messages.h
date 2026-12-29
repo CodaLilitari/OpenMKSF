@@ -14,7 +14,7 @@
 /* ---- while he fights --------------------------------------------------------------------------------------------------------------------- */
 
 /* All of this section but the kombos. The player's own health and energy are drawn by status_draw (inventory_screen.h). */
-/* 80068210 */ void fight_display_draw(void);           /* also HEAD SHOT while the sight of the rifle is on a head */
+/* 80068210 */ void fight_display_draw(void);           /* It would show the ammunition as well, and HEAD SHOT, but never does. */
 /* 8006816c */ void experience_draw(void);              /* not while a boss is there: his health is in the same place */
 /* 8006d5a4 */ void enemies_health_draw(void);          /* a line for each one on the same storey, and a large one for a boss */
 /* 8006d57c */ int32_t character_kind_model(uint8_t who);                       /* g_character_kinds[who].model. Nothing calls it. */  // who: 0 to 45

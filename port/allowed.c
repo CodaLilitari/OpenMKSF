@@ -7,6 +7,7 @@
  */
 #include "animation_scripts.h"
 #include "behaviors.h"
+#include "attacks_and_deaths.h"
 #include "character_making.h"
 #include "chip_voices.h"
 #include "enemy_posts.h"
@@ -78,6 +79,7 @@ static const struct stretch never_changes[] = {
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
+    {0x800B48C0u, 8},                                       /* a line feed and a sign for level_choice_draw */
     {0x800B4958u, 16},                                      /* "cyl_r" and "fxmaps" for arms_glow_find_textures */
     {0x800B49F8u, 0xB0},                                    /* short texts: of messages and pages, names of kombos and levels, */
     {0x800B4AB0u, 8},                                       /* and what is said about the memory card */
@@ -97,7 +99,10 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_kombos),
     ALL_OF(g_experience_levels),
     ALL_OF(g_old_fight_specials),
+    ALL_OF(g_blow_animations),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
+    {0x800B4794u, 4},                                       /* two texts that begin with the sign for Cross. The check knows */
+    {0x800B49DCu, 8},                                       /* only those that have nothing but letters. */
     ALL_OF(g_skeleton_body),
     ALL_OF(g_skeleton_body_2),
     ALL_OF(g_skeleton_tasia),
@@ -114,6 +119,8 @@ static const struct stretch never_changes[] = {
     {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
     {ADDRESS_g_tracks_to_look_at, 16},                      /* and where all of that is, as it was noted when the instruments */
     {ADDRESS_g_chip_state, 44},                             /* were loaded */
+    {ADDRESS_g_the_sound_state, offsetof(struct sound_state, sequences)},
+    {ADDRESS_g_the_sound_state + offsetof(struct sound_state, pad), sizeof(struct sound_state) - offsetof(struct sound_state, pad)},
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
@@ -145,7 +152,7 @@ int port_never_changes(uint32_t address) {
     const uint32_t in_plans = address - g_floor_plans;
     if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
         in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
-    return IS_IN(never_changes, address);
+    return is_of_a_model(address) || IS_IN(never_changes, address);
 }
 
 /* ---- what never comes back ------------------------------------------------------------------------------------------------ */

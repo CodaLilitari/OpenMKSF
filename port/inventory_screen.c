@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 
+#include "bars.h"
 #include "controllers.h"
 #include "draw_meshes.h"
 #include "experience.h"
@@ -25,20 +26,7 @@
 enum { SCREEN_WIDTH = 514, SCREEN_HEIGHT = 240 };       /* as far as anything is drawn */
 enum { DIM = 64, BRIGHT = 128 };                        /* letters: those that are chosen are bright */
 
-/* ---- helpers --------------------------------------------------------------------------------------------------------- */
-
-static void text_at(int32_t x, int32_t y) {
-    g_text_x = g_text_left = x;
-    g_text_y = y;
-}
-
-static void text_color(uint8_t red, uint8_t green, uint8_t blue) {
-    g_text_red = red;
-    g_text_green = green;
-    g_text_blue = blue;
-}
-
-static void text_gray(uint8_t brightness) { text_color(brightness, brightness, brightness); }
+/* ---- helpers ----------------------------------------------------------------------------------------------------- */
 
 /* Which buttons do what: at the foot of each page. These letters are signs for the buttons (text_fonts.h). */
 #define SIGN_CROSS "\001"
@@ -83,7 +71,7 @@ void inventory_find_textures(void) {
     texture_find("newinv", (int16_t *)&g_inventory_first_texture, (int16_t *)&g_inventory_first_palette);
 }
 
-/* ---- the objects that draw all this ---------------------------------------------------------------------------------- */
+/* ---- the objects that draw all this ------------------------------------------------------------------------------ */
 
 static struct object *display_new(ref draw_function, int32_t number_of_fault) {
     struct object *object = object_new(sizeof(struct backdrop));
@@ -123,7 +111,7 @@ void status_begin(void) {
     status_object_add();
 }
 
-/* ---- the menu as a whole --------------------------------------------------------------------------------------------- */
+/* ---- the menu as a whole ----------------------------------------------------------------------------------------- */
 
 void inventory_draw(struct object *object) {
     (void)object;
@@ -142,21 +130,30 @@ void inventory_draw(struct object *object) {
     SetGeomScreen(106);
 }
 
-/* A pattern of two textures side by side. Every other row begins half a pattern farther left. All of it moves down. */
-void inventory_draw_backdrop(void) {
-    enum { WIDTH = 74, HEIGHT = 64, RIGHT = 585, BRIGHTNESS = 16, FARTHEST = 4095 };
+enum { PATTERN_HEIGHT = 64 };
+
+/* A pattern of two textures side by side. Every other row begins half a pattern farther left. */
+void inventory_draw_pattern(uint8_t brightness) {
+    enum { WIDTH = 74, RIGHT = 585, FARTHEST = 4095 };
     const struct texture_set before = use_textures_of_inventory();
     int odd = 0;
-    for (int32_t top = g_backdrop_y - HEIGHT; top < SCREEN_HEIGHT; top += HEIGHT, odd = !odd)
+    for (int32_t top = g_backdrop_y - PATTERN_HEIGHT; top < SCREEN_HEIGHT; top += PATTERN_HEIGHT, odd = !odd)
         for (int32_t left = odd ? 0 : -WIDTH / 2; left < RIGHT; left += WIDTH) {
             int32_t x = left, y = top;
-            draw(INVENTORY_BACKDROP_LEFT, 0, &x, &y, BRIGHTNESS, FARTHEST);
+            draw(INVENTORY_BACKDROP_LEFT, 0, &x, &y, brightness, FARTHEST);
             y = top;
-            draw(INVENTORY_BACKDROP_RIGHT, 0, &x, &y, BRIGHTNESS, FARTHEST);
+            draw(INVENTORY_BACKDROP_RIGHT, 0, &x, &y, brightness, FARTHEST);
         }
+    use_textures_again(before);
+}
+
+/* The pattern moves down. */
+void inventory_draw_backdrop(void) {
+    const struct texture_set before = use_textures_of_inventory();
+    inventory_draw_pattern(16);
     inventory_draw_glow();
     g_backdrop_y++;
-    if (g_backdrop_y > 0) g_backdrop_y -= 2 * HEIGHT;
+    if (g_backdrop_y > 0) g_backdrop_y -= 2 * PATTERN_HEIGHT;
     use_textures_again(before);
 }
 
@@ -184,7 +181,7 @@ void inventory_draw_glow(void) {
         }
 }
 
-/* ---- the signs, and the pipes to the pages --------------------------------------------------------------------------- */
+/* ---- the signs, and the pipes to the pages ----------------------------------------------------------------------- */
 
 enum { SIGN_PALETTE = 1, SIGN_BRIGHTNESS = 112, SIGN_DEPTH = 256, PIPE_DEPTH = 257 };
 
@@ -267,7 +264,7 @@ void inventory_draw_messages_sign(void) {
     use_textures_again(before);
 }
 
-/* ---- the pages ------------------------------------------------------------------------------------------------------- */
+/* ---- the pages --------------------------------------------------------------------------------------------------- */
 
 static void draw_layout(const struct texture_layout *layout, int32_t x, int32_t y) {
     const struct texture_set before = use_textures_of_inventory();
@@ -305,7 +302,7 @@ void inventory_draw_arrow(int32_t down, int32_t x, int32_t y) {
     use_textures_again(before);
 }
 
-/* ---- the page of items ----------------------------------------------------------------------------------------------- */
+/* ---- the page of items ------------------------------------------------------------------------------------------- */
 
 /* A model in the menu: `far` away, with its middle at x, y */
 static void set_place(const struct item_kind *kind) {
@@ -397,7 +394,7 @@ void inventory_write_items(void) {
                SIGN_CROSS " - USE     " SIGN_SELECT " button - EXIT     " SIGN_TRIANGLE " - BACK");
 }
 
-/* ---- the page of kombos ---------------------------------------------------------------------------------------------- */
+/* ---- the page of kombos ------------------------------------------------------------------------------------------ */
 
 #define HELP_WITHOUT_USE SIGN_SELECT " button - EXIT     " SIGN_TRIANGLE " - BACK"
 
@@ -475,7 +472,7 @@ void inventory_write_kombos(void) {
     write_help(g_inventory_x - 384, g_inventory_y + 216, HELP_WITHOUT_USE);
 }
 
-/* ---- the page of messages -------------------------------------------------------------------------------------------- */
+/* ---- the page of messages ---------------------------------------------------------------------------------------- */
 
 enum { LINES_OF_TEXT = 5 };                             /* so many of a message are shown at a time */
 
@@ -547,25 +544,9 @@ void inventory_write_messages(void) {
                 g_message_count - g_first_shown_message > LINES_OF_MESSAGES);
 }
 
-/* ---- health, energy and lives ---------------------------------------------------------------------------------------- */
+/* ---- health, energy and lives ------------------------------------------------------------------------------------ */
 
-enum { FULL_BAR = 163, FULL_HEALTH_BAR = 166, BAR_LEFT = 23, ENERGY_TOP = 25, HEALTH_TOP = 18 };
-
-/* A bar is some lines, one below the other. The first and the last are a little shorter, so that it looks round. */
-static void draw_bar(int32_t top, int32_t length, const struct color *colors, int lines) {
-    for (int i = 0; i < lines; i++) {
-        int shorter = i == 0 || i == lines - 1;
-        struct line_g2 *line = packet_new();
-        SetLineG2(line);
-        line->r0 = line->r1 = colors[i].r;
-        line->g0 = line->g1 = colors[i].g;
-        line->b0 = line->b1 = colors[i].b;
-        line->x0 = BAR_LEFT + shorter;
-        line->x1 = BAR_LEFT + length - shorter;
-        line->y0 = line->y1 = top + i;
-        packet_hang(line, order_entry(0));
-    }
-}
+enum { ENERGY_BAR = 163, BARS_LEFT = 23, HEALTH_TOP = 18, ENERGY_TOP = 25 };
 
 static void draw_lives(void) {
     int32_t left = g_lives - 1;
@@ -605,7 +586,7 @@ static void change_energy(void) {
 
 static void draw_energy(void) {
     enum { STEP = 2 };
-    if (g_energy > FULL_BAR) g_energy = FULL_BAR;
+    if (g_energy > ENERGY_BAR) g_energy = ENERGY_BAR;
     int32_t missing = g_energy - g_shown_energy;
     if (missing > STEP) g_shown_energy += STEP;
     else if (missing < -STEP) g_shown_energy -= STEP;
@@ -613,18 +594,15 @@ static void draw_energy(void) {
     const struct color blue[4] = {
         {.b = 177 + g_energy_glow}, {.b = 145 + g_energy_glow}, {.b = 72 + g_energy_glow}, {.b = 72 + g_energy_glow}
     };
-    draw_bar(ENERGY_TOP, g_shown_energy, blue, 4);
+    bar_draw(BARS_LEFT, ENERGY_TOP, g_shown_energy, blue, 4);
 }
 
 static void draw_health(struct character *player) {
-    static const struct color silver[6] = {
-        {162, 162, 162, 0}, {226, 226, 226, 0}, {255, 255, 255, 0}, {186, 186, 186, 0}, {156, 156, 156, 0}, {128, 128, 128, 0}
-    };
     int32_t most = g_character_kinds[player->who].health;
     if (player->health > most) player->health = most;
     if (player->health > g_shown_health) g_shown_health += (player->health - g_shown_health) >> 2;
     else g_shown_health -= (g_shown_health - player->health) >> 2;
-    draw_bar(HEALTH_TOP, g_shown_health * FULL_HEALTH_BAR / most, silver, 6);
+    bar_draw(BARS_LEFT, HEALTH_TOP, g_shown_health * HEALTH_BAR / most, health_bar_colors, HEALTH_BAR_LINES);
 }
 
 void status_draw(struct object *object) {
@@ -639,7 +617,7 @@ void status_draw(struct object *object) {
     if (player->health > 0) draw_health(player);
 }
 
-/* ---- an earlier inventory -------------------------------------------------------------------------------------------- */
+/* ---- an earlier inventory ---------------------------------------------------------------------------------------- */
 
 void old_inventory_draw(void) {
     enum { DEPTH = 2048 };

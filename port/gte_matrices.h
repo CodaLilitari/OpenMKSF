@@ -7,6 +7,7 @@
 #define MKSF_GTE_MATRICES_H
 
 #include "game.h"
+#include "library.h"
 
 /* The rotation of a matrix, as the five registers from `first` on: GTE_RT11_12 for the one that points are turned by, GTE_L11_12
  * for that of the lights, GTE_LR1_2 for that of their colors */
@@ -24,6 +25,28 @@ static inline void gte_load_translation(const struct matrix *m) {
 static inline void gte_load_matrix(const struct matrix *m) {
     gte_load_rotation(GTE_RT11_12, m);
     gte_load_translation(m);
+}
+
+/* Turns the three columns of a matrix by the rotation that the GTE has. The result may lie in the same place. */
+static inline void gte_turn_columns(const struct matrix *of, struct matrix *result) {
+    for (int column = 0; column < 3; column++) {
+        for (int row = 0; row < 3; row++) gte_set(GTE_IR1 + row, of->m[row][column]);
+        gte_do(GTE_MVMVA(1, 0, 3, 3, 0));
+        for (int row = 0; row < 3; row++) result->m[row][column] = gte_get(GTE_IR1 + row);
+    }
+}
+
+/* What leads from something to the camera, if it is `placed` in what `view` leads from: the GTE gets it as well. */
+static inline void gte_see_placed(const struct matrix *view, const struct matrix *placed, const struct vector *place,
+                                  struct matrix *seen) {
+    struct vector moved;
+    gte_load_rotation(GTE_RT11_12, view);
+    gte_turn_columns(placed, seen);
+    ApplyMatrixLV(view, place, &moved);
+    seen->t[0] = moved.x + view->t[0];
+    seen->t[1] = moved.y + view->t[1];
+    seen->t[2] = moved.z + view->t[2];
+    gte_load_matrix(seen);
 }
 
 /* One of its three vectors: 0 to 2 */

@@ -2,7 +2,7 @@
  *
  * Both tables are read at the start and stay. Which sequences and which samples are there changes with the level: the game loads
  * them itself, from files of its own (sound_files.h), and tells the driver where they are with sequence_use and chip_sample_put.
- * So the functions here that would load them from one large file are left over.
+ * The driver could also do that, from the file behind the table and from one with all samples, but no game function asks it to.
  *
  *     mkmsf.wsd     a sound_file_head, a sequence_row for each sequence, and then all sequences
  *     mkmsf.wmd     a sound_file_head, the first 24 bytes of an instrument_bank, the instruments, their zones, the samples
@@ -31,7 +31,7 @@ struct instrument_file_head { struct sound_file_head head; REF(struct sequence_r
 
 DATA(80122598, struct instrument_file_head g_instrument_file_head)
 DATA(80122550, struct sound_file_head g_sequence_table_head)
-DATA(8001413c, uint32_t g_instrument_file_mark)         /* SPSX */
+enum { INSTRUMENT_FILE_MARK = 0x58535053 };             /* SPSX */
 
 /* A sequence as the table has it */
 struct sequence_row {
@@ -97,7 +97,7 @@ DATA(800b43b4, int32_t g_driver_memory_is_own)          /* it did not come from 
 /* 80099a10 */ REF(struct sound_state) driver_state(void);                      /* g_sound_state */
 /* 800999cc */ void driver_memory_clear(void *memory, int32_t bytes);           // bytes: 0 to 20000
 /* 80099cb4 */ void driver_memory_done(void);           /* gives it back if it is the driver's own */
-/* 80099c94 */ ref driver_memory(void);                 /* nobody calls these */
+/* 80099c94 */ ref driver_memory(void);                 /* nobody calls these five */
 /* 80099ca4 */ ref driver_memory_end(void);
 /* 80099a20 */ int32_t instrument_count(void);
 /* 80099a50 */ int32_t instrument_zone_count(void);
@@ -113,7 +113,7 @@ DATA(800b43c8, uint32_t g_instrument_file_fault_argument)
 DATA(80122570, REF(struct sound_state) g_sequence_table_state)
 DATA(80122574, REF(const char) g_sequence_table_name)
 DATA(80122578, int32_t g_sequence_count)                /* 272 */
-DATA(8012258c, uint32_t g_sequences_at)                 /* where in the file the first one is */
+DATA(8012258c, uint32_t g_sequences_at)                 /* where in the file the first one is, for the functions below that are gone */
 DATA(80122590, int32_t g_sequence_table_is_loaded)
 DATA(80122588, int32_t g_sequence_table_file_open)
 DATA(8012257c, int32_t g_sequence_table_file_users)     /* it is closed when nobody needs it any more */
@@ -134,13 +134,13 @@ DATA(8012257c, int32_t g_sequence_table_file_users)     /* it is closed when nob
 /* 80098d94 */ int32_t sequence_drop(int32_t sequence); /* 1 if it was there */
 /* 8009919c */ int32_t sequences_drop(int32_t first, int32_t count);            /* 1 if there was one to look at */  // count: 0 to 1024
 
-/* Nobody calls these: from the file of all sequences to memory. They give how many bytes it took, or will take. */
-/* 80098e1c */ int32_t sequence_is_there(int32_t sequence);                     /* the same as sequence_is_loaded */
-/* 80098c40 */ uint32_t sequence_bytes(int32_t sequence);                       /* 0 if it is there already */
-/* 8009905c */ uint32_t sequences_bytes(int32_t first, int32_t count);          // count: 0 to 300
-/* 80098cf8 */ uint32_t sequence_load(int32_t sequence, ref to);                /* only if it is not there */
-/* 800990e8 */ uint32_t sequences_load(int32_t first, int32_t count, ref to);   // count: 0 to 300
-/* 800987b8 */ uint32_t sequence_read(int32_t sequence, ref to);
+/* 80098e1c */ int32_t sequence_is_there(int32_t sequence);                     /* the same as sequence_is_loaded; nobody calls it */
+
+GONE(80098c40, "nothing calls it; it would say how much memory a sequence needs that sequence_load is to read")
+GONE(8009905c, "nothing calls it; it would say the same for several")
+GONE(80098cf8, "nothing calls it; it would load a sequence from the file of all, if it is not there yet")
+GONE(800990e8, "nothing calls it; it would load several")
+GONE(800987b8, "nothing calls it; it would read a sequence, with the tracks where sequence_use has them")
 
 DATA(80122580, ref g_sequence_table_on_fault)
 DATA(80122584, uint32_t g_sequence_table_fault_argument)
@@ -149,34 +149,18 @@ DATA(80122584, uint32_t g_sequence_table_fault_argument)
 
 /* ---- samples from a file with all of them ---------------------------------------------------------------------------------------- */
 
-/* The game never opens it. sample_sets_drop would call the first function, but nobody calls that, and it does nothing as long as
- * the bank is not open. */
-/* 80099368 */ int32_t instruments_drop_samples(int32_t first, int32_t count);  // count: 0 to 1024
-
-/* Nobody calls the rest. An address in the chip's memory is given as such. */
-/* 80099504 */ int32_t sample_bank_open(REF(struct sound_state) state, REF(const char) name, int32_t leaves_open);  /* 1 if it worked */
-/* 800995f4 */ void sample_bank_close(void);
-/* 80099444 */ int32_t sample_bank_file_use(void);      /* as for the sequences: 1 if it is open */
-/* 800994b0 */ void sample_bank_file_done(void);
-/* 80099228 */ uint32_t instruments_sample_bytes(int32_t first, int32_t count); // count: 0 to 400
-/* 8009961c */ uint32_t instrument_sample_bytes(int32_t instrument);            /* how much its samples will take: but only the last of them counts */  // instrument: 0 to 400
-/* 800992b4 */ uint32_t instruments_load_samples(int32_t first, int32_t count, uint32_t to);  // count: 0 to 400
-/* 8009974c */ uint32_t instrument_load_samples(int32_t instrument, uint32_t to);  /* puts all of them at the same place; right for those that have only one */  // instrument: 0 to 400
-/* 800998e8 */ int32_t instrument_drop_samples(int32_t instrument);             /* 1 if it has any */  // instrument: 0 to 400
-
-DATA(800b4374, int32_t g_sample_bank_is_open)
-DATA(800b4378, REF(struct sound_state) g_sample_bank_state)
-DATA(800b437c, int32_t g_sample_bank_unread)            /* how many sequences there are */
-DATA(800b4380, REF(const char) g_sample_bank_name)
-DATA(800b4384, REF(struct instrument) g_sample_bank_instruments)
-DATA(800b4388, REF(struct instrument_zone) g_sample_bank_zones)
-DATA(800b438c, REF(struct instrument_sample) g_sample_bank_samples)
-DATA(800b4390, REF(struct instrument_bank) g_sample_bank_instruments_of)
-DATA(800b4394, int32_t g_sample_bank_file_users)
-DATA(800b43a0, int32_t g_sample_bank_file_open)
-DATA(800b4398, ref g_sample_bank_on_fault)
-DATA(800b439c, uint32_t g_sample_bank_fault_argument)
-/* 800993f4 */ void sample_bank_fault(int32_t fault);   // fault: 1 to 3
-/* 8009942c */ void sample_bank_set_on_fault(ref function, uint32_t argument);
+/* The game does not have such a file. */
+GONE(80099504, "nothing calls it; it would open the file, for the instruments of a sound_state")
+GONE(800995f4, "nothing calls it; it would close the file")
+GONE(80099444, "nothing calls it; it would open the file for one more who needs it")
+GONE(800994b0, "nothing calls it; it would close the file behind the last one")
+GONE(80099228, "nothing calls it; it would say how much the samples of several instruments take in the chip's memory")
+GONE(8009961c, "nothing calls it; the same for one, but of several samples only the last one counts")
+GONE(800992b4, "nothing calls it; it would bring the samples of several instruments to the chip")
+GONE(8009974c, "nothing calls it; the same for one, but it puts all its samples at one place")
+GONE(80099368, "nothing calls it; it would forget the samples of several instruments")
+GONE(800998e8, "nothing calls it; the same for one")
+GONE(800993f4, "nothing calls it; it would tell a function of the game what is wrong with the file")
+GONE(8009942c, "nothing calls it; it would set that function")
 
 #endif

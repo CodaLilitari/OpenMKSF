@@ -65,7 +65,9 @@ enum {
     SHOTS_PROCESS = 113,                                /* rockets and grenades, and what follows a shot or a death: a wait, blood, the points */
     THROWN_THING_PROCESS = 114,                         /* a cigarette, dynamite, a weapon that somebody drops */
     ENEMIES_COME_OUT_PROCESS = 116, WAY_SEARCH_PROCESS = 117,
-    PRESS_PROCESS = 144, PAUSE_PROCESS = 160, INVENTORY_PROCESS = 192, TOLD_TEXT_PROCESS = 193, HOLD_PROCESS = 202,
+    PRESS_PROCESS = 144, PAUSE_PROCESS = 160,
+    PLAYER_DEATH_PROCESS = 161,                         /* he loses a life */
+    INVENTORY_PROCESS = 192, TOLD_TEXT_PROCESS = 193, HOLD_PROCESS = 202,
     TURN_PROCESS = 204, ARMED_BLOW_PROCESS = 205, ENEMIES_AGAIN_PROCESS = 206, COMPUTER_PROCESS = 208, SPEECH_PROCESS = 209
 };
 
@@ -493,7 +495,9 @@ enum {
 
 /* What a character strikes (character.blow). Punches and kicks have even numbers; the other hand or foot is 1 more. */
 enum {
+    BLOW_LOW_PUNCH = 2,
     BLOW_FROM_KNEE = 6,                                 /* of somebody who holds the other */
+    BLOW_HIGH_PUNCH = 8,
     BLOW_BACK_PUNCH = 10,                               /* somebody is behind him */
     BLOW_KICK = 0x100,
     BLOW_RUSH = 0x1100,                                 /* a boss runs into the player */
@@ -502,6 +506,7 @@ enum {
     BLOW_BY_SNIPER = 0x2009,
     BLOW_MEETS_SEVERAL = 0x4000,                        /* it does not end with the first one it meets */
     BLOW_QUAKE = 0x4016,
+    BLOW_SWEEP = 0x4106,
     BLOW_BACK_KICK = 0x410A
 };
 
@@ -510,7 +515,7 @@ enum { PRESENCE_ACTS = 1, PRESENCE_SHOULD_WAIT = 2, PRESENCE_WAITS = 4, PRESENCE
 
 enum { DEATH_BURNING = 1, DEATH_BY_KOMBO = 2, DEATH_OTHER = 3 };                /* character.death; 0 for most. No script asks for the last two. */
 
-/* character.fire. It costs health in every frame, and is over sooner if one runs. Nothing sets the last one. */
+/* character.fire. It costs health in every frame, and lasts longer if one runs. Nothing sets the last one. */
 enum { FIRE_CATCHES = 1, FIRE_BURNS = 2, FIRE_GOES_OUT = 3, FIRE_CONSUMES = 4 };
 
 enum { HURT_BY_SHOT = 5, HURT_BY_BLAST = 6 };           /* character.hurt_by, besides 0 to 4 */
@@ -613,6 +618,7 @@ DATA(800b4924, REF(struct character) g_boss)            /* the last one of WHO_F
 /* What the player has, besides what he carries (inventory.h) */
 DATA(800b547c, int16_t g_lives)                         /* the one that is being lived included */
 DATA(800b4718, int32_t g_energy)                        /* smashes and charges cost 15 or 40, kombos give some back. 163 fill the bar. */
+enum { FULL_ENERGY = 180 };                             /* as a level or a life begins */
 
 /* ---- levels ---------------------------------------------------------------------------------------------------------------- */
 

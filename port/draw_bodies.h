@@ -29,6 +29,13 @@ DATA(800b52e4, int32_t g_body_farthest)                 /* the depth of its fart
 DATA(800b52e8, int32_t g_body_thickness)                /* the difference; nothing reads it */
 DATA(800b52ec, REF(uint32_t) g_body_order)              /* its ordering table, a part of picture.character_order_table: 128 entries, */
                                                         /* the last one for the farthest point */
+/* Its entry for a depth in the view. What is much nearer than the farthest point goes before the table, into that of the last body. */
+static inline uint32_t *body_order_entry(int32_t depth) {
+    enum { LAST = 127 };
+    int32_t entry = depth - g_body_farthest + LAST + 1;
+    return AT(uint32_t, g_body_order) + (entry < LAST ? entry : LAST);
+}
+
 DATA(800b52f0, int32_t g_body_blue)                     /* the light it stands in, less so much for its distance */
 DATA(800b52f4, int32_t g_body_green)
 DATA(800b52f8, int32_t g_body_red)
