@@ -22,7 +22,8 @@ DATA(800b53a8, uint8_t g_text_space_width)
 DATA(800b53a0, uint8_t g_text_red)                      /* 128 of all three leaves the letters as they are */
 DATA(800b539d, uint8_t g_text_green)
 DATA(800b539c, uint8_t g_text_blue)
-DATA(800b496c, uint16_t g_text_flags)                   /* 1: they are blended with what is behind them */
+DATA(800b496c, uint16_t g_text_flags)
+enum { TEXT_TRANSLUCENT = 1 };                          /* what is behind the letters shows through them */
 DATA(800b496e, int16_t g_text_depth)                    /* the entry of the ordering table, but only for the thin and the small letters */
 DATA(800b53d4, int32_t g_last_letter)                   /* its number in the font; nobody reads it */
 

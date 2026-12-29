@@ -260,7 +260,7 @@ int32_t animate_speed(struct object *object, int16_t speed, int32_t track) {
 int32_t animate_speed_by_who(struct object *object, int16_t speed, int32_t track) {
     script_half();                                      /* a number that nobody uses */
     int16_t speed_of_others = script_half();
-    int is_jax = AT(const struct character, object->character)->who == WHO_JAX;
+    int is_jax = character_of(object)->who == WHO_JAX;
     return animate_speed(object, is_jax ? speed : speed_of_others, track);
 }
 
@@ -352,7 +352,7 @@ int32_t animate_finish(struct object *object, int16_t unused, int32_t track) {
 
 int32_t animate_default(struct object *object, int16_t unused, int32_t track) {
     (void)unused;
-    character_animate(AT(struct character, object->character), track, 0);
+    character_animate(character_of(object), track, 0);
     return RESTS;
 }
 
@@ -496,7 +496,7 @@ static int32_t blend(struct object *object, int32_t track) {
     blend_in(it, script_half());
     animation_mirror(object, script_half(), track);
     if (it->flags & TRACK_TURNED) {
-        struct character *character = AT(struct character, object->character);
+        struct character *character = character_of(object);
         object->angles[1] = it->heading;
         character->angles[1] = it->heading;
         character->turns_to = it->heading;
@@ -572,7 +572,7 @@ int32_t animate_blend_below(struct object *object, int16_t unused, int32_t track
 /* ---- commands: sounds ------------------------------------------------------------------------------------------------ */
 
 static int is_mute(const struct object *object) {
-    int32_t who = AT(const struct character, object->character)->who;
+    int32_t who = character_of(object)->who;
     return who >= WHO_FIRST_WOMAN && who <= WHO_LAST_WOMAN;
 }
 
