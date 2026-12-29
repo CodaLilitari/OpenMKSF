@@ -10,19 +10,7 @@
 #define MKSF_GAME_SOUNDS_H
 
 #include "game.h"
-
-/* How the driver is to play a sequence: `what` has a bit for everything that counts. (The driver takes over more.) */
-struct sound_how {
-    union {
-        SIZE(24)
-        FIELD(0x00, uint32_t what)
-        FIELD(0x04, uint8_t volume)                     /* up to 127 */
-        FIELD(0x05, uint8_t pan)                        /* 0 left, 64 in the middle, 127 right */
-        FIELD(0x08, int16_t pitch)                      /* 0 as it is, up to 8191 higher or 8192 lower */
-        FIELD(0x0B, uint8_t reverb)                     /* 0: none */
-    };
-};
-enum { SOUND_VOLUME = 0x01, SOUND_PAN = 0x02, SOUND_PITCH = 0x08, SOUND_REVERB = 0x100 };
+#include "playing_sequences.h"                          /* struct sound_how */
 
 /* Sequences that play belong to a group, so that they can be changed or stopped together. */
 enum { GROUP_MUSIC = 1, GROUP_PEOPLE = 2, GROUP_THINGS = 3, GROUP_MENUS = 4, GROUP_MACHINES = 5, GROUP_SOURCES = 100 };

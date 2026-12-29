@@ -79,6 +79,7 @@ struct item_object {
         FIELD(0xA8, struct color sky_color)             /* of the sky as a whole */
         FIELD(0xB8, int16_t stretch[3])                 /* counts only with object_matrix_stretched: 4096 for as it is */
         FIELD(0xC0, int32_t translucent)                /* if debris_draw draws it */
+        FIELD(0xC4, int32_t shines)                     /* how far the light reaches that goes with something thrown, 0 for none */
     };
 };
 enum { LYING_BLINKS = 1, LYING_VANISHES = 2, LYING_CAN_BE_TAKEN = 4, LYING_STILL = 8, LYING_TRANSLUCENT = 0x20 }; /* item_object.flags */
