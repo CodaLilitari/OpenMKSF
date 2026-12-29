@@ -90,13 +90,13 @@ void *heap_allocate(int32_t bytes) {
     if (!block) {
         g_heap_was_full = 1;
         g_heap_allocates = 0;
-        fault();
+        fault(31);
         return NULL;
     }
     g_block_count++;
     if (g_block_count > g_most_blocks) {
         g_most_blocks = g_block_count;
-        if (g_most_blocks >= MOST_BLOCKS) fault();
+        if (g_most_blocks >= MOST_BLOCKS) fault(30);
     }
     g_bytes += size;
     if (g_bytes > g_most_bytes) g_most_bytes = g_bytes;
@@ -120,9 +120,9 @@ void heap_free(void *block) {
         g_blocks[i] = (struct block_note){.block = 0};
         known = 1;
     }
-    if (!known) fault();
+    if (!known) fault(32);
     uint32_t *size = (uint32_t *)block - 1;
-    if (!heap_block_whole(block)) fault();
+    if (!heap_block_whole(block)) fault(33);
     g_block_count--;
     g_bytes -= *size;
     heap_give(size);

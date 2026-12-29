@@ -12,14 +12,15 @@
 #ifndef MKSF_LIBRARY_H
 #define MKSF_LIBRARY_H
 
-#include "game.h"
+#include "port.h"
+#include "port_names.h"
 
 /* ---- numbers and points ------------------------------------------------------------------------------------------------ */
 
 /* Angles have 4096 to a turn, and sines and the like 4096 for 1. */
 struct vector { int32_t x, y, z, pad; };
 struct short_vector { int16_t x, y, z, pad; };
-struct matrix { int16_t m[3][3], pad; int32_t t[3]; };          /* a rotation, and what is added to it */
+struct matrix { int16_t m[3][3], pad; int32_t t[3]; };  /* a rotation, and what is added to it */
 
 /* 8008702c */ int32_t rsin(int32_t angle);
 /* 800870fc */ int32_t rcos(int32_t angle);
@@ -51,6 +52,9 @@ struct matrix { int16_t m[3][3], pad; int32_t t[3]; };          /* a rotation, a
 /* 80087ddc */ void SetGeomScreen(int32_t distance);
 /* 80087dec */ int32_t RotTransPers(const struct short_vector *v, uint32_t *place, int32_t *depth_cue, int32_t *flags);
 /* 80087e1c */ void RotTrans(const struct short_vector *v, struct vector *result, int32_t *flags);
+/* Draws a quad of one color in pieces, 4 for the first time that it is divided and 4 times as many for the next, and gives the
+ * place after its packets. `room` has the times, the width and the height of the picture, and then what the library needs. */
+/* 80088c0c */ ref DivideF4(const struct short_vector *a, const struct short_vector *b, const struct short_vector *c, const struct short_vector *d, const uint32_t *color, ref packets, ref order, ref room);
 
 /* ---- pictures ------------------------------------------------------------------------------------------------------------ */
 
@@ -144,6 +148,7 @@ struct draw_mode { uint32_t tag, words[2]; };           /* also what sets the ar
 /* 8008d44c */ void SetLineF2(struct line_f2 *packet);
 /* 8008d46c */ void SetLineG2(struct line_g2 *packet);
 /* 8008d48c */ void SetLineF3(struct line_f3 *packet);
+/* 80089ec0 */ int32_t FntPrint(const char *format, uint32_t a, uint32_t b, uint32_t c);      /* like printf, into a picture */
 /* 80089ba4 */ void FntFlush(int32_t stream);
 
 /* ---- time ------------------------------------------------------------------------------------------------------------------ */
@@ -178,6 +183,7 @@ HOST(8008d5dc, sprintf)
 /* 8007da2c */ int32_t PadSetActAlign(int32_t port, ref align);
 /* 8007daac */ void PadSetAct(int32_t port, ref motors, int32_t count);     /* keeps the address */
 /* 8007d64c */ int32_t PadChkVsync(void);
+/* 80081f60 */ void PadStop(void);                       /* stops the BIOS's own way to read them, which the game does not use */
 
 /* ---- memory cards ------------------------------------------------------------------------------------------------------------------ */
 
@@ -195,7 +201,7 @@ HOST(8008d5dc, sprintf)
 
 /* ---- the disc ------------------------------------------------------------------------------------------------------------------------ */
 
-struct cd_position { uint8_t minute, second, sector, pad; };        /* two decimal digits each */
+struct cd_position { uint8_t minute, second, sector, pad; };                    /* two decimal digits each */
 struct cd_file { struct cd_position position; uint32_t bytes; char name[16]; };
 
 /* 80082c4c */ int32_t CdInit(void);

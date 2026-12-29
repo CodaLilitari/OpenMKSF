@@ -18,7 +18,7 @@ DATA(800b4c1c, int32_t g_most_processes)
 DATA(800b4c20, ref g_big_stack)
 DATA(800b4c24, int32_t g_process_count)
 DATA(800b4d60, int32_t g_processes_run)                 /* it is their part of the frame */
-DATA(800b441c, REF(struct process) g_free_processes_124)    /* those that ended, by the size of their stack */
+DATA(800b441c, REF(struct process) g_free_processes_124)                        /* those that ended, by the size of their stack */
 DATA(800b4420, REF(struct process) g_free_processes_248)
 DATA(800b4424, REF(struct process) g_free_processes_500)
 DATA(800b442c, int32_t g_made_62)                       /* how many of each size were ever made */
@@ -59,8 +59,19 @@ enum { MOST_PROCESSES = 100 };
 /* 80016720 */ void stack_big(void);
 /* 80016738 */ void stack_small(void);
 
-/* Checks that find a mistake while the game is made. */
-/* 8001c408 */ void fault(void);                         /* something is wrong: starts the console again */
+/* Something is wrong: starts the console again. Every caller gives a number, and nobody looks at it, so the pseudo-code does not
+ * show it. In the order of the game's code they are: texture_find 1, palette_load 57005, texture_films_process 2,
+ * heap_allocate 30 (too many) and 31 (no room), heap_free 32 and 33, process_check_asleep 9 to 11, process_check_end 12, 13,
+ * process_check_returned 14, 15, animations_reset 12312, motion_bank_load 3, camera_areas_find 0, sequence_file_load 57005,
+ * permanent_sequences_load and sequences_of 38, numbered_model 34, enemy_posts_process 3,
+ * post_fill 1110, enemy_order_go_on 16, enemy_come_out 1110, inventory_object_new 27, status_object_add 28, thing_object_new 21,
+ * sky_object_new 22, item_object_new 23, body_object_new 24, 25, text_object_new 26, pose_between_motions 41, 42,
+ * character_animate 36, the three ways a character goes 300, character_push_out_of_walls 32121, sight_new 222, and from
+ * 80050B98 on: 800526A0 301, 80054850 166, 80055134 40, 8005665C 45, 80056870 44, 80058CB0 and 800595FC 134, 8006C994 29,
+ * 80072288 545, 80072930 43, 80076D7C 160. */
+/* 8001c408 */ void fault(int32_t number);
+
+/* Checks that find a mistake while the game is made */
 /* 8001c2dc */ void process_check_asleep(void);
 /* 8001c350 */ void process_check_end(void);
 /* 8001c3a4 */ void process_check_returned(void);
