@@ -7,13 +7,15 @@
 #include "script_cues.h"
 
 #include "attacks_and_deaths.h"
+#include "behaviors.h"
 #include "blows.h"
 #include "character_movement.h"
 #include "controllers.h"
 #include "footing.h"
 #include "game_sounds.h"
-#include "player_process.h"
+#include "lengths_and_blends.h"
 #include "process.h"
+#include "shooting.h"
 #include "walls_and_floors.h"
 
 /* The character that a cue is for; NULL if there is nothing to do */
@@ -183,6 +185,46 @@ void cue_slide_back(struct object *object, int32_t unused, int32_t track) {
     if (cued(object, track)) object_go(object, 0);
 }
 
+/* What moves an object besides its motion. A motion that takes it along goes on from the new place. */
+static void object_shift(struct object *object, int32_t x, int32_t y, int32_t z) {
+    object->travel_place.x += x;
+    object->travel_place.y += y;
+    object->travel_place.z += z;
+    object->place.x += x;
+    object->place.y += y;
+    object->place.z += z;
+    object_place_to_fixed(object);
+}
+
+/* cue_rise, cue_sink and cue_step_ahead say in one number for how many frames, and how far in each. */
+static int32_t frames_of(int32_t how) { return how & 15; }
+static int32_t step_of(int32_t how) { return how >> 4 & 15; }
+
+static void go_down(struct object *object, int32_t frames, int32_t step) {
+    struct character *character = AT(struct character, object->character);
+    for (; frames > 0; frames--) {
+        object_shift(object, 0, step, 0);
+        process_sleep(1);
+        object = AT(struct object, character->object);
+    }
+    process_end();
+}
+
+void rise_process(struct object *object, int32_t how) { go_down(object, frames_of(how), -step_of(how)); }
+void sink_process(struct object *object, int32_t how) { go_down(object, frames_of(how), step_of(how)); }
+
+void step_ahead_process(struct object *object, int32_t how) {
+    struct character *character = AT(struct character, object->character);
+    for (int32_t frames = frames_of(how); frames > 0; frames--) {
+        struct short_vector way = {0, 0, step_of(how), 0};
+        short_vector_turn_with_object(object, &way);
+        object_shift(object, way.x, 0, way.z);
+        process_sleep(1);
+        object = AT(struct object, character->object);
+    }
+    process_end();
+}
+
 void cue_rise(struct object *object, int16_t how, int32_t track) {
     if (track == TRACK_BODY) process_start_with(MOVED_BY_CUE_PROCESS, FUNCTION(rise_process), 124, ADDRESS(object), how, 0, 0);
 }
@@ -193,6 +235,18 @@ void cue_sink(struct object *object, int16_t how, int32_t track) {
 
 void cue_step_ahead(struct object *object, int16_t how, int32_t track) {
     if (track == TRACK_BODY) process_start_with(MOVED_BY_CUE_PROCESS, FUNCTION(step_ahead_process), 124, ADDRESS(object), how, 0, 0);
+}
+
+/* It has pulled itself up. Where no floor is it goes on as if it stood there: it will fall. */
+void cue_up_there(struct object *object, int16_t ahead, int32_t track) {
+    struct character *character = cued(object, track);
+    if (!character) return;
+    struct vector place = {0, 30, ahead, 0};
+    int32_t height;
+    if (ledge_ahead(character, &place, &height)) return;
+    object->place = (struct point){place.x, place.y, place.z};
+    object_place_to_fixed(object);
+    script_replace(&object->tracks[TRACK_BODY], g_script_over);
 }
 
 void cue_keep_hips(struct object *object, int32_t unused, int32_t track) {
@@ -261,6 +315,12 @@ void cue_face_player(struct object *object, int16_t unused, int32_t track) {
 
 /* ---- weapons, health and sounds --------------------------------------------------------------------------------------- */
 
+void cue_change_weapon(struct object *object) {
+    struct character *character = AT(struct character, object->character);
+    weapon_show_in_hand(character);
+    character->weapon_in_hand = character->weapon_wanted;
+}
+
 void cue_weapon_is_out(struct object *object) {
     struct character *character = AT(struct character, object->character);
     uint32_t guns = ADDRESS(character) == g_player ? FLAG2_SHORT_GUN | FLAG2_LONG_GUN : FLAG2_SHORT_GUN;
@@ -272,6 +332,11 @@ void cue_join_body(struct object *object, int32_t unused, int32_t track) {
     int fast = character && character->flags2 & FLAG2_ARM_BUSY;
     script_replace(&object->tracks[track], fast ? g_script_join_body_fast : g_script_join_body);
     object->tracks[track].last = -1;
+}
+
+void cue_shoot_in_special(struct object *object) {
+    AT(struct character, object->character)->flags |= FLAG_HAS_SHOT;
+    cue_shoot(object);
 }
 
 void cue_cry(struct object *object, int16_t sound, int32_t track) {
@@ -294,6 +359,12 @@ void cue_rumble(void) { vibration_for_character(AT(struct character, g_player), 
 
 enum { HEALTH_PORTION = 24 };
 
+void cue_lose_health(struct object *object, int16_t amount) {
+    struct character *character = AT(struct character, object->character);
+    if (character) character->health = character->health < amount * HEALTH_PORTION ? 0 : character->health - amount * HEALTH_PORTION;
+    character_may_lose_weapon(character, 0);
+}
+
 void health_drain_process(struct object *object, int32_t frames) {
     if (!object || !object->character) process_end();
     for (; frames > 0; frames--) {
@@ -312,7 +383,7 @@ void special_start(struct character *character, int32_t special) {
 }
 
 void cue_special_over(struct object *object) {
-    g_player_strike.over = 0;
+    g_known_of_player.blow_over = 0;
     AT(struct character, object->character)->state = STATE_STANDS;
 }
 

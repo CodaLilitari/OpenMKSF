@@ -52,7 +52,7 @@ struct mesh {
         SIZE(0x50)
         FIELD(0x00, int32_t face_count)
         FIELD(0x04, REF(struct model_face) faces)       /* in the file: -1, or the number of the mesh whose faces it has too */
-        FIELD(0x08, REF(struct color) colors)           /* four for each face, one for each corner */
+        FIELD(0x08, REF(struct color) colors)           /* four for each face, one for each corner. mesh_draw only takes the first. */
         FIELD(0x0C, int16_t angles[3])
         FIELD(0x14, struct point place)
         FIELD(0x20, struct matrix placed)               /* both together: where it is in a thing of several */
@@ -116,7 +116,7 @@ struct joint {
 struct skin_face {
     union {
         SIZE(0x14)
-        FIELD(0x00, int16_t points[4])
+        FIELD(0x00, int16_t points[4])                  /* their numbers in the skin. It is a triangle if the last two are the same. */
         FIELD(0x08, int16_t texture)
         FIELD(0x0A, int16_t palette)
         FIELD(0x0C, uint16_t uv[4])                     /* the place in the texture for each point */

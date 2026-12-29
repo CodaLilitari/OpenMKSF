@@ -92,8 +92,6 @@ struct film_picture { int32_t has_16_colors; uint16_t width, height, number, pad
 
 DATA(800b4418, int16_t g_film_frames)                   /* for how many frames each picture stays */
 
-enum { TEXTURE_FILMS_PROCESS = 37 };
-
 /* 80016428 */ void texture_films_start(const char *file);
 /* 800161e4 */ void texture_films_process(const struct texture_films *file, int32_t first);        /* a process */
 

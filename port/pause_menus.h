@@ -17,7 +17,6 @@ enum {
     PAUSE_FOR_PAGE,                                     /* there is something to read, until he presses Cross */
     PAUSE_LEAVING                                       /* another level begins */
 };
-enum { PAUSE_PROCESS = 160, PAUSE_TEXT_OBJECT = 0xF005001, CONTROLLER_TEXT_OBJECT = 0xF005002 };
 enum { PROCESSES_IN_PAUSE = 0x80, ANIMATED_IN_PAUSE = 0xF00000, DRAWN_IN_THE_DARK = 0xF000000 }; /* g_running_ids and the like meanwhile */
 
 DATA(800b4f70, int32_t g_pause)                         /* PAUSE_... */

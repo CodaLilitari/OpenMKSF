@@ -54,8 +54,6 @@ DATA(800b4459, uint8_t g_title_without_movie)           /* once */
 /* 80018d5c */ void level_object_add(void);             /* the object that draws the level itself */
 /* 80018c60 */ int32_t disc_files_largest(const ref *names, int32_t count);     /* how many bytes the largest of them has */
 
-enum { LEVEL_OBJECT = 0x140002 };
-
 /* Nothing calls these. */
 /* 80018d38 */ void game_stop(void);
 /* 80018d08 */ void game_stop_as_process(void);

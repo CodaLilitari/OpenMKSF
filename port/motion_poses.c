@@ -5,6 +5,7 @@
 #include "motion_poses.h"
 
 #include "footing.h"
+#include "lengths_and_blends.h"
 #include "walls_and_floors.h"
 
 /* ---- quaternions ------------------------------------------------------------------------------------------------------ */
@@ -141,6 +142,81 @@ static void hips_at(const struct moment *moment, int16_t place[3]) {
 }
 
 static struct part *root_of(const struct object *object) { return AT(struct part, object->limbs[LIMB_ROOT]); }
+
+/* If the object has turned since the motion began, the way that it has gone so far is turned with it: the motion began somewhere
+ * else now. */
+static void travel_turn(struct object *object) {
+    if (object->travel_angle == object->angles[1]) return;
+    struct point way = {
+        object->place.x - object->travel_place.x, object->place.y - object->travel_place.y, object->place.z - object->travel_place.z
+    };
+    vector_turn(-object->travel_angle, &way);
+    vector_turn(object->angles[1], &way);
+    object->travel_place.x = object->place.x - way.x;
+    object->travel_place.y = object->place.y - way.y;
+    object->travel_place.z = object->place.z - way.z;
+    object->travel_angle = object->angles[1];
+}
+
+/* Over the floor, as far as no wall is in the way. One that is moves the place where the motion began. */
+static void travel_flat(struct object *object, const struct short_vector *way) {
+    enum { FLOOR_BELOW = 180, FLOOR_ABOVE = -180 };
+    travel_turn(object);
+    struct point there = {object->travel_place.x + way->x, object->place.y, object->travel_place.z + way->z};
+    if (wall_meets(&there, &object->place, object->radius)) {
+        object->travel_place.x += object->place.x - there.x;
+        object->travel_place.z += object->place.z - there.z;
+        return;
+    }
+    int32_t height;
+    if (floor_near(&there, &object->place, FLOOR_BELOW, FLOOR_ABOVE, 55, object->radius, &height)) object->place.y = height;
+    object->place.x = there.x;
+    object->place.z = there.z;
+    object_place_to_fixed(object);
+}
+
+/* The hips of the motion go away from where they were as it began, and take the object along. */
+static void object_travels(struct object *object, struct short_vector *hips, int32_t flat) {
+    hips->x -= object->travel_start[0];
+    if (!flat) hips->y -= object->travel_start[1];
+    hips->z -= object->travel_start[2];
+    CALL(object->find_matrix, ADDRESS(object), ADDRESS(&g_no_turn), ADDRESS(&g_object_matrix));
+    ApplyMatrixSV(&g_object_matrix, hips, hips);
+    if (flat) {
+        travel_flat(object, hips);
+        return;
+    }
+    object->place.x = object->travel_place.x + hips->x;
+    object->place.y = object->travel_place.y + hips->y;
+    object->place.z = object->travel_place.z + hips->z;
+    object_place_to_fixed(object);
+}
+
+void pose_from_motion(struct object *object, const struct motion *motion, int32_t frame, int32_t track, int32_t mirrored,
+                      int32_t travels, int32_t scaled) {
+    enum { LIMBS_OF_GORO = 22 };
+    const struct moment moment = {motion, frame, mirrored, scaled};
+    int32_t limbs = AT(struct character, object->character)->who == WHO_GORO ? LIMBS_OF_GORO : motion->limbs;
+    for (int32_t limb = LIMB_PELVIS; limb <= limbs; limb++) {
+        struct part *part = AT(struct part, object->limbs[limb]);
+        if (part && object->limb_tracks[limb] == track) limb_at(&moment, part->limb, object->limb_scales[limb], &part->turn);
+    }
+    if (track != TRACK_BODY) return;
+
+    if (travels) {
+        int16_t place[3];
+        hips_at(&moment, place);
+        struct short_vector hips = {place[0], place[1], place[2], 0};
+        if (mirrored || !(travels & TRACK_HEIGHT_ONLY)) {
+            object_travels(object, &hips, travels & TRACK_TRAVELS_FLAT);
+            if (!(travels & TRACK_TRAVELS_FLAT)) return;
+        }
+        root_of(object)->place[1] = hips.y;
+    } else {
+        hips_at(&moment, root_of(object)->place);
+    }
+    root_of(object)->place[1] += object->lowered;
+}
 
 void pose_between_motions(struct object *object, const struct motion *from, int32_t from_frame, const struct motion *to,
                           int32_t to_frame, int32_t weight, int32_t track, int32_t from_mirrored, int32_t to_mirrored,
