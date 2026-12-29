@@ -153,3 +153,36 @@ uint32_t port_looks_at(uint32_t function, unsigned argument, uint32_t first, uin
     default: return 1;                                                          /* a mode, or nothing */
     }
 }
+
+/* The settings for the sound chip have a word `what` with a bit for every part that is meant; if it is 0, all are. The others
+ * are often never set. */
+struct setting { uint32_t bit; uint8_t at, bytes; };
+
+static uint64_t not_meant(uint32_t what, const struct setting *parts, unsigned count) {
+    uint64_t left_alone = 0;
+    for (unsigned i = 0; what && i < count; i++)
+        if (!(what & parts[i].bit)) left_alone |= ((1ull << parts[i].bytes) - 1) << parts[i].at;
+    return left_alone;
+}
+
+uint64_t port_ignores(uint32_t function, unsigned argument, const void *what) {
+    static const struct setting common[] = {
+        {0x1, 4, 2}, {0x2, 6, 2}, {0x4, 8, 2}, {0x8, 10, 2}, {0x10, 12, 2}, {0x20, 14, 2}, {0x40, 16, 2}, {0x80, 18, 2},
+        {0x100, 20, 4}, {0x200, 24, 4}, {0x400, 28, 2}, {0x800, 30, 2}, {0x1000, 32, 4}, {0x2000, 36, 4}
+    };
+    static const struct setting voice[] = {
+        {0x1, 8, 2}, {0x2, 10, 2}, {0x4, 12, 2}, {0x8, 14, 2}, {0x10, 20, 2}, {0x20, 22, 2}, {0x40, 24, 2}, {0x80, 28, 4},
+        {0x10000, 32, 4}, {0x100, 36, 4}, {0x200, 40, 4}, {0x400, 44, 4}, {0x800, 48, 2}, {0x1000, 50, 2}, {0x2000, 52, 2},
+        {0x4000, 54, 2}, {0x8000, 56, 2}, {0x20000, 58, 2}, {0x40000, 60, 2}
+    };
+    static const struct setting reverb[] = {{0x1, 4, 4}, {0x2, 8, 2}, {0x4, 10, 2}, {0x8, 12, 4}, {0x10, 16, 4}};
+    const uint64_t what_is_now = 0xFull << 16 | 3ull << 26; /* parts of a voice's that are only there for answers */
+    if (argument) return 0;
+    if (function == FUNCTION(SpuSetCommonAttr))
+        return not_meant(((const struct spu_common *)what)->what, common, sizeof common / sizeof common[0]);
+    if (function == FUNCTION(SpuSetReverbModeParam) || function == FUNCTION(SpuSetReverbDepth))
+        return not_meant(((const struct spu_reverb *)what)->what, reverb, sizeof reverb / sizeof reverb[0]);
+    if (function == FUNCTION(SpuSetVoiceAttr) || function == FUNCTION(SpuSetKeyOnWithAttr))
+        return not_meant(((const struct spu_voice *)what)->what, voice, sizeof voice / sizeof voice[0]) | what_is_now;
+    return 0;
+}
