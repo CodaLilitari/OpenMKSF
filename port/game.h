@@ -270,7 +270,7 @@ struct character {
         FIELD(0x58, struct point shove)                 /* added to its place once: what a blow or a special move does */
         FIELD(0x68, int16_t angles[3])
         FIELD(0x70, int16_t turning[3])
-        FIELD(0x78, int16_t animations[3])              /* ANIMATION_...: the number of the script on each track */
+        FIELD(0x78, int16_t animations[5])              /* ANIMATION_...: the number of the script on each track. There are only three. */
         FIELD(0x82, int16_t special)                    /* which of the special moves, for STATE_SPECIAL */
         FIELD(0x84, int32_t thrown_from)                /* the height it fell or was thrown up from */
         FIELD(0x88, int32_t frames_run)                 /* how long it has been running */
