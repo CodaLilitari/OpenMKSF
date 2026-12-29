@@ -9,6 +9,7 @@
 #include "behaviors.h"
 #include "attacks_and_deaths.h"
 #include "character_making.h"
+#include "character_movement.h"
 #include "chip_voices.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
@@ -100,6 +101,9 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_experience_levels),
     ALL_OF(g_old_fight_specials),
     ALL_OF(g_blow_animations),
+    ALL_OF(g_sidestep_strides),
+    ALL_OF(g_stance_sidestep_strides),
+    ALL_OF(g_ledge_strides),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {0x800B4744u, 3},                                       /* "%c", with a number behind it in the same word; */
     {0x800B4794u, 4},                                       /* the sign for Cross; */
