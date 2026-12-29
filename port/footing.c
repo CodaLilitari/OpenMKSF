@@ -9,6 +9,7 @@
 #include "character_movement.h"
 #include "process.h"
 #include "vector_math.h"
+#include "walls_and_floors.h"
 
 /* ---- floors ------------------------------------------------------------------------------------------------------------ */
 
