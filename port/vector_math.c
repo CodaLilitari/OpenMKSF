@@ -6,6 +6,7 @@
 
 #include "controllers.h"
 #include "game.h"
+#include "gte_matrices.h"
 
 /* ---- turning vectors --------------------------------------------------------------------------------------------- */
 
@@ -174,10 +175,7 @@ int32_t sphere_in_view(const struct point *middle, int32_t radius) {
 }
 
 int32_t sphere_in_view_from_world(const struct short_vector *middle, int32_t radius) {
-    gte_set(GTE_VXY0, (uint16_t)middle->x | (uint32_t)middle->y << 16);
-    gte_set(GTE_VZ0, middle->z);
-    gte_do(GTE_MVMVA(1, 0, 0, 0, 0));
-    struct point seen = {gte_get(GTE_MAC1), gte_get(GTE_MAC2), gte_get(GTE_MAC3)};
+    const struct point seen = gte_transform(middle);
     return sphere_in_view(&seen, radius);
 }
 

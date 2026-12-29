@@ -7,8 +7,11 @@
 #include "library.h"
 #include "process.h"
 
-/* The stack that processes with a small one take for a while */
-int port_is_stack(uint32_t address) { return address >= 0x801044F8u && address < 0x80104C98u; }
+/* The stack that processes with a small one take for a while; and the scratchpad. That is where the original has its stack while it
+ * draws, and where quad_split and leaf_set_unpack do their work. Nothing is ever kept there. */
+int port_is_stack(uint32_t address) {
+    return (address >= 0x801044F8u && address < 0x80104C98u) || (address & 0x1FFFFC00u) == 0x1F800000u;
+}
 
 int port_may_differ(uint32_t address) {
     /* A process that sleeps keeps its place on its fiber, not in these. */
@@ -17,6 +20,7 @@ int port_may_differ(uint32_t address) {
     /* Where in the game's code a block was asked for */
     if (address - 0x80104E68u < sizeof g_blocks) return (address & 7) == (0x80104E68u + 4) % 8;
     if (address - 0x80106768u < sizeof g_kept_blocks) return (address & 7) == (0x80106768u + 4) % 8;
+    if (address == 0x800AE760u) return 1;                   /* where InitGeom, of the library, was called from */
     return address == 0x800B4C10u;                          /* g_small_stack */
 }
 
