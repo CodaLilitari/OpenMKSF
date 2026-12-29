@@ -588,7 +588,7 @@ struct weapon_kind {
     uint16_t range;                                     /* from how far off the computer uses it */
     uint16_t model;                                     /* as it lies about; nobody reads this one */
     uint16_t model_in_hand;                             /* both are rows of g_model_files */
-    uint16_t shot_frames;                               /* between two shots */
+    int16_t shot_frames;                                /* between two shots */
     uint16_t animation;                                 /* once it has gone off: FLAG_HAS_SHOT */
     uint16_t sound;
     uint16_t vibration;                                 /* of the controller, when the player shoots */
