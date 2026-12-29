@@ -87,8 +87,8 @@ static void kombo_goes_by(struct character *character, uint32_t wants) {
     kombo_keep_press(character, wants);
 }
 
-/* What a rule that fits means for the player's kombo: it begins one, is its next blow, or breaks it off. Gives 0 if the rule is the
- * next blow, but the last one has not hit anybody. */
+/* What a rule that fits means for the player's kombo: it begins one, is its next blow, or breaks it off. Gives 0 if the rule is
+ * the next blow, but the last one has not hit anybody. */
 static int kombo_takes(struct character *player, const struct move_rule *rule, uint32_t wants) {
     if (rule->kombo_step < 0) {
         if (!player->in_kombo) kombo_forget(player);
@@ -365,11 +365,12 @@ int32_t move_fall_back(struct character *character, struct move *move) {
 int32_t move_fall_forward(struct character *character, struct move *move) {
     (void)move;
     const struct character *other = AT(struct character, character->hit_by);
-    int32_t direction = object_of(character)->angles[1];
     character->flags &= ~FLAG_CAN_ACT;
     if (!other) return 1;
-    if (!character->hit_turns) direction = object_of(other)->angles[1];
-    else if (character->hit_turns != ONES_OWN_WAY) direction = character_direction(other, character);
+    int32_t direction;
+    if (character->hit_turns == ONES_OWN_WAY) direction = object_of(character)->angles[1];
+    else if (character->hit_turns) direction = character_direction(other, character);
+    else direction = object_of(other)->angles[1];
     turn_at_once(character, direction + character->hit_turns_by);
     return 1;
 }
@@ -459,8 +460,8 @@ int32_t move_stand(struct character *character, struct move *move) {
 }
 
 int32_t move_walk(struct character *character, struct move *move) {
-    int has_gun = character->flags2 & (FLAG2_SHORT_GUN | FLAG2_LONG_GUN);
-    if (!is_player(character) && !has_gun && character->flags2 & FLAG2_IN_STANCE) {
+    enum { HAS_GUN = FLAG2_SHORT_GUN | FLAG2_LONG_GUN };
+    if (!is_player(character) && !(character->flags2 & HAS_GUN) && character->flags2 & FLAG2_IN_STANCE) {
         move->animation = character->who == WHO_TASIA ? ANIMATION_TASIA_ON_GUARD
                           : character->pace >= 2 ? ANIMATION_STANCE_WALKS : ANIMATION_ON_GUARD;
         return 1;

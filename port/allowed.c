@@ -6,7 +6,9 @@
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
 #include "animation_scripts.h"
+#include "behaviors.h"
 #include "character_making.h"
+#include "chip_voices.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
 #include "experience.h"
@@ -84,6 +86,8 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_animation_states),
     {0x800A0E70u, 0x12F8},                                  /* the scripts of the animations, */
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
+    ALL_OF(g_behaviors),
+    ALL_OF(g_behaviors_of),
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
@@ -103,10 +107,12 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_skeleton_goro),
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_outputs),                                      /* The tables of the sound driver, */
-    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
     ALL_OF(g_quiet_functions),
     ALL_OF(g_chip_functions),
     ALL_OF(g_sound_command_bytes),
+    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
+    {ADDRESS_g_tracks_to_look_at, 16},                      /* and where all of that is, as it was noted when the instruments */
+    {ADDRESS_g_chip_state, 44},                             /* were loaded */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
