@@ -234,8 +234,9 @@ static int edge_under(const struct object *object, struct point fist, int32_t si
 int32_t ledge_holds_hands(struct character *character, int32_t left, int32_t right, int32_t pull) {
     struct object *object = object_of(character);
     find_fists(object, 0);
-    struct point left_fist = limb_of(object, LIMB_LEFT_FIST)->spot_found, right_fist = limb_of(object, LIMB_RIGHT_FIST)->spot_found;
-    struct point middle = {(left_fist.x + right_fist.x) >> 1, (left_fist.y + right_fist.y) >> 1, (left_fist.z + right_fist.z) >> 1};
+    struct point left_fist = limb_of(object, LIMB_LEFT_FIST)->spot_found;
+    struct point right_fist = limb_of(object, LIMB_RIGHT_FIST)->spot_found, middle = sum(left_fist, right_fist);
+    middle = (struct point){middle.x >> 1, middle.y >> 1, middle.z >> 1};
 
     /* There must be no wall above the edge. */
     struct point way = {0, -60, 50};
@@ -484,7 +485,8 @@ void ladder_climb(struct character *character) {
         character->fixed_place.y += SPEED << 12;
         object->climbed = -ONE_FRAME;
         place = place_of(character);
-        if (floor_near(&place, &object->place, LITTLE_STEP, -LITTLE_STEP, 0, object->radius, &height)) begin_to_fall_off(character);
+        int is_at_floor = floor_near(&place, &object->place, LITTLE_STEP, -LITTLE_STEP, 0, object->radius, &height);
+        if (is_at_floor) begin_to_fall_off(character);
     }
     hear_ladder_step(character);
     character_put_place(character);
@@ -543,9 +545,9 @@ static void turn_round(struct character *character) {
     character->turns_to = character->heading;
 }
 
-/* The direction of the next step. As it sets off it turns at once, later by a part of the way in each frame; to go back it has to
- * turn round first, and then this gives 0. With the camera behind him, little moves of the stick do not turn Jax, and in the first
- * frames not even greater ones. */
+/* The direction of the next step. As it sets off it turns at once, later by a part of the way in each frame; to go back it has
+ * to turn round first, and then this gives 0. With the camera behind him, little moves of the stick do not turn Jax, and in the
+ * first frames not even greater ones. */
 static int find_direction(struct character *character, int runs, int32_t *direction) {
     int32_t by = yaw_between(character->angles[1], character->turns_to), much = abs(by);
     int sets_off = character->last_state == STATE_STANDS;
@@ -657,7 +659,8 @@ static void walk(struct character *character, struct halt *halt) {
     }
     struct point place = place_of(character), kept;
     int32_t wall = wall_at(character, &place, 0);
-    int is_floor = floor_around(character, &place, STEP, &height) && !walls_count(&place, &object_of(character)->place, NEAR_WALL);
+    int is_floor = floor_around(character, &place, STEP, &height);
+    if (is_floor) is_floor = !walls_count(&place, &object_of(character)->place, NEAR_WALL);
     if (is_floor && !wall) {
         go_to_floor(character, height);
     } else if (!wall || !keep_off_wall(character, &place, &kept)) {
@@ -730,11 +733,13 @@ static void turn_on_the_spot(struct character *character, const struct halt *hal
         keep_within(&by, -FASTEST, FASTEST);
         character->turning[1] = by;
         return;
-    case STATE_TURNS_ROUND:
-        /* Those that turn at once were to be the bosses, but the number of the first one is compared with that of the model. */
-        if (character->played_by < PLAYED_BY_COMPUTER || character->model >= WHO_FIRST_BOSS) character->angles[1] = character->heading;
+    case STATE_TURNS_ROUND: {
+        /* Not `who` but `model` is compared with the number of the first boss: others turn at once instead of the bosses. */
+        int at_once = character->played_by < PLAYED_BY_COMPUTER || character->model >= WHO_FIRST_BOSS;
+        if (at_once) character->angles[1] = character->heading;
         else character->turning[1] = character->turns_to < character->angles[1] ? -ROUND : ROUND;
         return;
+    }
     default:
         if (is_player(character)) character_take_angles(character);
         character->turning[1] = is_player(character) ? 0 : yaw_between(character->angles[1], character->turns_to);
@@ -825,7 +830,8 @@ static void move_on_ground(struct character *character) {
         }
     }
     if (character->state == STATE_RUNS) run(character, &halt);
-    if ((character->state == STATE_WALKS || character->state == STATE_SIDESTEPS) && character->flags & (FLAG_LOW_KICK | FLAG_LOW_PUNCH)) {
+    int steps = character->state == STATE_WALKS || character->state == STATE_SIDESTEPS;
+    if (steps && character->flags & (FLAG_LOW_KICK | FLAG_LOW_PUNCH)) {
         character->state = STATE_STANDS;
         character->flags |= FLAG_CAN_ACT;
     }

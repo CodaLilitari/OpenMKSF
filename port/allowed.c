@@ -8,6 +8,7 @@
 #include "animation_scripts.h"
 #include "attacks_and_deaths.h"
 #include "character_making.h"
+#include "character_movement.h"
 #include "enemy_posts.h"
 #include "follow_camera.h"
 #include "heap.h"
@@ -78,6 +79,9 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_order_commands),
     ALL_OF(g_shakes),
     ALL_OF(g_blow_animations),
+    ALL_OF(g_sidestep_strides),
+    ALL_OF(g_stance_sidestep_strides),
+    ALL_OF(g_ledge_strides),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
