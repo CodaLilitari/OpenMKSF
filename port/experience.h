@@ -37,10 +37,11 @@ DATA(800ab9e4, struct message g_level_up_message)       /* the first time he get
 
 /* ---- experience and kombos ---------------------------------------------------------------------------------------------- */
 
+enum { MOST_PRESSES = 13 };
 struct kombo {
     ref name;
     int16_t energy;                                     /* what he gets for it */
-    int16_t presses[13];                                /* the buttons in turn as they are set at first, 0 at the end */
+    int16_t presses[MOST_PRESSES];                      /* the buttons in turn as they are set at first, 0 at the end */
 };
 DATA(800ab7e4, struct kombo g_kombos[16])               /* 11 have a name */
 
