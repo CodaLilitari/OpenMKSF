@@ -7,8 +7,11 @@
 #include "library.h"
 #include "process.h"
 
-/* The stack that processes with a small one take for a while */
-int port_is_stack(uint32_t address) { return address >= 0x801044F8u && address < 0x80104C98u; }
+/* The stack that processes with a small one take for a while; and the scratchpad. That is where the original has its stack while it
+ * draws, and where quad_split and leaf_set_unpack do their work. Nothing is ever kept there. */
+int port_is_stack(uint32_t address) {
+    return (address >= 0x801044F8u && address < 0x80104D30u) || (address & 0x1FFFFC00u) == 0x1F800000u;
+}
 
 int port_may_differ(uint32_t address) {
     /* A process that sleeps keeps its place on its fiber, not in these. */
@@ -20,7 +23,10 @@ int port_may_differ(uint32_t address) {
     return address == 0x800B4C10u;                          /* g_small_stack */
 }
 
-int port_never_changes(uint32_t address) { return address == 0x800B4C20u; }                 /* g_big_stack */
+int port_never_changes(uint32_t address) {
+    if (address - 0x800B4630u < 16) return 1;               /* texts that are in the C now: a backslash, ;1 and sf.cdf */
+    return address == 0x800B4C20u;                          /* g_big_stack */
+}
 
 /* What a command for the drive has with it: a place on the disc, a file and a channel, or a mode */
 uint32_t port_looks_at(uint32_t function, unsigned argument, uint32_t first, uint32_t bytes) {

@@ -26,7 +26,7 @@ static int32_t flat_distance_squared(const struct point *a, const struct point *
     return x * x + z * z;
 }
 
-/* ---- all surfaces on a list ------------------------------------------------------------------------------------------- */
+/* ---- all surfaces on a list ---------------------------------------------------------------------------------------- */
 
 /* A list, as walls_near and floors_near give it, has the number of its solids and then the solids by their numbers. This goes
  * through all of their surfaces. */
@@ -70,7 +70,7 @@ static int level_floor_holds(const struct visit *at, const struct point *place) 
     return surface_holds(-place->x, -level_height(at->surface), -place->z, at->surface, at->solid);
 }
 
-/* ---- surfaces and solids ----------------------------------------------------------------------------------------------- */
+/* ---- surfaces and solids ------------------------------------------------------------------------------------------- */
 
 /* The point that is `part` of the way from one end of a line to the other, 4096 for all of it */
 static struct point point_between(const struct point *start, const struct point *end, int32_t part) {
@@ -231,7 +231,7 @@ int32_t objects_distance(const struct object *a, const struct object *b) {
     return SquareRoot0(flat_distance_squared(&a->place, &b->place));
 }
 
-/* ---- walls ------------------------------------------------------------------------------------------------------------- */
+/* ---- walls --------------------------------------------------------------------------------------------------------- */
 
 int32_t wall_meets_character(const struct character *character, const struct point *place, const struct point *from,
                              int32_t radius) {
@@ -398,7 +398,7 @@ int32_t walls_keep_off(const struct vector *place, const struct point *from, str
     return count > 0;
 }
 
-/* ---- the memory of wall_meets ------------------------------------------------------------------------------------------ */
+/* ---- the memory of wall_meets -------------------------------------------------------------------------------------- */
 
 void wall_tests_forget(void) {
     g_wall_tests[0].next = g_wall_tests[0].previous = 0;
@@ -520,7 +520,7 @@ int32_t wall_meets(const struct point *place, const struct point *from, int32_t 
     return result;
 }
 
-/* ---- floors ------------------------------------------------------------------------------------------------------------ */
+/* ---- floors -------------------------------------------------------------------------------------------------------- */
 
 struct highest_floor { int32_t found, height, flags; };
 
@@ -640,7 +640,7 @@ struct surface *camera_floor_at(const struct point *place, struct point *from, i
     return others == floors ? NULL : find_camera_floor(others, place, from, below, above, solid);
 }
 
-/* ---- what flies ---------------------------------------------------------------------------------------------------------- */
+/* ---- what flies ---------------------------------------------------------------------------------------------------- */
 
 static int same_place(const struct vector *a, const struct vector *b) { return a->x == b->x && a->y == b->y && a->z == b->z; }
 
@@ -723,7 +723,7 @@ int32_t flight_meets(struct vector *place, const struct point *from, struct vect
     return met;
 }
 
-/* ---- lines through the level ----------------------------------------------------------------------------------------------- */
+/* ---- lines through the level --------------------------------------------------------------------------------------- */
 
 int32_t walls_on_line(const struct point *from, const struct point *to, const uint16_t *walls, struct point *met) {
     int32_t nearest = INT32_MAX;
@@ -816,7 +816,7 @@ int32_t look_meets(const struct point *from, int32_t distance, const struct matr
     return shot_meets(from, &to, met);
 }
 
-/* ---- nothing calls these any more ------------------------------------------------------------------------------------------- */
+/* ---- nothing calls these any more ---------------------------------------------------------------------------------- */
 
 int32_t limits_hold(const struct point *place, const int32_t limits[6]) {
     enum { MORE = 96 };

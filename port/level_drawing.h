@@ -43,7 +43,7 @@ DATA(800b515c, REF(struct moving_light) g_moving_lights)
 /* 800290e0 */ void moving_light_spread(struct moving_light *light);
 /* 80029bb8 */ void leaf_find_lights(const struct level_node *leaf, struct lit_by *result);
 /* 80029c58 */ int32_t fixture_find_lights(int32_t fixture, REF(struct moving_light) lights[2]);   /* gives how many */  // fixture: 0 to 27
-/* 80029e98 */ void light_before_jax_process(void);     /* an orange light goes on in front of him; nothing starts it */
+/* 80029e98 */ void light_above_jax_process(void);      /* an orange light goes with him; nothing starts it */
 
 /* The light on what is no part of the level: that of the level's own lights, the moving ones, and what is there everywhere */
 DATA(800b50c4, uint8_t g_level_light_red)               /* 32, what is there everywhere */
@@ -80,11 +80,11 @@ DATA(800b4600, ref g_draw_after_level)                  /* draw_after_level_noth
 /* 80026b20 */ void draw_after_level_nothing(void);
 
 /* These add packets for faces at `packets`, and give where the next one goes. `order` is that of g_picture. The GTE has the
- * matrix. Faces that are near are cut into smaller ones. With lights the GTE's other matrices are used to keep numbers in. */
-/* 8002a000 */ ref faces_draw(const struct level_face *faces, int32_t count, ref packets, REF(uint32_t) order);     // count: 0 to 300
-/* 8002a458 */ ref faces_draw_lit(const struct level_face *faces, int32_t count, ref packets, REF(uint32_t) order, const struct moving_light *light);     // count: 0 to 300
-/* 8002a9f8 */ ref faces_draw_lit_twice(const struct level_face *faces, int32_t count, ref packets, REF(uint32_t) order, const struct moving_light *light, const struct moving_light *other);     // count: 0 to 300
-DATA(800b5174, int32_t g_faces_drawn)                   /* counts them; four for one that is cut up; only those without a light */
+ * matrix. Faces that are near are cut into four. With lights the GTE's other matrices are used to keep numbers in. */
+/* 8002a000 */ ref faces_draw(const struct level_face *faces, int32_t count, REF(struct poly_gt4) packets, REF(uint32_t) order);     // count: 0 to 300
+/* 8002a458 */ ref faces_draw_lit(const struct level_face *faces, int32_t count, REF(struct poly_gt4) packets, REF(uint32_t) order, const struct moving_light *light);     // count: 0 to 300
+/* 8002a9f8 */ ref faces_draw_lit_twice(const struct level_face *faces, int32_t count, REF(struct poly_gt4) packets, REF(uint32_t) order, const struct moving_light *light, const struct moving_light *other);     // count: 0 to 300
+DATA(800b5174, int32_t g_faces_drawn)                   /* counts them: five for one that is cut up, and none with a light on it */
 
 DATA(800b464c, int32_t g_fog_near)
 DATA(800b4650, int32_t g_fog_far)
@@ -125,10 +125,11 @@ DATA(800b5144, int32_t g_level_zero_7)
 DATA(800b5148, int32_t g_level_zero_8)
 DATA(800b5170, int32_t g_level_zero_9)
 
-/* A gray goes through the GTE's fog, and is added to a second color that is black. Nobody uses what comes out. */
+/* The haze: the farther away a face is, the more its color turns to g_haze_color, which stays in the GTE. For a start a gray goes
+ * all the way there, and is added to a second color that is black. Nobody uses what comes out of that. */
+DATA(800b4660, int32_t g_haze_color[3])                 /* 32, 32, 32: nearly black, 4080 is white */
 DATA(8009e2ac, uint32_t g_haze_gray)                    /* 808080h */
 DATA(800b465c, int32_t g_haze_amount)                   /* 4096: all of it */
-DATA(800b4660, int32_t g_haze_color[3])                 /* 32, 32, 32 */
 DATA(800b5028, uint32_t g_haze_packed[3])
 DATA(80112cb8, int32_t g_haze_short[3])
 DATA(800b4fc4, int32_t g_haze_result[3])
