@@ -34,18 +34,21 @@
 
 /* ---- objects: each of these is `draw` of some ---------------------------------------------------------------------------------------- */
 
+/* Where an object is as the camera sees it. The GTE gets that too; but if nothing of it is in view, the result is false. */
+int object_see(const struct object *object, struct matrix *seen);
+
 /* 80056e6c */ void thing_draw(const struct object *thing);
+/* 800581a0 */ void thing_draw_translucent(const struct object *thing);         /* nothing uses it */
 /* 80056f10 */ void item_draw(struct item_object *item);                        /* also turns it, and gives it to the player if he is there */
 /* 800574e4 */ void debris_draw(struct item_object *piece);                     /* the darker the farther away; the ring of a shock wave as well */
 /* 800577e8 */ void sky_draw(struct item_object *sky);  /* behind everything, always around the camera */
 /* 800576b4 */ void sky_draw_mesh(const struct item_object *sky);
 
-/* Nothing uses these. The meshes are at 0x248 in the object, more than any has now. */
-/* 800581a0 */ void thing_draw_translucent(const struct object *thing);
-/* 8005719c */ void lit_thing_draw(struct object *thing);
-/* 80057408 */ void jointed_thing_draw(const struct object *thing);
-/* 80057334 */ void jointed_part_draw(const struct part *part, const struct matrix *on);
-/* 80056d5c */ void jointed_thing_draw_nothing(const struct object *thing);     /* goes through its parts for nothing */
-/* 80056dd0 */ void jointed_part_draw_nothing(const struct part *part, const struct matrix *on);
+/* Nothing uses these. They are for objects of an earlier kind, with a mesh at 0x248, where none has anything now. */
+GONE(8005719c, "draws a thing in the light of the place where it is")
+GONE(80057408, "draws a thing whose parts have meshes of their own")
+GONE(80057334, "draws one of those parts, or what hangs on it")
+GONE(80056d5c, "goes through the parts of a thing and draws nothing")
+GONE(80056dd0, "goes through what hangs on one of them")
 
 #endif

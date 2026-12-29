@@ -295,24 +295,15 @@ void body_turns_by_matrices_as_process(struct object *body, int32_t track) {
 
 /* ---- where they stand ------------------------------------------------------------------------------------------------ */
 
-/* Turns the three columns of a matrix by the rotation that the GTE has. */
-static void turn_columns(const struct matrix *of, struct matrix *result) {
-    for (int column = 0; column < 3; column++) {
-        for (int row = 0; row < 3; row++) gte_set(GTE_IR1 + row, of->m[row][column]);
-        gte_do(GTE_MVMVA(1, 0, 3, 3, 0));
-        for (int row = 0; row < 3; row++) result->m[row][column] = gte_get(GTE_IR1 + row);
-    }
-}
-
 /* The rotation of a times that of b. The result may lie where one of them does. */
 static void multiply_rotations(const struct matrix *a, const struct matrix *b, struct matrix *result) {
     gte_load_rotation(GTE_RT11_12, a);
-    turn_columns(b, result);
+    gte_turn_columns(b, result);
 }
 
 /* What led to `on` leads on from there: result = on * result. The GTE has the rotation of `on` already. */
 static void lead_on(const struct matrix *on, struct matrix *result) {
-    turn_columns(result, result);
+    gte_turn_columns(result, result);
     gte_load_translation(on);
     const struct short_vector place = {result->t[0], result->t[1], result->t[2], 0};
     struct point there = gte_transform(&place);
