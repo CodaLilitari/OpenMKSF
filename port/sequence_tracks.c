@@ -37,6 +37,9 @@ static void track_commands(struct playing_track *track) {
     }
 }
 
+CHECK_WITH(tracks_tick, "g_tracks_state->tracks=1", "g_tracks->flags=0x11", "g_tracks->last_step=0")
+CHECK_WITH(tracks_tick, "g_tracks_state->tracks=1", "g_tracks->flags=1", "g_tracks->wait=0",
+           "g_tracks->at=g_sound_state->sequence_list->track_list")
 void tracks_tick(void) {
     struct playing_track *track = AT(struct playing_track, g_tracks);
     uint8_t left = AT(struct sound_state, g_tracks_state)->tracks;

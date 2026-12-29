@@ -133,7 +133,6 @@ static int is_woman(int32_t who) {
 }
 
 void alarm_raise(const struct character *by, const struct point *place, uint16_t frames) {
-    enum { SOUND_MAN_CALLS = 88 };
     if (!g_known_of_player.alarm_frames && !is_woman(by->who)) play_sound(SOUND_MAN_CALLS, place_of(by));
     g_known_of_player.seen_at = *place;
     g_known_of_player.alarm_frames = frames;
@@ -385,7 +384,8 @@ void alert_follows(struct character *character) {
         if (sees) behavior_change(character, BEHAVIOR_APPROACHES);
         return;
     }
-    /* First along x and then along z, or the other way round. The original forgets the height of the second corner. */
+    /* First along x and then along z, or the other way round. The original forgets the height of the second corner, so that it may
+     * look at the plan of another storey. */
     const struct point corners[] = {{there->x, here->y, here->z}, {here->x, here->y, there->z}};
     for (int i = 0; i < 2; i++) {
         if (line_is_blocked(here, &corners[i]) || line_is_blocked(&corners[i], there)) continue;

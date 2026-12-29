@@ -175,6 +175,7 @@ void no_face_stop(struct character *character) {
     character->behavior = NO_FACE_RUNS_OFF;
     character->alert = 0;
     character_turn(character, character_direction(character, the_player()));
+    character_cannot_see(character, the_player());      /* Nobody uses the answer. */
 }
 
 /* ---- answers to blows -------------------------------------------------------------------------------------------------- */

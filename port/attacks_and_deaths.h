@@ -49,7 +49,7 @@ struct object *limb_meets(struct object *object, int32_t limb, struct object *ta
 /* 8004c338 */ int32_t move_spin(struct character *character, struct move *move);            /* a kick has turned it by a quarter */
 /* 80047474 */ void player_blow_over_process(void);                                          /* 14 frames after he struck: g_known_of_player.blow_over. Nothing starts it. */
 /* 8004ca38 */ int32_t blow_deadly_hit(struct character *victim, const struct blow_report *report);          /* REACTION_... for one that kills. Nothing calls it. */
-/* 8004c7cc */ void nothing_for_blows(void);                                                 /* does nothing, and nothing calls it */
+GONE(8004c7cc, "does nothing, and nothing calls it")
 
 /* Deaths. When its health is gone and its last animation over, a character's own processes end. A new one shows the body for a
  * while, gives the points and takes everything away. */

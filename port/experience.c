@@ -17,21 +17,6 @@
 
 enum { SOUND_HINT = 82, SOUND_NEW_MESSAGE = 155, SOUND_LEVEL_UP = 195 };
 
-/* ---- helpers --------------------------------------------------------------------------------------------------------- */
-
-static void text_at(int32_t x, int32_t y) {
-    g_text_x = g_text_left = x;
-    g_text_y = y;
-}
-
-static void text_color(uint8_t red, uint8_t green, uint8_t blue) {
-    g_text_red = red;
-    g_text_green = green;
-    g_text_blue = blue;
-}
-
-static void text_gray(uint8_t brightness) { text_color(brightness, brightness, brightness); }
-
 /* ---- messages ---------------------------------------------------------------------------------------------------------- */
 
 void message_add(REF(struct message) message, int32_t tells) {
