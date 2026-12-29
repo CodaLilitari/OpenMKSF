@@ -46,6 +46,27 @@ struct process {
 };
 enum { PROCESS_GUARD = 0x67894321 };
 
+/* What processes are for (process.id). Those with bit 80h go on while the game is paused. Levels have more of their own. */
+enum {
+    CAMERA_PROCESS = 33, CAMERA_SHAKE_PROCESS = 35, ENEMY_POSTS_PROCESS = 36, TEXTURE_FILMS_PROCESS = 37,
+    SIGHT_CLOSE_PROCESS = 38, PLAYER_PROCESS = 49,
+    MOVED_BY_CUE_PROCESS = 50,                          /* the player's body rises, sinks or steps ahead */
+    KOMBO_MESSAGE_PROCESS = 53, CAMERA_NEARS_PROCESS = 54, FACE_TO_FACE_PROCESS = 56,
+    ENEMY_PROCESS = 64,                                 /* one for each that is there */
+    BLOW_PROCESS = 81, PUSH_APART_PROCESS = 83,
+    FIGHT_EFFECT_PROCESS = 84,                          /* streaks, blood, glints, smoke; and what pushes a body that strikes */
+    BOSS_EFFECT_PROCESS = 86,                           /* flames and swords */
+    DEATH_PROCESS = 88,                                 /* takes away one who is dead or out of sight */
+    ARMS_GLOW_PROCESS = 89,
+    LEVEL_PROCESS = 96,                                 /* the title, fades, triggers and what they start: whatever only one thing at a time does */
+    DETONATOR_PROCESS = 104, BREAKING_PROCESS = 105, PARTICLES_PROCESS = 112,
+    SHOTS_PROCESS = 113,                                /* rockets and grenades, and what follows a shot or a death: a wait, blood, the points */
+    THROWN_THING_PROCESS = 114,                         /* a cigarette, dynamite, a weapon that somebody drops */
+    ENEMIES_COME_OUT_PROCESS = 116, WAY_SEARCH_PROCESS = 117,
+    PRESS_PROCESS = 144, PAUSE_PROCESS = 160, INVENTORY_PROCESS = 192, TOLD_TEXT_PROCESS = 193, HOLD_PROCESS = 202,
+    TURN_PROCESS = 204, ARMED_BLOW_PROCESS = 205, ENEMIES_AGAIN_PROCESS = 206, COMPUTER_PROCESS = 208, SPEECH_PROCESS = 209
+};
+
 /* ---- objects --------------------------------------------------------------------------------------------------------------- */
 
 /* A place in the world, or a way through it. x and z lie in the plane, and y grows downwards. `fixed` ones have 12 bits behind
@@ -100,7 +121,8 @@ enum {                                                  /* animation_track.flags
 };
 
 /* The limbs of a body: numbers in object.limbs, and from 1 on in a motion. The model files name most of them. Left is the body's
- * own left. */
+ * own left. On the root hangs the pelvis, on that the legs and the waist, on that the chest, and on that the arms and the head. The
+ * place of a limb is that of its upper end: for the head it is the neck. */
 enum {
     LIMB_ROOT,                                          /* the place of the body as a whole */
     LIMB_PELVIS, LIMB_HEAD, LIMB_WAIST, LIMB_LEFT_ARM, LIMB_RIGHT_ARM, LIMB_LEFT_FOREARM, LIMB_RIGHT_FOREARM,
@@ -156,6 +178,7 @@ struct object {
         FIELD(0x1AC, int16_t floor_kind)                /* what it stands on, for the sound of its steps: FLOOR_KIND, 0 to 2 */
         FIELD(0x1AE, int16_t voice)                     /* VOICE_... */
         FIELD(0x1B0, int16_t radius)                    /* how near walls and others can come */
+        FIELD(0x1B2, int16_t color_age)                 /* far from the camera its color is worked out only every seventh time */
         FIELD(0x1B4, int16_t track_count)
         FIELD(0x1B8, struct animation_track tracks[3])
         FIELD(0x23C, int16_t climbed)                   /* TRACK_CLIMBS: how far a ladder or a crate moves the motion on, in sixteenths */
@@ -167,9 +190,20 @@ enum {                                                  /* object.flags */
     OBJECT_STANDS_STILL = 2,                            /* it is not animated */
     OBJECT_WAITS = 4                                    /* the process of an enemy sleeps for two seconds, once */
 };
-enum {                                                  /* object.id, for those that several subjects know. Characters are 3xxxxh. */
-    PLAYER_OBJECT = 0x30001, ENEMY_OBJECT = 0x30021, ITEM_OBJECT = 0x40002, SHADOW_OBJECT = 0x60011, EFFECT_OBJECT = 0x60012,
-    CHARACTER_OBJECTS = 0x30000                         /* the upper half of the id of both */
+/* What objects are for (object.id). g_drawn_ids and g_animated_ids are masks for these bits. */
+enum {
+    COMPUTER_OBJECT = 0x10001, MENU_OBJECT = 0x10003, BIG_MESSAGE_OBJECT = 0x10006, MENU_BACKGROUND_OBJECT = 0x10007,
+    QUESTION_OBJECT = 0x10008,
+    NOTE_OBJECT = 0x10009,                              /* and "loading..." */
+    SAVE_BACKDROP_OBJECT = 0x1000A,
+    CHARACTER_OBJECTS = 0x30000, PLAYER_OBJECT = 0x30001, ENEMY_OBJECT = 0x30021,           /* the first is what the other two share */
+    ITEM_OBJECT = 0x40002,                              /* and all else that lies or flies about */
+    SIGHT_OBJECT = 0x50002, SHADOW_OBJECT = 0x60011, EFFECT_OBJECT = 0x60012, PARTICLES_OBJECT = 0x70000, PAGE_OBJECT = 0x80000,
+    LEVEL_OBJECT = 0x140002, SPARKS_OBJECT = 0x140008, POSITION_TEXT_OBJECT = 0x140008, CHUNKS_OBJECT = 0x140009,
+    FADE_OBJECT = 0x140010,
+    SCREEN_MESSAGE_OBJECT = 0x140011,                   /* a text over the game, like the points for an enemy */
+    PAUSE_TEXT_OBJECT = 0xF005001, CONTROLLER_TEXT_OBJECT = 0xF005002,
+    STATUS_OBJECT = 0x0FF00004                          /* the status display, the inventory and what can be done at a place */
 };
 enum { VOICE_JAX, VOICE_WOMAN, VOICE_MAN };             /* object.voice */
 
@@ -196,7 +230,12 @@ struct part {
         FIELD(0x42, int16_t first_point)                /* and which is the first. Both are -1 for a thing. */
     };
 };
-enum { SPOT_IN_WORLD = 1, SPOT_IN_OBJECT = 2 };         /* part.spot_wanted: its place in the world, or seen from the object's own */
+enum {                                                  /* part.spot_wanted: see limb_places.h */
+    SPOT_IN_WORLD = 1,                                  /* its place in the world */
+    SPOT_IN_OBJECT = 2,                                 /* its place as seen from the object's own */
+    SPOT_BELOW_IN_WORLD = 4, SPOT_BELOW_IN_OBJECT = 8,  /* the same is wanted of this part or of one that hangs on it: spots_find sets these */
+    SPOT_DIRECTION = 16                                 /* with the first: spot_found.x becomes the direction it faces */
+};
 
 /* ---- characters ------------------------------------------------------------------------------------------------------------ */
 
@@ -250,20 +289,27 @@ struct character {
         FIELD(0xE8, REF(struct object) target)          /* whom its blow is meant for */
         FIELD(0xEC, int16_t blow_turn_frames)           /* in so many frames it turns as it strikes, */
         FIELD(0xEE, int16_t blow_heading)               /* to this direction */
-        FIELD(0xF0, ref on_death)                       /* a function: (character, what has killed it) */
+        FIELD(0xF0, ref on_death)                       /* a function: (character, what has killed it: a REACTION_...) */
         FIELD(0x108, REF(struct object) last_target)
         FIELD(0x10C, int32_t blows_at_target)           /* how many in a row were meant for the same one */
-        FIELD(0x11E, uint16_t alarmed)                  /* its mind's: it is after the player */
-        FIELD(0x122, int16_t waits_to_strike)           /* its mind's as well */
+        FIELD(0x116, int16_t blocks)                    /* how many blows of the player's it blocks, of 100 */
+        FIELD(0x118, int16_t has_note)                  /* 1: `enemy` counts, as for all but the player. Nobody reads it. */
+        FIELD(0x11A, int16_t behavior)                  /* BEHAVIOR_...: what its mind is at. This and the next four are for the computer's. */
+        FIELD(0x11C, int16_t behavior_frames)           /* how long already, or how long in a part of it */
+        FIELD(0x11E, uint16_t alert)                    /* 1: it knows that there is somebody to fight */
+        FIELD(0x120, int16_t tries)                     /* a counter that means something else in every behavior */
+        FIELD(0x122, int16_t decision_frames)           /* it stays so long with what it has decided on. One who is calm counts up with it. */
         FIELD(0x124, REF(struct enemy) enemy)           /* what stays of it when it is out of sight (enemy_posts.h) */
         FIELD(0x128, int16_t presence)                  /* PRESENCE_... */
         FIELD(0x12C, uint32_t weapons)                  /* a bit for each that it has; the first is always set */
         FIELD(0x130, struct point aim)                  /* where its shot would hit */
         FIELD(0x140, int16_t aim_from_hand[3])          /* the same, seen from its hand */
         FIELD(0x146, int16_t waits_to_act)
+        FIELD(0x148, int16_t shot_meets)                /* SHOT_MEETS_...: what is at `aim` */
         FIELD(0x14A, uint16_t weapon)                   /* the one it uses, a row of g_weapon_kinds; 0 for its fists */
+        FIELD(0x14C, int16_t unused_14C)                /* only ever cleared, after the shotgun has thrown it back */
         FIELD(0x14E, uint8_t shot_frames)               /* between two shots with it */
-        FIELD(0x14F, uint8_t who)                       /* WHO_...: a row of g_character_kinds */
+        FIELD(0x14F, uint8_t who)                       /* WHO_...: a row of g_character_kinds. `model` is only what it looks like. */
         FIELD(0x150, int32_t frames_shooting)           /* counted while the computer shoots; nobody reads it */
         FIELD(0x154, int16_t stance_frames)             /* so long it goes on standing ready to fight */
         FIELD(0x156, uint8_t turn)                      /* 0 to 3 in turn, so that not all think in the same frame (a guess) */
@@ -271,25 +317,31 @@ struct character {
                                                         /* 1 not at all, 2 to him */
         FIELD(0x158, int16_t hit_turns_by)              /* and by how much more */
         FIELD(0x15A, int16_t frames_down)               /* until it gets up; below 0 it counts up and gets up another way */
-        FIELD(0x15C, int16_t pose)                      /* which one it takes while it has nothing to do: 0 to 10 */
+        FIELD(0x15C, int16_t pose)                      /* which one it takes while it has nothing to do: 0 to 10, or a POSE_... */
         FIELD(0x15E, int16_t left_weapon_spot)          /* where what is in its hands meets others: a row of g_weapon_spots */
         FIELD(0x160, int16_t right_weapon_spot)
-        FIELD(0x162, int16_t burns)                     /* 0 not at all, else how far the fire is */
-        FIELD(0x16C, uint8_t blows_taken)               /* one after the other, as the bosses count them */
-        FIELD(0x16D, uint8_t strikes_back)              /* the next blow at it is answered before it lands: a boss who took too many */
-        FIELD(0x16E, uint8_t unknown_16E)
+        FIELD(0x162, int16_t fire)                      /* FIRE_...: how far it burns, 0 if not at all */
+        FIELD(0x164, int16_t fire_frames)               /* since that */
+        FIELD(0x168, int32_t blow_known)                /* the player's last blow that it has seen, to tell when he does the same again and again */
+        FIELD(0x16C, uint8_t blows_taken)               /* one after the other that only made it stagger: from the fifth on it blocks */
+        FIELD(0x16D, uint8_t grabbed)                   /* the player has thrown or held it just now: the next time it strikes back at once */
+        FIELD(0x16E, uint8_t swept)                     /* a low kick has turned it round just now: it blocks the next one */
         FIELD(0x16F, uint8_t death)                     /* DEATH_...: how it dies */
         FIELD(0x170, REF(struct mind) mind)
         FIELD(0x174, int16_t weapon_wait)               /* frames until it can aim again */
         FIELD(0x176, int16_t shot_only)                 /* 1: the weapon goes away after the shot. Nobody sets it. */
         FIELD(0x178, uint8_t weapon_in_hand)
         FIELD(0x179, uint8_t weapon_wanted)             /* the one that shall be there: its arm sees to that */
-        FIELD(0x17A, int16_t drops)                     /* which of the level's things it leaves when it dies, 255 for none */
+        FIELD(0x17A, int16_t drops)                     /* which of level.drops it leaves when it dies, 255 for none */
         FIELD(0x180, uint32_t flags2)                   /* FLAG2_...: what goes on with it */
-        FIELD(0x184, int32_t unknown_184)
-        FIELD(0x188, int16_t blow_chosen)               /* its mind's: which one comes next */
-        FIELD(0x18C, ref on_blow)                       /* a function: (who is hit, by whom, how hard: 0 to 5, health lost) */
-        FIELD(0x190, struct point goes_to)              /* FLAG_GOES_TO_PLACE: where the level walks it */
+        FIELD(0x184, int32_t hurt_by)                   /* HURT_BY_..., or 0 to 4 for how hard the last blow was */
+        FIELD(0x188, int16_t fight_choice)              /* its mind's: which of g_fight_choices it does */
+        FIELD(0x18C, ref on_hit)                        /* a function: (who is hit, by whom, as hurt_by, health lost). First that of the */
+                                                        /* one who hits is called, then that of the one who is hit. */
+        FIELD(0x190, struct point goal)                 /* where its mind goes, or the level walks the player: FLAG_GOES_TO_GOAL */
+        FIELD(0x1A0, int32_t goal_distance)             /* one who is calm gives up when it gets farther away than this */
+        FIELD(0x1A4, uint16_t shots)                    /* one after the other, since it last had a break */
+        FIELD(0x1A6, uint16_t break_frames)             /* until it goes on shooting */
         FIELD(0x1A8, int32_t kombo_step)                /* how far his kombo is, by the numbers in g_move_rules; 0 at the start */
         FIELD(0x1AC, uint32_t presses[16])              /* the buttons for blows pressed in it, as flags */
         FIELD(0x1EC, int32_t press_count)               /* 15 at most */
@@ -317,15 +369,22 @@ struct character {
     };
 };
 
-enum {                                                  /* character.who, as far as somebody asks for it. g_character_kinds has them all. */
-    WHO_JAX = 0,
-    WHO_FIRST_WOMAN = 6, WHO_LAST_WOMAN = 8,            /* three women in the first level of the offices */
-    WHO_GORO = 31, WHO_QUIN = 36, WHO_XIAN = 40,
-    WHO_FIRST_BOSS = 41, WHO_JAREK = 41, WHO_KANO, WHO_NO_FACE, WHO_TASIA, WHO_TREMOR,
-    WHO_COUNT
+/* character.who, named after the files with their models. Some have the same model and other weapons or minds. */
+enum {
+    WHO_JAX, WHO_NEW_THUG_2, WHO_THUG, WHO_THUG_2,
+    WHO_THUG_WHO_COMES_AGAIN,                           /* another one comes from his post when he is dead */
+    WHO_THUG_IN_VEST,
+    WHO_BIKINI, WHO_BIKINI_YELLOW, WHO_BIKINI_SILVER,   /* three women in the first level of the offices */
+    WHO_BEAST, WHO_BEAST_2, WHO_BEAST_3, WHO_DJ, WHO_DOCK_WORKER, WHO_BAD_WORKER, WHO_SOLDIER, WHO_SOLDIER_2, WHO_SPECIAL_FORCES,
+    WHO_SMALL_LOOTER, WHO_BIG_LOOTER, WHO_MYSTERY_MAN, WHO_NO_NECK, WHO_GUARD, WHO_GUARD_2, WHO_GUARD_B, WHO_GUARD_B_2,
+    WHO_PRISONER, WHO_PRISONER_BK, WHO_PRISONER_BL, WHO_DR_MALCOLM, WHO_GENSOO, WHO_GORO, WHO_JAGATAI, WHO_JONAS, WHO_NEW_THUG,
+    WHO_KABAL, WHO_QUIN, WHO_SKELETON, WHO_SURGEON, WHO_WARRIOR, WHO_XIAN, WHO_JAREK, WHO_KANO, WHO_NO_FACE, WHO_TASIA, WHO_TREMOR,
+    WHO_COUNT,
+    WHO_FIRST_WOMAN = WHO_BIKINI, WHO_LAST_WOMAN = WHO_BIKINI_SILVER, WHO_FIRST_BOSS = WHO_JAREK
 };
 
-enum { MODE_GROUND = 1, MODE_AIR = 2, MODE_HOLDS = 3 }; /* character.mode */
+/* character.mode. Nothing sets another one, but a fire goes out at once in 4 and 5: in water, perhaps. */
+enum { MODE_GROUND = 1, MODE_AIR = 2, MODE_HOLDS = 3 };
 
 enum {                                                  /* character.state */
     STATE_STANDS = 1,
@@ -372,12 +431,12 @@ enum {
     FLAG_ON_BACK = 0x800000,                            /* and not on its face */
     FLAG_STYLE = 0x7000000,                             /* three bits that say which punch or kick: rows of g_punches and g_kicks */
     FLAG_IN_STANCE = 0x8000000,                         /* ready to fight, while stance_frames last */
-    FLAG_GOES_TO_PLACE = 0x10000000,                    /* it walks to character.goes_to by itself */
+    FLAG_GOES_TO_GOAL = 0x10000000,                     /* the player walks to character.goal by himself */
     FLAG_HAS_SHOT = 0x40000000,                         /* its weapon has gone off: it holds it in the weapon's own way */
     FLAGS_OF_BLOWS = FLAG_HIGH_PUNCH | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_HIGH_KICK
 };
 
-enum {                                                  /* character.flags2. 0x80000000: one of the computer's is in its stance */
+enum {                                                  /* character.flags2 */
     FLAG2_MAY_LOOK = 0x1,                               /* through its own eyes (gun_sight.h) */
     FLAG2_WANTS_LOOK = 0x2,
     FLAG2_LOOKS = 0x4,
@@ -399,10 +458,12 @@ enum {                                                  /* character.flags2. 0x8
     FLAG2_UNTOUCHABLE = 0x800000,                       /* no blow can hit it, until its next animation begins */
     FLAG2_BURNS = 0x2000000,
     FLAG2_CAUGHT_FIRE = 0x4000000,                      /* in this frame */
+    FLAG2_STANDS_ABOUT = 0x8000000,                     /* it waits, in animation 137: POSE_STANDS_ABOUT */
     FLAG2_POSES = 0x10000000,                           /* it has nothing to do and takes `pose` */
     FLAG2_KEEPS_HEIGHT = 0x20000000,                    /* no floor is looked for */
     FLAG2_PASSES_WALLS = 0x40000000
 };
+#define FLAG2_IN_STANCE 0x80000000u                     /* one of the computer's is, with FLAG_IN_STANCE */
 
 /* What has hit a character or caught it (character.reaction), and with that which move it makes. g_blow_effects has more. */
 enum {
@@ -423,7 +484,10 @@ enum {
     BLOW_FROM_KNEE = 6,                                 /* of somebody who holds the other */
     BLOW_BACK_PUNCH = 10,                               /* somebody is behind him */
     BLOW_KICK = 0x100,
-    BLOW_SHOT = 0x2000,                                 /* and the number of the weapon */
+    BLOW_RUSH = 0x1100,                                 /* a boss runs into the player */
+    BLOW_SHOT = 0x2000,                                 /* any of the next */
+    BLOW_BY_AMMUNITION = 0x2002,                        /* and AMMUNITION_...: a shot or a blast; but for the sniper rifle, which has one of its own */
+    BLOW_BY_SNIPER = 0x2009,
     BLOW_MEETS_SEVERAL = 0x4000,                        /* it does not end with the first one it meets */
     BLOW_QUAKE = 0x4016,
     BLOW_BACK_KICK = 0x410A
@@ -434,12 +498,51 @@ enum { PRESENCE_ACTS = 1, PRESENCE_SHOULD_WAIT = 2, PRESENCE_WAITS = 4, PRESENCE
 
 enum { DEATH_BURNING = 1, DEATH_BY_KOMBO = 2, DEATH_OTHER = 3 };                /* character.death; 0 for most. No script asks for the last two. */
 
+/* character.fire. It costs health in every frame, and is over sooner if one runs. Nothing sets the last one. */
+enum { FIRE_CATCHES = 1, FIRE_BURNS = 2, FIRE_GOES_OUT = 3, FIRE_CONSUMES = 4 };
+
+enum { HURT_BY_SHOT = 5, HURT_BY_BLAST = 6 };           /* character.hurt_by, besides 0 to 4 */
+
+/* character.behavior, and enemy.behavior for the first four. These mean something else to those who are alert. Bosses have numbers
+ * of their own. behaviors.h has the functions. */
+enum {
+    BEHAVIOR_ORDERS,                                    /* does what its orders say; alert: goes back to them */
+    BEHAVIOR_GOES,                                      /* walks to its goal; alert: follows the player */
+    BEHAVIOR_WAITS,                                     /* for some frames; alert: goes back to where it is to be */
+    BEHAVIOR_TURNS,                                     /* to look somewhere; alert: searches for the player */
+    BEHAVIOR_APPROACHES,                                /* sees the player and comes nearer */
+    BEHAVIOR_FIGHTS,                                    /* with fists and feet */
+    BEHAVIOR_KEEPS_OFF,                                 /* waits for its turn: the player is busy with somebody else, or lies */
+    BEHAVIOR_SHOOTS,                                    /* or takes cover, if it has no gun and somebody shoots at it */
+    BEHAVIOR_COUNT
+};
+
+enum {                                                  /* character.shot_meets */
+    SHOT_MEETS_WALL,                                    /* or a floor */
+    SHOT_MEETS_TARGET,                                  /* g_shot_target if the player shoots, else the player */
+    SHOT_MEETS_NOTHING,
+    SHOT_MEETS_WALL_IN_SIGHT                            /* a wall too, but the player has looked through his own eyes */
+};
+
 /* What a character that the computer plays knows and wants */
 struct mind {
     union {
         SIZE(0x70)
-        FIELD(0x67, uint8_t storey)                     /* which of the level's plans for walking it is on */
-        FIELD(0x68, REF(struct process) process)        /* one of its own, ended with the character */
+        FIELD(0x00, uint16_t column)                    /* the cell of the floor plan (floor_plans.h) that it is in, or steps into */
+        FIELD(0x02, uint16_t unused_2)                  /* only ever cleared */
+        FIELD(0x04, uint16_t row)
+        FIELD(0x06, uint16_t lost_frames)               /* there was no way: so long until it may look for one again */
+        FIELD(0x08, int16_t direction)                  /* of its last step: a row of g_cell_steps */
+        FIELD(0x0A, uint16_t goal)                      /* the cell to look for a way to, NO_CELL if there is nothing to look for */
+        FIELD(0x0C, uint16_t way[40])                   /* the cells that it goes through, its own first */
+        FIELD(0x5C, uint16_t way_length)                /* 0 if it has no way */
+        FIELD(0x5E, uint16_t way_at)                    /* which of them comes next */
+        FIELD(0x60, uint16_t spot_distance)             /* the nearest that it has been to the middle of the cell it steps into */
+        FIELD(0x62, uint16_t way_goal)                  /* the cell its way leads to */
+        FIELD(0x64, uint16_t wanted_goal)               /* and the one it was sent to, which can be on another storey */
+        FIELD(0x66, uint8_t wanted_storey)
+        FIELD(0x67, uint8_t storey)                     /* which of the level's floor plans it is on */
+        FIELD(0x68, REF(struct process) process)        /* the one that looks for a way for it */
         FIELD(0x6C, ref memory)                         /* 16 KB */
     };
 };
@@ -448,7 +551,7 @@ struct mind {
 struct character_kind {
     uint16_t model;                                     /* its row in g_model_files */
     uint8_t bar_shift;                                  /* its bar is as long as its health, shifted right by this */
-    uint8_t blocks;                                     /* how often in 100 times it blocks (a guess) */
+    uint8_t blocks;                                     /* character.blocks */
     int16_t health;                                     /* the most it can have. That of Jax goes up with his experience. */
     uint16_t weapon;                                    /* what it has at first */
     uint16_t patience;                                  /* how long it waits between blows, among other things */
@@ -459,25 +562,35 @@ struct character_kind {
 };
 DATA(800ab258, struct character_kind g_character_kinds[46])
 
-/* The weapons */
+/* The weapons. The computer's characters have two kinds of minds, which shoot at a different pace: so many shots, then a break. */
 struct weapon_kind {
-    union {
-        SIZE(0x1C)
-        FIELD(0x00, int8_t ammunition)                  /* its place in g_ammunition */
-        FIELD(0x04, uint16_t flags)                     /* WEAPON_IS_LONG, WEAPON_HAS_SCOPE */
-        FIELD(0x06, uint16_t range)
-        FIELD(0x0C, uint8_t shot_frames)                /* between two shots */
-        FIELD(0x0E, uint16_t animation)                 /* once it has gone off: FLAG_HAS_SHOT */
-    };
+    int8_t ammunition;                                  /* AMMUNITION_... */
+    uint8_t pad;
+    int16_t experience;                                 /* what the player gets for beating one whose kind has it, besides the rest */
+    uint16_t flags;                                     /* WEAPON_IS_LONG, WEAPON_HAS_SCOPE */
+    uint16_t range;                                     /* from how far off the computer uses it */
+    uint16_t model;                                     /* as it lies about; nobody reads this one */
+    uint16_t model_in_hand;                             /* both are rows of g_model_files */
+    uint16_t shot_frames;                               /* between two shots */
+    uint16_t animation;                                 /* once it has gone off: FLAG_HAS_SHOT */
+    uint16_t sound;
+    uint16_t vibration;                                 /* of the controller, when the player shoots */
+    uint16_t burst, burst_of_others;                    /* how many shots one after the other */
+    uint16_t break_of_others, break_frames;             /* and for how many frames none, by turns */
 };
 enum {                                                  /* rows of it, character.weapon: one less than the item */
-    WEAPON_NONE, WEAPON_MACHINE_GUN, WEAPON_SHOTGUN, WEAPON_ROCKET_LAUNCHER, WEAPON_SNIPER_RIFLE, WEAPON_GRENADE_LAUNCHER
+    WEAPON_NONE, WEAPON_MACHINE_GUN, WEAPON_SHOTGUN, WEAPON_ROCKET_LAUNCHER, WEAPON_SNIPER_RIFLE, WEAPON_GRENADE_LAUNCHER,
+    WEAPON_KINDS
 };
 enum {                                                  /* weapon_kind.flags */
     WEAPON_IS_LONG = 0x1,                               /* it is held at the hip. All of them are. */
     WEAPON_HAS_SCOPE = 0x2                              /* he can see things nearer through its sight */
 };
 DATA(800ab16c, struct weapon_kind g_weapon_kinds[6])
+enum {                                                  /* places in g_ammunition and rows of g_ammunition_kinds, in the order of the items */
+    AMMUNITION_9MM, AMMUNITION_SHELLS, AMMUNITION_ROCKETS, AMMUNITION_GRENADES, AMMUNITION_SNIPER_CARTRIDGES,
+    AMMUNITION_DETONATORS, AMMUNITION_KINDS
+};
 
 DATA(800b5248, REF(struct character) g_player)
 DATA(80114a68, REF(struct character) g_characters)
@@ -502,15 +615,26 @@ struct level {
     union {
         SIZE(0x80)
         FIELD(0x00, REF(const char) name)
+        FIELD(0x04, REF(const char) textures)           /* its .txd file */
         FIELD(0x08, int32_t areas)                      /* 4 in the Warehouse, 1 everywhere else */
+        FIELD(0x0C, REF(ref) geometry)                  /* the names of the .bsp files, one for each area */
+        FIELD(0x10, REF(const char) texture_films)      /* its .tsq file; 0 if it has none */
+        FIELD(0x14, ref unread_14)                      /* a list of empty lists, 0 in the last level */
         FIELD(0x18, ref begin)                          /* the function called when all is loaded */
         FIELD(0x20, REF(struct enemy_posts) posts)      /* 0 if nobody waits here */
         FIELD(0x24, REF(struct level_event) events)
         FIELD(0x28, REF(struct enemy_order) orders)     /* what each enemy does until it sees the player */
         FIELD(0x2C, int16_t event_count)                /* 0 in every level */
+        FIELD(0x30, REF(int16_t) models)                /* numbers of models that it needs from the beginning, -1 at the end */
         FIELD(0x34, int16_t music)
         FIELD(0x38, struct level_sounds sounds)
+        FIELD(0x48, struct point start)                 /* where the player begins */
+        FIELD(0x58, struct point start_angles)
+        FIELD(0x68, REF(struct floor_plan_file) floor_plans)                    /* one for each area */
         FIELD(0x6C, REF(int16_t) motion_banks)          /* numbers, -1 at the end */
+        FIELD(0x70, REF(struct carried_item) drops)     /* what enemies leave when they die: character.drops is a row of it */
+        FIELD(0x74, REF(struct placed_item) items)      /* what lies about as the level begins */
+        FIELD(0x78, REF(struct trigger) triggers)       /* the places where something happens, or can be done */
         FIELD(0x7C, REF(const char) archive)            /* the file with nearly everything else, kept in memory */
     };
 };
@@ -528,6 +652,7 @@ DATA(800b4aa8, REF(struct level_file) g_level)
 DATA(801195d0, int16_t g_level_number)
 DATA(800b5490, int16_t g_area)                          /* which of the level's areas the player is in */
 DATA(800b4700, uint32_t g_level_marks)                  /* what is done or found: a bit for each door, key and switch. Each level has its own. */
-DATA(801195d2, int16_t g_difficulty)                    /* 0 easy, 1, 2 hard */
+DATA(801195d2, int16_t g_difficulty)                    /* DIFFICULTY_... */
+enum { DIFFICULTY_EASY, DIFFICULTY_NORMAL, DIFFICULTY_HARD };
 
 #endif

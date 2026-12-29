@@ -68,7 +68,6 @@ enum {
 };
 
 DATA(800a8454, struct move_rule g_move_rules[144])
-DATA(800b5436, int16_t g_last_kombo)                    /* the player knows all kombos up to this one, -1 for none */
 DATA(800aa614, int16_t g_animations_down[18])           /* those of somebody who is struck down or lies there; -1 at the end */
 DATA(800a0e64, REF(int16_t) g_track_limbs[3])           /* the limbs that move with each track: LIMB_..., 0 at the end */
 DATA(80011a0c, int32_t g_reaction_41_animations[4])

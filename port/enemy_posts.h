@@ -14,7 +14,6 @@
 
 #include "game.h"
 
-enum { ENEMY_POSTS_PROCESS = 36, ENEMIES_AGAIN_PROCESS = 206 };
 enum { MOST_ENEMIES = 30 };
 
 /* ---- what a level says ------------------------------------------------------------------------------------------------------------- */
@@ -31,7 +30,7 @@ struct enemy_post {
     uint8_t who;                                        /* WHO_..., his number in g_character_kinds */
     int16_t x, y, z;
     uint8_t order;                                      /* which of the level's `orders` */
-    uint8_t drops;                                      /* which of the level's things he leaves when he dies, 255 for nothing */
+    uint8_t drops;                                      /* which of level.drops he leaves when he dies, 255 for nothing */
 };
 struct enemy_area {
     int16_t post_count;
@@ -48,24 +47,23 @@ struct enemy_order { int32_t unread; ref script; };     /* 0 or 1, and what he d
 struct enemy {
     REF(struct enemy) next, previous;
     struct point place;
-    int32_t state;                                      /* ENEMY_READS and so on */
+    int32_t behavior;                                   /* BEHAVIOR_ORDERS to BEHAVIOR_TURNS: what his orders have him do */
     struct point in_view;                               /* where the camera has him: to its right, below it and in front of it */
     int32_t seen;                                       /* ENEMY_UNSEEN and so on (enemy_presence.h) */
-    struct point goal;
+    struct point goal;                                  /* where he goes, and where he goes back to after a fight */
     int32_t storey;                                     /* which of the level's plans for walking he is on */
-    REF(struct character) character;                    /* 0 while he is not there */
+    REF(struct character) character;                    /* 0 while he is only a note */
     int32_t distance;                                   /* to the player, roughly */
     ref order;                                          /* where in his script he is */
-    int16_t count;                                      /* what the script counts with, or frames it waits */
+    int16_t count;                                      /* what the script counts with, the frames that he waits, or a direction to look in */
     int16_t health;                                     /* 0: he is dead, or was before */
     uint8_t who;
     uint8_t drops;                                      /* as in his post */
     uint8_t post;                                       /* the number of that */
     uint8_t unread;                                     /* 1 */
     uint16_t weapon;
-    uint16_t alarmed;                                   /* he was after the player when he got out of sight: he goes for him at once */
+    uint16_t alert;                                     /* he was after the player when he got out of sight: he goes for him at once */
 };
-enum { ENEMY_READS, ENEMY_WALKS, ENEMY_WAITS };         /* enemy.state: the next of his orders; on the way to `goal`; for `count` frames */
 
 DATA(8009e218, int16_t g_enemy_count)                   /* 29 at most */
 DATA(8009e21c, int32_t g_enemy_unread)                  /* 6000 */
@@ -112,7 +110,7 @@ DATA(8009e234, ref g_post_actions[2])
 /* ---- orders ------------------------------------------------------------------------------------------------------------------------------- */
 
 /* What enemies who are not there would do to go on with their orders. The game never lets them: nobody calls enemy_order_go_on.
- * Those who are there follow the same scripts, with functions of their own (the table at 800ABE00). */
+ * Those who are there follow the same scripts, with functions of their own (patrols.h). */
 DATA(8009e23c, ref g_order_commands[20])
 /* 80025868 */ void enemy_order_go_on(struct enemy *enemy);
 /* 800252c8 */ void order_die(struct enemy *enemy, int16_t unused);  /* does nothing to him */
