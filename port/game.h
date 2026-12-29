@@ -88,8 +88,8 @@ enum {                                                  /* animation_track.flags
     TRACK_OTHER_SIDE_1 = 0x0010,                        /* what a motion was that is mirrored every other time */
     TRACK_TURNED = 0x0020,                              /* `heading` and `hips` count */
     TRACK_BLENDS_HEIGHT = 0x0080,                       /* a blend moves the hips only up and down */
-    TRACK_SCALED = 0x0100,                              /* object.limb_scales count */
-    TRACK_FROM_SCALED = 0x0200,
+    TRACK_SCALED = 0x0100,                              /* object.limb_scales count. In a blend that is for what it blends from, */
+    TRACK_TO_SCALED = 0x0200,                           /* and this for what it blends into, but nobody sets it. */
     TRACK_OTHER_SIDE_2 = 0x0400,                        /* the same as TRACK_OTHER_SIDE_1, for other motions */
     TRACK_OTHER_SIDE_3 = 0x0800,
     TRACK_OTHER_SIDE_4 = 0x1000,
