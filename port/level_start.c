@@ -40,7 +40,7 @@ static const struct level *level_now(void) { return AT(const struct level, AT(st
 
 /* ---- what is kept of the game ------------------------------------------------------------------------------------------ */
 
-enum { FULL_ENERGY = 180, FADE_FRAMES = 34 };
+enum { FADE_FRAMES = 34 };
 
 void game_new(void) {
     g_lives = g_difficulty == DIFFICULTY_EASY ? 5 : g_difficulty == DIFFICULTY_HARD ? 1 : 3;
