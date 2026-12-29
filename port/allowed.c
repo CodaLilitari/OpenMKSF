@@ -67,6 +67,7 @@ static const struct stretch never_changes[] = {
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
+    {0x800B48C0u, 8},                                       /* a line feed and a sign for level_choice_draw */
     ALL_OF(g_big_stack),
     ALL_OF(g_running),                                      /* while one process runs, and when it goes on after a sleep */
     ALL_OF(g_animation_commands),

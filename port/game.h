@@ -612,6 +612,7 @@ DATA(800b4924, REF(struct character) g_boss)            /* the last one of WHO_F
 /* What the player has, besides what he carries (inventory.h) */
 DATA(800b547c, int16_t g_lives)                         /* the one that is being lived included */
 DATA(800b4718, int32_t g_energy)                        /* smashes and charges cost 15 or 40, kombos give some back. 163 fill the bar. */
+enum { FULL_ENERGY = 180 };                             /* as a level or a life begins */
 
 /* ---- levels ---------------------------------------------------------------------------------------------------------------- */
 
