@@ -53,7 +53,7 @@ DATA(800b4f44, uint32_t g_level_samples_at)             /* where in the chip's m
 /* 80021254 */ uint32_t sample_set_load(const char *file, int32_t set, uint32_t at);  // set: 0 to 3
 /* 80021334 */ void sample_set_drop(int32_t set);  /* only for level_samples_change, which nobody calls */  // set: 0 to 3
 /* 800212b0 */ int32_t sample_also_in(const struct sample_set *set, const struct sample_set *other);  /* the last sample of a set is to be taken from another one, if it is there too */
-/* 800213e8 */ void sample_sets_drop(void);  /* nobody calls it */
+GONE(800213e8, "nothing calls it; it would have the driver forget all samples")
 
 /* Two buffers take turns: one is filled from the file while the other goes to the sound chip. */
 DATA(8010e108, uint8_t g_transfer_buffers[2][2048])

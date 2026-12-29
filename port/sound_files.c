@@ -134,8 +134,6 @@ void sample_set_drop(int32_t set) {
     }
 }
 
-void sample_sets_drop(void) { instruments_drop_samples(0, 1024); }
-
 void sample_transfer_begin(void) { g_transfer_begins = 1; }
 
 /* Reads the next piece of the file into one buffer while the chip still takes what is in the other. Then it is its turn. */
