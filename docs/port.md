@@ -25,6 +25,7 @@ The prototype of May 1999 has 1,384. Many are the same but for the addresses in 
 | `port/*.h` | What is known of the game: its functions with their addresses, its data, its structures. The tools read these files too, so their form matters (below). |
 | `port/*.c` | The game's functions in C |
 | `port/library.h` | The libraries the game calls, under the names they are known by |
+| `port/library.c` | Those of their functions that need no device: sines, matrices, packets for the GPU, the unpacking of a movie's frames. What they do is in the toolkit's [psyq.h](https://github.com/CodaLilitari/psyq-recomp/blob/main/runtime/psyq.h) |
 | `port/allowed.c` | Where the C may leave something else in memory than the original does, with the reason |
 | `tools/mksf_port.py` | The tools, told about this game |
 
@@ -135,7 +136,7 @@ python3 -B tools/mksf_port.py seen --missing 80031eb0-80035000 # the functions t
 python3 -B tools/mksf_port.py seen --try -- --input a.txt --option level=gateway --frames 3000   # what another run would add
 ```
 
-The 23 call 1,029 of the 1,918 functions that are watched and go through 7,888 of their 15,756 parts, all together 1,379 and 11,547. These numbers are of the game's own functions; `seen` also counts the 51 of the libraries that the port has its own C for.
+The 23 call 1,029 of the 1,918 functions that are watched and go through 7,888 of their 15,756 parts, all together 1,379 and 11,547. These numbers are of the game's own functions; `seen` also counts the 53 of the libraries that the port has its own C for.
 
 The new scripts were found by a search: from one moment of the game several short pieces of play were tried, and the one that came to the most new parts was kept. Their pokes put Jax somewhere, refill his health or his ammunition, or point the sight. They write to objects where these are in memory at that moment, so **a change of the game's timing or of its heap can lead a script astray**. Then `seen` shows fewer parts, and the run has to be made anew. A run with a memory card gets a new one each time it is played, since it writes to it.
 

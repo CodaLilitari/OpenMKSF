@@ -133,7 +133,7 @@ class Configs(unittest.TestCase):
         runtime = build_headless.toolkit() / "runtime"
         listed = build_headless.RUNTIME_SOURCES
         self.assertEqual([f for f in listed if not (runtime / f).is_file()], [])
-        self.assertEqual({p.name for p in runtime.glob("lib*.c")} - set(listed), set())
+        self.assertEqual({p.name for kind in ("lib", "psyq") for p in runtime.glob(f"{kind}*.c")} - set(listed), set())
 
 
 if __name__ == "__main__":

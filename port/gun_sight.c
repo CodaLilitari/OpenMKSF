@@ -455,7 +455,7 @@ static void surroundings_darken(int32_t width, int32_t height) {
     sight_darken(0, left, top, bottom);
     sight_darken(right, RIGHT, top, bottom);
     struct draw_mode *mode = packet_new();
-    SetDrawMode(mode, 1, 1, GetTPage(0, SUBTRACT, 0, 0));
+    SetDrawTPage(mode, 1, 1, GetTPage(0, SUBTRACT, 0, 0));
     packet_hang(mode, order_entry(0));
 }
 

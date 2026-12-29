@@ -104,7 +104,7 @@ void swing_streak_draw(struct swing_streak *streak) {
         SetSemiTrans((struct poly_f3 *)piece, 1);
         packet_hang(piece, order_entry(depth * 4));
         struct draw_mode *mode = packet_new();
-        SetDrawMode(mode, 1, 1, GetTPage(0, ADD, 0, 0));
+        SetDrawTPage(mode, 1, 1, GetTPage(0, ADD, 0, 0));
         packet_hang(mode, order_entry(depth * 4));
     }
 }

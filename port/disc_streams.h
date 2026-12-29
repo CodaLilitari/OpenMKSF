@@ -61,7 +61,7 @@ enum { MOVIE_SKIPPED = 1, MOVIE_WITHOUT_FRAME, MOVIE_WITHOUT_DATA };
 /* movilib:80127828 */ void DecDCTin(REF(uint32_t) codes, int32_t mode);    /* 1 for true color, 2 for the transparency bit */
 /* movilib:801278a4 */ void DecDCTout(ref strip, int32_t words);
 /* movilib:80127960 */ void DecDCToutCallback(ref function);
-/* movilib:80127ed4 */ void DecDCTvlc(ref frame, REF(uint32_t) codes);
+/* movilib:80127ed4 */ void DecDCTvlc(ref frame, REF(uint32_t) codes);     /* unpacks a frame into codes for DecDCTin */
 
 /* ---- speech ------------------------------------------------------------------------------------------------------------ */
 

@@ -166,7 +166,7 @@ void fade_draw(struct object *object) {
     (void)object;
     struct draw_mode *mode = packet_new();
     struct poly_f4 *tile = packet_new();
-    SetDrawMode(mode, 1, 1, GetTPage(0, SUBTRACT, 0, 0));
+    SetDrawTPage(mode, 1, 1, GetTPage(0, SUBTRACT, 0, 0));
     PACKET_BEGIN(tile, POLY_F4 | TRANSLUCENT);
     tile->r = tile->g = tile->b = g_pause && !g_leaving_level ? 0 : g_darkness;
     PACKET_RECTANGLE(tile, 0, 0, 512, 240);

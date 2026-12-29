@@ -25,10 +25,11 @@ struct matrix { int16_t m[3][3], pad; int32_t t[3]; };  /* a rotation, and what 
 /* 8008702c */ int32_t rsin(int32_t angle);
 /* 800870fc */ int32_t rcos(int32_t angle);
 /* 800892dc */ int32_t ratan2(int32_t y, int32_t x);
-/* 8008733c */ int32_t SquareRoot0(int32_t of);                 /* of 10000 it is 100 */
+/* 8008733c */ int32_t SquareRoot0(int32_t of);                 /* of 100 it is 10. Up to 0.8 percent too small: of 10000 it is 99 */
 /* 8008767c */ int32_t SquareRoot12(int32_t of);                /* 4096 for 1: of 4096 it is 4096 */
-/* 80087458 */ void VectorNormalS(const struct vector *v, struct short_vector *result);
-/* 8008746c */ void VectorNormal(const struct vector *v, struct vector *result);
+/* These three give the square of the length. The result is 4096 long. */
+/* 80087458 */ int32_t VectorNormalS(const struct vector *v, struct short_vector *result);
+/* 8008746c */ int32_t VectorNormal(const struct vector *v, struct vector *result);
 /* 8008749c */ int32_t VectorNormalSS(const struct short_vector *v, struct short_vector *result);
 /* 80087e4c */ void RotMatrix(const struct short_vector *angles, struct matrix *result);
 /* 800880dc */ void RotMatrixYXZ(const struct short_vector *angles, struct matrix *result);
@@ -53,8 +54,9 @@ struct matrix { int16_t m[3][3], pad; int32_t t[3]; };  /* a rotation, and what 
 /* 80087dec */ int32_t RotTransPers(const struct short_vector *v, uint32_t *place, int32_t *depth_cue, int32_t *flags);
 /* 80087e1c */ void RotTrans(const struct short_vector *v, struct vector *result, int32_t *flags);
 /* Draws a quad of one color in pieces, 4 for the first time that it is divided and 4 times as many for the next, and gives the
- * place after its packets. `room` has the times, the width and the height of the picture, and then what the library needs. */
-/* 80088c0c */ ref DivideF4(const struct short_vector *a, const struct short_vector *b, const struct short_vector *c, const struct short_vector *d, const uint32_t *color, ref packets, ref order, ref room);
+ * place after its packets. `room` is g_quad_divider: the times, the width and the height of the picture, and behind them what the
+ * library keeps while it works, for 5 times at most. */
+/* 80088c0c */ ref DivideF4(const struct short_vector *a, const struct short_vector *b, const struct short_vector *c, const struct short_vector *d, const uint32_t *color, ref packets, ref order, ref room);       // room: 0x801136c8 to 0x801136c8
 
 /* ---- pictures ------------------------------------------------------------------------------------------------------------ */
 
@@ -137,7 +139,7 @@ struct draw_mode { uint32_t tag, words[2]; };           /* also what sets the ar
 /* 800897a0 */ void SetDefDispEnv(struct disp_env *env, int32_t x, int32_t y, int32_t w, int32_t h);
 /* 8008b3cc */ void SetDrawArea(struct draw_mode *packet, const struct rect *area);
 /* 8008b44c */ void SetDrawOffset(struct draw_mode *packet, const int16_t offset[2]);
-/* 8008d4ac */ void SetDrawMode(struct draw_mode *packet, int32_t draw_shown, int32_t dither, uint32_t texture_page);
+/* 8008d4ac */ void SetDrawTPage(struct draw_mode *packet, int32_t draw_shown, int32_t dither, uint32_t texture_page);
 /* 8008d29c */ uint32_t GetTPage(int32_t colors, int32_t blending, int32_t x, int32_t y);
 /* 8008d2dc */ uint32_t GetClut(int32_t x, int32_t y);
 /* 8008d35c */ void SetSemiTrans(struct poly_f3 *packet, int32_t on);       /* for a packet of any kind */
@@ -184,7 +186,6 @@ HOST(8008d5dc, sprintf)
 /* 8007da2c */ int32_t PadSetActAlign(int32_t port, ref align);
 /* 8007daac */ void PadSetAct(int32_t port, ref motors, int32_t count);     /* keeps the address */
 /* 8007d64c */ int32_t PadChkVsync(void);
-/* 80081f60 */ void PadStop(void);                       /* stops the BIOS's own way to read them, which the game does not use */
 
 /* ---- memory cards ------------------------------------------------------------------------------------------------------------------ */
 

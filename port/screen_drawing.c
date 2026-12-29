@@ -82,7 +82,7 @@ void screen_box_draw(int32_t x, int32_t y, int32_t width, int32_t height, int32_
     packet_done(box, 0);
     if (!translucent) return;
     struct draw_mode *mode = packet_new();              /* This is drawn before it: what is hung in last comes first. */
-    SetDrawMode(mode, 1, 1, GetTPage(0, ADD, 0, 0));
+    SetDrawTPage(mode, 1, 1, GetTPage(0, ADD, 0, 0));
     packet_hang(mode, order_entry(0));
 }
 

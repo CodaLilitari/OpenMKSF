@@ -41,7 +41,13 @@ static int is_in(const struct stretch *list, unsigned count, uint32_t address) {
 
 static const struct stretch may_differ[] = {
     ALL_OF(g_small_stack),
-    {0x800AE760u, 4},                                       /* where InitGeom, of the library, was called from */
+    {0x800AE760u, 4},                                       /* where InitGeom, of the library, was called from, */
+    {0x8011C010u, 4},                                       /* and a function that it calls */
+    {ADDRESS_g_quad_divider + sizeof g_quad_divider, 0x32C},        /* what DivideF4 works on, behind what it is given */
+    {0x80010508u, 4},                                       /* where DecDCTvlc notes how far it has to fill up */
+    {0x800AC134u, 4},                                       /* What SpuSetTransferMode and SpuInitMalloc note for others of the */
+    {0x800AC188u, 4},                                       /* library's functions. Those are native and do not look. */
+    {0x800AC1F8u, 12},
     {0x80121F28u, 0x110},                                   /* The functions of the sound driver kept their variables in fixed */
     {0x80122050u, 0xC0},                                    /* places: sequence_tracks.c and chip_voices.c. */
 };
@@ -105,6 +111,10 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_kombos),
     ALL_OF(g_experience_levels),
     ALL_OF(g_old_fight_specials),
+    {0x800AC100u, 0x104},                                   /* The library's own: where the sound chip is, how large its memory */
+                                                            /* is, and whether SpuInit has run (the native one never says so); */
+    {0x800ADF50u, 0x6010},                                  /* its sines, arctangents and roots, and how it found the GPU */
+    ALL_OF(g_quad_divider),                                 /* what DivideF4 is given: library.c says what to try */
     ALL_OF(g_blow_animations),
     ALL_OF(g_sidestep_strides),
     ALL_OF(g_stance_sidestep_strides),

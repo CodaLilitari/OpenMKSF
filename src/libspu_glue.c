@@ -4,6 +4,7 @@
  * prototype (p1999) directly to psyq-recomp's runtime/libspu.c over spu.c's host
  * synthesizer, bypassing SPU MMIO (1F801C00..1F801FFF), DMA4 (SPU), and SPU_DELAY
  * completely so `--disable-device spu` holds alongside `sio0`, `cdrom`, `gpu`, and `mdec`.
+ * mksf_spu_init is the library's _SpuInit, which SpuInit calls with 0.
  */
 #include "runtime.h"
 
