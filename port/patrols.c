@@ -23,7 +23,7 @@ static void done(struct character *character) { note_of(character)->order = g_sc
 
 static void stand(struct character *character) {
     character->state = STATE_STANDS;
-    character->pace = 0;
+    character->pace = PACE_NONE;
     character->wants_way = 0;
     character->way = 0;
 }
@@ -153,7 +153,7 @@ void enemy_take_pose(struct character *character, int16_t pose) {
     enum { CHANCES = 10000, POSES = 13 };
     if (pose == POSE_NONE) {
         character->state = STATE_STANDS;
-        character->pace = 0;
+        character->pace = PACE_NONE;
         character->side = 0;
         character->way = 0;
     } else if (pose == POSE_STANDS_ABOUT) {
@@ -203,9 +203,12 @@ void patrol_leave_item(const struct character *character, int16_t number) {
     item_place(drops[number].item, drops[number].marks, place->x, place->y - ABOVE_FLOOR, place->z);
 }
 
+/* A mistake of the original: it takes the marks that it looks for as a number with a sign, so that it never finds 8000h and
+ * above. */
 static int is_that_item(const struct object *object, const struct carried_item *what, const struct point *place) {
     const struct item_object *item = (const struct item_object *)object;
-    return item->id & ITEM_OBJECT && item->item == what->item && item->marks == what->marks &&
+    int16_t marks = what->marks;
+    return item->id & ITEM_OBJECT && item->item == what->item && item->marks == marks &&
            item->place.x == place->x && item->place.y == place->y && item->place.z == place->z;
 }
 
