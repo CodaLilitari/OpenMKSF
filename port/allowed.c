@@ -17,10 +17,18 @@ int port_may_differ(uint32_t address) {
     /* Where in the game's code a block was asked for */
     if (address - 0x80104E68u < sizeof g_blocks) return (address & 7) == (0x80104E68u + 4) % 8;
     if (address - 0x80106768u < sizeof g_kept_blocks) return (address & 7) == (0x80106768u + 4) % 8;
+    /* Where InitGeom, and a function of the library's that it calls, keep their way back */
+    if (address == 0x800AE760u || address == 0x8011C010u) return 1;
+    /* Where DivideF4 keeps what it works on: g_quad_divider, behind the three numbers that it is given */
+    if (address >= 0x801136D4u && address < 0x80113A00u) return 1;
     return address == 0x800B4C10u;                          /* g_small_stack */
 }
 
-int port_never_changes(uint32_t address) { return address == 0x800B4C20u; }                 /* g_big_stack */
+int port_never_changes(uint32_t address) {
+    /* The libraries' own: the tables of libgte (sines, arctangents, roots), and how libgpu is set up */
+    if (address >= 0x800ADF50u && address < 0x800B3F60u) return 1;
+    return address == 0x800B4C20u;                          /* g_big_stack */
+}
 
 /* What a command for the drive has with it: a place on the disc, a file and a channel, or a mode */
 uint32_t port_looks_at(uint32_t function, unsigned argument, uint32_t first, uint32_t bytes) {
