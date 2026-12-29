@@ -6,6 +6,7 @@
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
 #include "animation_scripts.h"
+#include "attacks_and_deaths.h"
 #include "character_making.h"
 #include "enemy_posts.h"
 #include "follow_camera.h"
@@ -76,6 +77,7 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_post_actions),
     ALL_OF(g_order_commands),
     ALL_OF(g_shakes),
+    ALL_OF(g_blow_animations),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
