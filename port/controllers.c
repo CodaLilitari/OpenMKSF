@@ -38,8 +38,6 @@ void controllers_start(void) {
     g_button_style = g_button_walk = g_button_walk_2 = 0;
 }
 
-void controllers_stop(void) { PadStop(); }
-
 /* ---- reading them ------------------------------------------------------------------------------------------------ */
 
 static uint32_t buttons_down(const struct pad_data *pad) { return ~(uint32_t)(pad->buttons_low | pad->buttons_high << 8); }

@@ -391,6 +391,8 @@ enum {
 /* character.mode. Nothing sets another one, but a fire goes out at once in 4 and 5: in water, perhaps. */
 enum { MODE_GROUND = 1, MODE_AIR = 2, MODE_HOLDS = 3 };
 
+enum { PLAYED_BY_COMPUTER = 16 };                       /* character.played_by, or more */
+
 enum {                                                  /* character.state */
     STATE_STANDS = 1,
     STATE_WALKS = 2,
@@ -438,7 +440,9 @@ enum {
     FLAG_IN_STANCE = 0x8000000,                         /* ready to fight, while stance_frames last */
     FLAG_GOES_TO_GOAL = 0x10000000,                     /* the player walks to character.goal by himself */
     FLAG_HAS_SHOT = 0x40000000,                         /* its weapon has gone off: it holds it in the weapon's own way */
-    FLAGS_OF_BLOWS = FLAG_HIGH_PUNCH | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_HIGH_KICK
+    FLAGS_OF_BLOWS = FLAG_HIGH_PUNCH | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_HIGH_KICK,
+    FLAGS_OF_BLOW_BUTTONS = FLAGS_OF_BLOWS | FLAG_HIGH_PUNCH_SEEN | FLAG_LOW_PUNCH_SEEN | FLAG_LOW_KICK_SEEN | FLAG_HIGH_KICK_SEEN |
+                            FLAG_WATCHES_STICK
 };
 
 enum {                                                  /* character.flags2 */
@@ -457,6 +461,7 @@ enum {                                                  /* character.flags2 */
     FLAG2_ARM_BUSY = 0x2000,                            /* the move it makes needs the weapon's arm */
     FLAG2_FIRES = 0x4000,
     FLAG2_FIRED = 0x8000,                               /* a frame ago */
+    FLAG2_UNUSED_1 = 0x10000, FLAG2_UNUSED_2 = 0x20000, /* nobody sets these; the second one would show the aim after a shot */
     FLAG2_FLUNG = 0x40000,                              /* something else moves its object */
     FLAG2_CHARGE = 0x80000, FLAG2_BIG_CHARGE = 0x100000,            /* on the ground: a kick with the turbo button */
     FLAG2_MET_WALL = 0x400000,
@@ -660,5 +665,12 @@ DATA(800b5490, int16_t g_area)                          /* which of the level's 
 DATA(800b4700, uint32_t g_level_marks)                  /* what is done or found: a bit for each door, key and switch. Each level has its own. */
 DATA(801195d2, int16_t g_difficulty)                    /* DIFFICULTY_... */
 enum { DIFFICULTY_EASY, DIFFICULTY_NORMAL, DIFFICULTY_HARD };
+
+/* ---- what every other line would have to say ----------------------------------------------------------------------------------- */
+
+static inline struct character *the_player(void) { return AT(struct character, g_player); }
+static inline int is_player(const struct character *character) { return ADDRESS(character) == g_player; }
+static inline struct object *object_of(const struct character *character) { return AT(struct object, character->object); }
+static inline struct character *character_of(const struct object *object) { return AT(struct character, object->character); }
 
 #endif
