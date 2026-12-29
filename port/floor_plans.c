@@ -250,7 +250,7 @@ static void walk_on(struct walk *walk) {
 static int walk_is_blocked(const struct walk *walk) { return !cell_is_free(walk->storey, walk->cell.column, walk->cell.row); }
 
 /* The end has been reached or passed, by the numbers of the cells. But who goes up by rows and back by columns, or the other way
- * round, is taken to be past it as soon as he comes into its row. So what is in that row is not looked at. */
+ * round, is taken to be past it as soon as he comes into its row. So nobody looks at the rest of that row: a mistake. */
 static int walk_is_over(const struct walk *walk) {
     const uint16_t now = cell_number(plan_of(walk->storey), walk->cell.column, walk->cell.row);
     return walk->first < walk->last ? now >= walk->last : now <= walk->last;
@@ -339,8 +339,9 @@ void mind_begin(struct character *character, int32_t x, int32_t z, uint8_t store
     mind->goal = NO_CELL;
     mind->wanted_storey = mind->storey = storey;
     mind->lost_frames = 0;
+    /* But he has none yet. The original writes all the same: to the first bytes of the console's memory. */
     struct enemy *enemy = AT(struct enemy, character->enemy);
-    if (enemy) enemy->order = enemy->count = 0;         /* The original asks nobody, and nobody has one yet. */
+    if (enemy) enemy->order = enemy->count = 0;
 }
 
 void mind_send(struct character *character, uint16_t column, uint16_t row, uint8_t storey) {
@@ -429,7 +430,7 @@ int32_t spot_is_taken(const struct character *character, const struct point *spo
     int32_t is_taken = 0;
     for (ref at = g_characters; at; at = AT(struct character, at)->next) {
         const struct character *other = AT(struct character, at);
-        const struct enemy *enemy = AT(struct enemy, other->enemy);
+        const struct enemy *enemy = AT(struct enemy, other->enemy);             /* NULL for the player */
         if (!enemy || !enemy->character || other == character || other->health <= 0) continue;
         const struct point *place = &object_of(other)->place;
         if ((int32_t)flat_distance_squared(spot->x, spot->z, place->x, place->z) < NEAR) is_taken = 1;
