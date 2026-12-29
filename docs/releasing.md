@@ -14,6 +14,7 @@ GitHub builds both packages without a game disc ([Packages](../.github/workflows
 - **`--smoke-test`** for both, and `python -B tools/check_mcp.py --package FOLDER --edition us` and `p1999`, which replays the recorded routes.
 - **Coming from the last version**, with its data folder and a save in it: the save stays, both editions build again and play.
 - **A session** of each edition from the window: every settings page, a level, the game with the settings chosen, and back.
+- **On a real Windows PC:** started with a double-click, and once more while it is open. One sharp window without a console, its buttons, a file dropped on it, both games with Direct3D 12 and sound, the mouse in first person, F11, and Escape twice back to the launcher.
 - **The update** from the last version, once the release is out.
 
 ## Building them yourself

@@ -22,6 +22,8 @@ The [OpenMKSF MCP server](../tools/mksf_mcp.py) starts a separate, paused player
 
 On Linux the command is `app/python/bin/python3`.
 
+The launcher can be used by an agent too, on Windows and with a client that controls programs: [its buttons have names](launcher.md#without-a-mouse) and can be pressed in the background. The game's window has nothing of the kind. For playing, this server is the better way.
+
 The bundled interpreter needs no pip install. Connecting only lists tools. Call `start` to run the game. Allow up to six minutes for a recorded route, and up to two minutes for a long step. If a client has a shorter timeout, increase it or try `boot` first. Use `stop` before switching routes or updating a package. After an update, run the new launcher once and point the client at that folder.
 
 ## Try a session

@@ -4,47 +4,34 @@ Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Komba
 
 ## Pick up here (29 December 2026)
 
-A player asked for two things: one launcher with a settings menu in place of two, and bodies and blood that stay. Red did both. They are on `main` and **not released yet**.
+**[v0.2.0](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.2.0) is out**, the first release that is not a preview. A player had asked for one launcher with a settings menu in place of two, and for bodies and blood that stay. Red did both, tried the packages with the real discs on Windows and Linux, and published them.
 
 - **[One launcher](launcher.md)** for both editions, on Windows and Linux: [launcher.c](../launcher/launcher.c), with its settings in [settings.tsv](../launcher/settings.tsv), which [setup_game.py](../launcher/setup_game.py) reads as well. A new setting is a few lines in that table. The look is Coda's, from the first launchers. The old C# launchers, their updater and their tests are gone; psyq-recomp's [packagers and updater](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/packaging.md) do that work now. Existing installations are found, saves included, and built again once.
 - **[Bodies and blood](fourteenth-run.md)** of the retail game stay with `--option bodies=stay` and `--option blood=stay`, which are settings in the launcher. The prototype needs neither.
-- **GitHub builds both packages** ([Packages](../.github/workflows/packages.yml)) and can publish them ([how to make a release](releasing.md)).
-
-**Checked:**
-
-- All 23 recorded retail runs and all 19 of the prototype, on Linux.
-- [The packages of one GitHub build](releases/v0.2.0.sha256), which are ready to be v0.2.0. GitHub tried them on Windows and six Linux systems without a game. With the real discs, on Linux and, for the Windows package, under Wine: setup of both editions, the seven recorded routes through the agent server, and sessions from the window.
-- With the same launcher before that: an installation of Preview 3 with a save in it, folders with accents and Cyrillic in their names, the other edition's image, closing during setup, and an update with a stand-in for GitHub.
-
-**Not checked yet:** both games on a real Windows PC, a gamepad in the launcher, and dropping a file on its window.
+- **GitHub builds both packages** ([Packages](../.github/workflows/packages.yml)) and publishes them ([how to make a release](releasing.md)).
+- **The pinned toolkit is on its branch `openmksf-v0.2`,** not on its main branch. That one has had [new rules for the picture](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/handoff.md#29-december-2026) since the same night, and moving to it means looking at every recorded picture again.
 
 **Next:**
 
-1. **The Windows check**, which Andrei gives to Coda. [Below](#the-windows-check-for-coda).
-2. **v0.2.0**, when Andrei says so. The README and the guides as they should be on that day are on the branch `release-v0.2.0`. Bring it up to date with `main`, start [Release](releasing.md) on it, and bring `main` up to it. Preview 3's updater looks for a file for each edition, so its users download this one by hand once.
-3. The [open threads](#open-threads-roughly-in-order): the Warehouse to its boss, and a save made in the game.
+1. **The toolkit's main branch.** Move the pin, run both sets of recorded runs in both editions, look at the pictures that differ, and record them again. Cycles and sound should stay as they are. If they do not, find out why first.
+2. The [open threads](#open-threads-roughly-in-order): the Warehouse to its boss, and a save made in the game.
+3. Small things that came up in the check. The player misses a key that is down for less than a frame, as when a program presses it. The game's window has no icon. On Linux the launcher tells other programs nothing.
 
-### The Windows check, for Coda
+### The check of v0.2.0
 
-GitHub's Windows machine has tried the package without a game, and Wine with both. What neither can tell is how it is on a real PC.
+On Andrei's PC, with Windows 11 (build 26300), 24 processors, a GeForce RTX 5070 Ti and a 4K screen at 300 %. The scripts, logs and pictures are in `E:\OpenMKSF-work\v0.2.0` there, `check2.py` first of all.
 
-**The files** are those of [one GitHub build](releases/v0.2.0.sha256), kept there until 29 March 2027. Try these, not a build of your own, and compare the SHA-256 first:
+**A first build stayed unpublished** because of its launcher: a press on *Close* minimized the window. SDL places a click where it last saw the mouse, and when something makes the pointer jump into the window, as remote control does, that can be the button next to it. The toolkit fixes that now. The same build has two more changes: other programs [can use the launcher](launcher.md#without-a-mouse), and starting it twice brings the open window forward.
 
-```sh
-gh run download 52460716903 -R CodaLilitari/OpenMKSF --name windows
-```
+**[The files that are out](releases/v0.2.0.sha256):**
 
-**Before the first start**, copy `%LOCALAPPDATA%\OpenMKSF` somewhere safe. The new launcher uses the same folder and builds the games in it again. To leave that alone, start it from a console where `LOCALAPPDATA` names an empty folder.
+- **Without a window:** setup of both editions from the CUE and the BIN, about 20 seconds each, the smoke tests, the exit codes, all seven routes through the [agent server](agent.md), and the toolkit's package check, which draws in a window with Direct3D 12 and with Vulkan.
+- **On top of Preview 3** both editions were built again once, and `save.mcd` stayed as it was.
+- **All 42 recorded runs** match, 23 of retail and 19 of the prototype. They ran with the games that the first build had made there. This build's are the same files but for the time in their header.
+- **By hand:** a double-click opens one sharp window in the middle of the screen, with its icon and without a console. Browse took the CUE. The prototype's image, dropped on the retail tab, led to the right one, and one press set it up. Both games came to the front with Direct3D 12 and sound, walked, aimed with the mouse, and went back to the launcher with Escape twice. Full screen, 16:9 and faster loading work. In a fight in the Warehouse the dead and their blood stayed.
+- **The Linux package,** on Ubuntu 24.04: setup from both BINs, the smoke tests, all seven agent routes, and a session of each edition from its window, with a level chosen from the list. There was no graphics card, so Vulkan drew on the processor.
 
-1. **A double-click:** one window with its icon, no console flashing by, the right size and sharp on the 4K screen. Note what Windows asks about an unsigned program.
-2. **Dropping files from Explorer:** a BIN, a CUE, and the prototype's image while retail is chosen, which should lead to the other tab. The first press on *Set up and play* after that has to count.
-3. **Both games**, with `direct3d12` in the title of their window. It comes to the front, there is sound, the mouse aims, F11 and 16:9 work, and Escape twice leads back to the launcher.
-4. **Retail with both switches** under Settings, Game: win a fight in the Warehouse, walk away and come back. The dead and the blood should still be there.
-5. **The recorded runs:** `OpenMKSF.exe --smoke-test` and `python -B tools/check_mcp.py --package FOLDER`, both also with `--edition p1999`.
-6. **On top of Preview 3:** its games are built again once, and `save.mcd` stays as it was.
-7. A gamepad in the launcher and the game, if there is one.
-
-The retail image is under `E:\OpenMKSF-work\psx-work\disc`. Write the result here. If nothing in the package has to change, these files can go out as they are. If something does, push it, let GitHub build again, put that build's address and hashes into [v0.2.0.sha256](releases/v0.2.0.sha256), and try those files.
+**Not checked:** a gamepad, the sound by ear (it was measured), a screen reader, what Windows asks about the downloaded program, a file dragged out of Explorer itself (it came from a small window made for this), Windows 10, a graphics card on Linux, and playing a level to its end.
 
 ## The toolkit of 26 December (28 December 2026)
 

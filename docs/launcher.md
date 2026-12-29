@@ -60,6 +60,12 @@ Press **New games start** and choose. It holds until you close the launcher, for
   <img src="screenshots/launcher-levels-p1999.png" width="400" alt="The 15 levels of the prototype">
 </p>
 
+## Without a mouse
+
+**Tab** and the arrow keys move through the launcher, **Enter** or **Space** presses a button, and **Escape** goes back. Enter plays right away as long as nothing is selected.
+
+On Windows the launcher also tells other programs what is in its window: the name and state of every button, and the text around them. Screen readers and automation can read it and press the buttons, even while another window is in front. It was tried with automation, not yet with a screen reader. On Linux only the keys are there.
+
 ## Files and saves
 
 | | |
