@@ -16,7 +16,8 @@ DATA(80106a74, ref g_before_free_parts)
 DATA(80107028, struct object g_animated)                /* the head of the list by next_animated */
 DATA(800b4464, REF(struct object) g_free_characters)    /* objects that were given back, of 580 bytes */
 DATA(800b4468, REF(struct object) g_free_things)        /* and of 152 */
-DATA(800b4d38, uint32_t g_drawn_ids)                    /* only objects whose id has one of these bits are drawn */
+DATA(800b4d38, uint32_t g_drawn_ids)                    /* only objects whose id has one of these bits are drawn, */
+DATA(800b4d90, uint32_t g_animated_ids)                 /* and only those with one of these are animated */
 DATA(800b4d3c, int32_t g_free_part_count)
 DATA(800b4d40, int32_t g_most_objects)
 DATA(800b4d44, int32_t g_object_count)

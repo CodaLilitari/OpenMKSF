@@ -278,21 +278,24 @@ void stack_small(void) { port_cpu->r[29] = g_small_stack; }
 
 /* ---- checks --------------------------------------------------------------------------------------------------------------------------------- */
 
-void fault(void) { WarmBoot(); }
+void fault(int32_t number) {
+    (void)number;
+    WarmBoot();
+}
 
-static void check_running(void) {
-    if (!g_processes_run) fault();
-    if (running()->guard != PROCESS_GUARD) fault();
+static void check_running(int32_t number) {
+    if (!g_processes_run) fault(number);
+    if (running()->guard != PROCESS_GUARD) fault(number + 1);
 }
 
 void process_check_asleep(void) {
-    check_running();
-    if (!heap_block_whole((const uint32_t *)running())) fault();
+    check_running(9);
+    if (!heap_block_whole((const uint32_t *)running())) fault(11);
 }
 
-void process_check_end(void) { check_running(); }
+void process_check_end(void) { check_running(12); }
 
 void process_check_returned(void) {
     if (g_processes_run) bios_rand();
-    check_running();
+    check_running(14);
 }
