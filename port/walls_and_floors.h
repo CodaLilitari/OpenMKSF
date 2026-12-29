@@ -30,7 +30,7 @@ struct surface {
         FIELD(0x20, struct plane plane)
         FIELD(0x28, uint32_t flags)
         FIELD(0x2C, uint16_t camera_area)               /* FLOOR_FOR_CAMERA: the number of the area that keeps the camera in */
-        FIELD(0x2E, uint16_t camera_ease)               /* and how slowly it goes there, in the lowest two bits: 0 for 3 */
+        FIELD(0x2E, uint16_t camera_ease)               /* and how slowly it goes there, in the lowest two bits, 0 for 3. But it is always 3. */
     };
 };
 enum {
