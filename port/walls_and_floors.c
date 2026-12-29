@@ -8,6 +8,7 @@
  */
 #include "walls_and_floors.h"
 
+#include "distances_and_directions.h"
 #include "gte_matrices.h"
 #include "lists.h"
 #include "picture_buffers.h"
@@ -21,9 +22,8 @@ static int32_t absolute(int32_t n) { return n < 0 ? -n : n; }
 static struct point point_of(const struct vector *v) { return (struct point){v->x, v->y, v->z}; }
 
 /* The square of how far two places are from each other in the plane */
-static int32_t distance_squared_from_above(const struct point *a, const struct point *b) {
-    int32_t x = a->x - b->x, z = a->z - b->z;
-    return x * x + z * z;
+static int32_t squared_between(const struct point *a, const struct point *b) {
+    return flat_distance_squared(a->x, a->z, b->x, b->z);
 }
 
 /* ---- all surfaces on a list ---------------------------------------------------------------------------------------- */
@@ -228,7 +228,7 @@ void solid_moved(struct solid *solid) {
 }
 
 int32_t objects_distance(const struct object *a, const struct object *b) {
-    return SquareRoot0(distance_squared_from_above(&a->place, &b->place));
+    return SquareRoot0(squared_between(&a->place, &b->place));
 }
 
 /* ---- walls --------------------------------------------------------------------------------------------------------- */
@@ -271,7 +271,7 @@ int32_t wall_find(const struct point *place, const struct point *from, int32_t r
     g_wall_met_x = g_wall_met_z = NO_WALL_MET;
 
     /* In one step he may go farther than he is wide, and still must not get past a wall. */
-    int32_t way = distance_squared_from_above(place, from), reach = radius;
+    int32_t way = squared_between(place, from), reach = radius;
     if (way > radius * radius) {
         reach = SquareRoot0(way);
         if (reach > FARTHEST) reach = FARTHEST;
@@ -282,7 +282,7 @@ int32_t wall_find(const struct point *place, const struct point *from, int32_t r
         struct point start, end, met;
         line_across_wall(at.surface, place, from, reach, &start, &end);
         if (!line_meets(&start, &end, &at, &met)) continue;
-        int32_t distance = distance_squared_from_above(from, &met);
+        int32_t distance = squared_between(from, &met);
         if (distance >= nearest) continue;
         nearest = distance;
         note_wall(at.surface, &met);
@@ -730,7 +730,7 @@ int32_t walls_on_line(const struct point *from, const struct point *to, const ui
     for (struct visit at = walls_on(walls); next_surface(&at);) {
         struct point here;
         if (!line_meets(from, to, &at, &here)) continue;
-        int32_t distance = distance_squared_from_above(from, &here);
+        int32_t distance = squared_between(from, &here);
         if (distance >= nearest) continue;
         nearest = distance;
         if (met) *met = here;
@@ -903,7 +903,7 @@ static int32_t find_plain_wall(const uint16_t *walls, const struct point *from, 
     for (struct visit at = walls_on(walls); next_surface(&at);) {
         struct point here;
         if (at.surface->flags & WALL_SPECIAL || !line_meets(from, to, &at, &here)) continue;
-        const int32_t squared = distance_squared_from_above(from, &here);
+        const int32_t squared = squared_between(from, &here);
         const int32_t distance = found ? SquareRoot0(squared) : 0;
         if (found && distance >= *nearest) continue;
         *met = here;
