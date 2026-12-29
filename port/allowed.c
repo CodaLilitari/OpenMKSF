@@ -155,7 +155,7 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
-    /* Which solids belong to a fixture, and what it and its chunks look like when it breaks: numbers in lists of the level's file */
+    /* Which solids belong to a fixture, and what it and its chunks look like when it breaks: numbers in the level's file */
     const uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
     if (in_fixtures < g_fixture_count * sizeof(struct fixture) && in_fixture >= offsetof(struct fixture, solid) &&
         in_fixture < offsetof(struct fixture, toughness)) return 1;
