@@ -16,10 +16,11 @@
 
 enum { ENEMY_POSTS_PROCESS = 36, ENEMIES_AGAIN_PROCESS = 206 };
 enum { MOST_ENEMIES = 30 };
+enum { BLOCK = 256 };                                   /* what the places of posts are counted in */
+enum { DROPS_NOTHING = 255 };
 
 /* ---- what a level says ------------------------------------------------------------------------------------------------------------- */
 
-/* Places are in blocks of 256 here. */
 struct enemy_post {
     uint8_t wait;                                       /* frames until it is looked at again */
     uint8_t made, most;                                 /* how many came from here, and how many there are to be: 1 */
@@ -70,7 +71,7 @@ enum { ENEMY_READS, ENEMY_WALKS, ENEMY_WAITS };         /* enemy.state: the next
 DATA(8009e218, int16_t g_enemy_count)                   /* 29 at most */
 DATA(8009e21c, int32_t g_enemy_unread)                  /* 6000 */
 DATA(8009e220, REF(struct enemy) g_enemy_memory)        /* g_enemy_notes */
-DATA(80112308, struct enemy g_enemy_notes[30])          /* the first is only the head of the free ones */
+DATA(80112308, struct enemy g_enemy_notes[30])
 DATA(800b4580, REF(struct enemy) g_enemies)             /* those of the area, there or not */
 DATA(800b4584, REF(struct enemy) g_free_enemies)
 DATA(800b4588, REF(struct enemy) g_enemy)               /* the one that whoever goes through the list has come to */
@@ -104,7 +105,7 @@ DATA(8009e234, ref g_post_actions[2])
 /* 80024f00 */ int32_t post_enemies_few(const struct enemy_post *post);
 /* 80024f10 */ int32_t post_level_marked(const struct enemy_post *post);
 /* 80024f4c */ int32_t post_player_on_storey(const struct enemy_post *post);
-/* 80024f80 */ int32_t post_player_near_free_place(const struct enemy_post *post);  /* `how` is one of the level's zones. Nobody uses it. */
+/* 80024f80 */ int32_t post_player_near_shut_door(const struct enemy_post *post);  /* `how` is one of the level's zones. No post has it. */
 /* 80025098 */ struct enemy *post_fill(const struct enemy_post *post, int16_t number);  // number: 0 to 31
 /* 8002525c */ int32_t post_enemy(const struct enemy_post *post, int16_t number);  // number: 0 to 31
 /* 80025280 */ int32_t post_enemy_at_once(const struct enemy_post *post, int16_t number);  /* he is there in the same picture. No post has it. */  // number: 0 to 31
