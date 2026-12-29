@@ -67,7 +67,6 @@ enum { MOVIE_SKIPPED = 1, MOVIE_WITHOUT_FRAME, MOVIE_WITHOUT_DATA };
 
 /* The game goes on meanwhile, but nothing else can be read: disc_files.h ends it first. A file has several channels, each with
  * something else to say. */
-enum { SPEECH_PROCESS = 209 };
 
 DATA(800b51d4, int32_t g_speech_first)                  /* its sectors */
 DATA(800b51d8, int32_t g_speech_end)

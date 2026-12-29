@@ -13,8 +13,6 @@
 #include "picture_buffers.h"
 #include "walls_and_floors.h"
 
-enum { CAMERA_PROCESS = 33, CAMERA_SHAKE_PROCESS = 35 };
-
 /* What moves the camera. All other numbers up to 9 become CAMERA_FOLLOWS. */
 enum {
     CAMERA_FOLLOWS = 1, CAMERA_WATCHES_FIGHT = 2,
@@ -32,48 +30,47 @@ DATA(800b4ef0, uint8_t g_camera_unread_2)
 
 /* ---- areas ------------------------------------------------------------------------------------------------------------------- */
 
-/* An area is a surface with FLOOR_CAMERA_AREA and its number in `flags`. The floors name the one that is for who stands on them:
- * surface.camera_area. */
+/* An area is a surface with FLOOR_CAMERA_AREA and its number in `flags`. Another one, with FLOOR_FOR_CAMERA, names the area that
+ * is for who stands there: surface.camera_area. */
 enum { CAMERA_AREA_NUMBER = 0x3FF, MOST_CAMERA_AREAS = 257 };
 
 DATA(801071a0, REF(struct surface) g_camera_areas[257]) /* by their numbers */
 
-struct camera_bounds { int32_t low_x, high_x, low_z, high_z; };                 /* of the area at hand */
-struct camera_limits { int16_t low_x, high_x, low_z, high_z; };                 /* the same, taken over as it was entered */
+/* ---- moving it ----------------------------------------------------------------------------------------------------------------- */
 
-/* Each of the three functions that move the camera keeps its own notes: */
-DATA(800b44c4, REF(struct surface) g_follow_area)
-DATA(800b44c8, int32_t g_follow_area_new)               /* 9 as another area begins, then down to 0 */
-DATA(800b44cc, int32_t g_follow_floor)                  /* how high the area lies */
-DATA(800b44d0, int32_t g_follow_ease)
+/* Each of the three functions that move the camera has its own notes of the area that it is in: */
+struct camera_area {
+    REF(struct surface) surface;
+    int32_t is_new;                                     /* 9 as another area begins, then down to 0 */
+    int32_t floor;                                      /* how high the area lies */
+    int32_t ease;                                       /* for ease_toward */
+};
+/* and of how far it goes */
+struct camera_room {
+    struct { int32_t low_x, high_x, low_z, high_z; } bounds;
+    struct { int16_t low_x, high_x, low_z, high_z; } limits;                    /* the same, taken over as the area began */
+};
+
+DATA(800b44c4, struct camera_area g_follow_area)
+DATA(800b4dd8, struct camera_room g_follow_room)
 DATA(800b44d8, int16_t g_follow_ahead_x)                /* how far ahead of him it looks */
 DATA(800b44dc, int16_t g_follow_ahead_z)
-DATA(800b4da0, struct short_vector g_follow_angles)
-DATA(800b4dd8, struct camera_bounds g_follow_bounds)
-DATA(800b4de8, struct camera_limits g_follow_limits)
-DATA(80107090, struct vector g_follow_was)              /* where it was a frame ago; nobody reads it */
 DATA(801070b0, struct vector g_follow_goal)             /* where it is to go */
+DATA(80107090, struct vector g_follow_was)              /* where it was a frame ago; nobody reads it */
+DATA(800b4da0, struct short_vector g_follow_angles)
 
-DATA(800b44f4, REF(struct surface) g_jump_area)
-DATA(800b44f8, int32_t g_jump_area_new)
-DATA(800b44fc, int32_t g_jump_floor)
-DATA(800b4500, int32_t g_jump_ease)
-DATA(800b4df8, struct short_vector g_jump_angles)
-DATA(800b4e30, struct camera_bounds g_jump_bounds)
-DATA(800b4e40, struct camera_limits g_jump_limits)
-DATA(801070c0, struct vector g_jump_was)
+DATA(800b44f4, struct camera_area g_jump_area)
+DATA(800b4e30, struct camera_room g_jump_room)
 DATA(801070e0, struct vector g_jump_goal)
+DATA(801070c0, struct vector g_jump_was)
+DATA(800b4df8, struct short_vector g_jump_angles)
 
-DATA(800b4518, REF(struct surface) g_fight_area)
-DATA(800b451c, int32_t g_fight_area_new)
-DATA(800b4520, int32_t g_fight_floor)
-DATA(800b4524, int32_t g_fight_ease)
-DATA(800b4e50, struct short_vector g_fight_angles)
-DATA(800b4e88, struct camera_bounds g_fight_bounds)
-DATA(800b4e98, struct camera_limits g_fight_limits)
-DATA(801070f0, struct vector g_fight_was)
+DATA(800b4518, struct camera_area g_fight_area)
+DATA(800b4e88, struct camera_room g_fight_room)
 DATA(80107110, struct vector g_fight_middle)            /* of all who fight */
 DATA(80107120, struct vector g_fight_goal)
+DATA(801070f0, struct vector g_fight_was)
+DATA(800b4e50, struct short_vector g_fight_angles)
 
 /* 8001f5a4 */ void camera_start(void);
 /* 8001f5f8 */ void camera_process(void);  /* moves the camera in every frame */

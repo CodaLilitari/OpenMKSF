@@ -7,18 +7,18 @@
 #include <stdlib.h>
 
 #include "animation_scripts.h"
-#include "awaited.h"
+#include "bearings.h"
+#include "blood_and_debris.h"
 #include "character_movement.h"
 #include "controllers.h"
+#include "floor_plans.h"
 #include "follow_camera.h"
 #include "model_objects.h"
 #include "process.h"
+#include "screen_messages.h"
 #include "script_cues.h"
 
 enum { ONES_OWN_WAY = 1 };                              /* character.hit_turns: a blow does not turn it */
-
-static int is_player(const struct character *character) { return ADDRESS(character) == g_player; }
-static struct object *object_of(const struct character *character) { return AT(struct object, character->object); }
 
 /* ---- kombos ------------------------------------------------------------------------------------------------------------ */
 
@@ -30,8 +30,8 @@ void kombo_end(void) {
         it = AT(struct character, next);
         if (!it->stunned_frames) continue;
         it->stunned_frames = 0;
-        it->blow_chosen = 0;
-        it->waits_to_strike = 10;
+        it->fight_choice = 0;
+        it->decision_frames = 10;
         it->flags |= FLAG_BLOCKS;
         if (it->dies_after_kombo) it->health = 0;
         else it->outlived_kombo = 1;
@@ -410,6 +410,7 @@ int32_t move_die(struct character *character, struct move *move) {
     return DEATH_OTHER;
 }
 
+CHECK_WITH(move_throw, "character->kombo_victim=g_player")
 void move_throw(struct character *character, struct move *move) {
     const struct character *victim = AT(struct character, character->kombo_victim);
     const struct point *here = &object_of(character)->place, *there = &object_of(victim)->place;
@@ -432,7 +433,7 @@ static int32_t animation_standing(struct character *character) {
     if (character->flags2 & FLAG2_STANDS_ABOUT) return ANIMATION_STANDS_ABOUT;
     if (!(character->flags & FLAG_IN_STANCE)) return ANIMATION_STANDS;
     int has_gun = character->flags2 & (FLAG2_SHORT_GUN | FLAG2_LONG_GUN);
-    if (is_player(character) || has_gun || !(character->flags2 & FLAG2_ON_GUARD)) return ANIMATION_STANCE;
+    if (is_player(character) || has_gun || !(character->flags2 & FLAG2_IN_STANCE)) return ANIMATION_STANCE;
     switch (character->who) {
     case WHO_FIRST_WOMAN: case WHO_MYSTERY_MAN: case WHO_XIAN: return ANIMATION_ON_GUARD_2;
     case WHO_GORO: return ANIMATION_GORO_ON_GUARD;
@@ -459,7 +460,7 @@ int32_t move_stand(struct character *character, struct move *move) {
 
 int32_t move_walk(struct character *character, struct move *move) {
     int has_gun = character->flags2 & (FLAG2_SHORT_GUN | FLAG2_LONG_GUN);
-    if (!is_player(character) && !has_gun && character->flags2 & FLAG2_ON_GUARD) {
+    if (!is_player(character) && !has_gun && character->flags2 & FLAG2_IN_STANCE) {
         move->animation = character->who == WHO_TASIA ? ANIMATION_TASIA_ON_GUARD
                           : character->pace >= 2 ? ANIMATION_STANCE_WALKS : ANIMATION_ON_GUARD;
         return 1;

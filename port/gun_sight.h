@@ -10,7 +10,7 @@
 
 #include "game.h"
 
-enum { SIGHT_OBJECT = 0x50002, SIGHT_CLOSE_PROCESS = 38, SIGHT_BYTES = 100 };
+enum { SIGHT_BYTES = 100 };
 
 /* A part of the picture, 512 by 240: a line or a bar that grows from its first end to the other one */
 struct sight_line {

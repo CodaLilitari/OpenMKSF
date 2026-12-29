@@ -8,12 +8,9 @@
 #include "character_movement.h"
 #include "game.h"
 
-enum { PLAYER_PROCESS = 49, FALLS_OUT_PROCESS = 96 };
-
 /* ---- the controller --------------------------------------------------------------------------------------------------- */
 
 DATA(800b525c, int32_t g_stick_waits)                   /* so many frames the player's stick stays as it was; below 0: let go */
-DATA(800b492a, int16_t g_weapon_reloads)                /* he has just shot: g_button_fire does not count yet */
 
 /* Where he goes with the stick on a ladder, for each 16th of a turn, from the right on: character.wants_way and wants_side */
 struct climb_way { int16_t way, side; };
@@ -31,17 +28,7 @@ DATA(800b5254, int16_t g_player_falls_out)              /* he has fallen out of 
 
 /* ---- the process ------------------------------------------------------------------------------------------------------ */
 
-/* What Jax struck last, for the minds of the others to defend themselves */
-struct player_strike {
-    uint32_t began;                                     /* the number of the frame */
-    int32_t over;                                       /* always 0: player_strike_over_process, which would set it, is never started */
-    int32_t blow;                                       /* as character.blow */
-    REF(struct character) target;
-    REF(struct object) target_object;
-    int32_t landed;                                     /* it has hit somebody */
-    struct point place;                                 /* always 0 as well: it would be where he stood */
-};
-DATA(80114cb0, struct player_strike g_player_strike)
+/* What he strikes is told to the others in g_known_of_player (behaviors.h). */
 
 /* 80043c04 */ void player_process(struct character *character);
 /* 80043f18 */ void character_take_stance(struct character *character, int32_t time);        /* ready to fight, for 5 frames each */

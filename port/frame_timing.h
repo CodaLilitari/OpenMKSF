@@ -65,8 +65,6 @@ DATA(80106ad8, struct block_group g_block_groups[100])
 
 /* ---- where the player is -------------------------------------------------------------------------------------------------------------------- */
 
-enum { POSITION_TEXT_OBJECT = 0x140008 };
-
 /* 8001c9c0 */ void position_text_add(void);            /* nothing calls it */
 /* 8001c700 */ void position_text_draw(struct object *object);
 /* 8001c6c0 */ void hexadecimal_text(char *text, int32_t number);                       /* " 0x1f", or " -0x1f" */

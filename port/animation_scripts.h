@@ -46,12 +46,28 @@ DATA(80127678, struct motion_bank g_base_motions)
 
 /* ---- tracks -------------------------------------------------------------------------------------------------------------------- */
 
-/* How a blend takes the new motion: these, or 4 to 7 for the other memories of MIRROR_BY_TURNS */
-enum { MIRROR_NOT, MIRROR, MIRROR_BY_TURNS, MIRROR_AS_BEFORE };
+enum { MOTION_FRAME = 16 };                             /* frames are counted in sixteenths */
+
+enum {                                                  /* how a blend takes the new motion */
+    MIRROR_NOT, MIRROR,
+    MIRROR_BY_TURNS,                                    /* every other time. The track remembers which time it was. */
+    MIRROR_AS_BEFORE,
+    MIRROR_BY_TURNS_2, MIRROR_BY_TURNS_3, MIRROR_BY_TURNS_4, MIRROR_BY_TURNS_5      /* the same, each with a memory of its own */
+};
 
 DATA(8009b580, ref g_animation_commands[41])            /* the functions below, by their numbers in scripts */
 DATA(8009b624, ref g_animation_states[6])               /* and those for each state of a track */
 DATA(800b4d98, ref g_script)                            /* the next word of the script at hand: this and other kinds of them */
+static inline int16_t script_half(void) {
+    int16_t half = *AT(const int16_t, g_script);
+    g_script += 2;
+    return half;
+}
+static inline int32_t script_word(void) {
+    int32_t word = *AT(const int32_t, g_script);
+    g_script += 4;
+    return word;
+}
 DATA(80114a30, struct matrix g_object_matrix)           /* a place to work out an object's matrix in, for a moment */
 
 /* 8001caec */ void animation_start(struct object *object, REF(int16_t) script, int32_t track);  // track: 0 to 2
@@ -88,7 +104,7 @@ DATA(80114a30, struct matrix g_object_matrix)           /* a place to work out a
 /* 8001edac */ int32_t animate_last(struct object *object, int16_t frame, int32_t track);  /* says where it will get to. In no script. */  // track: 0 to 2
 /* 8001edd8 */ int32_t animate_last_is_end(struct object *object, int16_t unused, int32_t track);  // track: 0 to 2
 
-/* going on at another frame, or in another script. A frame below 0 drops it where it is. */
+/* going on at another frame, or in another script. Most leave it where it is if the frame is below 0. */
 /* 8001d038 */ int32_t animate_repeat(struct object *object, int16_t frame, int32_t track);  /* the script from its beginning */  // track: 0 to 2
 /* 8001d2f0 */ int32_t animate_frame(struct object *object, int16_t frame, int32_t track);  // track: 0 to 2
 /* 8001d4b4 */ int32_t animate_frame_end(struct object *object, int16_t unused, int32_t track);  /* in no script */  // track: 0 to 2

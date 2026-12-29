@@ -8,14 +8,21 @@
 
 #include <stdlib.h>
 
-#include "awaited.h"
+#include "bearings.h"
+#include "blood_and_debris.h"
 #include "controllers.h"
+#include "distances_and_directions.h"
 #include "fight_moves.h"
 #include "follow_camera.h"
 #include "footing.h"
 #include "game_sounds.h"
 #include "gun_sight.h"
+#include "lengths_and_blends.h"
+#include "level_geometry.h"
+#include "limb_places.h"
 #include "player_process.h"
+#include "shooting.h"
+#include "walls_and_floors.h"
 
 enum {
     GRAVITY = 4 << 12,                                  /* so much faster in each frame */
@@ -26,8 +33,6 @@ enum {
     LEDGE_GAP = 16                                      /* between him and the wall below a ledge */
 };
 
-static int is_player(const struct character *character) { return ADDRESS(character) == g_player; }
-static struct object *object_of(const struct character *character) { return AT(struct object, character->object); }
 static const struct gait *gait_of(const struct character *character) { return AT(struct gait, character->gait); }
 
 /* ---- the character's own copies of place, speed and angles ------------------------------------------------------------- */
@@ -140,9 +145,9 @@ static void want_spot(const struct object *object, int32_t limb) {
 }
 
 static void find_body(struct object *object) {
-    limbs_unmark(object);
+    spots_forget(object);
     for (const struct limb_size *it = g_limb_sizes; it->limb; it++) want_spot(object, it->limb);
-    limbs_find(object);
+    spots_find(object);
 }
 
 int32_t body_top(struct character *character) {
@@ -170,9 +175,9 @@ int32_t body_bottom(struct character *character) {
 void body_extent(struct character *character, int32_t *top, int32_t *bottom) {
     struct object *object = object_of(character);
     int32_t highest = 60000, lowest = -60000;
-    limbs_unmark(object);
+    spots_forget(object);
     for (const struct limb_reach *it = g_limb_reaches; it->limb; it++) want_spot(object, it->limb);
-    limbs_find(object);
+    spots_find(object);
     for (const struct limb_reach *it = g_limb_reaches; it->limb; it++) {
         const struct part *part = limb_of(object, it->limb);
         if (!part) continue;
@@ -207,12 +212,12 @@ static struct point difference(struct point a, struct point b) { return (struct 
 
 /* Where his fists are in the world, or a point beyond them */
 static void find_fists(struct object *object, int32_t beyond) {
-    limbs_unmark(object);
+    spots_forget(object);
     for (int32_t fist = LIMB_LEFT_FIST; fist <= LIMB_RIGHT_FIST; fist++) {
         limb_of(object, fist)->spot_wanted = SPOT_IN_WORLD;
         if (beyond) limb_of(object, fist)->spot[2] = beyond;
     }
-    limbs_find(object);
+    spots_find(object);
 }
 
 /* Is there a floor where a fist would be so far to the side, somewhere from a little behind it to well ahead? */
@@ -322,7 +327,7 @@ static void crate_let_go(struct character *character) {
 
 /* The wall that he has met, the floor on top and the thing that is drawn go together. Gives 0 if it cannot go any farther. */
 static int crate_move(struct fixture *crate, int32_t x, int32_t z) {
-    struct solid *wall = wall_met(), *floor = &AT(struct solid, g_floors)[crate->floor];
+    struct solid *wall = wall_met(), *floor = &AT(struct solid, g_floors)[crate->other_solid];
     struct point *const places[] = {&crate->place, &wall->place, &floor->place};
     for (int i = 0; i < 3; i++) {
         places[i]->x += x;
