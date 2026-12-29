@@ -97,8 +97,9 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_experience_levels),
     ALL_OF(g_old_fight_specials),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
-    {0x800B4794u, 4},                                       /* two texts that begin with the sign for Cross. The check knows */
-    {0x800B49DCu, 8},                                       /* only those that have nothing but letters. */
+    {0x800B4744u, 3},                                       /* "%c", with a number behind it in the same word; */
+    {0x800B4794u, 4},                                       /* the sign for Cross; */
+    {0x800B49DCu, 8},                                       /* and that with " - %s". The check does not see that these are texts. */
     ALL_OF(g_skeleton_body),
     ALL_OF(g_skeleton_body_2),
     ALL_OF(g_skeleton_tasia),
