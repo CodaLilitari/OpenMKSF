@@ -42,12 +42,12 @@ static void draw_ammunition(const struct character *player) {
     text_draw_small(count);
 }
 
-/* It blinks until its time is over: five frames of ten it is there. */
+/* It blinks until its time is over: six frames of ten it is there. */
 static void draw_message_sign(void) {
     int is_there = 1;
     if (g_pause == PAUSE_NOT) {
-        g_message_sign_blinks++;
         is_there = g_message_sign_blinks < 6;
+        g_message_sign_blinks++;
         if (g_message_sign_blinks >= 10) g_message_sign_blinks = 0;
     }
     if (is_there) draw_sign(MESSAGE_SIGN, 20, 192);
