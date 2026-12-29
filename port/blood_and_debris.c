@@ -167,15 +167,15 @@ static void bleed_from_belly(struct object *body, const struct short_vector *way
 void shotgun_throws_back_process(struct character *character, int32_t damage) {
     enum { FRAMES = 10, BLEEDS_ON = 50, STEP = 180 };
     if (character->flags2 & FLAG2_FLUNG) return;
-    struct object *body = object_of(character);
     const struct short_vector push = {g_shotgun_push.x, 0, g_shotgun_push.z, 0};
     struct short_vector ahead = {.y = -10};
     character->flags2 |= FLAG2_FLUNG;
-    const struct short_vector *angles = (const struct short_vector *)body->angles;      /* odd, as the direction of a blow */
-    blow_lands(object_of(the_player()), body, LIMB_ROOT, angles, BLOW_BY_AMMUNITION, damage);
+    const struct short_vector *angles = (const struct short_vector *)object_of(character)->angles;      /* odd, as a direction */
+    blow_lands(object_of(the_player()), object_of(character), LIMB_ROOT, angles, BLOW_BY_AMMUNITION, damage);
 
     int in_the_air = 0;                                 /* Once there is no floor below him, he stays where he is. */
     for (int i = 0; i < FRAMES; i++) {
+        struct object *body = object_of(character);
         flat_short_vector(70, body->angles[1], &ahead);
         if (!in_the_air) {
             const struct point from = body->place;
@@ -550,7 +550,11 @@ static void chunk_find_view(const struct chunk *chunk, struct matrix *view) {
 }
 
 /* A struct poly_gt4 as words. The GPU wants the corners in this order. */
-struct face_packet { uint32_t tag; struct { uint32_t color, point, uv; } corner_0, corner_1, corner_3, corner_2; };
+struct face_packet {
+    uint32_t tag;
+    struct { uint32_t color, point, uv; } corner_0, corner_1;                   /* with the palette, and with the texture page */
+    struct { uint32_t color, point; uint16_t uv, pad; } corner_3, corner_2;
+};
 
 /* All corners have the color of the chunk. */
 static void thing_face_draw(const struct model_face *face, const struct color *color) {
