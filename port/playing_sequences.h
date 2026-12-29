@@ -42,7 +42,7 @@ enum {
 /* 8009abe4 */ int32_t sequence_play_alone_as(int32_t sequence, const struct sound_how *how);  /* in group 0 */
 /* 8009abc4 */ int32_t sequence_play_alone(int32_t sequence);
 
-/* What they do. With `kept` its tracks are all held at first and are not given back when they are over: nobody asks for that. */
+/* What they do. With `kept` its tracks are all still at first and are not given back when they are over: nobody asks for that. */
 /* 8009a8c4 */ int32_t sequence_begin(const struct sequence_row *row, int32_t sequence, int32_t group, int32_t kept, const struct sound_how *how);
 /* 8009a58c */ void track_prepare(struct playing_track *track, const struct loaded_track *loaded, const struct sound_how *how);
 /* 8009a850 */ void track_to_start(struct playing_track *track, const struct loaded_track *loaded);

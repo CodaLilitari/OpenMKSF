@@ -40,18 +40,17 @@ static void limbs_find(struct object *object, const int16_t *limbs, int32_t coun
     spots_find(object);
 }
 
-/* The first one that any of them meets; the target comes before all others. `with` says which limb it was. */
+/* The first one that any of them meets, whether that is the target or not. `with` says which limb it was. */
 static struct object *limbs_meet(struct object *object, const int16_t *limbs, int32_t count, int32_t *with) {
     const struct character *character = character_of(object);
     for (*with = 0; *with < count; ++*with) {
-        struct object *met = limb_strikes(object, -limbs[*with], AT(struct object, character->target));
+        struct object *met = limb_meets(object, -limbs[*with], AT(struct object, character->target), 0);
         if (met) return met;
     }
     return NULL;
 }
 
-/* Where one has been found. The original does not ask if the limb is still there, and has some random place then. */
-static const struct point *limb_spot(const struct object *object, int32_t limb) {
+const struct point *limb_spot(const struct object *object, int32_t limb) {
     static const struct point nowhere = {0, 0, 0};
     const struct part *part = limb_of(object, limb);
     return part ? &part->spot_found : &nowhere;
@@ -80,7 +79,8 @@ void cue_blow_kind(struct object *object, int32_t blow) { character_of(object)->
 static void blow_begin(struct object *object, int32_t when, int32_t track, int32_t limbs) {
     struct character *character = cued(object, track);
     if (!character) return;
-    process_start_with(BLOW_PROCESS, FUNCTION(blow_process), 500, ADDRESS(object), when, character->animations[TRACK_BODY], limbs);
+    process_start_with(BLOW_PROCESS, FUNCTION(blow_process), 500, ADDRESS(object), when, character->animations[TRACK_BODY],
+                       limbs);
 }
 
 static void armed_blow_begin(struct object *object, int32_t when, int32_t track, int32_t limb) {
@@ -254,7 +254,7 @@ void armed_blow_process(struct object *object, int32_t when, int32_t animation, 
         if (!limb_of(object, limb)) blow_ends_without_limb(&blow);
         if (blow_can_land(&blow)) {
             flash_put(&place, PARTICLE_FLASH);
-            struct object *met = limb_strikes(object, -limb, AT(struct object, character->target));
+            struct object *met = limb_meets(object, -limb, AT(struct object, character->target), 1);
             if (met) flash_put(&place, PARTICLE_FLASH);
             if (met && may_strike(character, met)) blow_strikes(&blow, met, limb, &was);
         }
@@ -359,40 +359,51 @@ static void kombo_crushes(struct object *victim, int32_t kombo_step) {
 /* The victim's guard is up, and this kind of blow can be blocked. It still costs health. 0 if that was his last. */
 static int blow_is_blocked(const struct blow_effect *effect, struct object *attacker, struct object *victim) {
     enum { SWEEPS = 5, SOUND_OF_BLOCK = 33 };
-    struct character *striker = character_of(attacker), *struck = character_of(victim);
     process_start_once_with(PUSH_APART_PROCESS, FUNCTION(characters_push_apart_process), 500, ADDRESS(attacker), ADDRESS(victim),
                             0, 0);
-    if (effect->sort == SWEEPS) blow_hurts(striker, struck, effect->damage, 100);
-    else blow_hurts(striker, struck, -1, 5);
-    if (struck->health <= 0) return 0;
+    if (effect->sort == SWEEPS) blow_hurts(character_of(attacker), character_of(victim), effect->damage, 100);
+    else blow_hurts(character_of(attacker), character_of(victim), -1, 5);
+    if (character_of(victim)->health <= 0) return 0;
     play_sound(SOUND_OF_BLOCK, &victim->place);
     vibration_for_object(victim, 7);
-    struck->reaction = effect->blocked_reaction;
+    character_of(victim)->reaction = effect->blocked_reaction;
     return 1;
+}
+
+static void blow_sounds(const struct blow_effect *effect, const struct object *victim) {
+    int32_t who = character_of(victim)->who;
+    if (!effect->sound) return;
+    if (who >= WHO_FIRST_WOMAN && who <= WHO_LAST_WOMAN) play_sound_of_mute(effect->sound, &victim->place);
+    else play_sound(effect->sound, &victim->place);
 }
 
 static void blow_is_felt(const struct blow_effect *effect, struct object *attacker, struct object *victim, int32_t limb,
                          const struct short_vector *direction, int32_t damage) {
-    struct character *striker = character_of(attacker), *struck = character_of(victim);
-    character_may_lose_weapon(struck, damage);
+    character_may_lose_weapon(character_of(victim), damage);
     blow_rumbles(effect, victim);
-    if (effect->sound) {
-        int is_woman = struck->who >= WHO_FIRST_WOMAN && struck->who <= WHO_LAST_WOMAN;
-        if (is_woman) play_sound_of_mute(effect->sound, &victim->place);
-        else play_sound(effect->sound, &victim->place);
-    }
-    struck->hit_direction = (struct point){direction->x, direction->y, direction->z};
+    blow_sounds(effect, victim);
+    character_of(victim)->hit_direction = (struct point){direction->x, direction->y, direction->z};
     blow_bleeds(effect, attacker, limb, direction);
-    if (striker->weapon_in_hand == WEAPON_NONE && struck->health > 0 && effect->blood)
+    if (effect->blood && character_of(victim)->health > 0 && character_of(attacker)->weapon_in_hand == WEAPON_NONE)
         blood_burst_start(attacker, limb, limb, 2, 16, 3);
+
+    struct character *struck = character_of(victim);
     if (struck->reaction < effect->reaction) struck->reaction = effect->reaction;
     g_blow_report.reaction = struck->reaction;
-    blow_hurts(striker, struck, effect->damage, damage ? damage : 100);
+    blow_hurts(character_of(attacker), struck, effect->damage, damage ? damage : 100);
+    const struct character *striker = character_of(attacker);
     if (striker->played_by == PLAYED_BY_PLAYER) kombo_crushes(victim, striker->kombo_step);
 }
 
-int32_t blow_lands(struct object *attacker, struct object *victim, int32_t limb, const struct short_vector *direction, int32_t blow,
-                   int32_t damage) {
+/* What no recorded run has: the ends of two kombos, a guard, and a woman on a ladder */
+CHECK_WITH(blow_lands, "attacker->character->kombo_step=115", "attacker->character->played_by=0", "victim->character->who=5",
+           "victim->character->flags=0", "victim->character->flags2=0")
+CHECK_WITH(blow_lands, "attacker->character->kombo_step=117", "attacker->character->played_by=0", "victim->character->who=41",
+           "victim->character->flags=0", "victim->character->flags2=0")
+CHECK_WITH(blow_lands, "victim->character->flags=0x40000", "victim->character->flags2=0")
+CHECK_WITH(blow_lands, "victim->character->who=7", "victim->character->mode=3", "victim->character->flags2=0")
+int32_t blow_lands(struct object *attacker, struct object *victim, int32_t limb, const struct short_vector *direction,
+                   int32_t blow, int32_t damage) {
     if (!victim) return 0;
     struct character *struck = character_of(victim);
     if (struck->flags2 & FLAG2_UNTOUCHABLE) return 0;
@@ -402,7 +413,8 @@ int32_t blow_lands(struct object *attacker, struct object *victim, int32_t limb,
         blow_hurts(character_of(attacker), struck, -1, 2000);
         return 1;
     }
-    /* As long as somebody holds L1, whatever the player has put there, nothing makes him stagger. */
+    /* As long as he looks through his own eyes nothing makes the player stagger. That goes by L1, whatever button he has chosen
+     * to look. */
     if (is_player(struck) && g_buttons & BUTTON_L1) {
         blow_hurts(character_of(attacker), struck, effect->damage, damage);
         blow_rumbles(effect, victim);
@@ -437,7 +449,8 @@ void cue_reaction_over(struct object *object, int32_t unused, int32_t track) {
 
 void characters_push_apart(struct object *object, struct object *other, int32_t blows_in_a_row) {
     if (blows_in_a_row < 3) return;
-    process_start_once_with(PUSH_APART_PROCESS, FUNCTION(characters_push_apart_process), 500, ADDRESS(object), ADDRESS(other), 0, 0);
+    process_start_once_with(PUSH_APART_PROCESS, FUNCTION(characters_push_apart_process), 500, ADDRESS(object), ADDRESS(other),
+                            0, 0);
 }
 
 /* This was to keep the two 300 apart until one of them can act again, if the player is not in the passage. But the original asks
@@ -459,39 +472,8 @@ void cue_old_streak_left(struct object *object, int16_t frames, int32_t track) {
     if (cued(object, track)) old_streak_start(object, LIMB_LEFT_FIST, LIMB_LEFT_FOREARM, 1, frames, 3);
 }
 
-static void corner_set(struct short_vector *corner, const struct point *place) {
-    corner->x = place->x;
-    corner->y = place->y;
-    corner->z = place->z;
-}
-
 void old_streak_process(struct object *object, int32_t limbs, int32_t color, int32_t frames) {
-    enum { REMEMBERED = 8, SHOWN = 5 };
-    static const uint8_t colors[4][3] = {{32, 32, 32}, {35, 27, 22}, {12, 22, 35}, {128, 0, 0}};
-    int32_t fist = limbs & 0xFFFF, forearm = limbs >> 16;
-    struct object *shown = object_new(FIGHT_EFFECT_BYTES);
-    if (!shown) process_end();
-    shown->id = EFFECT_OBJECT;
-    shown->draw = shown->draws_as = FUNCTION(swing_streak_draw);
-    if (color < 0 || color > 2) color = 0;
-    if (the_player()->kombo_ends) color = 3;
-    memcpy(shown->color, colors[color], sizeof shown->color);
-    object_add(shown);
-
-    struct swing_streak *streak = (struct swing_streak *)shown;
-    struct point outer[REMEMBERED], inner[REMEMBERED];
-    for (int32_t time = 0; time < (frames & 0xFFFF); time++) {
-        limbs_locate(object, 1, fist, forearm);
-        outer[time % REMEMBERED] = *limb_spot(object, fist);
-        inner[time % REMEMBERED] = *limb_spot(object, forearm);
-        for (int32_t i = 0; i < SHOWN; i++) {
-            int32_t then = time < i ? 0 : (time - i) % REMEMBERED;
-            corner_set(&streak->outer[i], &outer[then]);
-            corner_set(&streak->inner[i], &inner[then]);
-        }
-        process_sleep(1);
-    }
-    object_free(shown);
+    streak_show(object, limbs, color, frames, 128);
 }
 
 void cue_parry(struct object *object, int32_t unused, int32_t track) {
@@ -682,55 +664,27 @@ static void turn_part_of_the_way(struct character *character, int32_t heading, i
     character->turns_to = character->angles[1];
 }
 
-/* Where one of the two has to go for that distance: the one who is held, or, if there is no room for him, the holder. NULL if
- * neither can. */
-static struct object *place_at_distance(const struct character *holder, const struct character *held, int32_t distance,
-                                        int32_t pull, struct point *there) {
-    struct object *object = object_of(holder), *other = object_of(held);
-    struct point way = {other->place.x - object->place.x, 0, other->place.z - object->place.z};
-    int32_t height;
-    vector_set_length(&way, blend_numbers(vector_length(&way), distance, pull), &way);
-    *there = sum_of(&object->place, &way);
-    if (!spot_free(there, &other->place, other->radius, &height)) {
-        const struct point back = {-way.x, -way.y, -way.z};
-        *there = sum_of(&other->place, &back);
-        if (!spot_free(there, &object->place, object->radius, &height)) return NULL;
-        other = object;
-    }
-    there->y = height;
-    return other;
-}
-
-static void turn_to_each_other(struct character *holder, struct character *held, int32_t turn, int32_t angle, int32_t other_angle) {
+void hold_in_place(struct character *holder, struct character *held, int32_t distance, int32_t turn, int32_t pull, int32_t angle,
+                   int32_t other_angle) {
     int32_t heading = character_direction(holder, held) + angle;
     turn_part_of_the_way(holder, heading, turn);
     turn_part_of_the_way(held, heading + other_angle, turn);
-}
-
-void hold_in_place(struct character *holder, struct character *held, int32_t distance, int32_t turn, int32_t pull, int32_t angle,
-                   int32_t other_angle) {
-    turn_to_each_other(holder, held, turn, angle, other_angle);
     if (distance <= 0) return;
-    struct point there;
-    struct object *moved = place_at_distance(holder, held, distance, pull, &there);
-    if (!moved) return;
-    moved->place = there;
-    object_place_to_fixed(moved);
-}
 
-void hold_in_place_and_push(struct character *holder, struct character *held, int32_t distance, int32_t turn, int32_t pull,
-                            int32_t angle, int32_t other_angle) {
-    turn_to_each_other(holder, held, turn, angle, other_angle);
-    if (distance <= 0) return;
-    struct point there;
-    struct object *moved = place_at_distance(holder, held, distance, pull, &there);
-    if (!moved) return;
-    if (ADDRESS(moved) == held->object) {
-        held->reaction = REACTION_PUSHED;
-        process_sleep(1);
+    /* The one who is held goes to where the distance is right, or, if there is no room for him, the holder. */
+    struct object *object = object_of(holder), *other = object_of(held);
+    struct point way = {other->place.x - object->place.x, 0, other->place.z - object->place.z};
+    vector_set_length(&way, blend_numbers(vector_length(&way), distance, pull), &way);
+    const struct point back = {-way.x, -way.y, -way.z};
+    struct point there = sum_of(&object->place, &way);
+    int32_t height;
+    if (!spot_free(&there, &other->place, other->radius, &height)) {
+        there = sum_of(&other->place, &back);
+        if (!spot_free(&there, &object->place, object->radius, &height)) return;
+        other = object;
     }
-    moved->place = there;
-    object_place_to_fixed(moved);
+    other->place = (struct point){there.x, height, there.z};
+    object_place_to_fixed(other);
 }
 
 /* ---- the one to whom it is done --------------------------------------------------------------------------------------- */
@@ -851,7 +805,6 @@ void cue_finish_victim(struct object *object, int16_t how) {
     struct character *first = AT(struct character, g_characters);
     player->kombo_victim = 0;
     if (!victim) return;
-    const struct point *from = &object_of(player)->place;
     character_may_lose_weapon(victim, 501);
     if (victim->health <= AS_GOOD_AS_DEAD) {
         victim->health = 0;
@@ -859,7 +812,7 @@ void cue_finish_victim(struct object *object, int16_t how) {
             if (other == player || characters_apart(other, victim) >= NEAR) continue;
             other->reaction = REACTION_FALLS_BACK;
             other->hit_by = 0;
-            character_hit_by_blast(other, from, 0, how);
+            character_hit_by_blast(other, &object_of(player)->place, 0, how);
         }
         jax_says(0, 1);
     } else {
@@ -870,7 +823,7 @@ void cue_finish_victim(struct object *object, int16_t how) {
         }
         first->hit_by = 0;                              /* whoever that is: the victim was meant */
     }
-    character_hit_by_blast(victim, from, 0, how);
+    character_hit_by_blast(victim, &object_of(player)->place, 0, how);
 }
 
 void kombo_goes_on(void) {}

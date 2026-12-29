@@ -49,6 +49,7 @@ DATA(800b478c, int16_t g_messages_sign_y)
 /* 800334b8 */ struct object *inventory_object_new(void);
 /* 800346a0 */ void inventory_draw(struct object *object);
 /* 80036330 */ void inventory_draw_backdrop(void);
+void inventory_draw_pattern(uint8_t brightness);        /* of that and of save_backdrop_draw */
 /* 80036f10 */ void inventory_draw_glow(void);          /* a light in the middle of it */
 /* 80036bf4 */ void inventory_draw_items_sign(void);
 /* 800364d0 */ void inventory_draw_kombos_sign(void);

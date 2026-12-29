@@ -62,6 +62,8 @@ enum {
     ANIMATION_FALLS_BACK = 9, ANIMATION_FALLS_FORWARD = 84,
     ANIMATION_FACE_GETS_UP_LATE = 85, ANIMATION_FACE_GETS_UP = 86,                                 /* from its face or its back */
     ANIMATION_BACK_GETS_UP_LATE = 87, ANIMATION_BACK_GETS_UP = 88,
+    ANIMATION_LOW_PUNCH = 66,                                                                      /* the right one */
+    ANIMATION_SPUN = 91, ANIMATION_SPUN_2 = 92,                                                    /* by a sweep */
     ANIMATION_FALLS = 99,                                                                          /* through the air */
     ANIMATION_BURNS = 150, ANIMATION_THROWS_WITHOUT_ROOM = 164, ANIMATION_DIES_OTHERWISE = 175,
     ANIMATION_STANDS_ABOUT = 137, ANIMATION_POSES = 138,                                           /* the first of eleven */

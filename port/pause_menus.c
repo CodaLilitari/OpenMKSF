@@ -128,6 +128,7 @@ void game_over_menu_process(void) {
     process_end();
 }
 
+CHECK_WITH(pause_menus_go_through, "steps=&g_pause_menu_steps", "first=2", "g_pause_menu.first=1", "g_pressed=0x40")
 void pause_menus_go_through(const struct pause_menu_step *steps, int32_t first) {
     process_sleep(1);
     for (int32_t number = first;;) {
@@ -142,6 +143,9 @@ void pause_menus_go_through(const struct pause_menu_step *steps, int32_t first) 
     }
 }
 
+CHECK_WITH(pause_menu_ask, "menu=&g_sure_menu", "g_sure_menu.buttons=0x950", "g_pressed=0x100")
+CHECK_WITH(pause_menu_ask, "menu=&g_sure_menu", "g_pressed=0x10")
+CHECK_WITH(pause_menu_ask, "menu=&g_sure_menu", "g_pressed=0x800")
 /* Start always counts, whatever buttons the menu has. */
 int32_t pause_menu_ask(REF(struct pause_menu) menu) {
     enum { NOT_YET = -4, NOTHING = -1 };
