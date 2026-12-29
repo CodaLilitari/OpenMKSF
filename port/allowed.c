@@ -14,6 +14,8 @@
 #include "library.h"
 #include "picture_buffers.h"
 #include "process.h"
+#include "sequence_tracks.h"
+#include "sound_driver.h"
 
 struct stretch { uint32_t address, bytes; };
 #define ALL_OF(data) {ADDRESS_##data, sizeof data}
@@ -80,6 +82,11 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_shakes),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
+    ALL_OF(g_outputs),                                      /* The tables of the sound driver, */
+    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
+    ALL_OF(g_quiet_functions),
+    ALL_OF(g_chip_functions),
+    ALL_OF(g_sound_command_bytes),
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},

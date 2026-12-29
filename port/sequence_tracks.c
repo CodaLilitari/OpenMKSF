@@ -182,6 +182,7 @@ void track_gate_reset(struct playing_track *track) {
     counts_reset(AT(uint8_t, sequence_of(track)->gates), g_gates_of_sequence, command_byte(track, 1));
 }
 
+CHECK_WITH(track_counter_reset, "g_counters_of_sequence=2", "track->at=g_sound_state->sequence_list->track_list")
 void track_counter_reset(struct playing_track *track) {
     counts_reset(AT(uint8_t, sequence_of(track)->counters), g_counters_of_sequence, command_byte(track, 1));
 }
@@ -197,11 +198,6 @@ static struct track_walk walk_with(const struct playing_track *track) {
     const struct sound_state *state = AT(const struct sound_state, g_tracks_state);
     const struct sequence_row *rows = AT(const struct sequence_row, AT(const struct instrument_file_head, state->file)->sequences);
     return track_walk_begin(sequence, g_tracks, rows[sequence->sequence].tracks);
-}
-
-static void track_set_tempo(struct playing_track *track, int16_t tempo) {
-    track->tempo = tempo;
-    track->steps_a_tick = steps_a_tick(driver_ticks(), track->beat, track->tempo);
 }
 
 /* Where the track goes on after the call */

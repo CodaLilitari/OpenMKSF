@@ -71,6 +71,11 @@ static inline void track_output_tell(const struct playing_track *track, int what
     CALL(AT(const ref, g_outputs[track->output])[what], ADDRESS(track));
 }
 
+static inline void track_set_tempo(struct playing_track *track, int16_t tempo) {
+    track->tempo = tempo;
+    track->steps_a_tick = steps_a_tick(driver_ticks(), track->beat, tempo);
+}
+
 /* Goes through the tracks that a sequence still has. They stand anywhere among the first so many places of its list.
  *
  *     struct track_walk walk = track_walk_begin(sequence, state->track_list, state->most_tracks);
