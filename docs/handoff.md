@@ -20,8 +20,31 @@ A player asked for two things: one launcher with a settings menu in place of two
 
 **Next:**
 
-1. **v0.2.0**, when Andrei wants it: try the Windows package on his PC, then [the last two steps](releasing.md). Afterwards take the notes off the README, [launcher.md](launcher.md), [updates.md](updates.md) and [agent.md](agent.md) that say it is not out. Preview 3's updater looks for a file for each edition, so its users download this one by hand once.
-2. The [open threads](#open-threads-roughly-in-order): the Warehouse to its boss, and a save made in the game.
+1. **The Windows check**, which Andrei gives to Coda. [Below](#the-windows-check-for-coda).
+2. **v0.2.0**, when Andrei says so. The README and the guides as they should be on that day are on the branch `release-v0.2.0`. Bring it up to date with `main`, start [Release](releasing.md) on it, and bring `main` up to it. Preview 3's updater looks for a file for each edition, so its users download this one by hand once.
+3. The [open threads](#open-threads-roughly-in-order): the Warehouse to its boss, and a save made in the game.
+
+### The Windows check, for Coda
+
+GitHub's Windows machine has tried the package without a game, and Wine with both. What neither can tell is how it is on a real PC.
+
+**The files** are those of [one GitHub build](releases/v0.2.0.sha256), kept there until 29 March 2027. Try these, not a build of your own, and compare the SHA-256 first:
+
+```sh
+gh run download 52460716903 -R CodaLilitari/OpenMKSF --name windows
+```
+
+**Before the first start**, copy `%LOCALAPPDATA%\OpenMKSF` somewhere safe. The new launcher uses the same folder and builds the games in it again. To leave that alone, start it from a console where `LOCALAPPDATA` names an empty folder.
+
+1. **A double-click:** one window with its icon, no console flashing by, the right size and sharp on the 4K screen. Note what Windows asks about an unsigned program.
+2. **Dropping files from Explorer:** a BIN, a CUE, and the prototype's image while retail is chosen, which should lead to the other tab. The first press on *Set up and play* after that has to count.
+3. **Both games**, with `direct3d12` in the title of their window. It comes to the front, there is sound, the mouse aims, F11 and 16:9 work, and Escape twice leads back to the launcher.
+4. **Retail with both switches** under Settings, Game: win a fight in the Warehouse, walk away and come back. The dead and the blood should still be there.
+5. **The recorded runs:** `OpenMKSF.exe --smoke-test` and `python -B tools/check_mcp.py --package FOLDER`, both also with `--edition p1999`.
+6. **On top of Preview 3:** its games are built again once, and `save.mcd` stays as it was.
+7. A gamepad in the launcher and the game, if there is one.
+
+The retail image is under `E:\OpenMKSF-work\psx-work\disc`. Write the result here. If nothing in the package has to change, these files can go out as they are. If something does, push it, let GitHub build again, put that build's address and hashes into [v0.2.0.sha256](releases/v0.2.0.sha256), and try those files.
 
 ## The toolkit of 26 December (28 December 2026)
 
