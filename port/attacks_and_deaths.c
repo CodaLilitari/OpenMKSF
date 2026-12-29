@@ -161,16 +161,16 @@ static int32_t strike(struct character *character, struct move *move, const stru
 /* He runs, and has done so for a while. */
 static int gets_away(const struct character *target) { return target->frames_run > 10; }
 
-/* Nothing sets another style than 0, which has a punch for every case, target or not: `first`, and any of several from the third
- * in a row at the same target on. Jax never gets there, since his count begins again each time. */
+/* The style says which punch it is. 0, the usual one, means `first`, or any of several from the third in a row at the same target
+ * on. Jax has no other style, and never gets to the third, since his count begins again each time. */
 static int32_t punch(struct character *character, struct move *move, int32_t first) {
-    enum { STYLE_WITHOUT_BLOW = 5, STYLE_THROUGH_BLOCKS = 6 };
+    enum { ANSWER = 5, THROUGH_BLOCKS = 6 };            /* the first is that of No Face, for somebody who has grabbed him */
     int32_t in_reach = 0, style = (character->flags & FLAG_STYLE) >> 24;
     struct character *target = take_target(character, &in_reach);
     const struct blow_choice *choice = &g_punches[style][g_character_kinds[character->who].punches];
     int32_t blow = choice->blow;
     if (!style) blow = character->blows_at_target < 2 ? first : blow_pick(g_repeated_punches);
-    else if (style == STYLE_WITHOUT_BLOW) blow = 0;     /* the original does not set it */
+    else if (style == ANSWER) blow = 0;                 /* the original forgets this one, and 0 is what is there by chance */
     if (!(choice->options & CHOICE_ALWAYS)) {
         if (!target || gets_away(target) || !in_reach) return does_not_strike(character);
         if (target->grabbed) {                          /* it strikes back at once */
@@ -179,7 +179,7 @@ static int32_t punch(struct character *character, struct move *move, int32_t fir
             return 0;
         }
         if (target->flags & FLAG_BLOCKS) {
-            if (style != STYLE_WITHOUT_BLOW && style != STYLE_THROUGH_BLOCKS) return does_not_strike(character);
+            if (style != ANSWER && style != THROUGH_BLOCKS) return does_not_strike(character);
             target->flags &= ~FLAG_BLOCKS;
             target->decision_frames = 0;
         }
