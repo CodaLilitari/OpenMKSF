@@ -198,6 +198,7 @@ static int live(struct character *character, int32_t *height) {
     return 0;
 }
 
+CHECK_WITH(enemy_process, "character->object->flags|=4")
 void enemy_process(struct character *character) {
     if (the_player()->kombo_victim == ADDRESS(character)) fault(301);
     nothing_as_character_begins();
