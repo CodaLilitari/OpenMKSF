@@ -27,6 +27,7 @@ DATA(80122134, REF(struct instrument_sample) g_chip_samples)
 DATA(80122138, ref g_chip_samples_end)
 
 DATA(8012213c, struct spu_voice g_voice_change)         /* what the library is given for each change. All that is not set stays from the one before. */
+DATA(80122038, char g_voice_states[24])                 /* as SpuGetAllKeysStatus gives them in each tick: 0 for a voice that is silent */
 DATA(801222fc, uint8_t g_voice_has_reverb[24])          /* 127 or 0 */
 DATA(800b421c, uint32_t g_voice_keys_to_let_go)         /* a bit for each voice: they go to the chip together, once in a tick */
 
