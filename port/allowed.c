@@ -71,6 +71,11 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_animation_commands),
     ALL_OF(g_animation_states),
     ALL_OF(g_limbs_inward),
+    ALL_OF(g_post_conditions),
+    ALL_OF(g_post_actions),
+    ALL_OF(g_order_commands),
+    ALL_OF(g_shakes),
+    {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
@@ -84,20 +89,6 @@ int port_never_changes(uint32_t address) { return IS_IN(never_changes, address);
 int port_never_returns(uint32_t function) { return function == 0x80017394u; }           /* process_end */
 
 /* ---- how much counts ----------------------------------------------------------------------------------------------------- */
-/* What is the same for as long as the game runs, so that no trial has another value there */
-int port_never_changes(uint32_t address) {
-    /* What the compiler put between the first function and the others: texts, numbers and the tables of switches */
-    if (address >= 0x800104E0u && address < 0x80014144u) return 1;
-    /* "sf.cdf". Each source file of the original that asks for the archive had the name for itself. */
-    static const uint32_t names[] = {0x800B43E8u, 0x800B4410u, 0x800B445Cu, 0x800B446Cu, 0x800B4534u, 0x800B4638u, 0x800B4AC0u};
-    for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++)
-        if (address - names[i] < 8) return 1;
-    if (address - 0x800B3FE0u < 12) return 1;               /* constants of the library's sprintf; ours is that of C */
-    if (IN(g_animation_commands) || IN(g_animation_states)) return 1;
-    if (IN(g_post_conditions) || IN(g_post_actions) || IN(g_order_commands) || IN(g_shakes)) return 1;
-    if (IN(g_motion_banks[9])) return 1;                    /* always 0: there are only nine files */
-    return address == 0x800B4C20u;                          /* g_big_stack */
-}
 
 /* What a command for the drive has with it. For those that have nothing it is one byte and not none, since then the check would
  * compare the pointers themselves. */

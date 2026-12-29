@@ -31,7 +31,7 @@
 static struct part *limb_of(const struct object *object, int32_t limb) { return AT(struct part, object->limbs[limb]); }
 
 /* Works out where some limbs are in the world. */
-static void limbs_find(struct object *object, const int16_t *limbs, int32_t count) {
+static void spots_find(struct object *object, const int16_t *limbs, int32_t count) {
     spots_forget(object);
     for (int32_t i = 0; i < count; i++) {
         struct part *part = limb_of(object, limbs[i]);
@@ -178,11 +178,11 @@ void blow_process(struct object *object, int32_t when, int32_t animation, int32_
     const int32_t count = limbs < 256 ? 1 : 2;
     struct point were[2];
 
-    limbs_find(object, striking, count);
+    spots_find(object, striking, count);
     for (int32_t i = 0; i < count; i++) were[i] = *limb_spot(object, striking[i]);
     process_sleep(1);
     while (character->animations[TRACK_BODY] == animation) {
-        limbs_find(object, striking, count);
+        spots_find(object, striking, count);
         if (character->flags2 & FLAG2_STRUCK) process_end();
         for (int32_t i = 0; i < count; i++)
             if (!limb_of(object, striking[i])) blow_ends_without_limb(&blow);
@@ -241,7 +241,7 @@ void armed_blow_process(struct object *object, int32_t when, int32_t animation, 
     const int16_t bare[1] = {limb};
 
     if (limb < LIMBS_OF_THE_BODY) {
-        limbs_find(object, bare, 1);
+        spots_find(object, bare, 1);
     } else {
         struct point place = weapon_find(object, limb, spot);
         flash_put(&place, PARTICLE_FLASH);
@@ -347,7 +347,7 @@ static void kombo_crushes(struct object *victim, int32_t kombo_step) {
     if (is_boss) {
         const int16_t *first = legs ? limbs : limbs + LEGS;
         int32_t count = (legs ? LEGS : 0) + (body ? BODY : 0);
-        limbs_find(victim, first, count);
+        spots_find(victim, first, count);
         for (int32_t i = 0; i < count; i++) blood_cloud(limb_spot(victim, first[i]));
     } else if (legs) {
         for (int32_t what = CRUSH_FEET; what >= CRUSH_THIGHS; what--) body_crush(victim, 0, what);
@@ -511,7 +511,7 @@ void cue_catch_with_legs(struct object *object, int32_t unused, int32_t track) {
     struct character *character = AT(struct character, object->character);
     if (character->flags2 & FLAG2_STRUCK) return;
     int32_t with;
-    limbs_find(object, g_legs_that_catch, 4);
+    spots_find(object, g_legs_that_catch, 4);
     struct object *held = limbs_meet(object, g_legs_that_catch, 4, &with);
     if (!held) character->flags &= ~FLAG_IS_HELD;
     if (!held || is_dead(held)) return;
@@ -525,7 +525,7 @@ void cue_catch_with_hand(struct object *object, int16_t first, int32_t track) {
     struct character *character = AT(struct character, object->character);
     if (character->flags2 & FLAG2_STRUCK) return;
     int32_t with;
-    limbs_find(object, &g_hands_that_catch[first], 2);
+    spots_find(object, &g_hands_that_catch[first], 2);
     struct object *held = limbs_meet(object, &g_hands_that_catch[first], 2, &with);
     if (!held || is_dead(held)) return;
     script_replace(&object->tracks[TRACK_BODY], g_script_hand_has_caught);
