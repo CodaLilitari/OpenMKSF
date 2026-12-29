@@ -108,6 +108,7 @@ void *heap_allocate(int32_t bytes) {
         break;
     }
     g_heap_allocates = 0;
+    port_fresh(block + 1, size - 8);
     return block + 1;
 }
 

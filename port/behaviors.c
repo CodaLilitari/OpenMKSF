@@ -386,7 +386,7 @@ void alert_follows(struct character *character) {
     }
     /* First along x and then along z, or the other way round. The original forgets the height of the second corner, so that it
      * may look at the plan of another storey. */
-    const struct point corners[] = {{there->x, here->y, here->z}, {here->x, here->y, there->z}};
+    const struct point corners[] = {{there->x, here->y, here->z}, {here->x, UNSET(here->y), there->z}};
     for (int i = 0; i < 2; i++) {
         if (line_is_blocked(here, &corners[i]) || line_is_blocked(&corners[i], there)) continue;
         character->goal = corners[i];
@@ -419,7 +419,8 @@ void alert_returns(struct character *character) {
     }
 
     const struct point *goal = &AT(const struct enemy, character->enemy)->goal;
-    struct point partway = *place_of(character);        /* The original forgets its height, and a cell has none. */
+    const struct point *here = place_of(character);
+    struct point partway = {UNSET(here->x), UNSET(here->y), UNSET(here->z)};   /* The original forgets that a cell has no height. */
     if (mind_of(character)->lost_frames) {
         if (g_idle_when_lost) {
             enemy_take_pose(character, POSE_LOOKS_AT_WATCH);
@@ -437,7 +438,7 @@ void alert_returns(struct character *character) {
         mind_of(character)->lost_frames = 0;
         return;
     }
-    if (mind_has_arrived(mind_of(character), place_of(character), goal)) {
+    if (mind_has_arrived(mind_of(character), here, goal)) {
         behavior_change(character, BEHAVIOR_ORDERS);
         return;
     }

@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Recompile SLUS_008.24, build the headless runner, and run it.
+"""Build the headless runner, and run it.
 
-    python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --run
+    python -B tools/build_headless.py
+    python -B tools/build_headless.py --exe ../psx-work/extracted/SLUS_008.24 --disc ../psx-work/disc.bin --run
 
-1. checks the executable against data/disc-us.json (the US disc's SLUS_008.24);
-2. recompiles it with psyq-recomp into generated/slus_00824/ (never committed: it is derived
-   from the game), using config/slus_00824.json, with the overlays data/overlays-us.tsv gives a
-   load address for, read from your disc image (--disc) or an extracted SF.CDF (--cdf) into
-   build/overlays/ and checked against their hashes;
-3. compiles the generated C, psyq-recomp's runtime and src/ into build/mksf-headless;
-4. with --run, runs it with the stack SYSTEM.CNF names, writing build/report.txt and, with
-   --trace, every BIOS call and register access.
+The game itself is C, in port/ (docs/port.md). So building it takes no disc and nothing of the game:
+
+1. psyq-recomp's recomp/psxport.py writes what lies between the port, the native library functions
+   and the runtime into generated/slus_00824/, from the port's headers and config/slus_00824.json;
+2. that, port/, src/ and psyq-recomp's runtime are compiled into build/mksf-headless;
+3. with --run, it runs with the game's own data: the executable, checked against data/disc-us.json,
+   and the disc. It gets the stack that SYSTEM.CNF names and writes build/report.txt and, with
+   --trace, every BIOS call.
+
+Two things are recompiled from the executable instead: the May 1999 prototype (--target p1999), which
+has other code, and with --no-port the retail game, to compare the port with. For these --exe is
+needed from the start. The overlays data/overlays-*.tsv gives a load address for are read from your
+disc image (--disc) or an extracted SF.CDF (--cdf) into build/overlays*/ and checked against their
+hashes. What comes out is derived from the game and never committed.
 
 Needs Python 3.10+ and a C11 compiler: gcc or clang. On Windows, LLVM's clang works (Vespera's check
 of 15 December 2026, clang 20.1.8 for the MSVC target), as does MSYS2's mingw-w64 gcc. Without --cc
@@ -32,6 +39,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TARGETS = {"us": "slus_00824", "p1999": "p1999"}            # and what each is called in config/ and generated/
 RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
                    "cdrom.c", "spu.c", "audio_pack.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "net.c",
                    "libetc.c", "libapi.c", "libcd_direct.c", "libgpu_direct.c", "libpad.c", "libmcrd.c",
@@ -65,15 +73,20 @@ def find_cc() -> str | None:
     return None
 
 
+def overlay_table(table: Path) -> dict[str, tuple[str, int, int]]:
+    """{name: (sha256, load address, bytes)} of the overlays that have code and a known load address"""
+    with open(table, encoding="utf-8", newline="") as handle:
+        return {r["name"]: (r["sha256"], int(r["load_address"], 16), int(r["bytes"]))
+                for r in csv.DictReader(handle, delimiter="\t")
+                if r["load_address"] and "data" not in r["status"]}
+
+
 def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path,
              table: Path | None = None) -> list[tuple[str, Path, int]]:
     """The overlays with a known load address, as files under `out`: read from the disc image or an
     extracted SF.CDF the first time, and checked against the target's overlay table
     (data/overlays-us.tsv unless one is given)."""
-    with open(table or ROOT / "data" / "overlays-us.tsv", encoding="utf-8", newline="") as handle:
-        wanted = {r["name"]: (r["sha256"], int(r["load_address"], 16))
-                  for r in csv.DictReader(handle, delimiter="\t")
-                  if r["load_address"] and "data" not in r["status"]}
+    wanted = overlay_table(table or ROOT / "data" / "overlays-us.tsv")
     def ready(name: str) -> bool:
         path = out / name
         return path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == wanted[name][0]
@@ -93,28 +106,80 @@ def overlays(kit: Path, disc_image: str | None, cdf: str | None, out: Path,
         _, members = mksf_cdf.read_table(archive)
         by_name = {m.name: m for m in members}
         out.mkdir(parents=True, exist_ok=True)
-        for name, (digest, _) in wanted.items():
+        for name, (digest, *_) in wanted.items():
             member = by_name.get(name)
             blob = archive[member.offset:member.offset + member.size] if member else b""
             if hashlib.sha256(blob).hexdigest() != digest:
                 raise SystemExit(f"{name}: sha256 {hashlib.sha256(blob).hexdigest()} "
                                  "does not match the overlay table")
             (out / name).write_bytes(blob)
-    return [(name, out / name, base) for name, (_, base) in sorted(wanted.items(), key=lambda kv: kv[1][1])]
+    return [(name, out / name, base) for name, (_, base, _) in sorted(wanted.items(), key=lambda kv: kv[1][1])]
 
 
-def port_arguments(target: str, wanted: bool = True) -> list[str]:
-    """what the recompiler has to know of the port, the game's own functions in C (docs/port.md)"""
-    return ["--port", str(ROOT / "port")] if target == "us" and wanted else []
+def boot_executable(args) -> tuple[Path, dict]:
+    """The player's executable, checked, and what data/disc-TARGET.json knows of its disc"""
+    disc = json.loads((ROOT / "data" / f"disc-{args.target}.json").read_text(encoding="utf-8"))
+    if not args.exe:
+        raise SystemExit("--exe is needed to recompile or to run the game: the boot executable from your disc")
+    exe = Path(args.exe)
+    digest = hashlib.sha256(exe.read_bytes()).hexdigest()
+    if digest != disc["boot"]["sha256"] and not args.force:
+        raise SystemExit(f"{exe}: sha256 {digest} is not the {args.target} boot executable "
+                         f"({disc['boot']['sha256']}); use --force to build anyway")
+    return exe, disc
 
 
-def port_jobs(generated: Path, objects: Path, flags: list[str], port: list[str]) -> list[tuple[Path, Path, list[str]]]:
-    """[(source, object, flags)] of the port"""
-    if not port:
-        return []
-    sources = [*sorted((ROOT / "port").glob("*.c")), *sorted((ROOT / "src" / "added").glob("*.c")), generated / "port_glue.c"]
-    return [(source, objects / f"{source.parent.name if source.parent.name == 'added' else 'port'}_{source.stem}.o",
-             [*flags, "-I", str(ROOT / "port"), "-O2", "-Wall"]) for source in sources]
+def is_port(args) -> bool:
+    """whether the game comes from port/ and nothing is recompiled"""
+    return args.target == "us" and not args.no_port
+
+
+def write_game(args, kit: Path) -> Path:
+    """What the tools write for a build, into generated/: for the port what lies between it and the runtime, else the whole
+    game, recompiled."""
+    name = TARGETS[args.target]
+    generated, config = ROOT / "generated" / name, ROOT / "config" / f"{name}.json"
+    table = ROOT / "data" / f"overlays-{args.target}.tsv"
+    command = [sys.executable, "-B"]
+    if is_port(args):
+        command += [str(kit / "recomp" / "psxport.py"), str(ROOT / "port")]
+        for overlay, (_, base, size) in overlay_table(table).items():
+            command += ["--overlay", f"{overlay}={size}@{base:#x}"]
+    else:
+        command += [str(kit / "recomp" / "psxrecomp.py"), str(boot_executable(args)[0])]
+        folder = ROOT / "build" / ("overlays" if args.target == "us" else f"overlays-{args.target}")
+        for overlay, path, base in overlays(kit, args.disc, args.cdf, folder, table):
+            command += ["--overlay", f"{overlay}={path}@{base:#x}"]
+    sys.stdout.flush()
+    subprocess.run([*command, "--out", str(generated), "--config", str(config)], check=True)
+    return generated
+
+
+def build_jobs(args, kit: Path, generated: Path, objects: Path, flags: list[str], runtime: list[str]
+               ) -> list[tuple[Path, Path, list[str]]]:
+    """[(source, object, flags)] of a build with these sources of the runtime"""
+    port = is_port(args)
+    how = ["-O2", "-Wall"]
+    jobs = [(source, objects / f"gen_{source.stem}.o", flags + (how if port else [args.opt, "-w"]))
+            for source in sorted([*generated.glob("recomp_*.c"), *generated.glob("ovl_*.c")])]
+    jobs += [(kit / "runtime" / name, objects / f"rt_{Path(name).stem}.o", flags + how) for name in runtime]
+    jobs += [(source, objects / f"src_{source.stem}.o", flags + how) for source in sorted((ROOT / "src").glob("*.c"))]
+    if port:
+        flags = [*flags, "-I", str(ROOT / "port"), *how]
+        jobs += [(source, objects / f"port_{source.stem}.o", flags)
+                 for source in (*sorted((ROOT / "port").glob("*.c")), generated / "port_glue.c")]
+        jobs += [(source, objects / f"added_{source.stem}.o", flags) for source in sorted((ROOT / "src" / "added").glob("*.c"))]
+    return jobs
+
+
+def compile_all(cc: str, jobs: list[tuple[Path, Path, list[str]]], folders: list[Path], workers: int) -> bool:
+    """Compiles what is older than its source or than any header in the folders."""
+    newest_header = max(h.stat().st_mtime for folder in folders for h in folder.glob("*.h"))
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        messages = [m for m in pool.map(lambda j: compile_one(cc, j[2], j[0], j[1], newest_header), jobs) if m]
+    if messages:
+        print("\n".join(messages), file=sys.stderr, flush=True)
+    return not any(m.startswith("error:") for m in messages)
 
 
 def compile_one(cc: str, flags: list[str], source: Path, obj: Path, newest_header: float) -> str | None:
@@ -160,8 +225,8 @@ def run_guest(command: list[str], report: Path | None, *, windowed: bool = False
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--exe", required=True, help="the boot executable extracted from your disc "
-                                                      "(SLUS_008.24 for --target us, PSX.EXE for --target p1999)")
+    parser.add_argument("--exe", help="the boot executable extracted from your disc (SLUS_008.24 for --target us, PSX.EXE "
+                                      "for --target p1999): to run the game, or to recompile it")
     parser.add_argument("--target", default="us",
                         help="which build of the game: us (the retail SLUS-00824, default) or p1999 "
                              "(the May 11, 1999 prototype). Names the data/disc-<target>.json record, "
@@ -192,33 +257,18 @@ def main(argv: list[str] | None = None) -> int:
                              "there (docs/levels.md)")
     parser.add_argument("--poke", action="append", default=[], metavar="FRAME:ADDRESS=VALUE",
                         help="with --run: write a word of RAM as that frame starts")
-    parser.add_argument("--no-port", action="store_true", help="build the game all recompiled, without what is in C (port/)")
+    parser.add_argument("--no-port", action="store_true", help="recompile the game instead of building it from port/, to compare")
     parser.add_argument("--force", action="store_true", help="build even if the executable's hash is not the known one")
     args = parser.parse_args(argv)
 
-    target = args.target
-    disc = json.loads((ROOT / "data" / f"disc-{target}.json").read_text(encoding="utf-8"))
-    exe = Path(args.exe)
-    digest = hashlib.sha256(exe.read_bytes()).hexdigest()
-    if digest != disc["boot"]["sha256"] and not args.force:
-        raise SystemExit(f"{exe}: sha256 {digest} is not the {target} boot executable "
-                         f"({disc['boot']['sha256']}); use --force to build anyway")
+    if args.run:
+        exe, disc = boot_executable(args)
     kit = toolkit()
-    generated = ROOT / "generated" / ("slus_00824" if target == "us" else target)
-    config = ROOT / "config" / ("slus_00824.json" if target == "us" else f"{target}.json")
+    generated = write_game(args, kit)
     build = ROOT / "build"
-    suffix = "" if target == "us" else f"-{target}"
+    suffix = "" if args.target == "us" else f"-{args.target}"
     objects_dir = build / f"obj{suffix}"
     objects_dir.mkdir(parents=True, exist_ok=True)
-
-    recompile = [sys.executable, "-B", str(kit / "recomp" / "psxrecomp.py"), str(exe), "--out", str(generated),
-                 "--config", str(config)]
-    for name, path, base in overlays(kit, args.disc, args.cdf, build / f"overlays{suffix}",
-                                     ROOT / "data" / f"overlays-{target}.tsv"):
-        recompile += ["--overlay", f"{name}={path}@{base:#x}"]
-    port = port_arguments(target, not args.no_port)
-    sys.stdout.flush()
-    subprocess.run(recompile + port, check=True)
 
     cc = args.cc or find_cc()
     if not cc:
@@ -226,25 +276,13 @@ def main(argv: list[str] | None = None) -> int:
     flags = ["-std=c11", "-fwrapv", "-fno-strict-aliasing", "-g", "-I", str(kit / "runtime"), "-I", str(generated)]
     if platform.system() == "Windows":
         flags.append("-D_CRT_SECURE_NO_WARNINGS")       # the C11 library calls are fine as they are
-    jobs = [(source, objects_dir / f"gen_{source.stem}.o", flags + [args.opt, "-w"])
-            for source in sorted([*generated.glob("recomp_*.c"), *generated.glob("ovl_*.c")])]
-    jobs += [(kit / "runtime" / name, objects_dir / f"rt_{Path(name).stem}.o", flags + ["-O2", "-Wall"])
-             for name in RUNTIME_SOURCES]
-    jobs += [(source, objects_dir / f"src_{source.stem}.o", flags + ["-O2", "-Wall"])
-             for source in sorted((ROOT / "src").glob("*.c"))]
-    jobs += port_jobs(generated, objects_dir, flags, port)
-    headers = [*(kit / "runtime").glob("*.h"), *generated.glob("*.h"), *(ROOT / "port").glob("*.h")]
-    newest_header = max(h.stat().st_mtime for h in headers)
-    with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        messages = [m for m in pool.map(lambda j: compile_one(cc, j[2], j[0], j[1], newest_header), jobs) if m]
-    if messages:
-        print("\n".join(messages), file=sys.stderr, flush=True)
-    if any(m.startswith("error:") for m in messages):
+    jobs = build_jobs(args, kit, generated, objects_dir, flags, RUNTIME_SOURCES)
+    if not compile_all(cc, jobs, [kit / "runtime", generated, ROOT / "port"], args.jobs):
         return 1
     binary = build / (f"mksf-headless{suffix}.exe" if platform.system() == "Windows" else f"mksf-headless{suffix}")
     link = [cc, *[str(obj) for _, obj, _ in jobs], "-o", str(binary)]
     if platform.system() == "Linux":
-        link.append("-rdynamic")       # lets a stop name the recompiled functions on the stack
+        link.append("-rdynamic")       # lets a stop name the functions on the stack
     elif platform.system() == "Windows":
         link.append("-lws2_32")        # runtime/net.c Winsock2 symbols
     subprocess.run(link, check=True)

@@ -161,7 +161,8 @@ static void shadow_follow(const struct character *character, int32_t *height) {
         return;
     }
     enum { FROM_ABOVE = -100 };
-    int32_t floor = *height = object->place.y;          /* If there is no floor below, the original has no height at all. */
+    *height = object->place.y;
+    int32_t floor = UNSET(object->place.y);             /* in case there is none below him */
     if (character->mode != MODE_GROUND) floor_under(&object->place, &floor, FROM_ABOVE);
     shadow_place(object, floor, 0);
 }
