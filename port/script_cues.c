@@ -18,15 +18,6 @@
 #include "shooting.h"
 #include "walls_and_floors.h"
 
-/* The character that a cue is for; NULL if there is nothing to do */
-static struct character *cued(const struct object *object, int32_t track) {
-    return track == TRACK_BODY ? AT(struct character, object->character) : NULL;
-}
-
-static void script_replace(struct animation_track *track, const int16_t *script) {
-    track->at = track->script = ADDRESS(script);
-}
-
 int32_t scripts_men_count(void) { return ANIMATION_COUNT; }
 int32_t scripts_women_count(void) { return ANIMATION_COUNT; }
 
@@ -278,7 +269,7 @@ void turn_to_target_process(struct object *object, int32_t animation) {
     struct character *character = AT(struct character, object->character);
     if (!character) process_end();
     int32_t heading = character->blow_heading, frames = character->blow_turn_frames;
-    int32_t step = frames > 0 ? yaw_between(object->angles[1], heading) / frames : 0;
+    int32_t step = yaw_between(object->angles[1], heading) / frames;
     while (frames > 0) {
         if (character->animations[TRACK_BODY] != animation) return;
         if (--frames == 0) break;
