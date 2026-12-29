@@ -32,13 +32,17 @@ DATA(800a0d40, struct bone g_skeleton_goro[28])
 /* 80038f68 */ struct object *thing_object_new(const struct model *model);
 /* 80038ffc */ struct object *sky_object_new(const struct model *model);
 /* 800390b4 */ struct object *item_object_new(const struct model *model);
-/* 8003916c */ struct object *body_object_new(const struct model *model, const struct bone *skeleton);
-/* 800396e4 */ void body_build(const struct model *model, const struct bone *skeleton, struct object *object, const ref *parts);  /* the same with an object and parts that are there. Nothing calls it. */
+
+/* The model of a body is a struct model that has no meshes, but a skin. */
+struct body_model { int32_t no_meshes[2], kind; REF(struct skin) skin; };
+
+/* 8003916c */ struct object *body_object_new(const struct body_model *model, const struct bone *skeleton);
+/* 800396e4 */ void body_build(const struct body_model *model, const struct bone *skeleton, struct object *body, const ref *parts);  /* the same with an object and parts that are there. Nothing calls it. */
 
 /* Gives a body the build of another one, so that a throw that was made for that fits. It is asked for that of model 0, which
  * was perhaps Jax once. That is a shadow now, so nothing happens. */
 /* 80038eb4 */ void body_take_build(const struct model *of, struct object *body);
-/* 800395d4 */ void body_set_places(const struct model *of, const struct bone *skeleton, struct object *body);
+/* 800395d4 */ void body_set_places(const struct body_model *of, const struct bone *skeleton, struct object *body);
 
 /* Finds the parts for `limbs` again. Nothing calls these two. */
 /* 80039b90 */ void body_find_limbs_as_process(struct object *body);
