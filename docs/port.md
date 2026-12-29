@@ -38,15 +38,15 @@ One `.c` file and one `.h` file belong to one subject: a thing of the game, not 
 
 ## How it was compared
 
-**Whole runs.** All 58 recorded runs were played twice, with the C alone and with the original, and are the same: 351,218 frames, an hour and a half of play. They go through all eighteen levels, fights with each boss, the menus, saving and loading, and the ending. That means every call of a native function, in the same order and with the same things given to it, the same random numbers, and all of video memory at every new picture.
+**Whole runs.** All 59 recorded runs were played twice, with the C alone and with the original, and are the same: 359,831 frames, a hundred minutes of play. They go through all eighteen levels, fights with each boss, the menus, saving and loading, and the ending, with the buttons and in one of them with the sticks. That means every call of a native function, in the same order and with the same things given to it, the same random numbers, the controller's motors, and all of video memory at every new picture.
 
 **Function by function.** All functions were compared on calls from these runs, and on many more that were made from them: @CALLS@. So the comparison went through @CHECKED@ of the original's instructions, and together with the whole runs through @BOTH@. For the rest, `read --missing` marks the parts. Most are answers to a fault, divisions by 0 that no number leads to, or belong to functions that nothing calls. They were read again, but nothing has compared them.
 
 **What that does not show:**
 
 - Nobody has played the C from the first level to the last. The recorded runs start in each level, and many of them put Jax somewhere.
-- The headless runner has no sticks, and nobody can pull its controller out.
 - Sound was compared as what the driver asks the chip to do, not by ear.
+- **What stands beside the game's code was not compared at all**: the window, the mouse, the wide picture, the dead and the blood that stay. These were tried one by one. The mouse had stopped working, since it went by a register of the console, and C sets none. Nobody has tried a real gamepad.
 
 **What is different, on purpose:**
 
@@ -120,6 +120,7 @@ struct free_block {
 
 - **Whole numbers are the console's.** `int32_t` and its like, never `long`. Sums wrap (the build says `-fwrapv`), `>>` of a negative number keeps its sign, and a shift takes a count of 0 to 31. Division by 0 has a result on the console and none in C. The compiler that made the game turns `x / 10` into a multiplication, and the pseudo-code turns it back: the check shows whether the sign was understood.
 - **There are no floats in this game.** Fractions are whole numbers with 12 bits behind the point (4096 is 1), and a turn has 4096 parts.
+- **Nothing goes by the console's registers.** The C sets only the one for the stack. That holds for `src/` as well, which works beside it.
 - **Nothing may be kept in a `static` variable.** The state of the game is in the game's memory and nowhere else: that is what is saved, compared and sent to another player.
 - **A process may sleep** (`process_sleep`). Everything else runs meanwhile, so what was read from the game's memory before may have changed. Local variables stay.
 - **Order counts where somebody can look**: before a call of a native function, a sleep, or a call through a pointer, memory must be as the original has it there. In between, it does not matter.
@@ -151,7 +152,7 @@ What the check knows of real calls comes from runs that the headless runner play
 | | |
 | --- | --- |
 | `data/runs-us.json`, `data/levels-us.json` | the 23 pinned runs of `tools/check_runs.py`, with the values expected of them |
-| `data/play-us.json`, `runs/play/*.txt` | 35 for the port alone, 83,221 frames together. They have no expected values: they are there to call many functions and go through many parts of them. The notes say what each is for. |
+| `data/play-us.json`, `runs/play/*.txt` | 36 for the port alone, 89,881 frames together. They have no expected values: they are there to call many functions and go through many parts of them. The notes say what each is for. |
 
 ```
 python3 -B tools/mksf_port.py seen                             # what all runs together reach. Plays those that are new or were changed.
@@ -165,7 +166,6 @@ The new scripts were found by a search: from one moment of the game several shor
 
 What no run reaches, as far as is known:
 
-- **The sticks and a controller that is pulled out**: the headless runner has neither. These are half of `controllers_read`, and `CONTROLLER DISCONNECTED`.
 - **The second controller.** `controllers_read` asks `PadGetState(1)`, which is a place in a multitap. The second port is `10h`. So the ten functions for its buttons never start.
 - **Moves that nobody makes.** No row of `g_move_rules` leads to the three throws (animations 69 to 71), the hold with the legs (79) or the catch with the other hand (44), and only functions that nobody calls start the special moves 6, 7, 22 and 23.
 - **Hanging from an edge.** He can catch one as he falls, if Cross and R2 with Square are pressed in the same tick. But he only holds on while Cross is pressed anew, so in the next tick he lets go.

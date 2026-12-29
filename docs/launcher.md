@@ -46,7 +46,7 @@ They apply to both editions and are kept. Hover over one, or go to it with the k
 </p>
 
 - **Picture:** resolution up to 8×, a 16:9 picture that shows more of the level, smooth textures, the PlayStation's 15-bit colors, full screen. F1 to F4 and F11 change these while you play.
-- **Controls:** WASD with the mouse, WASD alone, or the arrow keys, and how the mouse aims. The page lists the keys. A gamepad works with all of them.
+- **Controls:** WASD with the mouse, WASD alone, or the arrow keys, and how the mouse aims. The page lists the keys. A gamepad works with all of them, by its left stick or its D-pad. It vibrates if the game's own options say so. (In v0.2.0 the finished game knows only the D-pad, and nothing vibrates.)
 - **Game:** loading without the time the PlayStation's drive took, and two for the retail edition, [the dead and the blood](fourteenth-run.md), which otherwise vanish after a few seconds.
 
 **Escape** gives the mouse back, and pressed again leaves the game. **F5** takes the mouse or lets it go. A texture pack goes into a folder called `textures` in the edition's [folder](#files-and-saves), and F6 switches it off and on.
