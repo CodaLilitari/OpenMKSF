@@ -12,8 +12,8 @@
 
 /* ---- floors ------------------------------------------------------------------------------------------------------------ */
 
-int32_t character_floor_near(struct character *character, struct point *at, const struct point *from, int32_t below, int32_t above,
-                             int32_t unused, int32_t radius, int32_t *height) {
+int32_t character_floor_near(struct character *character, struct point *at, const struct point *from, int32_t below,
+                             int32_t above, int32_t unused, int32_t radius, int32_t *height) {
     if (character->flags2 & FLAG2_KEEPS_HEIGHT) {
         *height = AT(struct object, character->object)->place.y;
         return 1;
@@ -101,8 +101,8 @@ int32_t character_keep_out_of_walls(struct character *character, const struct po
     return 0;
 }
 
-/* How far a distance along `direction` goes on one axis. The original wants to round it to the nearest whole number, but >> rounds
- * down: what is below 0 comes out one too low. */
+/* How far a distance along `direction` goes on one axis. The original wants to round it to the nearest whole number, but >>
+ * rounds down: what is below 0 comes out one too low. */
 static int32_t part_of_way(int32_t direction, int32_t distance) {
     int32_t way = direction * distance;
     return (way > 0 ? way + 2048 : way < 0 ? way - 2048 : 0) >> 12;
