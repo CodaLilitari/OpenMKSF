@@ -29,8 +29,8 @@ struct texture_layout { REF(struct placed_texture) textures; int32_t count; };
 /* 8003590c */ void flat_texture_draw(REF(struct poly_ft4) packet, int32_t texture, int32_t palette, int32_t *x, int32_t *y, uint8_t red, uint8_t green, uint8_t blue, uint32_t *entry);
 /* 80035ac4 */ void flat_texture_draw_translucent(REF(struct poly_ft4) packet, int32_t texture, int32_t palette, int32_t *x, int32_t *y, uint8_t red, uint8_t green, uint8_t blue, uint32_t *entry);  /* nothing calls it */
 /* 80035cd4 */ void flat_texture_draw_shaded(REF(struct poly_gt4) packet, int32_t texture, int32_t palette, int32_t *x, int32_t *y, const struct color *top_left, const struct color *top_right, const struct color *bottom_left, const struct color *bottom_right, uint32_t *entry);  /* nothing calls it */
-/* 80035c7c */ int32_t flat_texture_width(int32_t texture);
-/* 80035ca8 */ int32_t flat_texture_height(int32_t texture);
+/* 80035c7c */ int32_t flat_texture_width(int32_t texture);     // texture: 0 to 255
+/* 80035ca8 */ int32_t flat_texture_height(int32_t texture);    // texture: 0 to 255
 /* 80034010 */ void placed_texture_draw(const struct placed_texture *texture, int32_t depth);  // depth: 0 to 4095
 /* 800354d0 */ void flat_tile_draw(const int32_t *x, const int32_t *y, int32_t width, int32_t height, uint8_t red, uint8_t green, uint8_t blue, int16_t depth);  // depth: 0 to 4095
 /* 800355bc */ void flat_tile_draw_translucent(const int32_t *x, const int32_t *y, int32_t width, int32_t height, uint8_t red, uint8_t green, uint8_t blue, int16_t depth);  // depth: 0 to 4095
@@ -53,7 +53,7 @@ GONE(80034a28, "draws a frame of eight textures, with 24 arguments: nothing call
 
 /* Something can be drawn into a part of the screen, with the middle of that as its own. Nothing calls these. */
 DATA(800a0bbc, struct vector g_drawing_area_stretch)    /* what that part's shape does to it; nothing reads it */
-/* 80036058 */ void drawing_area_set(int32_t x, int32_t y, int32_t width, int32_t height, uint32_t *entry);
+/* 80036058 */ void drawing_area_set(int32_t x, int32_t y, int32_t width, int32_t height, uint32_t *entry);     // height: 1 to 240
 /* 800361fc */ void drawing_area_reset(uint32_t *entry);
 
 /* ---- objects that are flat ---------------------------------------------------------------------------------------------- */
