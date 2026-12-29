@@ -35,6 +35,15 @@ DATA(800a2108, int16_t g_script_join_body[14])          /* the arm or the upper 
 DATA(800a2124, int16_t g_script_join_body_fast[10])     /* in 4 frames or 2 */
 DATA(800a2138, int16_t g_script_over[24])               /* stands and waits for the next move to be chosen */
 
+/* The character that a cue is for; NULL if there is nothing to do */
+static inline struct character *cued(const struct object *object, int32_t track) {
+    return track == TRACK_BODY ? AT(struct character, object->character) : NULL;
+}
+
+static inline void script_replace(struct animation_track *track, const int16_t *script) {
+    track->at = track->script = ADDRESS(script);
+}
+
 /* 8003c4b4 */ int32_t scripts_men_count(void);
 /* 8003c4bc */ int32_t scripts_women_count(void);
 

@@ -375,6 +375,8 @@ struct character {
     };
 };
 
+enum { PLAYED_BY_PLAYER = 0, PLAYED_BY_COMPUTER = 16 }; /* character.played_by */
+
 /* character.who, named after the files with their models. Some have the same model and other weapons or minds. */
 enum {
     WHO_JAX, WHO_NEW_THUG_2, WHO_THUG, WHO_THUG_2,
