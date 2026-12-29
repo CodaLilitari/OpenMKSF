@@ -153,12 +153,12 @@ void cue_throw_dynamite(struct object *object) { thing_begin(object, FUNCTION(dy
 
 void dynamite_process(struct character *thrower) {
     enum { SPEED = 50, UPWARDS = -10, SOUND_OF_THROW = 204 };
-    const struct object *body = object_of(thrower);
-    int32_t ground = body->place.y - 75;
+    int32_t ground = object_of(thrower)->place.y - 75;
     struct object *dynamite = thing_in_hand(thrower, ITEM_DYNAMITE);
     if (!dynamite) return;
+    const struct point *from = &object_of(thrower)->place;
     const struct point *target = &object_of(character_of(AT(struct object, thrower->target)))->place;
-    const struct short_vector way = {target->x - body->place.x, 0, target->z - body->place.z, 0};
+    const struct short_vector way = {target->x - from->x, 0, target->z - from->z, 0};
     struct short_vector speed = {0};
     short_vector_set_length(&way, SPEED, &speed);
     speed.y = UPWARDS;

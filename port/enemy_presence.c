@@ -7,6 +7,7 @@
 #include "attacks_and_deaths.h"
 #include "bearings.h"
 #include "enemy_posts.h"
+#include "extras.h"
 #include "floor_plans.h"
 #include "gte_matrices.h"
 #include "particles.h"
@@ -66,19 +67,21 @@ int32_t enemy_seen(struct enemy *enemy, int32_t radius) {
     int32_t left = at->x - radius, right = at->x + radius, top = at->y - radius, bottom = at->y + radius;
     if (enemy->distance > g_enemies_seen_within || far <= 0 || near > g_enemies_seen_within) return ENEMY_UNSEEN;
     if (near <= 0) {
-        const int is_near = left <= CLOSE_X && right >= -CLOSE_X && top <= CLOSE_Y && bottom >= -CLOSE_Y;
+        const int32_t close_x = extra_half_width(CLOSE_X);
+        const int is_near = left <= close_x && right >= -close_x && top <= CLOSE_Y && bottom >= -CLOSE_Y;
         return is_near ? ENEMY_AT_EDGE : ENEMY_UNSEEN;
     }
 
     const int is_far = near > g_enemies_in_view_within;
     const int32_t scale = 65536 / (is_far ? near : far), margin = is_far || !g_enemies_no_margin ? g_edge_margin : 0;
     left *= scale, right *= scale, top *= scale, bottom *= scale;
-    if (left > g_edge_right + margin || right < g_edge_left - margin) return ENEMY_UNSEEN;
+    if (left > extra_half_width(g_edge_right) + margin || right < -extra_half_width(-g_edge_left) - margin) return ENEMY_UNSEEN;
     if (top > g_edge_bottom + margin || bottom < g_edge_top - margin) return ENEMY_UNSEEN;
     if (is_far) return ENEMY_AT_EDGE;
 
     const int is_inside[] = {
-        left > g_edge_inner_left, right < g_edge_inner_right, top > g_edge_inner_top, bottom < g_edge_inner_bottom
+        left > -extra_half_width(-g_edge_inner_left), right < extra_half_width(g_edge_inner_right),
+        top > g_edge_inner_top, bottom < g_edge_inner_bottom
     };
     for (int i = 0; i < 4; i++) {
         if (!is_inside[i]) return ENEMY_AT_EDGE;

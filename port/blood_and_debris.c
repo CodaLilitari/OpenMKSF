@@ -266,7 +266,8 @@ static void piece_throw(struct object *body, int32_t burnt, int toward_player) {
     struct particle *piece = particle_new();
     piece->age = 1;
     piece->place.x = body->place.x;
-    piece->place.y = body->place.y + random_up_to(128) - ABOVE;
+    const int32_t lower = random_up_to(128);
+    piece->place.y = body->place.y + lower - ABOVE;
     piece->place.z = body->place.z;
     struct object *object = flying_object_new(g_body_pieces[random_up_to(7)], &piece->place);
     piece->object = ADDRESS(object);

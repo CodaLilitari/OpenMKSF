@@ -89,7 +89,7 @@ enum { LYING_BLINKS = 1, LYING_VANISHES = 2, LYING_CAN_BE_TAKEN = 4, LYING_STILL
 /* 80031ee8 */ void inventory_drop_keys(void);          /* as a level ends */
 /* 80031f74 */ struct object *item_place(int32_t item, int32_t marks, int32_t x, int32_t y, int32_t z);     // item: 0 to 38
 /* 80032204 */ int32_t inventory_take(int16_t item, int16_t marks);     // item: 0 to 38; gives 0 if there is no room
-/* 80032334 */ int32_t inventory_take_if_useful(int16_t item, int16_t marks);   // item: 0 to 38; nothing calls it
+GONE(80032334, "takes an item, but no medipak that would be wasted. Nothing calls it, and it has two mistakes.")
 /* 800320fc */ void inventory_sort_in(void);            /* what was put behind the last one gets its place, but is not counted yet */
 /* 8003242c */ void inventory_remove(int32_t place);    // place: 0 to 31
 /* 800324bc */ struct carried_item *inventory_find(int16_t item, int16_t marks);    /* nothing calls it */
