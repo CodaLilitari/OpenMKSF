@@ -47,7 +47,7 @@ static void text_gray(uint8_t brightness) { text_color(brightness, brightness, b
 
 static void write_help(int32_t x, int32_t y, const char *help) {
     text_gray(BRIGHT);
-    g_text_flags &= ~1;
+    g_text_flags &= ~TEXT_TRANSLUCENT;
     text_at(x, y);
     text_draw_small(help);
 }
