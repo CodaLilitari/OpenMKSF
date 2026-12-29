@@ -4,7 +4,8 @@
  * Coda's, from the first launchers (Art.cs). What there is to set is in app/settings.tsv, which app/setup_game.py
  * reads as well: it checks the disc, builds the game and starts it with what settings.txt says.
  *
- * Copyright 2026 Andrei Kiralv. See LICENSE, LICENSE-ADDENDUM.md and NOTICE. C23, SDL3. Built by tools/package.py.
+ * Copyright 2026 Andrei Kiralv. See LICENSE, LICENSE-ADDENDUM.md and NOTICE. C23 and SDL3, built by
+ * psyq-recomp's packagers (tools/package_linux.py, tools/package_windows.py).
  */
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -134,6 +135,7 @@ static void backdrop(void) {
 #define EXE ""
 #define PYTHON "app/python/bin/python3"
 #endif
+static bool previewing;                /* drawing a page into a file: leave the user's files alone */
 static char base[PATH];                /* the folder of this program, with a slash behind it */
 static char home[PATH];                /* the user's files: settings.txt, and a folder for each edition */
 
@@ -170,11 +172,7 @@ static const char *find_places(void) {
     else return "Could not find the folder for your files.";
     if (!exists(in(base, PYTHON)) || !exists(in(base, "app/setup_game.py")) || !exists(in(base, "app/settings.tsv")))
         return "Extract the complete download first. Keep the app folder next to " GAME_NAME EXE ".";
-    for (int i = 0; i < 2; i++) {
-        char folder[16];
-        snprintf(folder, sizeof folder, "%s", editions[i].id);
-        SDL_CreateDirectory(in(home, folder));
-    }
+    for (int i = 0; i < 2 && !previewing; i++) SDL_CreateDirectory(in(home, editions[i].id));
     return NULL;
 }
 
@@ -280,8 +278,6 @@ static void read_tables(void) {
     SDL_free(whole);
 }
 
-static bool previewing;
-
 static void load_settings(void) {
     char *fields[1], *whole = previewing ? NULL : SDL_LoadFile(in(home, "settings.txt"), NULL), *text = whole;
     while (next_fields(&text, fields, 1)) {
@@ -383,6 +379,7 @@ static char errors[3][1024];           /* the last error of each kind of job */
 static int progress_done, progress_total, result;
 static char *session;                  /* what the log page shows */
 static size_t session_length;
+static int session_of;                 /* and the edition that is from */
 static float log_scroll;
 
 static void say(const char *text, bool error) {
@@ -477,6 +474,7 @@ static void play(void) {
     busy = true;
     progress_total = 0;
     session_length = 0;
+    session_of = edition;
     say(choosing() ? "Checking your image\u2026" : "Starting\u2026", false);
     setup_arguments(arguments, choosing() ? path : NULL, NULL);
     begin(SETUP_JOB, "app/setup_game.py", arguments);
@@ -502,20 +500,20 @@ static void main_page(void) {
     int still = busy ? DISABLED : 0;
     for (int i = 0; i < 2; i++)
         if (button(editions[i].tab, 40 + 388 * (float)i, 222, 380, 42, i == edition ? SELECTED : still) && i != edition) choose_edition(i);
-    write_text(!installed[edition] ? "One-time setup" : changing ? "Another image" : "Ready to play", 40, 292, 500, 23, 1, GAME_TEXT);
+    write_text(!installed[edition] ? "One-time setup" : changing ? "Set up again" : "Ready to play", 40, 292, 500, 23, 1, GAME_TEXT);
     if (choosing()) {
         char need[300];
         snprintf(need, sizeof need, "%s, as a BIN or a CUE. It is checked and copied, and the game is built from it here. Nothing is uploaded.", e->need);
         write_paragraph(need, 40, 320, 768, 20, 14, GAME_SOFT);
         text_field(&disc[edition], "Drop the image here, or paste its path", 40, 356, installed[edition] ? 456 : 610, !busy);
         if (button("Browse\u2026", installed[edition] ? 508 : 662, 356, 146, 46, still)) browse();
-        if (installed[edition] && button("Keep mine", 662, 356, 146, 46, still)) { changing = false; say("", false); return; }
+        if (installed[edition] && button("Cancel", 662, 356, 146, 46, still)) { changing = false; say("", false); return; }
     } else {
         char start[120];
         write_text("Your save stays, whatever you change.", 40, 320, 768, 14, 0, GAME_SOFT);
         snprintf(start, sizeof start, "New games start:   %s", level[edition] < 0 ? "at the beginning" : levels[level[edition]].title);
         if (button(start, 40, 356, 610, 46, still)) { show(LEVELS); return; }
-        if (button("Change disc", 662, 356, 146, 46, still)) { changing = true; say("", false); return; }
+        if (button("Set up again", 662, 356, 146, 46, still)) { changing = true; say("", false); return; }
     }
     write_paragraph(status, 40, 428, 768, 20, 14, status_is_error ? mix(0xff5a3c, 0xffffff, .25f) : GAME_TEXT);
     if (busy) {
@@ -553,6 +551,7 @@ static void keys(float y) {
 }
 
 static void settings_page(void) {
+    static bool unsaved;
     int tabs = 0;
     const char *now = tab ? tab : settings[0].page, *last = NULL, *help = "";
     for (int i = 0; i < setting_count; i++) {
@@ -572,18 +571,18 @@ static void settings_page(void) {
             if (ui.marked && ui.focus == ui.count) help = s->help;
             if (button(s->choices[k].label, 220 + width * (float)k, y, width - 6, 31, (on ? 0 : DISABLED) | (k == s->now ? SELECTED : 0))) {
                 s->now = k;
-                if (!save_settings()) help = "Could not save your settings. Check the folder's permissions.";
+                unsaved = !save_settings();
             }
         }
         if (!ui.marked && ui.y >= y && ui.y < y + 35) help = s->help;
         y += 36;
     }
     if (!strcmp(now, "Controls")) keys(y + 14);
-    write_text(help, 40, 499, 768, 13, 0, GAME_ACCENT);
+    write_text(unsaved ? "Your settings could not be saved. Is the disk full, or the folder read-only?" : help, 40, 499, 768, 13, 0, GAME_ACCENT);
     if (button("Back", 40, 518, 128, 48, 0)) { show(MAIN); return; }
     if (button("Defaults", 176, 518, 128, 48, 0)) {
         for (int i = 0; i < setting_count; i++) if (!strcmp(settings[i].page, now) && offered(&settings[i])) settings[i].now = settings[i].usual;
-        save_settings();
+        unsaved = !save_settings();
     }
     if (button(choosing() ? "Set up and play" : "Play", 500, 514, 308, 56, PRIMARY)) play();
 }
@@ -620,7 +619,7 @@ static void log_page(void) {
         file = SDL_LoadFile(own("setup.log"), NULL);
         of = edition;
     }
-    const char *text = session_length ? session : file ? file : "Nothing yet.";
+    const char *text = session_length && session_of == edition ? session : file ? file : "Nothing yet.";
     write_text("Log", 40, 236, 300, 23, 1, GAME_TEXT);
     write_text(own("setup.log"), 40, 264, 768, 13, 0, GAME_SOFT);
     fill(40, 282, 768, 222, GAME_FIELD);
@@ -907,7 +906,7 @@ static int run(int argc, char **argv) {
     }
     previewing = file != NULL;
     const char *wrong = find_places();
-    if (previewing && setting_count == 0) wrong = NULL;
+    if (previewing) wrong = NULL;
     if (!wrong && !previewing && !lock_launcher()) wrong = GAME_NAME " is already running.";
     if (wrong) {
         fprintf(stderr, "%s\n", wrong);
@@ -935,7 +934,7 @@ static int run(int argc, char **argv) {
 }
 
 #ifdef _WIN32
-/* SDL3.dll is in app\engine and loads when it is first called (tools/package.py links it that way). */
+/* SDL3.dll is in app\engine. psxpackage.py links it to load at the first call, so by then it has to be there. */
 int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how) {
     (void)self; (void)before; (void)line; (void)how;
     static wchar_t path[PATH];
