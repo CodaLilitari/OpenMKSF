@@ -41,7 +41,10 @@ DATA(800b4b70, int32_t g_boss_holds_frames)             /* so long a boss still 
 /* 8004b70c */ int32_t blow_animation(int32_t blow, int32_t side);                           /* the number of the animation for a blow */
 /* 8004b768 */ int32_t blow_pick(const int16_t *choices);                                  /* one at random. The first number says how many. */
 
-/* 8004c474 */ struct object *limb_strikes(struct object *object, int32_t limb, struct object *target);      /* limb: -29 to 29. Below 0: its place is known already. The target first, then others */
+/* Whom a limb meets: the first character on g_objects who is near enough, with nothing in between, and whom this blow has not struck
+ * yet. A limb below 0 (-29 to -1) is one whose place is known already. NULL if there is no target, whoever else is there. */
+struct object *limb_meets(struct object *object, int32_t limb, struct object *target, int target_first);
+/* 8004c474 */ struct object *limb_strikes(struct object *object, int32_t limb, struct object *target);      /* the same, and does not try the target first */  // limb: -29 to 29
 /* 8004c7d4 */ void blow_hurts(struct character *attacker, struct character *victim, int32_t how_hard, int32_t damage);          /* how_hard: -5 to 5. It is the column of the attacker's character_kind.damage; if it is below 0, `damage` counts and not that. Callers give a fifth argument, a blow_report, that is not read. */
 /* 8004c338 */ int32_t move_spin(struct character *character, struct move *move);            /* a kick has turned it by a quarter */
 /* 80047474 */ void player_blow_over_process(void);                                          /* 14 frames after he struck: g_known_of_player.blow_over. Nothing starts it. */
