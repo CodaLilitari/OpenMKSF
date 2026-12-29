@@ -138,12 +138,12 @@ static void put_uv(uint16_t *uv, uint32_t place, uint32_t other) {
 void level_faces_find_textures(void) {
     for (int32_t i = 0; i < g_level_face_count; i++) {
         struct level_face *face = AT(struct level_face, g_level_faces) + i;
-        const struct palette *palette = &g_palettes[g_level_first_palette + face->uv_0];
-        const struct texture *texture = &g_textures[g_level_first_texture + face->uv_1];
-        put_uv(&face->uv_0, face->palette + texture->uv, palette->id);
-        put_uv(&face->uv_1, face->texture_page + texture->uv, texture->texture_page);
-        face->uv_2 += texture->uv;
-        face->uv_3 += texture->uv;
+        const struct palette palette = g_palettes[g_level_first_palette + face->uv_0];
+        const struct texture texture = g_textures[g_level_first_texture + face->uv_1];
+        put_uv(&face->uv_0, face->palette + texture.uv, palette.id);
+        put_uv(&face->uv_1, face->texture_page + texture.uv, texture.texture_page);
+        face->uv_2 += texture.uv;
+        face->uv_3 += texture.uv;
     }
 }
 
@@ -201,7 +201,7 @@ static const struct level_node *leaf_measured_from(int32_t node) {
 const uint8_t *level_seen_from(const struct point *place, int32_t node) {
     (void)place;                                        /* The GTE has it already. */
     const struct level_node *leaf = leaf_measured_from(node);
-    return AT(uint8_t, leaf ? g_seen_sets + 4 * leaf->seen : (ref)-1);          /* There always is a leaf. */
+    return leaf ? AT(uint8_t, g_seen_sets + 4 * leaf->seen) : NULL;
 }
 
 /* A packed set begins with a number of 4 bytes: where its bytes are. The bits in between say how to go on, the highest one of
