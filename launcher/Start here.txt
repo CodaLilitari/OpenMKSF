@@ -1,7 +1,8 @@
 OpenMKSF: Mortal Kombat: Special Forces, native on Windows and Linux
 
-There is no game in this download. It makes one from your own disc image, on
-your own computer, once. Two editions work, and one launcher plays both:
+The program is here, but nothing of the game is: its levels, sounds, movies and
+all else come from your own disc image. Two editions work, and one launcher
+plays both:
 
   US retail, SLUS-00824     the finished game, June 2000
   Prototype, May 11, 1999   an earlier and quite different build
@@ -11,8 +12,9 @@ your own computer, once. Two editions work, and one launcher plays both:
 2. Start OpenMKSF (OpenMKSF.exe on Windows) and choose the edition.
 3. Drop your disc image on the window, or press Browse. It takes a .bin, or a
    .cue with its .bin beside it, of an unmodified disc.
-4. Press Set up and play. The image is checked and copied, and the game is
-   compiled from it. That takes a few minutes the first time only.
+4. Press Set up and play. The image is checked and copied, and the game
+   starts. The prototype has to be compiled from it first, once, which takes a
+   few minutes.
 
 After that it is Play. Settings has the picture, the controls and the game,
 and the main page lets new games start at any level.
@@ -24,7 +26,7 @@ Where it goes   Windows  %LOCALAPPDATA%\OpenMKSF
                 A folder for each edition, us and p1999, with the game, your
                 save (save.mcd) and the last log (setup.log).
 Earlier version The discs and saves of the previews are found there and kept.
-                Each edition is built again once.
+                Each edition is set up again once.
 Removing it     Delete this folder and the one above. Copy save.mcd first if
                 you want to keep your progress.
 

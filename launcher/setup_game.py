@@ -1,7 +1,9 @@
 """Set up and start both editions of the game. The launcher calls this, on Windows and Linux. No network is needed.
 
-The player's disc is checked and copied, the game is translated and compiled from the copy, and the result is tried,
-all in a new folder that takes the place of the old one at the very end. Saves and settings are outside that folder.
+The player's disc is checked and copied, and the game's program and overlays are read from the copy. The retail game is C
+and comes with the package as a finished player. The prototype has other code, so its player is translated and compiled
+from the copy. The result is tried, all in a new folder that takes the place of the old one at the very end. Saves and
+settings are outside that folder.
 """
 from __future__ import annotations
 
@@ -27,8 +29,9 @@ EDITIONS = {"us": "slus_00824", "p1999": "p1999"}               # and what each 
 TITLES = {"us": PROJECT, "p1999": PROJECT + ", May 1999 prototype"}
 NEEDS_DISC, OTHER_EDITION = 10, 11                              # exit codes the launcher acts on
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-# What psyq-recomp's tests/check_package.py tries: these programs, and these pages of the launcher.
-TARGETS = tuple(EDITIONS.values())
+# What psyq-recomp's tests/check_package.py tries: programs to build, those that are finished, and pages of the launcher.
+TARGETS = (EDITIONS["p1999"],)
+FINISHED = (EDITIONS["us"],)
 PAGES = ("setup", "ready", "working", "wrong", "picture", "controls", "game", "levels", "log", "update")
 EDITION_PAGES = tuple(EDITIONS)
 
@@ -93,6 +96,15 @@ def player_options(edition, chosen):
 
 
 # ---- building the game ----------------------------------------------------------------------------------------------
+def make_player(disc, boot, work, edition):
+    """The player's program and SDL3, into `work`"""
+    if EDITIONS[edition] in FINISHED:
+        shutil.copy(APP / "engine" / psxhost.program(EDITIONS[edition]), work / player())       # and that it can be run
+    else:
+        compile_game(disc, boot, work, edition)
+    shutil.copyfile(APP / "engine" / psxhost.SDL, work / psxhost.SDL)
+
+
 def compile_game(disc, boot, work, edition):
     import build_headless
     target = EDITIONS[edition]
@@ -121,7 +133,6 @@ def compile_game(disc, boot, work, edition):
                 say(f"Compiling {i} of {len(units)} files…")
         say("Linking the player…")
         invoke(cc.link(target, work / player(), units), build, cc.env, "Linking")
-        shutil.copyfile(APP / "engine" / psxhost.SDL, work / psxhost.SDL)
 
 
 def player_command(directory, manifest):
@@ -183,7 +194,7 @@ def install(source, folder, edition, manifest, version):
             raise ValueError("The copy of the disc did not verify. Please try again.")
         say("Reading the game's program…")
         boot = extract_boot(disc, manifest, game, KIT)
-        compile_game(disc, boot, game, edition)
+        make_player(disc, boot, game, edition)
         say("Testing the new player…")
         check_player(game, manifest)
         receipt = {"version": version, "player": digest(game / player()), "sdl": digest(game / psxhost.SDL)}

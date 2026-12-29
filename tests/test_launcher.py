@@ -1,4 +1,4 @@
-"""The launcher's settings and levels, and the life of an installation with a tiny substitute for the compilation."""
+"""The launcher's settings and levels, and the life of an installation with a tiny substitute for the player."""
 import hashlib
 import json
 import os
@@ -71,6 +71,29 @@ class Tables(unittest.TestCase):
         self.assertRegex((ROOT / "launcher/release.txt").read_text(encoding="ascii"), r"\Av\d+\.\d+\.\d+\n\Z")
 
 
+class Players(unittest.TestCase):
+    """Where the player of each edition comes from: the finished one in the package, or the compiler"""
+
+    def test_only_the_prototype_is_compiled(self):
+        self.assertEqual({*setup.TARGETS, *setup.FINISHED}, set(setup.EDITIONS.values()))
+        with tempfile.TemporaryDirectory() as temp:
+            app, work = Path(temp) / "app", Path(temp) / "work"
+            (app / "engine").mkdir(parents=True)
+            work.mkdir()
+            finished = app / "engine" / setup.psxhost.program("slus_00824")
+            finished.write_bytes(b"the retail game")
+            finished.chmod(0o755)
+            (app / "engine" / setup.psxhost.SDL).write_bytes(b"library")
+            with mock.patch.object(setup, "APP", app), mock.patch.object(setup, "compile_game") as compile_game:
+                setup.make_player(work / "disc.bin", work / "SLUS_008.24", work, "us")
+                compile_game.assert_not_called()
+                self.assertEqual((work / setup.player()).read_bytes(), b"the retail game")
+                self.assertTrue(os.access(work / setup.player(), os.X_OK))
+                self.assertEqual((work / setup.psxhost.SDL).read_bytes(), b"library")
+                setup.make_player(work / "disc.bin", work / "PSX.EXE", work, "p1999")
+                compile_game.assert_called_once_with(work / "disc.bin", work / "PSX.EXE", work, "p1999")
+
+
 class Installation(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -84,7 +107,7 @@ class Installation(unittest.TestCase):
         self.manifest = {"image": {"bytes": 6, "sha256": hashlib.sha256(b"sample").hexdigest()},
                          "boot": {"path": "/SLUS_008.24", "sha256": hashlib.sha256(b"boot").hexdigest()}}
         self.files = ("disc.bin", "SLUS_008.24", setup.player(), setup.psxhost.SDL, "installed.json")
-        for key, value in (("compile_game", self.compile), ("extract_boot", self.extract),
+        for key, value in (("make_player", self.make), ("extract_boot", self.extract),
                            ("say", lambda value: None), ("check_player", lambda *_: None)):
             replacement = mock.patch.object(setup, key, value)
             replacement.start()
@@ -99,7 +122,7 @@ class Installation(unittest.TestCase):
         boot.write_bytes(b"boot")
         return boot
 
-    def compile(self, image, boot, work, edition):
+    def make(self, image, boot, work, edition):
         (work / setup.player()).write_bytes(b"player")
         (work / setup.psxhost.SDL).write_bytes(b"library")
 
@@ -121,7 +144,7 @@ class Installation(unittest.TestCase):
 
     def test_failed_reinstall_preserves_game_and_card(self):
         self.install()
-        for step in ("compile_game", "check_player"):
+        for step in ("make_player", "check_player"):
             with mock.patch.object(setup, step, side_effect=RuntimeError("failed")):
                 with self.assertRaises(RuntimeError):
                     self.install("two")
@@ -138,12 +161,12 @@ class Installation(unittest.TestCase):
         self.assertEqual((self.home / "previous/notes.txt").read_text(), "mine")
         self.assertEqual(self.save.read_bytes(), b"existing save")
 
-    def test_bad_copy_rejected_before_translation(self):
+    def test_bad_copy_rejected_before_anything_is_made(self):
         self.source.write_bytes(b"other!")
-        with mock.patch.object(setup, "compile_game") as compile_game:
+        with mock.patch.object(setup, "make_player") as make_player:
             with self.assertRaises(ValueError):
                 self.install()
-            compile_game.assert_not_called()
+            make_player.assert_not_called()
         self.assertFalse(self.game.exists())
 
     def test_the_command_line(self):
