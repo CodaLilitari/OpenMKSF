@@ -412,7 +412,7 @@ static int grenade_flies(struct character *character, struct shot *shot) {
     return 1;
 }
 
-/* No recorded run has the player shoot, nor anybody with a rocket launcher or a grenade launcher. */
+/* With all weapons: the recorded runs only have some. */
 CHECK_WITH(character_shoot, "character=g_player", "g_player->object->limbs[24]=g_player->object->limbs[9]", "g_player->weapon=1",
            "g_ammunition[0]=9", "g_shot_from_sight=1", "g_player->shot_meets=1", "g_shot_target=g_characters",
            "g_shot_target->who=7")

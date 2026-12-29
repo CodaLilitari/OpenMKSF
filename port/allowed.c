@@ -78,6 +78,7 @@ static const struct stretch never_changes[] = {
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
+    {0x800B4958u, 16},                                      /* "cyl_r" and "fxmaps" for arms_glow_find_textures */
     {0x800B49F8u, 0xB0},                                    /* short texts: of messages and pages, names of kombos and levels, */
     {0x800B4AB0u, 8},                                       /* and what is said about the memory card */
     ALL_OF(g_big_stack),
