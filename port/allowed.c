@@ -12,6 +12,8 @@
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
+#include "model_objects.h"
+#include "numbered_models.h"
 #include "picture_buffers.h"
 #include "process.h"
 
@@ -77,11 +79,30 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_order_commands),
     ALL_OF(g_shakes),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
+    ALL_OF(g_skeleton_body),
+    ALL_OF(g_skeleton_body_2),
+    ALL_OF(g_skeleton_tasia),
+    ALL_OF(g_skeleton_with_flaps),
+    ALL_OF(g_skeleton_tremor),
+    ALL_OF(g_skeleton_short_body),
+    ALL_OF(g_skeleton_short_body_2),
+    ALL_OF(g_skeleton_goro),
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
 };
+
+/* What is noted of a loaded model, and the head of its file: with another kind or more joints, parts would be made of things that
+ * are none. */
+static int is_of_a_model(uint32_t address) {
+    for (int i = 0; i < MOST_MODELS; i++) {
+        const struct model *model = AT(struct model, g_models[i]);
+        if (!model) continue;
+        if (address - g_models[i] < sizeof *model || address - model->file < sizeof(struct skin_file)) return 1;
+    }
+    return 0;
+}
 
 int port_never_changes(uint32_t address) {
     /* The tree of a level: which nodes follow a node, and which leaf it is. With other numbers it could lead back to itself, where
@@ -90,7 +111,7 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
-    return IS_IN(never_changes, address);
+    return is_of_a_model(address) || IS_IN(never_changes, address);
 }
 
 /* ---- what never comes back ------------------------------------------------------------------------------------------------ */
