@@ -1,24 +1,27 @@
 # The port: the game's own code in C
 
-OpenMKSF starts as a recompiled game. This page is about the step after: writing each of the game's own functions in C, one by one, until nothing recompiled is left. Then the game can be read and changed like any other program, and setting it up needs no compiler.
+OpenMKSF began as a recompiled game. Since 29 December 2026 the retail game is a port: **all of its own functions are written in C**, in [`port/`](../port/), and so are the functions of Sony's libraries that only compute. Nothing of it is recompiled, and nobody needs a disc to build it. The disc has the data: models, levels, sounds, movies, and the texts and tables in the game's program file, which are read while it runs.
 
-Each function counts only once it has been compared with the original. How the tools do that is in [psyq-recomp's docs/port.md](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/port.md). Here is what is special to this game, and how its C is written.
+Each function was compared with the original before it counted, and so were whole runs of the game. How the tools do that is in [psyq-recomp's docs/port.md](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/port.md). Here is what there is, [what was compared and what was not](#how-it-was-compared), and how to work on it. What the original gets wrong is on [a page of its own](mistakes.md).
 
-## What there is to do
+The prototype of May 1999 is still recompiled.
 
-The retail game has 1,920 functions of its own, with 125,000 instructions:
+## What there is
 
-| Part | Where | |
+| Part | Where the original has it | Functions |
 | --- | --- | --- |
-| The game | `80010000` to `8007D590` | 1,604 functions |
-| The sound driver | from `80090E4C` on, with some of Sony's libspu in between | 214, Midway's own as well |
+| The game | `80010000` to `8007D590` | 1,599 |
+| Midway's sound driver | from `80090E4C` on, with some of Sony's libspu in between | 215 |
 | The levels | `level1.ovr` to `level13.ovr` | 102 |
 
-The prototype of May 1999 has 1,384. Many are the same but for the addresses in them. The retail game comes first.
+These 1,916 functions have 125,000 instructions.
 
-`python3 -B tools/mksf_port.py coverage` counts what is done.
+- **1,855 are in C,** each under a name of its own and with its address in front. That makes 30,000 lines in 87 files, and 9,000 lines of headers with 190 structures and 1,400 pieces of data by name.
+- **59 have nothing left to do.** Nothing calls most of them. The others handle registers for the compiler's sake, or draw a kind of object that the finished game does not have. The headers name each with the reason: `GONE(800166cc, "gives the address at which a process goes on after its sleep")`.
+- **Two** switch from one of the game's processes to the next. These are in [process_kernel.c](../src/process_kernel.c), since each process has a thread of the host for itself.
+- **54 functions of the libraries** are in C as well ([library.c](../port/library.c)). The others the game calls reach the console's hardware, and have been native since 21 December.
 
-## What is where
+`python3 -B tools/mksf_port.py coverage` counts them. The prototype has 1,384 functions of its own. Many are the same but for the addresses in them.
 
 | | |
 | --- | --- |
@@ -27,15 +30,34 @@ The prototype of May 1999 has 1,384. Many are the same but for the addresses in 
 | `port/library.h` | The libraries the game calls, under the names they are known by |
 | `port/library.c` | Those of their functions that need no device: sines, matrices, packets for the GPU, the unpacking of a movie's frames. What they do is in the toolkit's [psyq.h](https://github.com/CodaLilitari/psyq-recomp/blob/main/runtime/psyq.h) |
 | `port/allowed.c` | Where the C may leave something else in memory than the original does, with the reason |
+| `port/extras.h` | Where the game's C asks for what OpenMKSF adds: the level a new game begins with, bodies and blood that stay, how wide the picture is. [`src/`](../src/) answers. Without an answer the game is as it was. |
+| `port/start.c` | How the program begins, before `main` |
 | `tools/mksf_port.py` | The tools, told about this game |
 
-One `.c` file and one `.h` file belong to one subject: a thing of the game, not a stretch of addresses. Files of 300 to 1,500 lines are good to read.
+One `.c` file and one `.h` file belong to one subject: a thing of the game, not a stretch of addresses. Files of 300 to 1,500 lines are good to read. [game.h](../port/game.h) has the structures that everything uses, and is the place to begin.
+
+## How it was compared
+
+**Whole runs.** All 58 recorded runs were played twice, with the C alone and with the original, and are the same: 351,218 frames, an hour and a half of play. They go through all eighteen levels, fights with each boss, the menus, saving and loading, and the ending. That means every call of a native function, in the same order and with the same things given to it, the same random numbers, and all of video memory at every new picture.
+
+**Function by function.** All functions were compared on calls from these runs, and on many more that were made from them: @CALLS@. So the comparison went through @CHECKED@ of the original's instructions, and together with the whole runs through @BOTH@. For the rest, `read --missing` marks the parts. Most are answers to a fault, divisions by 0 that no number leads to, or belong to functions that nothing calls. They were read again, but nothing has compared them.
+
+**What that does not show:**
+
+- Nobody has played the C from the first level to the last. The recorded runs start in each level, and many of them put Jax somewhere.
+- The headless runner has no sticks, and nobody can pull its controller out.
+- Sound was compared as what the driver asks the chip to do, not by ear.
+
+**What is different, on purpose:**
+
+- **There are no slowdowns.** Where a console could not keep up, the game waited for it. The C takes no console time. For the comparison the original was made to take none either.
+- **What the original only has by chance.** Some functions read a variable that they never set. C has something sensible there, and says so: `UNSET`, or a comment. [Where the port knows better](mistakes.md#where-the-port-knows-better).
 
 ## Getting ready
 
 ```
 python3 -B tools/mksf_port.py setup ../port-work --us SLUS_008.24 "Mortal Kombat - Special Forces (USA).bin"
-python3 -B tools/mksf_port.py capture                 # once: plays all recorded runs (about 40 minutes for the first 23)
+python3 -B tools/mksf_port.py capture                 # once: plays all recorded runs (about 45 minutes on two processors)
 ```
 
 `../port-work` is where everything made from the game goes. It must stay outside the checkout, and `MKSF_PORT` can name another folder. The tools need Linux with GCC or Clang; WSL is fine.
@@ -63,6 +85,7 @@ Write what the function does, in C of our own: read it until it is clear what it
 DATA(800b4c0c, REF(struct process) g_running)           /* the one that has the CPU */
 GONE(800166cc, "gives the address at which a process goes on after its sleep")
 HOST(8008d5dc, sprintf)
+/* 8008d59c A0:2F */ int32_t bios_rand(void);
 
 struct free_block {
     union {
@@ -74,10 +97,10 @@ struct free_block {
 ```
 
 - **A prototype** takes one line, however long. The address in front ties it to the game's function. Parameters are pointers or whole numbers of up to 32 bits, and so is the result. The comment behind it may say what a number can be (`bytes: 0 to 200000`): then the check tries nothing else. Say that only if the callers show it.
-- A function is in C as soon as a `.c` file defines it. Until then calls of it go to the recompiled one, and nobody who calls it has to know.
+- A function is in C as soon as a `.c` file defines it. Take one away, and the build says that something is missing. The tools can go on without it: they recompile what is not there.
 - `ref` is an address in the game's memory: a number of 32 bits, as the game keeps it. `REF(struct process)` is the same and says what is there. A pointer that lies in the game's data is always a `ref`, and so is the address of one of the game's functions.
 - Pointers in prototypes are real C pointers. `const` where the function only reads. A pointer to something of which the function keeps the address has to be a `ref`, since a variable of the C has none.
-- **`DATA`** names something the program has at a fixed address: a type, a name with `g_` in front, `[...]` for arrays. If it is not known how long an array is, say so in the comment and give it the length that is certain.
+- **`DATA`** names something the program has at a fixed address: a type, a name with `g_` in front, `[...]` for arrays. If it is not known how long an array is, say so in the comment and give it the length that is certain. A comment that begins with limits (`// 0 to 4`) keeps the check within them, as for parameters.
 - **`struct`** with `SIZE` and `FIELD` for what is not all known yet: fields can be added in any order, one in a line, and the build checks that each is where it says. No `SIZE` if that is not known. A structure of which every part is known is written the usual way.
 - **`GONE`** for the few functions that only handle registers for the compiler's sake.
 - Every structure that is pointed to in a prototype has to be defined somewhere in the headers.
@@ -101,7 +124,7 @@ struct free_block {
 - **A process may sleep** (`process_sleep`). Everything else runs meanwhile, so what was read from the game's memory before may have changed. Local variables stay.
 - **Order counts where somebody can look**: before a call of a native function, a sleep, or a call through a pointer, memory must be as the original has it there. In between, it does not matter.
 - The scratchpad is 1 KB of fast memory at `1F800000`. If the original only uses it for its own calculations, C uses variables, and `port/allowed.c` says that those words may differ. If another function reads what was left there, it is data like any other.
-- `stack_big` and `stack_small` around a call stay for now: what is still recompiled needs them.
+- `stack_big` and `stack_small` around a call do nothing for the C. They are still there because the check has to find the same as in the original.
 
 ### What the check says
 

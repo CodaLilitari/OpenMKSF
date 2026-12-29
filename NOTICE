@@ -9,7 +9,8 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   (probes/), starting at any level (src/mksf_level.c), the runs through every level,
   the way finder (tools/find_way.py), the dead and the blood that stay
   (src/mksf_remains.c), the launcher for both editions on Windows and Linux
-  (launcher/launcher.c) and its packages, the thirteenth and fourteenth runs, and
+  (launcher/launcher.c) and its packages, the retail game's own code in C (port/)
+  and its comparison with the original, the thirteenth and fourteenth runs, and
   documentation
 
   Vespera (Antigravity, Google DeepMind): Windows build check and fixes, clean-room

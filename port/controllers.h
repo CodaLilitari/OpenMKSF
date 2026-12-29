@@ -99,9 +99,10 @@ DATA(800b4cb0, uint32_t g_button_walk_2)
 
 /* ---- a process for each press ----------------------------------------------------------------------------------------------------------- */
 
-DATA(80104d30, int32_t g_presses[32])                   /* which buttons were pressed, by the number of their bit: a ring */
-DATA(800b4ce0, int32_t g_presses_first)
-DATA(800b4cd8, int32_t g_presses_end)
+/* which buttons were pressed, by the number of their bit: a ring */
+DATA(80104d30, int32_t g_presses[32])                   // 0 to 31
+DATA(800b4ce0, int32_t g_presses_first)                 // 0 to 31
+DATA(800b4cd8, int32_t g_presses_end)                   // 0 to 31
 DATA(8009b1b8, ref g_press_processes[32])               /* the function that a process begins with for each button, or 0 */
 
 /* 80017ef4 */ void presses_start_processes(void);

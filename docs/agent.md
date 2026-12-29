@@ -51,7 +51,7 @@ python -B tools/mksf_mcp.py --target us --game /work/build/mksf-play --exe /work
 python -B tools/mksf_mcp.py --target p1999 --game /work/build/mksf-play-p1999 --exe /work/prototype/PSX.EXE --disc /work/disc/prototype.bin
 ```
 
-For work on the port itself, psyq-recomp's [Python client](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/agent.md#from-python) drives a [headless build](../README.md#recompile-and-run-headless) without this server. It can also read and write the game's memory and go back to an earlier moment.
+For work on the port itself, psyq-recomp's [Python client](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/agent.md#from-python) drives a [headless build](../README.md#build-and-run-headless) without this server. It can also read and write the game's memory and go back to an earlier moment.
 
 ## Verify a packaged player
 

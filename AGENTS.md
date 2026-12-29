@@ -8,6 +8,8 @@ Where the work stands and what to pick up next: [docs/handoff.md](docs/handoff.m
 
 Andrei set this on 15 December 2026, as for OpenDemolition: "not a glorified emulation", with OpenDemolition's baseline. OpenMKSF replaces the PSY-Q library functions the game calls with native code ([data/library-boundary-us.tsv](data/library-boundary-us.tsv) is the first list). The first build to boot will run those libraries recompiled over psyq-recomp's models of the console's devices. That build is the baseline and the reference to check native code against. It is not the product, and work that makes the device models more faithful is off the path unless a fault in the baseline stops it serving as a reference. The rules are psyq-recomp's ([its AGENTS.md](https://github.com/CodaLilitari/psyq-recomp/blob/main/AGENTS.md#direction-replace-libraries-device-models-only-as-the-reference)).
 
+Since 29 December 2026 the retail game's own code is C, in `port/`. **It does what the original does, mistakes included.** Whatever is changed there is compared again (`tools/mksf_port.py check`, and `runs` for all of it), and what is meant to be better than the original goes in as something of ours, behind `port/extras.h` and off by default. How its C is written: [docs/port.md](docs/port.md#in-the-c). The prototype is recompiled.
+
 The survey found no game function that touches an I/O register outside the libraries, so the product should need no register-level handling at all; if something does, the commit names the game function.
 
 ## Generic or game-specific
@@ -16,7 +18,7 @@ Anything every PSY-Q game can use goes to [psyq-recomp](https://github.com/CodaL
 
 ## Never commit game files
 
-No retail game data: no disc images, no files extracted from the disc or from `SF.CDF` (executables, overlays, movies, levels, models, textures, sound banks), and nothing converted from them (a texture saved as a PNG is still the texture). Screenshots of our build running are documentation, not game data, and are welcome; keep them in `docs/screenshots/` with a note of how each was made. **Recompiler output is derived from the game's code: generate it locally under `generated/` and never commit it.** Code, documentation, hashes, addresses, sizes, member names and short identifying strings are fine. New assets made for the project, such as a Stryker model for co-op, are not game data, but anything traced or converted from the game's own models is. Prototype builds are game data too: the May 1999 build, a later second target ([docs/prototypes.md](docs/prototypes.md)), and any other, under the same rules. `.gitignore` blocks the common extensions, but check what you stage anyway.
+No retail game data: no disc images, no files extracted from the disc or from `SF.CDF` (executables, overlays, movies, levels, models, textures, sound banks), and nothing converted from them (a texture saved as a PNG is still the texture). Screenshots of our build running are documentation, not game data, and are welcome; keep them in `docs/screenshots/` with a note of how each was made. **Recompiler output is derived from the game's code: generate it locally under `generated/` and never commit it.** The same goes for the pseudo-code that `tools/mksf_port.py read` prints, down to a single line of it, and for the calls that `capture` keeps. Code, documentation, hashes, addresses, sizes, member names and short identifying strings are fine. New assets made for the project, such as a Stryker model for co-op, are not game data, but anything traced or converted from the game's own models is. Prototype builds are game data too: the May 1999 build, a later second target ([docs/prototypes.md](docs/prototypes.md)), and any other, under the same rules. `.gitignore` blocks the common extensions, but check what you stage anyway.
 
 ## Clean room
 
@@ -40,7 +42,7 @@ Every claim in `docs/` should point at something checkable: an address, a string
 
 - Python tools target Python 3.10+ and prefer the standard library; name any extra dependency at the top of the script.
 - Tools that read game files must be read-only.
-- Game-specific code (config, patches, feature glue) is C11, built against psyq-recomp: native code in `src/`, linked in through `psx_game_init`; recompiler settings and the names established so far in `config/slus_00824.json`. `tests/test_config.py` keeps the configs, `src/` and the build lists in agreement. `tools/build_headless.py` recompiles, builds and runs; its output under `generated/` and `build/` is never committed.
+- Game-specific code (the retail game itself, config, patches, feature glue) is C11, built against psyq-recomp: the game in `port/`, native code in `src/`, linked in through `psx_game_init`; recompiler settings and the names established so far in `config/slus_00824.json`. `tests/test_config.py` keeps the configs, `src/` and the build lists in agreement. `tools/build_headless.py` builds and runs, and recompiles what is not C; its output under `generated/` and `build/` is never committed.
 
 ## Credits
 

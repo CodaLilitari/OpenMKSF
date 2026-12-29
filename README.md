@@ -98,17 +98,19 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 
 ## Project notes
 
-[psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) translates the game’s MIPS R3000A code into C ahead of time. The movies, title screens and first gameplay areas have scripted checks, including both prototype characters. Full playthroughs remain unverified.
+**The retail game is a C port.** Since 29 December 2026 all of its own code is C written for this project, in [port/](port/): 1,855 functions with names, compared with the original one by one and in 58 whole runs. [The port](docs/port.md) says what was compared and what was not. Nothing of it is recompiled any more, so it builds without a disc. The disc has the data. On the way a good number of [mistakes in the original](docs/mistakes.md) turned up, and the port makes them all the same. The current download, v0.2.0, is from before that and still builds the game from the disc's code.
 
-The current source recompiles the game's code from your own disc. The library calls that would reach the PlayStation's hardware land in native code instead, and each of those replacements is [compared with the original](#compare-the-libraries-with-the-originals). Library functions that only compute are recompiled like the game, and in the retail edition [in C](port/library.c). Since 21 December both editions run with all eight models of PlayStation devices switched off. Downloads since Preview 3 are built that way. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json).
+**The prototype is recompiled.** [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) translates its MIPS R3000A code into C ahead of time, from your own image.
 
-As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
+In both, the library calls that would reach the PlayStation's hardware land in native code, and each of those replacements is [compared with the original](#compare-the-libraries-with-the-originals). Since 21 December all eight models of PlayStation devices are switched off. The movies, title screens and first gameplay areas have scripted checks, including both prototype characters. See the [retail checks](data/runs-us.json) and [prototype checks](data/runs-p1999.json). Nobody has played either edition to its end in the port yet.
 
-[Disc notes](docs/disc-notes.md) · [Levels](docs/levels.md) · [Screenshots](docs/screenshots/README.md) · [First development run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Thirteenth run](docs/thirteenth-run.md) · [Fourteenth run](docs/fourteenth-run.md) · [The launcher](docs/launcher.md) · [Making a release](docs/releasing.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026, and the [end state](docs/roadmap.md#phase-7-end-state-a-true-port) on 18 December: readable native source, with the player's own disc for the data.
+
+[Disc notes](docs/disc-notes.md) · [Levels](docs/levels.md) · [Screenshots](docs/screenshots/README.md) · [First development run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Thirteenth run](docs/thirteenth-run.md) · [Fourteenth run](docs/fourteenth-run.md) · [The port in C](docs/port.md) · [Mistakes of the original](docs/mistakes.md) · [The launcher](docs/launcher.md) · [Making a release](docs/releasing.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Use your own disc
 
-For source builds, start with Python 3.10 or newer and a C11 compiler such as GCC or Clang. Windows users can use LLVM Clang. Clone the repository with its pinned toolkit.
+For source builds, start with Python 3.10 or newer and a C11 compiler such as GCC or Clang. Windows users can use LLVM Clang. The retail game builds without a disc and needs one to run. The prototype needs its image for both. Clone the repository with its pinned toolkit.
 
 ```sh
 git clone --recursive https://github.com/CodaLilitari/OpenMKSF.git
@@ -141,7 +143,7 @@ Compare your BIN's size and SHA-256 with [disc-p1999.json](data/disc-p1999.json)
 python -B psyq-recomp/tools/psxdisc.py extract "../proto-1999/disc/Mortal Kombat SF S Prototype.bin" ../proto-1999/extracted /PSX.EXE
 ```
 
-## Recompile and run headless
+## Build and run headless
 
 Choose the command for your disc. These examples run for 1,200 frames with the same device settings as the pinned movie checks.
 
@@ -150,13 +152,13 @@ python -B tools/build_headless.py --target us --exe ../psx-work/extracted/SLUS_0
 python -B tools/build_headless.py --target p1999 --exe ../proto-1999/extracted/PSX.EXE --disc "../proto-1999/disc/Mortal Kombat SF S Prototype.bin" --disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers --frames 1200 --run
 ```
 
-The script checks the boot file, reads overlays from the BIN and builds the selected player. Read `build/report.txt` for retail or `build/report-p1999.txt` for the prototype. Use `--trace FILE` only when you need a detailed trace.
+For retail the script compiles `port/`, and the boot file and the BIN are only there to run it: `python -B tools/build_headless.py` alone builds the player. With `--no-port` it recompiles the original instead, to compare the two. For the prototype it checks the boot file, reads the overlays from the BIN and recompiles them. Read `build/report.txt` for retail or `build/report-p1999.txt` for the prototype. Use `--trace FILE` only when you need a detailed trace.
 
 ### Check a run against its reference
 
 Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results. `--set levels --jobs 2` runs the longer set instead, which goes through [every level](docs/levels.md) of the edition, two at a time.
 
-The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 53 disc-free checks with the toolkit present.
+The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 55 disc-free checks with the toolkit present.
 
 ### Start at any level
 
@@ -210,7 +212,7 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 ## Credits
 
 - **Andrei Kiralv**: project lead
-- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, `libetc` and root counter glue that switches off the last two device models, the comparison of every library replacement with its original (`probes/`), starting at any level (`src/mksf_level.c`), the runs through every level, the way finder (`tools/find_way.py`), the dead and the blood that stay (`src/mksf_remains.c`), the launcher for both editions on Windows and Linux (`launcher/launcher.c`) and its packages, the thirteenth and fourteenth runs, documentation
+- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, `libetc` and root counter glue that switches off the last two device models, the comparison of every library replacement with its original (`probes/`), starting at any level (`src/mksf_level.c`), the runs through every level, the way finder (`tools/find_way.py`), the dead and the blood that stay (`src/mksf_remains.c`), the launcher for both editions on Windows and Linux (`launcher/launcher.c`) and its packages, the retail game in C (`port/`) and its comparison with the original, the thirteenth and fourteenth runs, documentation
 - **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, direct `libgpu`, `movilib.ovr` direct `libpress`, direct `libspu`, and callback DMA shutoff switching off SIO0, CD-ROM, GPU, MDEC, SPU, and DMA across both US and p1999 targets, `--target p1999` and SDL3 GPU HD renderer / texture-pack / widescreen / mouse flags in `build_play.py`, clean-room widescreen sphere-frustum & portal widening (`src/mksf_widescreen.c`), and direct zero-inertia first-person/sniper mouse aiming & scroll-wheel zoom (`src/mksf_aim.c`) for both US retail and May 1999 prototype
 - **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 - **Nua** (Muse, by Meta): roadmap and README direction — the true-port end state

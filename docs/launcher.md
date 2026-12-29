@@ -1,6 +1,6 @@
 # The launcher
 
-One launcher plays both editions of the game, on Windows and on Linux. It asks for your own disc image once, builds the game from it on your computer, and has the settings, the levels and your save from then on.
+One launcher plays both editions of the game, on Windows and on Linux. It asks for your own disc image once, sets the game up from it on your computer, and has the settings, the levels and your save from then on.
 
 <p align="center">
   <img src="launcher-us.png" width="400" alt="The launcher with the US retail edition chosen, in green">
@@ -24,7 +24,7 @@ A graphics card with Vulkan or Direct3D 12 draws the sharp picture. Without one 
 
 1. **Extract the whole download** into a folder of its own. The `app` folder has to stay next to the launcher. Start `OpenMKSF.exe`, or `OpenMKSF` on Linux.
 2. **Give it your image.** Drop it on the window, browse for it, or paste its path. If it is the other edition's, the launcher goes to that one by itself.
-3. **Press Set up and play.** The image is checked and copied, and the game is translated and compiled from the copy. That takes one to a few minutes, once. Then the game starts.
+3. **Press Set up and play.** The image is checked and copied, and the game starts. The prototype is translated and compiled from the copy first. That takes one to a few minutes, once. (In v0.2.0 the retail edition is, too. [Its code is in C](port.md) since.)
 
 <p align="center">
   <img src="screenshots/launcher-working.png" width="400" alt="Setup compiling the game, with a progress bar">
@@ -33,7 +33,7 @@ A graphics card with Vulkan or Direct3D 12 draws the sharp picture. Without one 
 
 After that it is **Play**. You can put the original image away. Your own file is never changed, and nothing is uploaded.
 
-**From an earlier version**, start the new launcher from its own folder. It finds the disc copies and saves of the previews and builds each edition again when you first play it.
+**From an earlier version**, start the new launcher from its own folder. It finds the disc copies and saves of the previews and sets each edition up again when you first play it.
 
 ## Settings
 
