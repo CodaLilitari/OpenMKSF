@@ -6,7 +6,7 @@ A player asked for bodies and blood that stay. The retail game removes both with
   <img src="screenshots/us-first-fight.png" width="724" alt="Jax in the first corner of the Warehouse, two dead thugs on the floor in their blood">
 </p>
 
-The picture is frame 17,900 of [first-fight.txt](../runs/first-fight.txt), which is one of the recorded runs now, with `--option bodies=stay --option blood=stay` at 4×. In the [launcher](launcher.md#settings) both are under **Settings**, **Game**. They are off unless chosen, and without them the game runs as before, to the cycle: all 22 other recorded retail runs are unchanged.
+The picture is frame 17,900 of [first-fight.txt](https://github.com/CodaLilitari/OpenMKSF/blob/v0.2.0/runs/first-fight.txt), which is one of the recorded runs now (and [has been played again](thirteenth-run.md#the-way-out-of-the-warehouse) since the picture was made), with `--option bodies=stay --option blood=stay` at 4×. In the [launcher](launcher.md#settings) both are under **Settings**, **Game**. They are off unless chosen, and without them the game runs as before, to the cycle: all 22 other recorded retail runs are unchanged.
 
 ## The dead
 

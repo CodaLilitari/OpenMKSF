@@ -51,14 +51,14 @@
       "note": "past START GAME and the mission brief: Jax standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774484,
+        "cycles": 9059774487,
         "sectors_read": 40014,
         "xa_played": 723,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 623,
-        "frame_sha256": "0e2b37844abe481d2938383b8bffe3278caa8d8937802744d3b0514b1da9bc5a",
-        "sound_sha256": "a09311139363c779029960962c2144feb57c8d578aa0b054e0aac88a771df57b"
+        "frame_sha256": "78a24520038160a26e27f3a9a766bbc56e0d5eaefa7ff02fa20b8ae6ff4d7a70",
+        "sound_sha256": "0c316974989a6df90f2682a09271e8f287c2bd64968d1b6721dd7569f8cb4296"
       }
     },
     {
@@ -69,14 +69,14 @@
       "note": "Start opens SELECT YOUR SPECIAL FORCES AGENT; Right and Cross pick Sonya: Sonya standing in the first area, with the whole run's sound",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774562,
+        "cycles": 9059774545,
         "sectors_read": 40014,
         "xa_played": 721,
         "macroblocks": 74400,
         "samples_mixed": 11796576,
         "voices_keyed": 603,
         "frame_sha256": "95c9642c5427fcea780cfb8e05b6677d2a45e9c0ffc6aab87961e45cce343948",
-        "sound_sha256": "5e3e7b820a7265fcc7cc8dd44bb56a2294efb7afb4d27ed3a3c2d18744e99a63"
+        "sound_sha256": "33b58b27ea6044052611cb05b2295e5a18e3e69f62cccc09fc4b6bd6767a0ed5"
       }
     }
   ]

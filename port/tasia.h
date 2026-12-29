@@ -60,7 +60,7 @@ DATA(800b4b40, int32_t g_tasia_aims)                    /* up to 15, then an orb
 /* ---- the orbs --------------------------------------------------------------------------------------------------------------- */
 
 struct tasia_orb {
-    int32_t state;                                      /* ORB_... */
+    int32_t state;                                      // 0 to 2: ORB_...
     int32_t distance;                                   /* from her: 10, and in 25 frames 256 */
     int32_t speed;                                      /* 64: a round in 64 frames */
     int32_t angle;

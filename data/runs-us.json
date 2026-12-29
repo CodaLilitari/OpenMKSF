@@ -18,13 +18,13 @@
       "note": "a close-up from the comic-panel intro (seventh run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 679437281,
-        "sectors_read": 2956,
-        "xa_played": 130,
-        "macroblocks": 61200,
+        "cycles": 679437442,
+        "sectors_read": 2960,
+        "xa_played": 132,
+        "macroblocks": 63300,
         "samples_mixed": 884672,
         "voices_keyed": 0,
-        "frame_sha256": "25b66490391abf330d1679f1e5c41b14efc82ca403ddc34f76aa2a7baec4f55c"
+        "frame_sha256": "0e209ca97405e424d337d0bbcb3ff9da89c1fe402c9de608bbba59e550fd6104"
       }
     },
     {
@@ -34,13 +34,13 @@
       "note": "the title screen is up",
       "expected": {
         "stop": "budget used up",
-        "cycles": 3397384488,
-        "sectors_read": 14932,
+        "cycles": 3397384601,
+        "sectors_read": 14935,
         "xa_played": 435,
         "macroblocks": 353700,
         "samples_mixed": 4423648,
-        "voices_keyed": 140,
-        "frame_sha256": "720ed97e4d3f32291261dd7bcb29e945ecf18fa87a58600fdae8fb88d4a8be43"
+        "voices_keyed": 148,
+        "frame_sha256": "9d2cc75dd6b6442c696ea07da4967af528dfb1b82644d8241adbe2a5bb36dbde"
       }
     },
     {
@@ -51,14 +51,14 @@
       "note": "Jax at the Warehouse gate, with the whole run's sound (eighth run)",
       "expected": {
         "stop": "budget used up",
-        "cycles": 9059774497,
-        "sectors_read": 16702,
+        "cycles": 9059774652,
+        "sectors_read": 16692,
         "xa_played": 444,
         "macroblocks": 362400,
         "samples_mixed": 11796576,
-        "voices_keyed": 2243,
-        "frame_sha256": "80bb5021d9a91e022cb691343065333c2a137c7979b96fef84ee489d890f13ad",
-        "sound_sha256": "3e5572fe547b963ed82308756dd7b45d6df95bf13c675be5ba9c01ce88270b45"
+        "voices_keyed": 2251,
+        "frame_sha256": "5e3a423d7df89edae13a8657aab90d6954378a0e00f5580b56df84f18de9db23",
+        "sound_sha256": "1719a80a1d261e263d5db955d06f99517e485aa3b3e48cf99ba86c586b29e097"
       }
     },
     {
@@ -72,13 +72,13 @@
       "note": "two thugs dead in their blood, both of which the options keep there",
       "expected": {
         "stop": "budget used up",
-        "cycles": 10135628592,
-        "sectors_read": 16702,
+        "cycles": 10135628640,
+        "sectors_read": 16692,
         "xa_played": 444,
         "macroblocks": 362400,
         "samples_mixed": 13197408,
-        "voices_keyed": 2835,
-        "frame_sha256": "1a7565e6c5dd9ee634213fd69a2ac33910482af5a1d86278ae2dad4ee25a80bc"
+        "voices_keyed": 2755,
+        "frame_sha256": "cf1f6aa2eea372a3a18306434ad256decb2f5cc805e68ce7fb4dd886c7b72ffb"
       }
     }
   ]

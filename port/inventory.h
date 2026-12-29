@@ -104,7 +104,7 @@ enum { LINES_OF_ITEMS = 9, LINES_OF_KOMBOS = 9, LINES_OF_MESSAGES = 6 };        
 enum { SOUND_NO_USE = 170, SOUND_MENU_SLIDES = 187 };
 
 /* With PAUSE_FOR_PAGE it can be opened too, and puts back what ran and was drawn before. */
-DATA(800b51c4, int32_t g_inventory_state)               /* INVENTORY_... */
+DATA(800b51c4, int32_t g_inventory_state)               // 0 to 3: INVENTORY_... The other two only follow in the process itself.
 DATA(800b51ac, int32_t g_inventory_page)                /* PAGE_...: the sign that is chosen */
 DATA(800b51a0, int32_t g_inventory_closes)
 /* All of the menu moves behind the screen. This is where its signs are, and the pages lie around them: 16, 0 at first,

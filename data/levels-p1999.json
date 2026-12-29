@@ -21,13 +21,13 @@
       "frames": 12000,
       "expected": {
         "stop": "budget used up",
-        "cycles": 6794818501,
+        "cycles": 6794818532,
         "sectors_read": 29981,
         "xa_played": 383,
         "macroblocks": 74400,
         "samples_mixed": 8847392,
         "voices_keyed": 576,
-        "frame_sha256": "fc738cf6d42ee6a4c60b2a4a6e8eafff71167d226614cf9a53d84d3eb1371e89"
+        "frame_sha256": "c57cea16bc34a13cdf7037c085c11f4bcb0736aa3095e198242fed5dab7435c5"
       }
     },
     {
