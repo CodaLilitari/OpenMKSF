@@ -49,9 +49,11 @@ enum { PROCESS_GUARD = 0x67894321 };
 /* A place in the world, or a way through it. `fixed` ones have 12 bits behind the point. */
 struct point { int32_t x, y, z; };
 
-/* An object is something that is drawn. What stands in the world has parts, which can have parts themselves. */
+/* An object is something that is drawn. What stands in the world has parts, which can have parts themselves. Most are of
+ * 0x98 bytes; those of characters, of 0x244, have all of this. */
 struct object {
     union {
+        SIZE(0x244)
         FIELD(0x00, REF(struct object) next)
         FIELD(0x04, REF(struct object) previous)
         FIELD(0x08, REF(struct part) parts)
@@ -65,6 +67,12 @@ struct object {
         FIELD(0x34, struct point fixed_place)
         FIELD(0x44, struct point fixed_other)
         FIELD(0x60, int32_t bytes)                      /* how big it is with all that its kind needs */
+        FIELD(0x68, struct point speed)
+        FIELD(0x78, int16_t angles[3])
+        FIELD(0x80, int16_t turning[3])
+        FIELD(0x8C, REF(struct character) character)
+        FIELD(0x90, REF(struct part) limbs[30])
+        FIELD(0x184, REF(struct object) shadow)
     };
 };
 
@@ -76,7 +84,38 @@ struct part {
         FIELD(0x08, REF(struct part) parts)
         FIELD(0x0C, ref parent)                         /* the part it hangs on */
         FIELD(0x10, REF(struct object) object)          /* the one it belongs to */
+        FIELD(0x14, ref draw)
+        FIELD(0x18, int16_t place[3])
+        FIELD(0x20, int16_t angles[3])
     };
 };
+
+/* ---- characters ------------------------------------------------------------------------------------------------------------ */
+
+/* Jax, and all who are against him */
+struct character {
+    union {
+        SIZE(0x248)
+        FIELD(0x00, REF(struct character) next)
+        FIELD(0x04, REF(struct character) previous)
+        FIELD(0x08, REF(struct object) object)
+        FIELD(0x0C, uint8_t kind)
+        FIELD(0x0E, int16_t health)
+        FIELD(0x10, REF(struct process) process)
+        FIELD(0x170, REF(struct mind) mind)
+    };
+};
+
+/* What a character that the computer plays knows and wants */
+struct mind {
+    union {
+        SIZE(0x70)
+        FIELD(0x6C, ref memory)                         /* 16 KB */
+    };
+};
+
+DATA(800b5248, REF(struct character) g_player)
+DATA(80114a68, REF(struct character) g_characters)
+DATA(800b47c8, REF(struct character) g_free_characters_list)
 
 #endif
