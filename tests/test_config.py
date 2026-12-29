@@ -85,8 +85,8 @@ class Configs(unittest.TestCase):
         self.assertEqual(len(set(names)), len(names))
         self.assertEqual({case["input"] for case in manifests["play"]},
                          {path.relative_to(ROOT).as_posix() for path in (ROOT / "runs" / "play").glob("*")})
-        button = "(select|l3|r3|start|up|right|down|left|l2|r2|l1|r1|triangle|circle|cross|square)"
-        entry = rf"^\d+ (poke 0x80[01][0-9a-f]{{5}}=0x[0-9a-f]{{8}}|{button}(\+{button})* \d+)$"
+        part = "(select|l3|r3|start|up|right|down|left|l2|r2|l1|r1|triangle|circle|cross|square|unplugged|(left|right)-stick=-?\\d+,-?\\d+)"
+        entry = rf"^\d+ (poke 0x80[01][0-9a-f]{{5}}=0x[0-9a-f]{{8}}|{part}(\+{part})* \d+)$"
         for case in manifests["play"]:
             self.assertTrue(case["note"], case["name"])
             self.assertNotIn("expected", case)
