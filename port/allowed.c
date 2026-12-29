@@ -108,6 +108,8 @@ static const struct stretch never_changes[] = {
     {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
     {ADDRESS_g_tracks_to_look_at, 16},                      /* and where all of that is, as it was noted when the instruments */
     {ADDRESS_g_chip_state, 44},                             /* were loaded */
+    {ADDRESS_g_the_sound_state, offsetof(struct sound_state, sequences)},
+    {ADDRESS_g_the_sound_state + offsetof(struct sound_state, pad), sizeof(struct sound_state) - offsetof(struct sound_state, pad)},
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},

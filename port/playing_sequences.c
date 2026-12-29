@@ -289,7 +289,7 @@ void sequences_go_on(int32_t with_voices) {
     struct playing_walk walk = walk_through(ALL_THAT_PLAY, 0);
     for (struct playing_track *track; (track = next_track(&walk));) {
         track_go_on(track, walk.now);
-        if (with_voices) cut_off_voices_sound(walk.now->sequence, track->number, track);
+        if (with_voices) cut_off_voices_sound(walk.now->sequence, track - walk.tracks.tracks, track);
     }
     driver_unlock();
 }
