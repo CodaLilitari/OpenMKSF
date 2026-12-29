@@ -320,10 +320,12 @@ struct character {
 enum {                                                  /* character.who, as far as somebody asks for it. g_character_kinds has them all. */
     WHO_JAX = 0,
     WHO_FIRST_WOMAN = 6, WHO_LAST_WOMAN = 8,            /* three women in the first level of the offices */
-    WHO_GORO = 31, WHO_QUIN = 36, WHO_XIAN = 40,
+    WHO_MYSTERY_MAN = 20, WHO_GORO = 31, WHO_QUIN = 36, WHO_SKELETON = 37, WHO_WARRIOR = 39, WHO_XIAN = 40,
     WHO_FIRST_BOSS = 41, WHO_JAREK = 41, WHO_KANO, WHO_NO_FACE, WHO_TASIA, WHO_TREMOR,
     WHO_COUNT
 };
+
+enum { PLAYED_BY_COMPUTER = 16 };                       /* character.played_by, or more */
 
 enum { MODE_GROUND = 1, MODE_AIR = 2, MODE_HOLDS = 3 }; /* character.mode */
 
@@ -374,10 +376,13 @@ enum {
     FLAG_IN_STANCE = 0x8000000,                         /* ready to fight, while stance_frames last */
     FLAG_GOES_TO_PLACE = 0x10000000,                    /* it walks to character.goes_to by itself */
     FLAG_HAS_SHOT = 0x40000000,                         /* its weapon has gone off: it holds it in the weapon's own way */
-    FLAGS_OF_BLOWS = FLAG_HIGH_PUNCH | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_HIGH_KICK
+    FLAGS_OF_BLOWS = FLAG_HIGH_PUNCH | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_HIGH_KICK,
+    FLAGS_OF_BLOW_BUTTONS = FLAGS_OF_BLOWS | FLAG_HIGH_PUNCH_SEEN | FLAG_LOW_PUNCH_SEEN | FLAG_LOW_KICK_SEEN | FLAG_HIGH_KICK_SEEN |
+                            FLAG_WATCHES_STICK
 };
 
-enum {                                                  /* character.flags2. 0x80000000: one of the computer's is in its stance */
+#define FLAG2_ON_GUARD 0x80000000u                      /* one of the computer's has its fists up: FLAG_IN_STANCE is set as well */
+enum {                                                  /* character.flags2 */
     FLAG2_MAY_LOOK = 0x1,                               /* through its own eyes (gun_sight.h) */
     FLAG2_WANTS_LOOK = 0x2,
     FLAG2_LOOKS = 0x4,
@@ -393,13 +398,15 @@ enum {                                                  /* character.flags2. 0x8
     FLAG2_ARM_BUSY = 0x2000,                            /* the move it makes needs the weapon's arm */
     FLAG2_FIRES = 0x4000,
     FLAG2_FIRED = 0x8000,                               /* a frame ago */
+    FLAG2_UNUSED_1 = 0x10000, FLAG2_UNUSED_2 = 0x20000, /* nobody sets these; the second one would show the aim after a shot */
     FLAG2_FLUNG = 0x40000,                              /* something else moves its object */
     FLAG2_CHARGE = 0x80000, FLAG2_BIG_CHARGE = 0x100000,            /* on the ground: a kick with the turbo button */
     FLAG2_MET_WALL = 0x400000,
     FLAG2_UNTOUCHABLE = 0x800000,                       /* no blow can hit it, until its next animation begins */
     FLAG2_BURNS = 0x2000000,
     FLAG2_CAUGHT_FIRE = 0x4000000,                      /* in this frame */
-    FLAG2_POSES = 0x10000000,                           /* it has nothing to do and takes `pose` */
+    FLAG2_STANDS_ABOUT = 0x8000000,                     /* it has nothing to do */
+    FLAG2_POSES = 0x10000000,                           /* nor has this one, which takes `pose` */
     FLAG2_KEEPS_HEIGHT = 0x20000000,                    /* no floor is looked for */
     FLAG2_PASSES_WALLS = 0x40000000
 };

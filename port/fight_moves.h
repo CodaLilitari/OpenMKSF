@@ -63,9 +63,14 @@ enum {
     ANIMATION_FACE_GETS_UP_LATE = 85, ANIMATION_FACE_GETS_UP = 86,                                 /* from its face or its back */
     ANIMATION_BACK_GETS_UP_LATE = 87, ANIMATION_BACK_GETS_UP = 88,
     ANIMATION_FALLS = 99,                                                                          /* through the air */
-    ANIMATION_POSES = 138,                                                                         /* and ten more */
-    ANIMATION_BURNS = 150
+    ANIMATION_BURNS = 150, ANIMATION_THROWS_WITHOUT_ROOM = 164, ANIMATION_DIES_OTHERWISE = 175,
+    ANIMATION_STANDS_ABOUT = 137, ANIMATION_POSES = 138,                                           /* the first of eleven */
+    ANIMATION_NO_FACE_STANDS = 120,
+    ANIMATION_ON_GUARD = 25, ANIMATION_ON_GUARD_2 = 26,     /* those of the computer have their fists up: most, women and some others, */
+    ANIMATION_GORO_ON_GUARD = 134, ANIMATION_BONES_ON_GUARD = 131, ANIMATION_TASIA_ON_GUARD = 124, ANIMATION_TASIA_BLOCKS_AGAIN = 123
 };
+enum { ARMS_HOLD_GUN = 4 };                             /* character.animations[1], for a move with OPTION_ARMS_HOLD */
+enum { ARM_IDLE, ARM_HOLDS_UP, ARM_REACHES, ARM_RETURNS };                      /* character.animations[2], for the arm with the weapon */
 
 DATA(800a8454, struct move_rule g_move_rules[144])
 DATA(800b5436, int16_t g_last_kombo)                    /* the player knows all kombos up to this one, -1 for none */
