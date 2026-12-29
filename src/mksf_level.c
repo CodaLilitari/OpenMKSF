@@ -95,7 +95,11 @@ void mksf_level_reset(void) {
     p1999_silence_empty_triggers();
 }
 
-/* Hook on entry to 0x8006F02C, retail. The way back to the title runs the same reset. */
+/* Retail's own C asks (port/extras.h). */
+int32_t extra_first_level(int32_t level);
+int32_t extra_first_level(int32_t level) { return us_choice ? us_choice : level; }
+
+/* Hook on entry to 0x8006F02C, for retail all recompiled. The way back to the title runs the same reset. */
 void mksf_on_new_game(psx_cpu *c) {
     if (us_choice && c->r[31] == US_START_GAME_RA) us_when = psx_frames + 2;
 }

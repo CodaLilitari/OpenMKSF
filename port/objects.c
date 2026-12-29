@@ -4,6 +4,7 @@
  */
 #include "objects.h"
 
+#include "extras.h"
 #include "heap.h"
 #include "lists.h"
 #include "picture_buffers.h"
@@ -138,6 +139,7 @@ void draw_nothing(struct object *object) { (void)object; }
 /* Draws them all, or as many as there is room for. */
 void objects_draw(void) {
     enum { MOST_BYTES = 117000 };
+    extra_draws();
     for (ref at = g_objects, next; at; at = next) {
         struct object *object = AT(struct object, at);
         next = object->next;

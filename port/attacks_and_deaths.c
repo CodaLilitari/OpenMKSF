@@ -15,6 +15,7 @@
 #include "enemy_posts.h"
 #include "enemy_presence.h"
 #include "experience.h"
+#include "extras.h"
 #include "game_loop.h"
 #include "game_sounds.h"
 #include "gte_matrices.h"
@@ -160,16 +161,16 @@ static int32_t strike(struct character *character, struct move *move, const stru
 /* He runs, and has done so for a while. */
 static int gets_away(const struct character *target) { return target->frames_run > 10; }
 
-/* Nothing sets another style than 0, which has a punch for every case, target or not: `first`, and any of several from the third
- * in a row at the same target on. Jax never gets there, since his count begins again each time. */
+/* The style says which punch it is. 0, the usual one, means `first`, or any of several from the third in a row at the same target
+ * on. Jax has no other style, and never gets to the third, since his count begins again each time. */
 static int32_t punch(struct character *character, struct move *move, int32_t first) {
-    enum { STYLE_WITHOUT_BLOW = 5, STYLE_THROUGH_BLOCKS = 6 };
+    enum { ANSWER = 5, THROUGH_BLOCKS = 6 };            /* the first is that of No Face, for somebody who has grabbed him */
     int32_t in_reach = 0, style = (character->flags & FLAG_STYLE) >> 24;
     struct character *target = take_target(character, &in_reach);
     const struct blow_choice *choice = &g_punches[style][g_character_kinds[character->who].punches];
     int32_t blow = choice->blow;
     if (!style) blow = character->blows_at_target < 2 ? first : blow_pick(g_repeated_punches);
-    else if (style == STYLE_WITHOUT_BLOW) blow = 0;     /* the original does not set it */
+    else if (style == ANSWER) blow = 0;                 /* the original forgets this one, and 0 is what is there by chance */
     if (!(choice->options & CHOICE_ALWAYS)) {
         if (!target || gets_away(target) || !in_reach) return does_not_strike(character);
         if (target->grabbed) {                          /* it strikes back at once */
@@ -178,7 +179,7 @@ static int32_t punch(struct character *character, struct move *move, int32_t fir
             return 0;
         }
         if (target->flags & FLAG_BLOCKS) {
-            if (style != STYLE_WITHOUT_BLOW && style != STYLE_THROUGH_BLOCKS) return does_not_strike(character);
+            if (style != ANSWER && style != THROUGH_BLOCKS) return does_not_strike(character);
             target->flags &= ~FLAG_BLOCKS;
             target->decision_frames = 0;
         }
@@ -459,10 +460,10 @@ static void one_enemy_less(void) {
     if (g_enemies_there) g_enemies_there--;
 }
 
-static void end_character(struct object *object) {
+static void end_character(struct object *object, int body_may_stay) {
     character_free(character_of(object));
     object->character = 0;
-    object_free_as_process(object);
+    if (!body_may_stay || !extra_keeps_body(object)) object_free_as_process(object);
     one_enemy_less();
 }
 
@@ -509,7 +510,7 @@ void dead_body_process(struct object *object) {
     }
     process_start_with(SHOTS_PROCESS, FUNCTION(beaten_points_process), 124, character->who, 0, 0, 0);
     if (ADDRESS(character) == g_boss) g_boss = 0;
-    end_character(object);
+    end_character(object, 1);
     process_end();
 }
 
@@ -547,7 +548,7 @@ void character_store(struct object *object) {
         shooter_is_gone(character);
     }
     end_shadow(object);
-    end_character(object);
+    end_character(object, 0);
 }
 
 void character_store_process(struct object *object) {

@@ -1065,7 +1065,8 @@ static void aim_or_not(struct character *character) {
 }
 
 CHECK_WITH(character_move, "character->mode=3", "character->state=9", "character->flags|=2")            /* at a ledge */
-CHECK_WITH(character_move, "character->mode=3", "character->state=10", "character->flags|=2", "character->pace=1", "character->side=2")
+CHECK_WITH(character_move, "character->mode=3", "character->state=10", "character->flags|=2", "character->pace=1",
+           "character->side=2")
 CHECK_WITH(character_move, "character->mode=2", "character->state=16")                                  /* thrown into the air */
 void character_move(struct character *character) {
     enum { HAS_GONE_AWAY = 5 };
