@@ -100,6 +100,8 @@ static void volume_fade(struct fading_volume *it, int32_t time, int32_t volume, 
     g_chip_volumes_may_fade = 1;
 }
 
+CHECK_WITH(main_volume_fade, "g_driver_timer_runs=1")
+CHECK_WITH(disc_volume_fade, "g_driver_timer_runs=1")
 void main_volume_fade(int32_t time, int32_t volume) { volume_fade(&g_main_volume, time, volume, 120); }
 void disc_volume_fade(int32_t time, int32_t volume) { volume_fade(&g_disc_volume, time, volume, driver_ticks()); }
 
