@@ -1,0 +1,12 @@
+# The two thugs in the first corner of the Warehouse, with everything a fight can leave behind (src/mksf_remains.c).
+wait 6200
+hold start 10
+wait 6400
+hold cross 10
+wait 14500
+go -9200 -1640
+go -9216 -1100
+go -9393 -700
+beat 186
+go -9500 -1300          # step back and look at them
+hold up 6

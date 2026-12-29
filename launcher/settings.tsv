@@ -1,0 +1,49 @@
+# What the launcher's settings pages offer. setup_game.py reads this too, and tells the game what was chosen.
+# A setting: its name, its title, its page, which editions have it (* for all), what else has to be chosen for it
+# to matter, and a word about it. The lines under it, with a tab in front, are its choices: what settings.txt says,
+# the label, and the player's options (psyq-recomp/runtime/play.c). An asterisk marks what is chosen to begin with.
+renderer	Drawn by	Picture	*		The processor draws the picture as the PlayStation did. Try it if the picture is wrong or stays black.
+	card*	Graphics card	--renderer auto
+	cpu	Processor	--renderer cpu
+resolution	Resolution	Picture	*	renderer card	How finely the game is drawn. F1 changes it while you play.
+	1	PlayStation	--res-scale 1
+	2	2x	--res-scale 2
+	4*	4x	--res-scale 4
+	6	6x	--res-scale 6
+	8	8x	--res-scale 8
+shape	Shape	Picture	*	renderer card	16:9 shows more of the level on both sides. Movies and menus stay 4:3. F3 changes it while you play.
+	4:3*	4:3	
+	16:9	16:9, wider view	--widescreen
+textures	Textures	Picture	*	renderer card	F2 changes it while you play.
+	sharp*	Sharp	
+	smooth	Smooth	--texture-filter linear
+colors	Colors	Picture	*	renderer card	The PlayStation had 32,768 colors and mixed the rest from dots. F4 changes it while you play.
+	full*	24-bit	--true-color
+	dots	15-bit with dots	--dither
+window	Window	Picture	*		F11 changes it while you play.
+	window*	Window	
+	full	Full screen	--fullscreen
+keyboard	Keyboard	Controls	*		A gamepad works with all of them.
+	mouse*	W A S D and mouse	--kb-layout wasd --mouse
+	wasd	W A S D	--kb-layout wasd
+	arrows	Arrow keys	--kb-layout classic
+speed	Mouse speed	Controls	*	keyboard mouse	How far the view turns when you aim.
+	slow	Slow	--mouse-sens 0.5
+	normal*	Normal	--mouse-sens 1
+	fast	Fast	--mouse-sens 1.6
+	faster	Very fast	--mouse-sens 2.5
+invert	Mouse up and down	Controls	*	keyboard mouse	Which way the view goes when the mouse moves away from you.
+	no*	Up looks up	
+	yes	Up looks down	--mouse-invert-y
+loading	Loading	Game	*		Fast leaves out the time the PlayStation's drive took.
+	disc*	As on the PlayStation	
+	fast	Fast	--instant-cd
+bodies	The dead	Game	us		The finished game takes a body away after a few seconds, or once you look away.
+	go*	Disappear	
+	stay	Stay	--option bodies=stay
+blood	Blood	Game	us		Some of the blood lands on the floor.
+	go*	Disappears	
+	stay	Stays	--option blood=stay
+updates	New versions	Game	*		Asks GitHub once a day. Nothing is downloaded before you say so.
+	ask*	Only when I ask	
+	daily	Look once a day	

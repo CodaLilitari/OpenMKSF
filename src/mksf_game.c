@@ -2,7 +2,8 @@
  *
  * Registers the cooperative process-kernel reset and per-vblank Phase 4 hooks
  * (widescreen frustum sync in mksf_widescreen.c and direct mouse aiming in mksf_aim.c),
- * and starts new games at the level --option level=NAME asks for (mksf_level.c).
+ * starts new games at the level --option level=NAME asks for (mksf_level.c), and lets bodies and blood
+ * stay with --option bodies=stay and blood=stay (mksf_remains.c).
  */
 #include "devices.h"
 
@@ -13,6 +14,7 @@ void mksf_aim_reset(void);
 void mksf_aim_on_frame(psx_cpu *c);
 void mksf_level_reset(void);
 void mksf_level_on_frame(uint64_t frame);
+void mksf_remains_reset(void);
 
 static void mksf_on_frame(psx_cpu *c, uint64_t frame) {
     mksf_level_on_frame(frame);
@@ -26,5 +28,6 @@ void psx_game_init(psx_cpu *c) {
     mksf_widescreen_reset();
     mksf_aim_reset();
     mksf_level_reset();
+    mksf_remains_reset();
     psx_game_frame_hook = mksf_on_frame;
 }

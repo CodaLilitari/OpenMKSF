@@ -6,9 +6,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "launcher")]
 import build_headless  # noqa: E402
 import package_windows  # noqa: E402
+import setup_game  # noqa: E402
 import wander  # noqa: E402
 
 CONFIGS = ("slus_00824", "p1999")
@@ -29,10 +30,11 @@ class Configs(unittest.TestCase):
         cls.configs = {name: json.loads((ROOT / "config" / f"{name}.json").read_text(encoding="utf-8"),
                                         object_pairs_hook=unique) for name in CONFIGS}
         cls.sources = {path.stem: path.read_text(encoding="utf-8") for path in (ROOT / "src").glob("*.c")}
-        cls.natives = {}
+        cls.natives, cls.wrappers = {}, {}
         for stem, text in cls.sources.items():
-            for name in re.findall(r"^void (mksf_\w+)\s*\(psx_cpu \*c\)\s*\{", text, re.M):
-                cls.natives[name] = stem
+            for found, rest in ((cls.natives, ""), (cls.wrappers, ", psx_func original, uint32_t entry")):
+                for name in re.findall(rf"^void (mksf_\w+)\s*\(psx_cpu \*c{rest}\)\s*\{{", text, re.M):
+                    found[name] = stem
 
     def overrides(self, name):
         config = self.configs[name]
@@ -49,13 +51,15 @@ class Configs(unittest.TestCase):
         library = {n for n, stem in self.natives.items() if stem.startswith("lib")}
         self.assertEqual(library - used, set())
 
-    def test_hooks_name_native_functions_and_have_a_note(self):
+    def test_hooks_and_wrappers_name_native_functions_and_have_a_note(self):
         for name in CONFIGS:
-            hooks = self.configs[name].get("hooks", {})
+            config = self.configs[name]
+            hooks, wrappers = config.get("hooks", {}), config.get("wrappers", {})
             self.assertEqual(set(hooks) & set(self.overrides(name)), set(), "an overridden function is never entered")
-            for address, native in hooks.items():
-                self.assertIn(native, self.natives, f"{name} {address}")
-                self.assertIn(f"Hooked natively ({native})", self.configs[name]["known"].get(address, ""), address)
+            for table, natives, word in ((hooks, self.natives, "Hooked"), (wrappers, self.wrappers, "Wrapped")):
+                for address, native in table.items():
+                    self.assertIn(native, natives, f"{name} {address}")
+                    self.assertIn(f"{word} natively ({native})", config["known"].get(address, ""), address)
 
     def test_every_level_has_a_pinned_run_and_a_line_in_the_notes(self):
         notes = (ROOT / "docs" / "levels.md").read_text(encoding="utf-8")
@@ -104,7 +108,9 @@ class Configs(unittest.TestCase):
                     self.assertEqual(named, [overrides.get(address)], f"{name} {address}")
 
     def test_build_lists_match_the_files(self):
-        self.assertEqual(sorted(package_windows.GLUE), sorted(self.sources))
+        self.assertEqual(package_windows.EDITIONS, setup_game.EDITIONS)
+        self.assertEqual(sorted(package_windows.EDITIONS.values()), sorted(CONFIGS))
+        self.assertEqual([f for f in package_windows.extras() if not (ROOT / f).is_file()], [])
         runtime = build_headless.toolkit() / "runtime"
         listed = build_headless.RUNTIME_SOURCES
         self.assertEqual([f for f in listed if not (runtime / f).is_file()], [])

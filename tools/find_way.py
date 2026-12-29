@@ -235,7 +235,9 @@ def main() -> int:
     parser.add_argument("--exe", required=True, help="SLUS_008.24, extracted from your disc")
     parser.add_argument("--disc", required=True, help="your disc's .bin (raw 2352-byte sectors)")
     parser.add_argument("--late", type=int, default=0, metavar="N", help="start playing N frames later, for other random numbers")
+    parser.add_argument("--option", action="append", default=[], metavar="NAME=VALUE", help="an option of the port, such as blood=stay")
     args = parser.parse_args()
+    options = dict(option.split("=", 1) for option in args.option)
     steps, script = read(args.way), args.way.with_suffix(".txt")
     begin = max(i for i, step in enumerate(steps) if step[0] == "wait")
     steps[begin] = ["wait", str(int(steps[begin][1]) + args.late)]
@@ -245,7 +247,7 @@ def main() -> int:
         return build.returncode
     devices = json.loads((ROOT / "data" / "runs-us.json").read_text(encoding="utf-8"))["disable_devices"]
     started = time.time()
-    with Agent(ROOT / "build" / "mksf-headless", args.exe, disc=args.disc, stack=0x801FFF00, disable=devices) as game:
+    with Agent(ROOT / "build" / "mksf-headless", args.exe, disc=args.disc, stack=0x801FFF00, disable=devices, options=options) as game:
         player = Player(game)
         for step in steps:
             try:
@@ -257,7 +259,8 @@ def main() -> int:
             print(f"{time.time() - started:5.0f} s  frame {game.frame}: {' '.join(step)} -> ({now.x:.0f}, {now.z:.0f}), "
                   f"health {now.health}, experience {now.experience}", flush=True)
         about = [line for line in args.way.read_text(encoding="utf-8").splitlines() if line.startswith("#")]
-        about += [f"# Made by tools/find_way.py from {args.way.name}.", f"#   --input runs/{script.name} --frames {game.frame}"]
+        given = "".join(f"--option {option} " for option in args.option)
+        about += [f"# Made by tools/find_way.py from {args.way.name}.", f"#   {given}--input runs/{script.name} --frames {game.frame}"]
         script.write_text("\n".join(about) + "\n" + game.script(), encoding="utf-8", newline="\n")
         print(f"wrote {script}. A pinned run of it takes {game.frame} frames (data/levels-us.json).")
     return 0

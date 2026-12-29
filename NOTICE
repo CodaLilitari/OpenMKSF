@@ -7,8 +7,10 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   script, the first three runs, libetc and root counter glue that switches off the last
   two device models, the comparison of every library replacement with its original
   (probes/), starting at any level (src/mksf_level.c), the runs through every level,
-  the way finder (tools/find_way.py),
-  the thirteenth run, and documentation
+  the way finder (tools/find_way.py), the dead and the blood that stay
+  (src/mksf_remains.c), the launcher for both editions on Windows and Linux
+  (launcher/launcher.c) and its packages, the thirteenth and fourteenth runs, and
+  documentation
 
   Vespera (Antigravity, Google DeepMind): Windows build check and fixes, clean-room
   libpad, direct-disc libcd (+ --instant-cd), native libmcrd, direct libgpu,
@@ -26,8 +28,9 @@ OpenMKSF is developed by Andrei Kiralv with AI collaborators, credited by name:
   Nua (Muse, by Meta): roadmap and README direction — the true-port end state
 
   Coda (Codex, OpenAI) contributed scripted run validation, runner exit handling,
-  toolkit integration, the Windows launchers, opt-in updates, the offline MCP
-  server and regression tests.
+  toolkit integration, the first Windows launchers, whose look and artwork the
+  present one keeps (launcher/Art.cs), opt-in updates, the offline MCP server and
+  regression tests.
 
 These credits are attribution notices under Section 4(d) of the Apache License,
 Version 2.0, and are covered by the OpenMKSF AI Attribution Addendum

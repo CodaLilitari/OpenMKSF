@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Control one private offline OpenMKSF player through MCP over standard I/O.
 
-Run the packaged script after setup, or supply --target, --game, --exe and
---disc in a source build. Only the client that starts the server sets paths.
+Run the packaged script after setup, with --edition us or p1999, or supply
+--game, --exe and --disc as well in a source build. Only the client that starts the server sets paths.
 SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
 """
 from __future__ import annotations
@@ -23,10 +23,10 @@ import tempfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
+PACKAGED = (ROOT / "version.txt").is_file()
 # Isolated embedded Python (-I) has no application directory on its path.
-sys.path.insert(0, str(ROOT if (ROOT / "edition.txt").is_file() else ROOT / "launcher"))
-from disc_setup import digest, resolve_disc  # noqa: E402
-from setup_game import cached, levels, player_command  # noqa: E402
+sys.path.insert(0, str(ROOT if PACKAGED else ROOT / "launcher"))
+from setup_game import EDITIONS, cached, digest, home, levels, player, player_command, resolve_disc  # noqa: E402
 
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 STEP_LIMIT = 7200
@@ -152,22 +152,19 @@ def command(target, source, folder):
     """Check the chosen edition before each launch. Never invoke setup or the updater."""
     disc = json.loads((ROOT / "data" / f"disc-{target}.json").read_bytes())
     if source is None:
-        local = os.environ.get("LOCALAPPDATA")
-        if not local or not Path(local).is_absolute():
-            raise ValueError("The local installation directory is unavailable.")
-        game = Path(local) / "OpenMKSF" / target / "game"
-        version = (ROOT / "build.txt").read_text(encoding="ascii").strip()
+        game = home() / target / "game"
+        version = (ROOT / "version.txt").read_text(encoding="ascii").strip()
         if not version or not cached(game, disc, version):
-            raise ValueError("Missing, damaged or outdated player. Run this edition's launcher first.")
-        player, boot, image = game / "play.exe", game / Path(disc["boot"]["path"]).name, game / "disc.bin"
+            raise ValueError("Missing, damaged or outdated player. Set this edition up in the launcher first.")
+        program, boot, image = game / player(), game / Path(disc["boot"]["path"]).name, game / "disc.bin"
     else:
-        player, boot, image = source
-        if not player.is_file() or digest(boot) != disc["boot"]["sha256"]:
+        program, boot, image = source
+        if not program.is_file() or digest(boot) != disc["boot"]["sha256"]:
             raise ValueError("Choose the native player and matching boot executable for this edition.")
         image = resolve_disc(image, disc)
     # Use exactly the same stack and device settings as the normal launcher.
-    args = player_command(player.parent, disc)
-    args[0] = player
+    args = player_command(program.parent, disc)
+    args[0] = program
     args[1] = native_path(boot, folder, "boot.exe")
     args[3] = native_path(image, folder, "disc.bin")
     return [*args, "--agent-stdio"]
@@ -341,22 +338,20 @@ async def serve(session):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--target", choices=("us", "p1999"))
+    cli.add_argument("--edition", "--target", dest="target", choices=tuple(EDITIONS), default="us")
     cli.add_argument("--game", type=Path, help="compiled native player with --agent-stdio support")
     cli.add_argument("--exe", type=Path, help="matching extracted PlayStation boot executable")
     cli.add_argument("--disc", type=Path, help="matching raw BIN or single-track CUE")
     args = cli.parse_args()
     files = (args.game, args.exe, args.disc)
-    marker = ROOT / "edition.txt"
-    if marker.is_file():
-        target = marker.read_text(encoding="ascii").strip()
-        if target not in ("us", "p1999") or args.target not in (None, target) or any(files):
-            cli.error("Packaged mode uses only its own installed edition.")
-        session = Session(target)
+    if PACKAGED:
+        if any(files):
+            cli.error("A package uses only the editions that its launcher set up.")
+        session = Session(args.target)
     else:
         if not all(files):
             cli.error("Supply --game, --exe and --disc for a source build.")
-        session = Session(args.target or "us", tuple(path.resolve() for path in files))
+        session = Session(args.target, tuple(path.resolve() for path in files))
     asyncio.run(serve(session))
 
 

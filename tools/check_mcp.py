@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare an installed Windows MCP package against the source tree's pinned routes.
+"""Compare the agent sessions of an installed package with the source tree's pinned routes.
 
 Requires a trusted, extracted package after disc setup. Does not store captures.
 """
@@ -26,7 +26,8 @@ def verify(app, target, preset, case):
     for i, (tool, arguments) in enumerate(calls, 3):
         requests.append({"id": i, "method": "tools/call", "params": {"name": tool, "arguments": arguments}})
     payload = "".join(json.dumps(dict(request, jsonrpc="2.0")) + "\n" for request in requests)
-    command = [app / "python/python.exe", "-I", "-B", "-X", "utf8", app / "tools/mksf_mcp.py"]
+    python = next(app / name for name in ("python/python.exe", "python/bin/python3") if (app / name).is_file())
+    command = [python, "-I", "-B", "-X", "utf8", app / "tools/mksf_mcp.py", "--edition", target]
     result = subprocess.run(command, input=payload.encode(), stdout=subprocess.PIPE, cwd=app.parent,
                             check=True, timeout=420)
     replies = [json.loads(line) for line in result.stdout.splitlines()]
@@ -54,18 +55,16 @@ def verify(app, target, preset, case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True, help="Extracted folder containing the launcher and app")
+    parser.add_argument("--edition", choices=("us", "p1999"), default="us", help="It has to be set up")
     parser.add_argument("--preset", help="Check one recorded route instead of the full edition")
     args = parser.parse_args()
-    app = args.package.resolve() / "app"
-    target = (app / "edition.txt").read_text(encoding="ascii").strip()
-    if target not in ("us", "p1999"):
-        parser.error("Unknown package edition")
+    app, target = args.package.resolve() / "app", args.edition
     routes = {k: v for k, v in presets(target).items() if v}
     if args.preset is not None and args.preset not in routes:
         parser.error("Choose a recorded preset from " + ", ".join(routes))
     cases = json.loads((ROOT / "data" / f"runs-{target}.json").read_bytes())["cases"]
-    if set(routes.values()) != {c["name"] for c in cases}:
-        parser.error("Recorded presets and reference cases differ")
+    if set(routes.values()) - {c["name"] for c in cases}:
+        parser.error("A preset has no reference case")
     for preset, name in routes.items():
         if args.preset is None or preset == args.preset:
             verify(app, target, preset, next(c for c in cases if c["name"] == name))

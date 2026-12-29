@@ -6,10 +6,9 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLKIT = next((p / "psyq-recomp" for p in (ROOT, ROOT.parent)
-                if (p / "psyq-recomp/tools/psxdisc.py").is_file()), None)
-sys.path.insert(0, str(ROOT / "launcher"))
-from disc_setup import extract_boot, resolve_disc  # noqa: E402
+TOOLKIT = next(p / "psyq-recomp" for p in (ROOT, ROOT.parent) if (p / "psyq-recomp/tools/psxdisc.py").is_file())
+sys.path[:0] = [str(ROOT / "launcher"), str(TOOLKIT / "tools")]
+from disc_setup import OtherEdition, extract_boot, resolve_disc  # noqa: E402
 
 
 def synthetic_disc(name, payload):
@@ -63,6 +62,17 @@ class DiscSetup(unittest.TestCase):
         self.assertEqual(self.sheet.read_bytes(), before)
         self.assertEqual(self.image.read_bytes(), self.raw)
 
+    def test_a_cue_may_spell_the_name_in_another_case(self):
+        self.cue("MY DISC.bin")
+        self.assertTrue(resolve_disc(self.sheet, self.manifest).samefile(self.image))
+
+    def test_an_image_of_the_other_edition_is_recognised(self):
+        other = {"target": "p1999", "image": {"bytes": 5}}
+        self.assertEqual(resolve_disc(self.image, self.manifest, other), self.image)
+        self.image.write_bytes(b"other")
+        with self.assertRaisesRegex(OtherEdition, "May 11, 1999 prototype"):
+            resolve_disc(self.image, self.manifest, other)
+
     def test_relative_paths_and_cue_encodings(self):
         subdir = self.folder / "Images"
         subdir.mkdir()
@@ -96,7 +106,6 @@ class DiscSetup(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "single-track"):
             resolve_disc(self.sheet, self.manifest)
 
-    @unittest.skipUnless(TOOLKIT, "requires psyq-recomp/tools/psxdisc.py")
     def test_exact_boot_only(self):
         destination = self.folder / "work" / "extracted"
         output = extract_boot(self.image, self.manifest, destination, TOOLKIT)
@@ -105,7 +114,6 @@ class DiscSetup(unittest.TestCase):
         self.assertEqual(output.read_bytes(), self.payload)
         self.assertEqual(self.image.read_bytes(), self.raw)
 
-    @unittest.skipUnless(TOOLKIT, "requires psyq-recomp/tools/psxdisc.py")
     def test_invalid_boot_never_replaces_previous_file(self):
         destination = self.folder / "existing"
         destination.mkdir()

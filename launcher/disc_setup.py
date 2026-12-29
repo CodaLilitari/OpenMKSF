@@ -7,6 +7,16 @@ import re
 import sys
 import tempfile
 
+from psxhost import existing
+
+
+class OtherEdition(ValueError):
+    """A good image, but not of the edition that was chosen."""
+
+
+def name_of(manifest: dict) -> str:
+    return "May 11, 1999 prototype" if manifest.get("target") == "p1999" else "US retail (SLUS-00824)"
+
 
 def digest(path: Path) -> str:
     sha = hashlib.sha256()
@@ -42,7 +52,7 @@ def _cue_bin(sheet: Path) -> Path:
             or relative.suffix.lower() != ".bin"):
         raise ValueError("The CUE must name a relative BIN file. Select the BIN directly.")
     folder = sheet.parent
-    image = folder.joinpath(*relative.parts).resolve()
+    image = existing(folder.joinpath(*relative.parts)).resolve()
     if not image.is_relative_to(folder) or image.suffix.lower() != ".bin":
         raise ValueError("The CUE must point to a BIN within its folder. Select the BIN directly.")
     if not image.is_file():
@@ -50,9 +60,9 @@ def _cue_bin(sheet: Path) -> Path:
     return image
 
 
-def resolve_disc(selected: Path, manifest: dict) -> Path:
-    """Return an absolute path to the raw BIN after checking its size and full SHA-256."""
-    edition = "May 11, 1999 prototype" if manifest.get("target") == "p1999" else "US retail (SLUS-00824)"
+def resolve_disc(selected: Path, manifest: dict, other: dict | None = None) -> Path:
+    """Return an absolute path to the raw BIN after checking its size and full SHA-256. `other`: the other edition."""
+    edition = name_of(manifest)
     expected = manifest["image"]
     try:
         image = selected.resolve()
@@ -62,6 +72,8 @@ def resolve_disc(selected: Path, manifest: dict) -> Path:
             image = _cue_bin(image)
         elif image.suffix.lower() != ".bin":
             raise ValueError("Select an uncompressed .bin image or its single-track .cue file.")
+        if other and image.stat().st_size == other["image"]["bytes"]:
+            raise OtherEdition(f"This is an image of the {name_of(other)}.")
         if image.stat().st_size != expected["bytes"]:
             raise ValueError(f"Wrong image size. Select the {edition} BIN ({expected['bytes']:,} bytes).")
         if digest(image) != expected["sha256"]:

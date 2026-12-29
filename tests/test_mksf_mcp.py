@@ -16,6 +16,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import mksf_mcp as mcp  # noqa: E402
+import psxhost  # noqa: E402
 
 PPM = b"P6\n2 1\n255\n\n\x00\xff\x11\x22\x33"
 FAKE_PLAYER = r"""
@@ -74,8 +75,7 @@ class Mcp(unittest.IsolatedAsyncioTestCase):
             record["boot"]["sha256"] = mcp.digest(self.boot)
             record["image"].update(sha256=mcp.digest(self.disc), bytes=4)
             (self.root / "data" / name).write_text(json.dumps(record), encoding="utf-8")
-            for kind in ("runs", "levels"):
-                shutil.copy(ROOT / "data" / f"{kind}-{target}.json", self.root / "data")
+            shutil.copy(ROOT / "data" / f"runs-{target}.json", self.root / "data")
         (self.root / "runs").mkdir()
         for run in ("warehouse-forward.txt", "p1999-start.txt", "p1999-sonya.txt"):
             shutil.copy(ROOT / "runs" / run, self.root / "runs")
@@ -167,24 +167,24 @@ class Mcp(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(folder.exists())
 
     def test_install_receipt_version_disc_and_player_must_match(self):
-        (self.root / "build.txt").write_text("v2")
+        (self.root / "version.txt").write_text("v2")
         folder = self.root / "OpenMKSF" / "p1999" / "game"
         folder.mkdir(parents=True)
-        for src, dst in ((self.boot, "PSX.EXE"), (self.disc, "disc.bin"), (self.boot, "play.exe"),
-                         (self.disc, "SDL3.dll")):
+        for src, dst in ((self.boot, "PSX.EXE"), (self.disc, "disc.bin"), (self.boot, mcp.player()),
+                         (self.disc, psxhost.SDL)):
             shutil.copy(src, folder / dst)
         receipt = {"version": "v1", "player": mcp.digest(self.boot), "sdl": mcp.digest(self.disc)}
         path = folder / "installed.json"
-        with mock.patch.dict(os.environ, LOCALAPPDATA=str(self.root)):
+        with mock.patch.dict(os.environ, LOCALAPPDATA=str(self.root), XDG_DATA_HOME=str(self.root)):
             path.write_text(json.dumps(receipt))
             with self.assertRaisesRegex(ValueError, "launcher"):
                 mcp.command("p1999", None, self.root)
             receipt["version"] = "v2"
             path.write_text(json.dumps(receipt))
-            self.assertEqual(mcp.command("p1999", None, self.root)[0], folder / "play.exe")
+            self.assertEqual(mcp.command("p1999", None, self.root)[0], folder / mcp.player())
             with self.assertRaises(ValueError):
                 mcp.command("us", None, self.root)
-            for name in ("disc.bin", "play.exe", "PSX.EXE", "SDL3.dll"):
+            for name in ("disc.bin", mcp.player(), "PSX.EXE", psxhost.SDL):
                 original = (folder / name).read_bytes()
                 (folder / name).write_bytes(bytes(len(original)))
                 with self.assertRaises(ValueError):
@@ -196,8 +196,10 @@ class Mcp(unittest.IsolatedAsyncioTestCase):
         tools.mkdir()
         shutil.copy(ROOT / "tools" / "mksf_mcp.py", tools)
         (self.root / "launcher").mkdir()
-        for name in ("setup_game.py", "disc_setup.py"):
+        for name in ("setup_game.py", "disc_setup.py", "levels.tsv"):
             shutil.copy(ROOT / "launcher" / name, self.root / "launcher")
+        (self.root / "psyq-recomp/tools").mkdir(parents=True)
+        shutil.copy(psxhost.__file__, self.root / "psyq-recomp/tools")
         note = call("step", frames=12)
         del note["id"]
         init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}

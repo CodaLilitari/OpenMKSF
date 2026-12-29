@@ -188,6 +188,18 @@
     "0x80016a84": "start a level: a0 is the menu entry counted from 1, a1 the agent. Looks up the level's number in the table at 0x8007A904 (1 to 7, then 10 to 16) and loads it.",
     "0x80016be0": "load level number a0 (1 to 16) for an agent: a switch over the numbers. 8 has no files on the disc; 9 is a second part of Kashgar that the menu does not offer.",
     "0x80052b6c": "draws the developers' SELECT LEVEL menu: WAREHOUSE, SEWER, RESORT, DOCK, CAVERN, HOTEL, KASHGAR, SKIANG, TUNNELS, GATEWAY, TECHNO CLUB, HK SEWERS, SHOKAN SEWERS, SHOKAN GARAGE, FMVS. Nothing calls it, and nothing writes its choice (0x80095C6E). --option level makes that choice.",
-    "0x80052d5c": "draws the developers' SELECT FMV menu: WAREHSE FMV 1 to 6. Nothing calls it, and nothing writes its choice (0x80095C6C)."
+    "0x80052d5c": "draws the developers' SELECT FMV menu: WAREHSE FMV 1 to 6. Nothing calls it, and nothing writes its choice (0x80095C6C).",
+    "0x80018654": "take the level down: every object, character, process and block of the heap. Retail's 0x8001A510.",
+    "0x80018cb8": "0x80018CEC, free object, with the process kernel locked. Only the two processes that take a body away call it.",
+    "0x80018cec": "free object: takes it and its parts off every list and gives it back to the heap. Retail's 0x8001AD34, without pools.",
+    "0x8001882c": "take an object off the list of what is animated. Retail's 0x8001A784.",
+    "0x800188bc": "draw every object on the list at 0x800F1898. Retail's 0x8001A814.",
+    "0x80018d34": "new object(bytes). Retail's 0x8001AEA4. 0x80095ED4 counts them.",
+    "0x800181ac": "allocate(bytes). Retail's 0x80019E2C, over 0x80070A5C and 0x80070B0C, which take and give back blocks of the heap.",
+    "0x80048b04": "the process that takes a body away, retail's 0x8004D30C: once the player has been in eight areas since the death and is in a ninth, and out of sight for fifteen looks of eighteen ticks, it frees the character and the object. It gives no points.",
+    "0x80048748": "the same after 40 ticks, seen or not.",
+    "0x8004fd18": "draw a character: 0x8004FD5C or 0x8005062C by its distance.",
+    "0x8001557c": "process sleep(frames). Retail's 0x80016894.",
+    "0x800158a0": "process create(id, entry, stack words, args...). Retail's 0x80016CBC."
   }
 }

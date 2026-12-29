@@ -72,13 +72,17 @@ static int find(const char *value, const char *const *names, int count) {
     return -1;
 }
 
+/* Which executable is in RAM: the prototype's table counts 1, 2, 3... */
+int mksf_is_prototype(void) {
+    return ram_word(P1999_NUMBERS) == 1 && ram_word(P1999_NUMBERS + 4) == 2 && ram_word(P1999_NUMBERS + 8) == 3;
+}
+
 void mksf_level_reset(void) {
     const char *value = psx_game_option("level");
     us_choice = 0;
     us_when = 0;
     if (!value) return;
-    /* The executable is in RAM already; the prototype's table counts 1, 2, 3... */
-    int prototype = ram_word(P1999_NUMBERS) == 1 && ram_word(P1999_NUMBERS + 4) == 2 && ram_word(P1999_NUMBERS + 8) == 3;
+    int prototype = mksf_is_prototype();
     int choice = prototype ? find(value, p1999_names, sizeof p1999_names / sizeof p1999_names[0])
                            : find(value, us_names, sizeof us_names / sizeof us_names[0]);
     if (choice < 0) { psx_game_option_reject("level"); return; }
