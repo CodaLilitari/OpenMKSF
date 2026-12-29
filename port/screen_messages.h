@@ -20,7 +20,7 @@
 /* 8006d57c */ int32_t character_kind_model(uint8_t who);                       /* g_character_kinds[who].model. Nothing calls it. */  // who: 0 to 45
 
 DATA(800b49e8, int16_t g_boss_shown_health)             /* follows what he has a quarter of the way in each frame */
-DATA(800b4984, uint16_t g_message_sign_blinks)          /* 0 to 10: the sign for a new message is there for the first five */
+DATA(800b4984, int16_t g_message_sign_blinks)           /* 0 to 9: the sign for a new message is there up to 5 */
 
 /* The name of what he has picked up comes in from the right, stays for a while in the middle and goes out to the left. */
 DATA(801185c8, char g_item_name[40])

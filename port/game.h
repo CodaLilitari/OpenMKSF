@@ -300,6 +300,7 @@ struct character {
         FIELD(0xF0, ref on_death)                       /* a function: (character, what has killed it: a REACTION_...) */
         FIELD(0x108, REF(struct object) last_target)
         FIELD(0x10C, int32_t blows_at_target)           /* how many in a row were meant for the same one */
+        FIELD(0x114, int16_t unused_114)                /* only ever cleared, as the two bytes at 18Ah are */
         FIELD(0x116, int16_t blocks)                    /* how many blows of the player's it blocks, of 100 */
         FIELD(0x118, int16_t has_note)                  /* 1: `enemy` counts, as for all but the player. Nobody reads it. */
         FIELD(0x11A, int16_t behavior)                  /* BEHAVIOR_...: what its mind is at. This and the next four are for the computer's. */
@@ -344,6 +345,7 @@ struct character {
         FIELD(0x180, uint32_t flags2)                   /* FLAG2_...: what goes on with it */
         FIELD(0x184, int32_t hurt_by)                   /* HURT_BY_..., or 0 to 4 for how hard the last blow was */
         FIELD(0x188, int16_t fight_choice)              /* its mind's: which of g_fight_choices it does */
+        FIELD(0x18A, uint8_t unused_18A[2])
         FIELD(0x18C, ref on_hit)                        /* a function: (who is hit, by whom, as hurt_by, health lost). First that of the */
                                                         /* one who hits is called, then that of the one who is hit. */
         FIELD(0x190, struct point goal)                 /* where its mind goes, or the level walks the player: FLAG_GOES_TO_GOAL */
@@ -437,6 +439,7 @@ enum {
     FLAG_SMASH = 0x8000, FLAG_BIG_SMASH = 0x20000000,   /* on the ground: a punch with the turbo button */
     FLAG_BLOCKS = 0x40000,
     FLAG_CAN_BLOCK = 0x80000,                           /* the button for that counts although it cannot act */
+    FLAG_UNUSED = 0x100000,                             /* only ever cleared */
     FLAG_IS_HELD = 0x200000,                            /* somebody holds it: it must not move by itself */
     FLAG_LIES = 0x400000,
     FLAG_ON_BACK = 0x800000,                            /* and not on its face */

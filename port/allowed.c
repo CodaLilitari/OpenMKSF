@@ -105,8 +105,9 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_stance_sidestep_strides),
     ALL_OF(g_ledge_strides),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
-    {0x800B4794u, 4},                                       /* two texts that begin with the sign for Cross. The check knows */
-    {0x800B49DCu, 8},                                       /* only those that have nothing but letters. */
+    {0x800B4744u, 3},                                       /* "%c", with a number behind it in the same word; */
+    {0x800B4794u, 4},                                       /* the sign for Cross; */
+    {0x800B49DCu, 8},                                       /* and that with " - %s". The check does not see that these are texts. */
     ALL_OF(g_skeleton_body),
     ALL_OF(g_skeleton_body_2),
     ALL_OF(g_skeleton_tasia),
@@ -151,11 +152,6 @@ int port_never_changes(uint32_t address) {
     /* The floor plans of a level: the numbers of each belong to its cells, which are 128 or 256 wide. */
     enum { MOST_FLOOR_PLANS = 3 };
     if (address - g_floor_plans < MOST_FLOOR_PLANS * sizeof(struct floor_plan)) return 1;
-    return is_of_a_model(address) || IS_IN(never_changes, address);
-    /* How many columns and rows a floor plan has. With others, a cell would lie behind the end of the plan. */
-    const uint32_t in_plans = address - g_floor_plans;
-    if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
-        in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
     return is_of_a_model(address) || IS_IN(never_changes, address);
 }
 

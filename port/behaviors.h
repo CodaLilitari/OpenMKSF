@@ -43,6 +43,7 @@ struct known_of_player {
 };
 DATA(80114cb0, struct known_of_player g_known_of_player)
 
+enum { SOUND_MAN_CALLS = 88 };
 /* 800528c4 */ void alarm_tick(void);                   /* once a frame */
 /* 800528e8 */ void alarm_raise(const struct character *by, const struct point *place, uint16_t frames);  /* if it is new, with a cry; but women are silent */
 /* 80052998 */ void alarm_keep_up(const struct point *place, uint16_t frames);
@@ -50,7 +51,7 @@ DATA(80114cb0, struct known_of_player g_known_of_player)
 /* 800529f4 */ int32_t alarm_is_near(const struct point *place);
 /* 80052a40 */ void alarm_end(void);
 /* 80052ab0 */ void goal_from_alarm(struct character *character);               /* it goes where the player was seen, if that is near */
-/* 80052a5c */ void goal_set(struct character *character, const struct point *place);  /* nothing calls it */
+/* 80052a5c */ void goal_set(struct character *character, const struct point *place);  /* the original does this in place and never calls it */
 
 /* ---- calm -------------------------------------------------------------------------------------------------------------------------- */
 
