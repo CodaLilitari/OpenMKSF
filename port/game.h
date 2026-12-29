@@ -302,7 +302,7 @@ struct character {
         FIELD(0x118, int16_t has_note)                  /* 1: `enemy` counts, as for all but the player. Nobody reads it. */
         FIELD(0x11A, int16_t behavior)                  /* BEHAVIOR_...: what its mind is at. This and the next four are for the computer's. */
         FIELD(0x11C, int16_t behavior_frames)           /* how long already, or how long in a part of it */
-        FIELD(0x11E, uint16_t alert)                    /* 1: it knows that there is somebody to fight */
+        FIELD(0x11E, int16_t alert)                     /* 1: it knows that there is somebody to fight */
         FIELD(0x120, int16_t tries)                     /* a counter that means something else in every behavior */
         FIELD(0x122, int16_t decision_frames)           /* it stays so long with what it has decided on. One who is calm counts up with it. */
         FIELD(0x124, REF(struct enemy) enemy)           /* what stays of it when it is out of sight (enemy_posts.h) */

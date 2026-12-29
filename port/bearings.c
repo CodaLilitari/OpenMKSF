@@ -115,7 +115,6 @@ void character_turn_about(struct character *character, const struct point *place
 
 /* ---- going somewhere ------------------------------------------------------------------------------------------------------- */
 
-enum { STOPPED = -1 };                                  /* in place of a distance */
 enum { TURNED_AWAY = 1500 };                            /* The place is behind it rather than beside it. */
 
 static void head_for(struct character *character, int32_t heading) { character->heading = character->turns_to = heading; }
@@ -157,21 +156,22 @@ int32_t character_walk_to(struct character *character, const struct point *place
         stop(character);
         head_for(character, heading);
         character->flags2 &= ~FLAG2_KEEPS_HEIGHT;
-        return STOPPED;
+        return CANNOT_GO;
     }
     const int32_t distance = distance_roughly(place_of(character), place);
+    const int32_t side = turned < -g_turn_first_angle ? SIDE_RIGHT : turned > g_turn_first_angle ? SIDE_LEFT : 0;
     if (distance < cell / 4) {
         stop(character);
     } else if (!mind_of(character)->way_length || abs(turned) > TURNED_AWAY) {
         go(character, heading, STATE_WALKS, PACE_FAST);
-    } else if (abs(turned) <= g_turn_first_angle) {
+    } else if (!side) {
         go(character, heading, STATE_WALKS, distance > cell * 3 / 4 ? PACE_FAST : PACE_SLOW);
-    } else {                                            /* On the spot, half as far again as it has to turn */
+    } else {                                            /* on the spot, half as far again as it has to turn */
         head_for(character, heading - turned / 2);
         character->pace = PACE_SLOW;
         character->state = STATE_TURNS;
         character->way = 0;
-        character->side = turned > 0 ? SIDE_LEFT : SIDE_RIGHT;
+        character->side = side;
         character->flags2 &= ~FLAG2_PASSES_WALLS;
     }
     return distance;
@@ -184,7 +184,7 @@ int32_t character_run_to(struct character *character, const struct point *place)
     if (cannot_go(character, place)) {
         stop(character);
         head_for(character, heading);
-        return STOPPED;
+        return CANNOT_GO;
     }
     const int32_t distance = distance_roughly(place_of(character), place);
     if (distance < cell / 4) stop(character);
