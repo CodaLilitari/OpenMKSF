@@ -1,5 +1,5 @@
 /* What the bosses fight with besides their hands and feet: flames, dynamite, a blade that flies, gravel and an earthquake.
- * The cues are called by the scripts of their moves (script_cues.h).
+ * And a cigarette, which falls as the dynamite does. The cues are called by the scripts of the animations (script_cues.h).
  *
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
@@ -8,9 +8,8 @@
 
 #include "game.h"
 #include "inventory.h"                                  /* struct item_object */
-#include "script_cues.h"                                /* THROWN_THING_PROCESS */
 
-enum { BOSS_EFFECT_PROCESS = 86, FLAMES_SOUND = 183 };
+enum { FLAMES_SOUND = 183 };
 
 /* `script` is always the one that started the process: when the object plays another one, the process ends. */
 
@@ -51,5 +50,15 @@ DATA(800a76f0, int16_t g_sword_spots[2][3])             /* seen from the hand wi
 /* 80041718 */ void right_sword_sparks_process(struct object *object, ref script);
 /* 80041ae4 */ void cue_right_sword_direction(struct object *object);
 /* 80041874 */ void right_sword_direction_process(struct object *object, ref script);    /* does nothing with what it works out */
+
+/* ---- standing about: one of the idle moves is a smoke ----------------------------------------------------------------- */
+
+DATA(800a7c2c, struct short_vector g_cigarette_drop)    /* where it falls, seen from the right foot */
+DATA(800a7c34, struct short_vector g_mouth_spot)        /* seen from the head */
+DATA(800b47c4, int16_t g_cigarette_frames)              /* 10: how long it takes to get there */
+
+/* 80041fc8 */ void cue_smoke(struct object *object);
+/* 80041f8c */ void cue_drop_cigarette(struct object *object);
+/* 80041b94 */ void cigarette_process(struct character *smoker);
 
 #endif

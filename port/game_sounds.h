@@ -82,7 +82,7 @@ DATA(800b4f60, int32_t g_music_allowed)                 /* not while a level is 
 DATA(80112130, struct sound_how g_music_how)
 
 /* 8002292c */ void music_play(int32_t sequence);  /* fades the old one out. 0: nothing after it */
-/* 800229d4 */ void music_play_loud(int32_t sequence);  /* only for 8006CC84, which nobody calls */
+/* 800229d4 */ void music_play_loud(int32_t sequence);  /* only for fight_music_process, which nothing starts */
 /* 8002290c */ void music_stop(void);  /* nobody calls it */
 
 /* ---- sounds that go on ----------------------------------------------------------------------------------------------------------------------- */
@@ -108,7 +108,7 @@ struct sound_source_kind {
     int32_t every, reach, breadth, quietest;
 };
 
-DATA(80112148, REF(struct sound_source) g_sound_sources)                        /* the first; 8011214C belongs to it as well */
+DATA(80112148, REF(struct sound_source) g_sound_sources)                        /* the first; the next word belongs to it as well */
 DATA(8011214c, ref g_before_sound_sources)              /* 0 */
 DATA(800b4f40, int32_t g_sound_source_count)
 DATA(800b4f48, uint32_t g_sound_source_mask)            /* -1: all */

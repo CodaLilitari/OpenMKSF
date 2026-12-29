@@ -45,8 +45,6 @@ DATA(800a2788, struct weapon_spot g_weapon_spots[5])
 
 /* ---- a blow, from the script on --------------------------------------------------------------------------------------- */
 
-enum { BLOW_PROCESS = 81, PUSH_APART_PROCESS = 83, ARMED_BLOW_PROCESS = 205 };
-
 /* 8003c70c */ void cue_new_blow(struct object *object, int32_t unused, int32_t track);    /* nobody has been met yet */
 /* 80042284 */ void cue_blow_kind(struct object *object, int32_t blow);      /* BLOW_..., for character.blow */
 
@@ -100,8 +98,6 @@ DATA(800a76fc, int16_t g_script_after_parry[54])        /* a guess */
 DATA(800a7768, int16_t g_script_parry[40])
 
 /* ---- catching, holding and throwing ----------------------------------------------------------------------------------- */
-
-enum { FACE_TO_FACE_PROCESS = 56, HOLD_PROCESS = 202 };
 
 /* Cues of the one who does it. character.target is whom it is done to. */
 /* 8003ef7c */ void cue_catch_with_hand(struct object *object, int16_t first, int32_t track);  /* first: 0 to 2; 0 the right hand, 2 the left */
