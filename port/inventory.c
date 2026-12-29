@@ -100,20 +100,6 @@ int32_t inventory_take(int16_t item, int16_t marks) {
     return 1;
 }
 
-/* It has two mistakes: it looks for `take` at the kind that has the new one's place as its number, and gives that place to it. */
-int32_t inventory_take_if_useful(int16_t item, int16_t marks) {
-    if (g_carried_count >= MOST_CARRIED || medipak_is_wasted(item)) return 0;
-    int16_t taken = item_or_its_ammunition(item);
-    int32_t place = g_carried_count;
-    g_carried[place] = (struct carried_item){taken, marks};
-    if (g_item_kinds[place].take) CALL(kind_of(&g_carried[place])->take, place);
-    g_last_item = item;
-    item_name_show(AT(const char, g_item_kinds[item].name));
-    inventory_sort_in();
-    g_carried_count++;
-    return 1;
-}
-
 void inventory_remove(int32_t place) {
     g_carried_count--;
     for (int32_t i = place; i < g_carried_count; i++) g_carried[i] = g_carried[i + 1];
