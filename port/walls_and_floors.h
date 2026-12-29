@@ -25,12 +25,13 @@ struct surface {
         FIELD(0x00, struct short_vector corners[4])     /* one after the other, around it */
         FIELD(0x06, int16_t low_1)                      /* a SURFACE_RECTANGLE goes from here to high_1 on the first of its axes, */
         FIELD(0x16, int16_t high_1)
-        FIELD(0x0E, int16_t low_2)                      /* and from here to high_2 on the second. Of any other one */
-        FIELD(0x1E, int16_t high_2)                     /* low_1 says along which axis its plane points the most: 1 x, 2 y, 4 z */
+        FIELD(0x0E, int16_t low_2)                      /* and from here to high_2 on the second */
+        FIELD(0x1E, int16_t high_2)
+        FIELD(0x006, int16_t axis)                      /* the same place in any other one: AXIS_..., along which its plane points the most */
         FIELD(0x20, struct plane plane)
         FIELD(0x28, uint32_t flags)
         FIELD(0x2C, uint16_t camera_area)               /* FLOOR_FOR_CAMERA: the number of the area that keeps the camera in */
-        FIELD(0x2E, uint16_t camera_ease)               /* and how slowly it goes there, in the lowest two bits: 0 for 3 */
+        FIELD(0x2E, uint16_t camera_ease)               /* and how slowly it goes there, in the lowest two bits, 0 for 3. But it is always 3. */
     };
 };
 enum {
@@ -54,6 +55,7 @@ enum {
     SURFACE_RECTANGLE = SURFACE_ACROSS_X | SURFACE_ACROSS_Y | SURFACE_ACROSS_Z
 };
 #define SURFACE_FIXED 0x80000000u
+enum { AXIS_X = 1, AXIS_Y = 2, AXIS_Z = 4 };            /* surface.axis */
 
 struct solid {
     union {
@@ -69,7 +71,7 @@ struct solid {
 };
 
 /* 8002bf5c */ void solid_moved(struct solid *solid);   /* works out the planes of its surfaces from where it is now */
-/* 8002bdfc */ void plane_from_edges(const struct point *edge, const struct point *next_edge, struct short_vector *direction);
+/* 8002bdfc */ void plane_from_edges(const struct point *edge, const struct point *next_edge, struct plane *plane);        /* but for its distance */
 
 /* Where a line crosses the plane of a surface, and whether a point of that plane is on the surface. These two take minus the
  * coordinates, and give minus the point. */
@@ -141,18 +143,18 @@ DATA(800b46a0, int32_t g_keep_no_wall_tests)            /* 0; else wall_meets is
 
 /* The highest floor at a place, from `below` under it to `above` over it (`above` is negative). Gives 0 if there is none, else its
  * flags together with those of others that were found first, or 1 if they have none. */
-/* 8002ee10 */ int32_t floor_at(struct point *place, const struct point *from, int32_t below, int32_t above, int32_t *height);
+/* 8002ee10 */ int32_t floor_at(const struct point *place, const struct point *from, int32_t below, int32_t above, int32_t *height);
 DATA(800b468a, int16_t g_ceilings_too)                  /* set around a call of floor_at that is about somebody's head */
 DATA(800b5184, int16_t g_floor_kind)                    /* what floor_at found, FLOOR_KIND of it */
 DATA(80114808, struct point g_floor_carries)            /* and its solid's `carries`, if it is FLOOR_CARRIES */
-DATA(800b468c, int32_t g_highest_floor)                 /* the smallest height that floor_at has ever given; nobody asks */
+DATA(800b468c, int32_t g_highest_floor)                 /* the smallest height that floor_at has ever found for one that leans; nobody asks */
 
 /* 80031370 */ int32_t floor_under(const struct point *place, int32_t *height, int32_t above);     /* any one, up to 1000 below */
 /* 8002c41c */ int32_t fall_meets(const struct vector *place, const struct point *from, struct vector *result);  /* `result` is `place`, but not below a floor; 10h if there was one */
 DATA(800b5180, int32_t g_belt_height)                   /* that of the last FLOOR_BELT that fall_meets saw */
 
 /* The FLOOR_FOR_CAMERA at a place, NULL if there is none */
-/* 80030dfc */ struct surface *camera_floor_at(struct point *place, struct point *from, int32_t below, int32_t above, REF(struct solid) *solid);
+/* 80030dfc */ struct surface *camera_floor_at(const struct point *place, struct point *from, int32_t below, int32_t above, REF(struct solid) *solid);
 
 /* ---- both -------------------------------------------------------------------------------------------------------------- */
 
@@ -172,8 +174,10 @@ enum { FLIGHT_MEETS_WALL = 1, FLIGHT_MEETS_FLOOR = 0x10 };
 /* 8003062c */ int32_t floors_on_line(const struct point *from, const struct point *to, const uint16_t *floors, struct point *met);
 
 /* And for the lists of the places in between: these look in the middle of a piece of the line, and call themselves for its
- * halves, as long as the lists there are others than at the ends of the piece. They were to stop when they are nine deep. But
- * they do not count how deep they are: they read the word that many places behind `depth`, which is anything on the stack. */
+ * halves, as long as the lists there are others than at the ends of the piece. They were to go no deeper than MOST_HALVINGS. But
+ * they do not add 1 to the number at `depth`. They go on to the word behind it, and in the original that is anything on the stack,
+ * so it may stop too early by chance. Here `depth` leads to a table that counts. */
+enum { MOST_HALVINGS = 8 };
 /* 800300c8 */ int32_t walls_on_line_halved(const int32_t *depth, const struct point *from, const struct point *to, const struct point *start, const uint16_t *at_start, const struct point *end, const uint16_t *at_end, struct point *met);
 /* 8003025c */ int32_t floors_on_line_halved(const int32_t *depth, const struct point *from, const struct point *to, const struct point *start, const uint16_t *at_start, const struct point *end, const uint16_t *at_end, struct point *met);
 

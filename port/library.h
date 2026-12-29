@@ -157,7 +157,6 @@ struct draw_mode { uint32_t tag, words[2]; };           /* also what sets the ar
 
 /* 80081f8c */ uint32_t VSync(int32_t mode);            /* 1: lines since it last waited; 0 waits; -1 frames so far */
 /* 8008222c */ void VSyncCallback(ref function);
-/* 800821fc */ ref DMACallback(int32_t channel, ref function);     /* for the end of a transfer. Gives the one there was before. */
 /* 8008e05c */ int32_t SetRCnt(uint32_t counter, uint32_t target, uint32_t mode);
 /* 8008e130 */ int32_t StartRCnt(uint32_t counter);
 /* 8008e160 */ int32_t StopRCnt(uint32_t counter);
@@ -250,8 +249,12 @@ struct spu_common {
 };
 struct spu_reverb { uint32_t what; int32_t mode; int16_t depth_left, depth_right; int32_t delay, feedback; };
 
-/* 80080f0c */ void SpuInit(void);
-/* 8008106c */ ref SpuDataCallback(ref function);       /* DMACallback for the channel that sends sound */
+/* 8009823c */ void SpuInit(void);
+/* 80080f0c */ void _SpuInit(int32_t keep);                  /* what SpuInit does, given 0 */
+/* 80096c64 */ void SpuQuit(void);
+/* 8009825c */ int32_t SpuInitMalloc(int32_t blocks, ref list);
+/* 800982bc */ int32_t SpuSetTransferMode(int32_t mode);     /* 0 with the DMA, 1 without */
+/* 8008106c */ ref SpuSetTransferCallback(ref function);     /* called when a transfer is over; 0 for none */
 /* 800802fc */ int32_t SpuSetReverb(int32_t on);
 /* 800811ac */ int32_t SpuSetReverbModeParam(const struct spu_reverb *how);
 /* 80081b5c */ int32_t SpuSetReverbDepth(const struct spu_reverb *how);

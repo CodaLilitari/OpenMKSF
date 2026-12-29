@@ -51,6 +51,7 @@ DATA(800b43f0, struct rect g_video_memory)              /* all of it */
 /* 80014288 */ void loading_picture_show(void);
 /* 80014bb0 */ void pictures_of_512(void);              /* pictures of 512 by 240 points */
 /* 80014c48 */ void pictures_of_320(void);              /* and of 320 by 240, for movies */
+void picture_make(void);                                /* the part of game_tick that makes a picture and has it drawn */
 /* 80014d3c */ void picture_on_vblank(void);            /* called by the interrupt: the clock, and what is on the screen */
 /* 80014e20 */ void picture_on_drawn(void);             /* called by the interrupt when the GPU is done */
 
@@ -58,14 +59,12 @@ DATA(800b43f0, struct rect g_video_memory)              /* all of it */
  * number of words that they all take, 13 each. */
 /* 80010000 */ int32_t quad_split(struct poly_gt4 *quad, uint32_t *order, int32_t times);       // times: 1 to 2
 
-/* Takes the empty entries out of the chain that goes through an ordering table. Nothing calls it. */
-/* 80016778 */ void order_table_skip_empty(uint32_t *table, int32_t entries);
+/* Takes the empty entries out of the chain that goes through an ordering table, and some that are not. Nothing calls it. */
+/* 80016778 */ void order_table_skip_empty(uint32_t *table, int32_t entries);          // entries: 1 to 4128
 
 /* ---- fades ------------------------------------------------------------------------------------------------------------------------ */
 
 DATA(800b4bf0, uint8_t g_darkness)                      /* what is taken away from every color: 0 to 255, which is black */
-
-enum { FADE_OBJECT = 0x140010 };
 
 /* 80015f58 */ void fade_draw(struct object *object);
 /* 800160c4 */ void fade_in_process(int32_t wait);      /* begins after so many frames and takes 32 more */
@@ -101,7 +100,7 @@ DATA(801068f8, struct matrix g_floor_view)
 
 /* They fill the walls in red and the floors in blue. level_draw calls them if g_show_surfaces is set, which only the makers of the
  * game did. A list has the number of its entries first. */
-/* 8001b614 */ void walls_show(const uint16_t *list, int32_t brightness);
-/* 8001bb14 */ void floors_show(const uint16_t *list, int32_t brightness);
+/* 8001b614 */ void walls_show(const uint16_t *list, int32_t brightness);              // brightness: 0 to 255
+/* 8001bb14 */ void floors_show(const uint16_t *list, int32_t brightness);             // brightness: 0 to 255
 
 #endif

@@ -85,13 +85,7 @@ void SetLineF3(struct line_f3 *packet) { psyq_set_line_f3(packet); }
 int32_t FntPrint(const char *format, uint32_t a, uint32_t b, uint32_t c) { (void)format, (void)a, (void)b, (void)c; return -1; }
 void FntFlush(int32_t stream) { (void)stream; }
 
-/* ---- the BIOS, controllers and sound ------------------------------------------------------------------------------------- */
+/* ---- the BIOS ------------------------------------------------------------------------------------------------------------ */
 
 int32_t EnterCriticalSection(void) { return psyq_enter_critical_section(); }
 void ExitCriticalSection(void) { psyq_exit_critical_section(); }
-
-/* For a game that has the BIOS read the controllers. This one does not, and the library's own would jump to nowhere. Only
- * controllers_stop calls it, which nothing calls. */
-void PadStop(void) {}
-
-ref SpuDataCallback(ref function) { return DMACallback(4, function); }

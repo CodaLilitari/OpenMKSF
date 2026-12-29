@@ -14,7 +14,7 @@
 
 #include "game.h"
 
-enum { NAME_LENGTH = 12, SECTOR_BYTES = 2048, SECTOR_WORDS = 515, ARCHIVE_TABLE_BYTES = 10240 };
+enum { NAME_LENGTH = 12, SECTOR_BYTES = 2048, SECTOR_WORDS = 515 };             /* the words include where it is */
 
 struct archive_entry {
     char name[12];                                      /* no 0 at the end if it takes all 12 */
@@ -22,10 +22,28 @@ struct archive_entry {
     int32_t bytes;                                      /* and the size of the archive */
 };
 
+/* What the drive reads for so many bytes */
+static inline int32_t in_whole_sectors(int32_t bytes) { return (bytes + SECTOR_BYTES - 1) & ~(SECTOR_BYTES - 1); }
+
 /* A sector as the drive gives it, with where on the disc it is in front */
 struct disc_sector { struct cd_position position; uint32_t kind[2], data[512]; };
 
-/* ---- the archive on the disc ------------------------------------------------------------------------------------------------------ */
+/* ---- the drive -------------------------------------------------------------------------------------------------------- */
+
+enum {                                                  /* commands */
+    DRIVE_GOES_TO = 2, DRIVE_READS = 6, DRIVE_PAUSES = 9, DRIVE_FILTERS = 13, DRIVE_SETS_MODE = 14, DRIVE_TELLS_PLACE = 17,
+    DRIVE_SEEKS = 21,
+    DRIVE_STREAMS = 27                                  /* reads on whatever happens: for sound and movies */
+};
+enum {                                                  /* modes */
+    DRIVE_ONE_CHANNEL = 0x08,                           /* only the sound that DRIVE_FILTERS has asked for */
+    DRIVE_WHOLE_SECTORS = 0x20,                         /* with the place in front */
+    DRIVE_PLAYS_SOUND = 0x40,                           /* that of sectors with sound */
+    DRIVE_FAST = 0x80                                   /* twice as fast as music */
+};
+enum { DRIVE_HAS_DATA = 1, DRIVE_DONE = 2, DRIVE_ERROR = 5 };                   /* what CdReady and CdSync answer */
+
+/* ---- the archive on the disc ----------------------------------------------------------------------------------------- */
 
 DATA(8010f108, struct cd_file g_archive_file)           /* where it is on the disc */
 DATA(8010f120, struct disc_sector g_sector)             /* the last one read */
