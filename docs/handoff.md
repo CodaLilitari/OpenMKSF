@@ -9,13 +9,13 @@ Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Komba
 - **[One launcher](launcher.md)** for both editions, on Windows and Linux: [launcher.c](../launcher/launcher.c), with its settings in [settings.tsv](../launcher/settings.tsv), which [setup_game.py](../launcher/setup_game.py) reads as well. A new setting is a few lines in that table. The look is Coda's, from the first launchers. The old C# launchers, their updater and their tests are gone; psyq-recomp's [packagers and updater](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/packaging.md) do that work now. Existing installations are found, saves included, and built again once.
 - **[Bodies and blood](fourteenth-run.md)** of the retail game stay with `--option bodies=stay` and `--option blood=stay`, which are settings in the launcher. The prototype needs neither.
 - **GitHub builds both packages** ([Packages](../.github/workflows/packages.yml)) and publishes them ([how to make a release](releasing.md)).
-- **The pinned toolkit is on its branch `openmksf-v0.2`,** not on its main branch. That one has had [new rules for the picture](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/handoff.md#29-december-2026) since the same night, and moving to it means looking at every recorded picture again.
+- **The pinned toolkit is on its main branch again,** which draws [as a console does](#the-picture-as-a-console-draws-it-29-december-2026). v0.2.0 came from its branch `openmksf-v0.2` and draws by the older rules.
 
 **Next:**
 
-1. **The toolkit's main branch.** Move the pin, run both sets of recorded runs in both editions, look at the pictures that differ, and record them again. Cycles and sound should stay as they are. If they do not, find out why first.
+1. The rest of the check of the new toolkit: [the players and the packages](#not-checked-yet).
 2. The [open threads](#open-threads-roughly-in-order): the Warehouse to its boss, and a save made in the game.
-3. Small things that came up in the check. The player misses a key that is down for less than a frame, as when a program presses it. The game's window has no icon. On Linux the launcher tells other programs nothing.
+3. Small things that came up in the check of v0.2.0. The player misses a key that is down for less than a frame, as when a program presses it. The game's window has no icon. On Linux the launcher tells other programs nothing.
 
 ### The check of v0.2.0
 
@@ -32,6 +32,51 @@ On Andrei's PC, with Windows 11 (build 26300), 24 processors, a GeForce RTX 5070
 - **The Linux package,** on Ubuntu 24.04: setup from both BINs, the smoke tests, all seven agent routes, and a session of each edition from its window, with a level chosen from the list. There was no graphics card, so Vulkan drew on the processor.
 
 **Not checked:** a gamepad, the sound by ear (it was measured), a screen reader, what Windows asks about the downloaded program, a file dragged out of Explorer itself (it came from a small window made for this), Windows 10, a graphics card on Linux, and playing a level to its end.
+
+## The picture, as a console draws it (29 December 2026)
+
+Since v0.2.0 the pin is on the toolkit's main branch, at [8e4321e](https://github.com/CodaLilitari/psyq-recomp/commit/8e4321e59e0bfe448534e96e6256785ecc9ef399). Both its renderers follow [rules that were measured on a console](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/architecture.md#the-picture-measured): a pixel shows what lies at its upper left corner, texels and colors are rounded to the nearest, and the dither pattern is added before the blending. A second Claude session moved the port over and looked at every recorded picture beside its old one. No code of the port had to change.
+
+- **Only pictures changed.** All 42 recorded runs, 23 of retail and 19 of the prototype, end with the same report as before, to the byte: cycles, registers, BIOS calls, disc reads, movie blocks, the state of every voice. The three sound recordings are the same as well. In none of these runs does the game read video memory back, so it cannot notice the difference.
+- **Forty of the 42 pictures are recorded again.** The two opening movies stayed as they were. In the others between 0.1 and 82 % of the pixels differ, in most of them by one of a color's 32 steps. The packages of v0.2.0 fit the references [at its tag](https://github.com/CodaLilitari/OpenMKSF/tree/v0.2.0/data), so check them with the [check_mcp.py](../tools/check_mcp.py) from there.
+- **What is different in them:**
+  - Textures move by up to half a texel. It shows on fences, gratings and tiled floors. The last column of a tile is visible now, so seams look different.
+  - Edges move by a pixel. Slivers thinner than a pixel can vanish, such as part of the knife in `level-outworld-boss`.
+  - The lines behind the retail title are shaded quads one pixel high. They show the color of their upper edge now, not the one in the middle.
+  - Blood, shadows and glows lose their checkerboard. A glow of many layers is a little darker, as each layer is cut to whole steps.
+- **Explained, not only looked at.** The drawing commands at the end of each run were recorded and drawn three times: by v0.2.0's renderer, by the new one, and by a separate program that follows the written rules and shares no code with either. The first gives the old picture. The other two give the same new one, to the byte.
+- **Black specks and short black lines** along some edges are the game's own, as in `level-office-1` or at the foot of the wall in `level-kashgar-2`. Where one polygon has a corner in the middle of another's edge, whole pixels do not let it lie on that edge. The older pictures have them too, a few pixels off.
+
+### Compared with the original
+
+Red's raw pictures of 23 December show the original programs in [Mednafen](prototypes.md#read-on-23-december-2026-the-original-in-an-emulator), and some of them show the scene of a recorded run or the start of a level. People breathe, smoke drifts and the grid behind the retail title flickers, so only what stands still is compared.
+
+| Scene | Pixels compared | The same in v0.2.0 | The same now |
+| --- | --- | --- | --- |
+| Prototype: title screen | 76,800, the whole picture | 84.3 % | all |
+| Retail: title screen | 108,480 | 88.5 % | all |
+| Prototype: `sonya-16000` | 114,000 | 48.6 % | all |
+| Prototype: `game-16000` | 112,600 | 62.8 % | all |
+| Prototype: start of `kashgar-2` | 114,800 | 24.0 % | all |
+| Retail: start of the Gateway | 120,200 | 45.3 % | all |
+| Retail: start of the Warehouse | 117,600 | 47.6 % | all but a blinking message that was off in our run |
+
+This also turned up a slip in the toolkit: which corner of a triangle its texture is counted from when two are equally far left. It is put right in the pinned version, and [its notes](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/architecture.md#the-picture-measured) say what that rests on.
+
+### The window
+
+Tried with retail's player, built with the toolkit one commit before the pinned one. The hardware renderer is the same in both.
+
+- **Drawn by the processor,** it writes the recorded picture of `warehouse-16000` to the byte. With `--widescreen` it stays 4:3 and says so, as the toolkit does now without its hardware renderer.
+- **Drawn by the hardware renderer** at 1×, its picture of `level-warehouse` differs from the recorded one in 0.3 % of the color values. In widescreen it was compared with the software picture of the same view, and 0.2 % differ. Cycles are as recorded, but for one more in widescreen.
+- **All 42 scenes,** drawn by it at 1× from the recorded commands, differ in less than 0.8 % of the values in 40 of them, mostly by one step. Two are further off. In `level-kashgar-2` it is 1.4 %: the floor is made of very large polygons, and the console's rounded steps add up on them. In `level-gateway-boss` it is 5.3 %: the glow has eight layers, and a graphics card keeps the fractions that a console cuts off each one, so it is brighter.
+- **Enlarged, almost nothing changes.** Six of the scenes, drawn at 4× by v0.2.0's hardware renderer and by the new one, differ in at most 0.01 % of their pixels.
+
+### Not checked yet
+
+- **The players with the pinned toolkit.** The prototype's was built one commit earlier as well, and has not been played.
+- **The packages.** The packagers and the list of runtime files are the same as before, but no package has been built with this toolkit.
+- **A graphics card.** The hardware renderer drew on the processor here, through Mesa's Vulkan.
 
 ## The toolkit of 26 December (28 December 2026)
 
@@ -228,5 +273,5 @@ Follow the [disc and build examples](../README.md#use-your-own-disc) from this e
 ## Setting up
 
 - Follow [the source instructions](../README.md#use-your-own-disc) for the two editions. The retail checker targets the US disc. The prototype uses `PSX.EXE` with `--target p1999`.
-- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 53 and 282 tests. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
+- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 53 and 300 tests. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
 - Start with the [bounded headless example](../README.md#recompile-and-run-headless). Pass `--input FILE` to script the pad or use the [reference checker](../README.md#check-a-run-against-its-reference).

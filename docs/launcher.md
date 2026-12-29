@@ -18,7 +18,7 @@ One launcher plays both editions of the game, on Windows and on Linux. It asks f
 - **Linux**, 64-bit, with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36 or anything later. Every desktop has the rest.
 - **650 MB** free while an edition is set up. No network, at any time.
 
-A graphics card with Vulkan or Direct3D 12 draws the sharp picture. Without one the processor draws the PlayStation's.
+A graphics card with Vulkan or Direct3D 12 draws the sharp picture. Without one the processor draws the PlayStation's, always in 4:3.
 
 ## Set it up
 

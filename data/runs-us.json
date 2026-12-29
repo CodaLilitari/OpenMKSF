@@ -40,7 +40,7 @@
         "macroblocks": 353700,
         "samples_mixed": 4423648,
         "voices_keyed": 140,
-        "frame_sha256": "3b069d1c2830eaf1e3c13f06e00066cabea627da3a3ab7eac5b6f7ac474f27fe"
+        "frame_sha256": "720ed97e4d3f32291261dd7bcb29e945ecf18fa87a58600fdae8fb88d4a8be43"
       }
     },
     {
@@ -57,7 +57,7 @@
         "macroblocks": 362400,
         "samples_mixed": 11796576,
         "voices_keyed": 2243,
-        "frame_sha256": "16d54a2580c4f73c3d9c8c0ef07cf0ce2a510b182df91ac4c25a9f7f075053f9",
+        "frame_sha256": "80bb5021d9a91e022cb691343065333c2a137c7979b96fef84ee489d890f13ad",
         "sound_sha256": "3e5572fe547b963ed82308756dd7b45d6df95bf13c675be5ba9c01ce88270b45"
       }
     },
@@ -78,7 +78,7 @@
         "macroblocks": 362400,
         "samples_mixed": 13197408,
         "voices_keyed": 2835,
-        "frame_sha256": "c928b3e4ea30b8816c65bbfcdb6bf9232471730bfc87be08ebc12ff9e265faf5"
+        "frame_sha256": "1a7565e6c5dd9ee634213fd69a2ac33910482af5a1d86278ae2dad4ee25a80bc"
       }
     }
   ]

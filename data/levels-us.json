@@ -27,7 +27,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1423,
-        "frame_sha256": "06278e8882b1700e75ebb491eb1d7f42ff11cb1bbdfd9469230dbe013cc52380"
+        "frame_sha256": "7c518973fc0f221fdc33e90b77de272e87f953616e8011e66d4ef68786a148ba"
       }
     },
     {
@@ -46,7 +46,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 2653,
-        "frame_sha256": "5c93b19d3bf56672613cc34f029659cb1e198a0e20ca1d6818c88121576bb764"
+        "frame_sha256": "6885421d1bded26608df5907b7d0099122ed4b48221d5406e1c86d30e5be8c4f"
       }
     },
     {
@@ -65,7 +65,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1184,
-        "frame_sha256": "f4357fdbe69cde36d739d36cedaa815bb8862b2f8fe7c882845242c29dff5fe8"
+        "frame_sha256": "5f504df321caa7a3016dcdcde9a1a8af149400bd297f0bdb5b89bba171f32d96"
       }
     },
     {
@@ -85,7 +85,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1393,
-        "frame_sha256": "835f7856ac4672b7d9d940db35467f931fe82579f7798ec6876eb83bfbf4ea88"
+        "frame_sha256": "bb76e1c29105dcf0e2e9482da97b1b95af9baecb588da5208f7a26250072a9e8"
       }
     },
     {
@@ -104,7 +104,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1291,
-        "frame_sha256": "f2c14e063038b7df491bd66cfee1d68addc61c766c56c18feed8be3a0e5f00f5"
+        "frame_sha256": "2446066d7735212bca52a2bb003e986d704f170edcb2e7d46778a39189c80f86"
       }
     },
     {
@@ -123,7 +123,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 2732,
-        "frame_sha256": "5cdae191fa19130733de1d7dffd77bf57a63b44d0b1451060c22b950418c0ee5"
+        "frame_sha256": "02ef34eac72e0285649b441f0ed7fe6b0521208ab97197354c4d6cca5d221473"
       }
     },
     {
@@ -142,7 +142,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 805,
-        "frame_sha256": "d699e1a344629e03bae92c61e55e9816316274bb8ddd2ef9463213cb170db15e"
+        "frame_sha256": "44564f093f76923466aaca1905de54f0c89a3a895b737baab73e2c76769531f8"
       }
     },
     {
@@ -161,7 +161,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1298,
-        "frame_sha256": "cee188d7b57f58a42bd47d75ca3bb2c2098d23dc75625442582a426f6a5a8e1c"
+        "frame_sha256": "e71a10684b9470a471cc4027caefd60374431feadbb1327f27cd4090d66a65e9"
       }
     },
     {
@@ -180,7 +180,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1452,
-        "frame_sha256": "5f29dd94080b0f3c93b35dd48eaece758cd3bab83adfcec82f72cee094e93168"
+        "frame_sha256": "5cbc81dfe86f2ec500e96baa59d5d83f1930af542d27131c3761336e3678995f"
       }
     },
     {
@@ -200,7 +200,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 2793,
-        "frame_sha256": "7962dcf1d24cf47f70673b49d824699e1c5afcb1ea3eac2ac05bc97b3b51fbaf"
+        "frame_sha256": "76265f8cfdbae6d651920bb2076d9bc305090a65e2eb45d6c5119c41831c238e"
       }
     },
     {
@@ -219,7 +219,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1176,
-        "frame_sha256": "ea350aca5f13c608b05c6ecc5ee27469f01509e761c293ac06904240b9ccb224"
+        "frame_sha256": "9b853e6a041896d20b70175eceb22cfe6e2a27915788662448eef9832fd204da"
       }
     },
     {
@@ -239,7 +239,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1456,
-        "frame_sha256": "0b537d65295b1aa8d256a556d29dd41ccd55eec5df3905c1a1556fb50972928b"
+        "frame_sha256": "d3a1456b650d91f4de45553bc3909ca9bef575eb9525b8ae67a7eb1203dce685"
       }
     },
     {
@@ -258,7 +258,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1326,
-        "frame_sha256": "8b70280b7d07e73ff5639d47a4e8ea788b0979955dadf758e8be2969a275002f"
+        "frame_sha256": "6c64026498ec4f13a28a48cc02073615e338cba1deada1e1c5581e71ea2f9c23"
       }
     },
     {
@@ -277,7 +277,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 2747,
-        "frame_sha256": "28aad6b7db8c1f8f4eee9549d63204849e8d4e98bbfb8fdb05a9e809ba0f09b7"
+        "frame_sha256": "8cfe16bb727fb60c2daa7779d13baf34445103ebb1cd8a21d50d4d31a34bf1fe"
       }
     },
     {
@@ -297,7 +297,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 923,
-        "frame_sha256": "2c4a2ccb34df8f7ac5ceef9f0841118e841774cfae796eb59ff174f040221d15"
+        "frame_sha256": "8b5bbdeed45f14eb94f541f4d512b6bdb9cb75b6d38a68ca35b75d0d1031335d"
       }
     },
     {
@@ -316,7 +316,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 1422,
-        "frame_sha256": "945115e9818025776c9d6fdb687400df4b0c3841e338ef56eee2fb6524379ea6"
+        "frame_sha256": "4c14d3b38c9a702b18876721b2bfe257c2549bcbf26126bb6f6218a140eb27c4"
       }
     },
     {
@@ -335,7 +335,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 945,
-        "frame_sha256": "261dd405908968fa08e8fce0835e7b187fa66fc097c7f632abe53494c0523a12"
+        "frame_sha256": "eb3b50c3ba98030d84bfe3e17919c7284b77d80cd7083c8108b5191ae1208435"
       }
     },
     {
@@ -354,7 +354,7 @@
         "macroblocks": 362400,
         "samples_mixed": 8036384,
         "voices_keyed": 2584,
-        "frame_sha256": "d9031a31a417178504b8143973b8b72db0f7588cf908fc84bf8ca1580d05c695"
+        "frame_sha256": "2f7323c10821dadce1b115f51d1658578d52747d0dc829029065d7cbcdd4f526"
       }
     },
     {
@@ -370,7 +370,7 @@
         "macroblocks": 362400,
         "samples_mixed": 22632512,
         "voices_keyed": 6274,
-        "frame_sha256": "a93e01edbc372647fe5ad79e0dc9f9945e3aae0e8e89a84810c8bde0530282c9"
+        "frame_sha256": "71cee1764db5daf78822e83c79fd4812bf058462f0d3d701f83b09e24682f7fc"
       }
     }
   ]
