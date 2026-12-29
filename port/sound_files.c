@@ -76,11 +76,6 @@ void sound_files_load(void) {
     effects_volume_set(g_effects_volume);
 }
 
-void sound_end(void) {
-    sound_timer_stop();
-    driver_end();
-}
-
 /* ---- samples --------------------------------------------------------------------------------------------------------- */
 
 enum { HEAD_BYTES = 2048 };                             /* how many there are in the file, then their numbers, 16 bits each */
@@ -138,8 +133,6 @@ void sample_set_drop(int32_t set) {
         chip_sample_put(it->numbers[it->count], 0);
     }
 }
-
-void sample_sets_drop(void) { instruments_drop_samples(0, 1024); }
 
 void sample_transfer_begin(void) { g_transfer_begins = 1; }
 
@@ -264,10 +257,6 @@ int32_t sound_file_close(int32_t file) {
 }
 
 /* ---- the driver, called by number ------------------------------------------------------------------------------------ */
-
-void game_reverb(int32_t mode, int16_t left, int16_t right, int32_t delay, int32_t feedback) {
-    chip_set_reverb(mode, left, right, delay, feedback);
-}
 
 void game_reverb_depth(int16_t left, int16_t right) { chip_set_reverb_depth(left, right); }
 

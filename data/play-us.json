@@ -1,0 +1,317 @@
+{
+  "comment": "Scripted runs of the US disc for the comparison of the port's C with the original (docs/port.md): tools/mksf_port.py plays them, besides those of runs-us.json and levels-us.json, to capture the calls of as many of the game's functions as possible. They are not for check_runs.py and have no expected values. Each begins at power-on. Its pokes are in its script: they move the player to where something is, refill his health, his energy and his ammunition, and give him a key. They hold for the game's timing as it is: one that is changed may lose its way. A case with a card has a new one, which is not formatted.",
+  "disable_devices": [
+    "sio0",
+    "cdrom",
+    "gpu",
+    "mdec",
+    "spu",
+    "dma",
+    "irq",
+    "timers"
+  ],
+  "cases": [
+    {
+      "name": "options-and-demo",
+      "input": "runs/play/options-and-demo.txt",
+      "frames": 7440,
+      "note": "all pages of the options, the demo, a game with other buttons that is left by the pause menu, and the button code for the movies"
+    },
+    {
+      "name": "saved-games",
+      "input": "runs/play/saved-games.txt",
+      "options": {
+        "level": "sinkiang"
+      },
+      "card": true,
+      "frames": 4560,
+      "note": "a card that has to be formatted, a save, a damaged file, eight saves, one deleted for another, loading, and the settings that the title takes from the card"
+    },
+    {
+      "name": "select-menu",
+      "input": "runs/play/select-menu.txt",
+      "options": {
+        "level": "office-2"
+      },
+      "frames": 4080,
+      "note": "all pages of the Select menu, items used from it, detonators, glass that breaks, and the button code that heals"
+    },
+    {
+      "name": "ending",
+      "input": "runs/play/ending.txt",
+      "options": {
+        "level": "outworld-boss"
+      },
+      "card": true,
+      "frames": 1920,
+      "note": "Kano beaten, the ending, the credits (cut short by a poke) and the saved game that unlocks the cheats"
+    },
+    {
+      "name": "play-warehouse",
+      "input": "runs/play/play-warehouse.txt",
+      "frames": 9420,
+      "note": "the Warehouse: keys, the power for the lift, all four floors, crates and ladders, fights with every weapon, and the way out"
+    },
+    {
+      "name": "play-warehouse-alarm",
+      "input": "runs/play/play-warehouse-alarm.txt",
+      "frames": 4740,
+      "note": "the Warehouse's lift without power, a floor left and entered again, the fire alarm, death there and a new life at the checkpoint, and the fire escape"
+    },
+    {
+      "name": "play-warehouse-2",
+      "input": "runs/play/play-warehouse-2.txt",
+      "frames": 1500,
+      "note": "the Warehouse: crates pushed, a ladder, and guards who lose him, search, give up and calm down"
+    },
+    {
+      "name": "play-warehouse-boss",
+      "input": "runs/play/play-warehouse-boss.txt",
+      "options": {
+        "level": "warehouse-boss"
+      },
+      "frames": 1680,
+      "note": "No Face fought, and beaten by a spinning kick"
+    },
+    {
+      "name": "play-warehouse-boss-2",
+      "input": "runs/play/play-warehouse-boss-2.txt",
+      "options": {
+        "level": "warehouse-boss"
+      },
+      "frames": 2220,
+      "note": "No Face: fought from many distances, dynamite, and Jax struck down"
+    },
+    {
+      "name": "play-sewers",
+      "input": "runs/play/play-sewers.txt",
+      "options": {
+        "level": "sewers"
+      },
+      "frames": 3780,
+      "note": "the Sewers: the computers and their pages, the keypad with a wrong and the right code, and the way out"
+    },
+    {
+      "name": "play-sewers-2",
+      "input": "runs/play/play-sewers-2.txt",
+      "options": {
+        "level": "sewers"
+      },
+      "frames": 1200,
+      "note": "the Sewers: through the gun sight, and a jump at an edge"
+    },
+    {
+      "name": "play-sewer-2",
+      "input": "runs/play/play-sewer-2.txt",
+      "options": {
+        "level": "sewer-2"
+      },
+      "frames": 1500,
+      "note": "the second Sewer: doors, fights, and the way out"
+    },
+    {
+      "name": "play-sewer-3",
+      "input": "runs/play/play-sewer-3.txt",
+      "options": {
+        "level": "sewer-3"
+      },
+      "frames": 3300,
+      "note": "the third Sewer: double doors, the bridges that move, and the way out"
+    },
+    {
+      "name": "play-sewer-boss",
+      "input": "runs/play/play-sewer-boss.txt",
+      "options": {
+        "level": "sewer-boss"
+      },
+      "frames": 1140,
+      "note": "Tasia fought with fists and with weapons, and blocked"
+    },
+    {
+      "name": "play-sewer-boss-2",
+      "input": "runs/play/play-sewer-boss-2.txt",
+      "options": {
+        "level": "sewer-boss"
+      },
+      "frames": 1200,
+      "note": "Tasia: shots at her, blocked blows, and swords against a weapon in his hand"
+    },
+    {
+      "name": "play-towers",
+      "input": "runs/play/play-towers.txt",
+      "options": {
+        "level": "towers"
+      },
+      "frames": 2940,
+      "note": "the Towers: two doors with codes, the garage, the license plates, all messages in the menu, and the way out"
+    },
+    {
+      "name": "play-towers-2",
+      "input": "runs/play/play-towers-2.txt",
+      "options": {
+        "level": "towers"
+      },
+      "frames": 900,
+      "note": "the Towers: blows at somebody behind him, and an edge caught in a fall"
+    },
+    {
+      "name": "play-office-1",
+      "input": "runs/play/play-office-1.txt",
+      "options": {
+        "level": "office-1"
+      },
+      "frames": 3840,
+      "note": "the first Offices: the locker, the computer, the women who see him and do not care, smoke, fights, and the way out"
+    },
+    {
+      "name": "play-office-1-2",
+      "input": "runs/play/play-office-1-2.txt",
+      "options": {
+        "level": "office-1"
+      },
+      "frames": 2400,
+      "note": "the first Offices: shots in the head through the telescopic sight, a weapon that runs empty, and hiding from those who saw him"
+    },
+    {
+      "name": "play-office-2",
+      "input": "runs/play/play-office-2.txt",
+      "options": {
+        "level": "office-2"
+      },
+      "frames": 1080,
+      "note": "the second Offices: the lift, and the way out"
+    },
+    {
+      "name": "play-office-boss",
+      "input": "runs/play/play-office-boss.txt",
+      "options": {
+        "level": "office-boss"
+      },
+      "frames": 1380,
+      "note": "Jarek fought with fists, weapons and through the sight"
+    },
+    {
+      "name": "play-sinkiang",
+      "input": "runs/play/play-sinkiang.txt",
+      "options": {
+        "level": "sinkiang"
+      },
+      "frames": 1980,
+      "note": "SinKiang: fights, shots and blocks, a body that is crushed, and Jax with hardly any health"
+    },
+    {
+      "name": "play-sinkiang-2",
+      "input": "runs/play/play-sinkiang-2.txt",
+      "options": {
+        "level": "sinkiang"
+      },
+      "frames": 1303,
+      "note": "SinKiang: two gunmen as near as each other, and more fights"
+    },
+    {
+      "name": "play-tunnels",
+      "input": "runs/play/play-tunnels.txt",
+      "options": {
+        "level": "tunnels"
+      },
+      "frames": 2760,
+      "note": "the Tunnels: the emerald, the amethyst and the ruby, computers, crates pushed and pulled, a kombo that ends in a lunge, and the way out"
+    },
+    {
+      "name": "play-gateway",
+      "input": "runs/play/play-gateway.txt",
+      "options": {
+        "level": "gateway"
+      },
+      "frames": 1800,
+      "note": "the Gateway: the plank that moves, stayers who are left and found again, and the way out"
+    },
+    {
+      "name": "play-gateway-boss",
+      "input": "runs/play/play-gateway-boss.txt",
+      "options": {
+        "level": "gateway-boss"
+      },
+      "frames": 1500,
+      "note": "Tremor beaten, and the walk to the gate behind him"
+    },
+    {
+      "name": "play-gateway-boss-2",
+      "input": "runs/play/play-gateway-boss-2.txt",
+      "options": {
+        "level": "gateway-boss"
+      },
+      "frames": 1839,
+      "note": "Tremor: struck, blocked, and caught by hand at the end of the ninth kombo"
+    },
+    {
+      "name": "play-outworld",
+      "input": "runs/play/play-outworld.txt",
+      "options": {
+        "level": "outworld"
+      },
+      "frames": 1560,
+      "note": "Outworld: the dragon's eyes, the bridge, the teleporters, and the way out"
+    },
+    {
+      "name": "play-outworld-2",
+      "input": "runs/play/play-outworld-2.txt",
+      "options": {
+        "level": "outworld-2"
+      },
+      "frames": 1140,
+      "note": "the second level of Outworld: fights, and the way out"
+    },
+    {
+      "name": "play-outworld-3",
+      "input": "runs/play/play-outworld-3.txt",
+      "options": {
+        "level": "outworld-3"
+      },
+      "frames": 1020,
+      "note": "the third level of Outworld: fights, and the way out"
+    },
+    {
+      "name": "play-outworld-boss",
+      "input": "runs/play/play-outworld-boss.txt",
+      "options": {
+        "level": "outworld-boss"
+      },
+      "frames": 1740,
+      "note": "Kano: his rush, his leap with sparks and his blades"
+    },
+    {
+      "name": "play-outworld-boss-2",
+      "input": "runs/play/play-outworld-boss-2.txt",
+      "options": {
+        "level": "outworld-boss"
+      },
+      "frames": 1020,
+      "note": "Kano: shot at, his leap, and blocks"
+    },
+    {
+      "name": "play-outworld-boss-3",
+      "input": "runs/play/play-outworld-boss-3.txt",
+      "options": {
+        "level": "outworld-boss"
+      },
+      "frames": 1312,
+      "note": "Kano: struck down and up again, and blocked"
+    },
+    {
+      "name": "play-warehouse-crates",
+      "input": "runs/play/play-warehouse-crates.txt",
+      "frames": 947,
+      "note": "the Warehouse: crates pushed and pulled until something is in the way"
+    },
+    {
+      "name": "play-tunnels-crates",
+      "input": "runs/play/play-tunnels-crates.txt",
+      "options": {
+        "level": "tunnels"
+      },
+      "frames": 1080,
+      "note": "the Tunnels: crates pushed and pulled until something is in the way"
+    }
+  ]
+}

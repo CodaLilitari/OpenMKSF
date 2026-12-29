@@ -9,15 +9,15 @@
 
 #include "game.h"
 
-enum { FIGHT_EFFECT_BYTES = 364 };
+enum { FIGHT_EFFECT_BYTES = 364, STREAK_PLACES = 5 };
 
 /* These begin like every object. */
 struct swing_streak {
     union {
         SIZE(0x16C)
         FIELD(0x58, uint8_t color[3])                   /* it gets darker towards its end */
-        FIELD(0x64, struct short_vector outer[5])       /* where the first limb was, the last frame first. There is room for 16. */
-        FIELD(0xE4, struct short_vector inner[5])       /* and the other one */
+        FIELD(0x64, struct short_vector outer[STREAK_PLACES])           /* where the first limb was, the last frame first; */
+        FIELD(0xE4, struct short_vector inner[STREAK_PLACES])           /* and the other one. There is room for 16. */
     };
 };
 
@@ -43,9 +43,11 @@ struct blade_glint {
     };
 };
 
-/* The streak behind a blow, a band between two limbs. color: 0 gray, 1 reddish, 2 bluish; red in the last blow of a kombo. */
+/* The streak behind a blow, a band between two limbs. While the last blow of a kombo lasts, all of them are red. */
+enum { STREAK_GRAY, STREAK_REDDISH, STREAK_BLUISH };
 /* 80050908 */ void swing_streak_start(struct object *object, int32_t limb, int32_t other_limb, int32_t color, int32_t frames, int32_t unused);     /* limb: 0 to 29, other_limb: 0 to 29, frames: 0 to 100 */
 /* 80050688 */ void swing_streak_process(struct object *object, uint32_t limbs, int32_t color, uint32_t frames);                                 /* frames: 0 to 100. The other limb is in the upper half of `limbs`; what is in that of `frames` nobody reads. */
+void streak_show(struct object *object, uint32_t limbs, int32_t color, uint32_t frames, uint8_t red_in_kombo);     /* what that does, for the one in blows.h, too */
 /* 8004fc78 */ void swing_streak_draw(struct swing_streak *streak);
 
 /* A burst of blood at a limb, for 17 to 30 frames. It makes no use of what comes after the first limb. */
@@ -65,6 +67,6 @@ struct blade_glint {
 /* 800509b8 */ void cue_blood_right_fist(struct object *object, int16_t frames, int32_t track);       /* Jax's only. In no script, nor is the next. */
 /* 80050a08 */ void cue_blood_left_fist(struct object *object, int16_t frames, int32_t track);
 
-/* 8004fc70 */ void nothing_as_blow_begins(void);                                             /* called when Jax strikes at somebody */
+/* 8004fc70 */ void nothing_as_blow_begins(void);       /* called when Jax strikes at somebody. It is empty. */
 
 #endif

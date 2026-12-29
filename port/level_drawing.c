@@ -68,11 +68,20 @@ void moving_light_spread(struct moving_light *light) {
     spread_to_leaves(light, 0);
 }
 
+/* Takes a light off the list and gives the one behind it. */
+static REF(struct moving_light) moving_light_free(struct moving_light *light) {
+    REF(struct moving_light) *at = &g_moving_lights;
+    while (*at && *at != ADDRESS(light)) at = &AT(struct moving_light, *at)->next;
+    if (!*at) return 0;
+    *at = light->next;
+    heap_free(light);
+    return *at;
+}
+
 void moving_lights_update(void) {
     enum { MOVED = 512 };                               /* only after that is it worth to look again what it reaches */
-    REF(struct moving_light) *at = &g_moving_lights;
-    while (*at) {
-        struct moving_light *light = AT(struct moving_light, *at);
+    for (ref at = g_moving_lights; at;) {
+        struct moving_light *light = AT(struct moving_light, at);
         const int32_t x = light->place.x - light->spread_from.x, y = light->place.y - light->spread_from.y,
                       z = light->place.z - light->spread_from.z;
         if ((x < 0 ? -x : x) + (y < 0 ? -y : y) + (z < 0 ? -z : z) > MOVED) {
@@ -81,16 +90,13 @@ void moving_lights_update(void) {
             moving_light_spread(light);
             light->spread_from = light->place;
         }
+        int has_burnt_down = 0;
         if (!g_pause) {
             const int32_t more = random_up_to(light->flicker);
             light->reach_now = light->reach + more;
-            if (light->frames && --light->frames == 0) {
-                *at = light->next;
-                heap_free(light);
-                continue;
-            }
+            has_burnt_down = light->frames && --light->frames == 0;
         }
-        at = &light->next;
+        at = has_burnt_down ? moving_light_free(light) : light->next;
     }
 }
 
@@ -488,11 +494,7 @@ static void find_fixture_view(const struct fixture *fixture) {
     g_fixture_place.y = fixture->place.y;
     g_fixture_place.z = fixture->place.z;
     gte_load_rotation(GTE_RT11_12, &g_view);
-    for (int column = 0; column < 3; column++) {
-        for (int row = 0; row < 3; row++) gte_set(GTE_IR1 + row, fixture->placed.m[row][column]);
-        gte_do(GTE_MVMVA(1, 0, 3, 3, 0));
-        for (int row = 0; row < 3; row++) g_fixture_view.m[row][column] = gte_get(GTE_IR1 + row);
-    }
+    gte_turn_columns(&fixture->placed, &g_fixture_view);
     ApplyMatrixLV(&g_view, &g_fixture_place, (struct vector *)g_fixture_view.t);
     for (int i = 0; i < 3; i++) g_fixture_view.t[i] += g_view.t[i];
     gte_load_matrix(&g_fixture_view);

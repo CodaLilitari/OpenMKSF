@@ -259,7 +259,7 @@ struct character {
         FIELD(0x0E, int16_t health)
         FIELD(0x10, REF(struct process) process)
         FIELD(0x14, int16_t heading)                    /* where the stick or its mind wants it to go, as a direction in the world */
-        FIELD(0x16, int16_t pace)                       /* and how: 0 not at all, 1 slowly, 2 fast */
+        FIELD(0x16, int16_t pace)                       /* and how: PACE_... */
         FIELD(0x18, uint32_t flags)                     /* FLAG_...: what it can do and wants to do */
         FIELD(0x1C, int32_t mode)                       /* MODE_... */
         FIELD(0x20, int32_t wants_way)                  /* WAY_... and SIDE_...: where it wants to go, */
@@ -304,7 +304,7 @@ struct character {
         FIELD(0x118, int16_t has_note)                  /* 1: `enemy` counts, as for all but the player. Nobody reads it. */
         FIELD(0x11A, int16_t behavior)                  /* BEHAVIOR_...: what its mind is at. This and the next four are for the computer's. */
         FIELD(0x11C, int16_t behavior_frames)           /* how long already, or how long in a part of it */
-        FIELD(0x11E, uint16_t alert)                    /* 1: it knows that there is somebody to fight */
+        FIELD(0x11E, int16_t alert)                     /* 1: it knows that there is somebody to fight */
         FIELD(0x120, int16_t tries)                     /* a counter that means something else in every behavior */
         FIELD(0x122, int16_t decision_frames)           /* it stays so long with what it has decided on. One who is calm counts up with it. */
         FIELD(0x124, REF(struct enemy) enemy)           /* what stays of it when it is out of sight (enemy_posts.h) */
@@ -417,6 +417,7 @@ enum {                                                  /* character.state */
 
 enum { WAY_FORWARDS = 1, WAY_BACKWARDS = 2 };           /* character.way and wants_way. On a ladder they are up and down. */
 enum { SIDE_RIGHT = 1, SIDE_LEFT = 2 };                 /* character.side and wants_side */
+enum { PACE_NONE, PACE_SLOW, PACE_FAST };                /* character.pace */
 
 /* character.flags. Those with a button are set in the frame in which it is pressed; ..._SEEN says that this press is dealt with.
  * The buttons are the usual ones. */
@@ -514,7 +515,7 @@ enum { PRESENCE_ACTS = 1, PRESENCE_SHOULD_WAIT = 2, PRESENCE_WAITS = 4, PRESENCE
 
 enum { DEATH_BURNING = 1, DEATH_BY_KOMBO = 2, DEATH_OTHER = 3 };                /* character.death; 0 for most. No script asks for the last two. */
 
-/* character.fire. It costs health in every frame, and is over sooner if one runs. Nothing sets the last one. */
+/* character.fire. It costs health in every frame, and lasts longer if one runs. Nothing sets the last one. */
 enum { FIRE_CATCHES = 1, FIRE_BURNS = 2, FIRE_GOES_OUT = 3, FIRE_CONSUMES = 4 };
 
 enum { HURT_BY_SHOT = 5, HURT_BY_BLAST = 6 };           /* character.hurt_by, besides 0 to 4 */
@@ -587,7 +588,7 @@ struct weapon_kind {
     uint16_t range;                                     /* from how far off the computer uses it */
     uint16_t model;                                     /* as it lies about; nobody reads this one */
     uint16_t model_in_hand;                             /* both are rows of g_model_files */
-    uint16_t shot_frames;                               /* between two shots */
+    int16_t shot_frames;                                /* between two shots */
     uint16_t animation;                                 /* once it has gone off: FLAG_HAS_SHOT */
     uint16_t sound;
     uint16_t vibration;                                 /* of the controller, when the player shoots */
@@ -617,6 +618,7 @@ DATA(800b4924, REF(struct character) g_boss)            /* the last one of WHO_F
 /* What the player has, besides what he carries (inventory.h) */
 DATA(800b547c, int16_t g_lives)                         /* the one that is being lived included */
 DATA(800b4718, int32_t g_energy)                        /* smashes and charges cost 15 or 40, kombos give some back. 163 fill the bar. */
+enum { FULL_ENERGY = 180 };                             /* as a level or a life begins */
 
 /* ---- levels ---------------------------------------------------------------------------------------------------------------- */
 

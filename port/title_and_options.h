@@ -13,7 +13,12 @@
 #include "game.h"
 #include "library.h"
 
+/* ---- what all menus here and those for saved games have ------------------------------------------------------------------------ */
+
 enum { MENU_LIGHT = 128, MENU_DARK = 80 };              /* how bright the chosen line is, and all others */
+
+void menu_object_add(int32_t id, ref draw);             /* an object that does nothing but draw */
+void menu_line_draw(int32_t x, int32_t y, int chosen, const char *text);        /* always in the middle: `x` is only noted */
 
 /* ---- the title ---------------------------------------------------------------------------------------------------------- */
 

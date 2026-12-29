@@ -22,7 +22,8 @@ DATA(800b53a8, uint8_t g_text_space_width)
 DATA(800b53a0, uint8_t g_text_red)                      /* 128 of all three leaves the letters as they are */
 DATA(800b539d, uint8_t g_text_green)
 DATA(800b539c, uint8_t g_text_blue)
-DATA(800b496c, uint16_t g_text_flags)                   /* 1: they are blended with what is behind them */
+DATA(800b496c, uint16_t g_text_flags)
+enum { TEXT_TRANSLUCENT = 1 };                          /* what is behind the letters shows through them */
 DATA(800b496e, int16_t g_text_depth)                    /* the entry of the ordering table, but only for the thin and the small letters */
 DATA(800b53d4, int32_t g_last_letter)                   /* its number in the font; nobody reads it */
 
@@ -36,6 +37,19 @@ DATA(800b53cc, uint16_t g_text_palette)
 DATA(801183b0, char g_text_line[512])                   /* where nearly all put their texts together */
 
 /* 80067eb8 */ void text_style_reset(void);             /* white, and letters of one width, 8 by 8. Place, flags and depth stay. */
+
+static inline void text_at(int32_t x, int32_t y) {
+    g_text_x = g_text_left = x;
+    g_text_y = y;
+}
+
+static inline void text_color(uint8_t red, uint8_t green, uint8_t blue) {
+    g_text_red = red;
+    g_text_green = green;
+    g_text_blue = blue;
+}
+
+static inline void text_gray(uint8_t brightness) { text_color(brightness, brightness, brightness); }
 
 /* ---- signs ------------------------------------------------------------------------------------------------------------------------------ */
 

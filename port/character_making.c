@@ -38,7 +38,7 @@ void player_make(int32_t who) {
     struct character *player = character_new();
     g_player = ADDRESS(player);
     if (character_set_up(player, who)) {
-        struct object *object = AT(struct object, player->object);
+        struct object *object = object_of(player);
         object->id = PLAYER_OBJECT;
         g_energy = FULL_ENERGY;
         player->played_by = 0;
@@ -92,7 +92,7 @@ int32_t character_set_up(struct character *character, int32_t who) {
     character->decision_frames = 0;
     character->target = character->last_target = 0;
     character->blows_at_target = 0;
-    AT(struct character, g_player)->played_by = 0;
+    the_player()->played_by = 0;
     character->reaction = 0;
     character->unused_A5 = 0;
     character->unused_A8 = 0;
@@ -286,7 +286,7 @@ static int32_t limb_left(const struct object *body, int32_t limb) {
 
 void body_hang_now(struct character *character, int32_t model, int32_t limb, int32_t on, const struct short_vector *place,
                    const struct short_vector *angles) {
-    struct object *body = AT(struct object, character->object);
+    struct object *body = object_of(character);
     if (!body->limbs[on]) {
         on = limb_left(body, on);
         if (on < 0) return;
@@ -318,7 +318,7 @@ void body_hang_now(struct character *character, int32_t model, int32_t limb, int
 void body_take_off(struct character *character, int32_t limb) { body_take_off_now(character, limb); }
 
 void body_take_off_now(struct character *character, int32_t limb) {
-    struct object *body = AT(struct object, character->object);
+    struct object *body = object_of(character);
     struct part *part = AT(struct part, body->limbs[limb]);
     if (!part) return;
     body->limbs[limb] = 0;
@@ -331,7 +331,7 @@ void body_take_off_now(struct character *character, int32_t limb) {
 void shadow_make(struct character *character) {
     enum { DARKENS = 2 };                               /* the way of blending: the texture is taken away from what is there */
     struct object *object = model_object_new_as_process(numbered_model(SHADOW_MODEL));
-    struct object *body = AT(struct object, character->object);
+    struct object *body = object_of(character);
     body->shadow = ADDRESS(object);
     if (!object) return;
     object->id = SHADOW_OBJECT;

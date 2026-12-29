@@ -5,6 +5,7 @@
 #include "disc_streams.h"
 
 #include "controllers.h"
+#include "disc_files.h"
 #include "game_loop.h"
 #include "heap.h"
 #include "model_files.h"
@@ -12,10 +13,6 @@
 #include "picture_buffers.h"
 #include "process.h"
 #include "vector_math.h"
-
-enum {                                                  /* what the drive can be told */
-    DISC_GOES_TO = 2, DISC_PAUSES = 9, DISC_FILTERS = 13, DISC_SETS_MODE = 14, DISC_TELLS_PLACE = 17, DISC_STREAMS = 27
-};
 
 /* How loud what comes from the disc is, 0 to 127 */
 static void set_volumes(uint8_t volume) {
@@ -35,22 +32,20 @@ void speech_send(uint8_t command) {
 }
 
 void speech_begin(int32_t first, int32_t end, int32_t in_a_hurry) {
-    enum { FAST = 0x80, SOUND = 0x40, ONE_CHANNEL = 0x08 };
-    const uint8_t mode[4] = {FAST | SOUND | ONE_CHANNEL, 0, 0, 0};
+    const uint8_t mode[4] = {DRIVE_FAST | DRIVE_PLAYS_SOUND | DRIVE_ONE_CHANNEL, 0, 0, 0};
     g_speech_first = first;
     g_speech_first_again = first;
     g_speech_end = end;
     g_speech_zero = 0;
-    CdControlF(DISC_SETS_MODE, mode);
+    CdControlF(DRIVE_SETS_MODE, mode);
     if (in_a_hurry) VSync(3);
     else process_sleep(2);
-    speech_send(DISC_STREAMS);
+    speech_send(DRIVE_STREAMS);
 }
 
 /* The next sector to be played. Lets the others run until the drive has answered. */
 static int32_t speech_place(void) {
-    enum { ANSWERED = 2 };
-    while (CdSync(0, g_speech_answer) != ANSWERED) process_sleep(1);
+    while (CdSync(0, g_speech_answer) != DRIVE_DONE) process_sleep(1);
     return CdPosToInt((const struct cd_position *)&g_speech_answer[2]);
 }
 
@@ -63,17 +58,17 @@ void speech_play(const char *file, uint8_t channel) {
     int32_t first = CdPosToInt(&found.position), end = CdPosToInt(&found.position) + (int32_t)(found.bytes / 2048);
     speech_begin(first, end, 0);
     const uint8_t filter[4] = {1, channel, 0, 0};
-    CdControlF(DISC_FILTERS, filter);
+    CdControlF(DRIVE_FILTERS, filter);
     process_sleep(30);
     for (;;) {
-        if (CdControlF(DISC_TELLS_PLACE, NULL)) {
+        if (CdControlF(DRIVE_TELLS_PLACE, NULL)) {
             g_speech_now = speech_place();
             if (g_speech_now > g_speech_end - LAST_SECTORS) break;
         }
         process_sleep(1);
     }
     set_volumes(0);
-    while (!CdControlF(DISC_PAUSES, NULL)) process_sleep(1);
+    while (!CdControlF(DRIVE_PAUSES, NULL)) process_sleep(1);
 }
 
 void speech_stop(void) {
@@ -136,10 +131,10 @@ void movie_decoder_reset(struct movie_decoder *decoder, int32_t x, int32_t y, in
 }
 
 void movie_begin_reading(const struct cd_position *where) {
-    enum { STREAM = 0x100, FAST = 0x80, SOUND = 0x40 };
+    enum { INTO_THE_RING = 0x100 };                     /* a mode of the library's */
     do {
-        while (!CdControl(DISC_GOES_TO, (const uint8_t *)where, NULL)) {}
-    } while (!CdRead2(STREAM | FAST | SOUND));
+        while (!CdControl(DRIVE_GOES_TO, (const uint8_t *)where, NULL)) {}
+    } while (!CdRead2(INTO_THE_RING | DRIVE_FAST | DRIVE_PLAYS_SOUND));
 }
 
 void movie_begin(const struct cd_position *where, ref on_strip) {
@@ -219,13 +214,11 @@ void movie_wait_for_frame(struct movie_decoder *decoder) {
 
 /* ---- movies: playing one --------------------------------------------------------------------------------------------- */
 
-/* Makes both halves of the video memory black that pictures are in. */
-static void clear_both(void) {
-    const struct rect upper = {0, 0, 512, 240}, lower = {0, 256, 512, 496};
-    ClearImage(&upper, 0, 0, 0);
-    DrawSync(0);
-    VSync(0);
-    ClearImage(&lower, 0, 0, 0);
+/* The two places for pictures in the video memory. The second goes on below them, for nothing. */
+static const struct rect upper_picture = {0, 0, 512, 240}, lower_picture = {0, 256, 512, 496};
+
+static void make_black(const struct rect *picture) {
+    ClearImage(picture, 0, 0, 0);
     DrawSync(0);
     VSync(0);
 }
@@ -273,7 +266,8 @@ static void play_frames(struct movie_decoder *decoder, int32_t can_skip) {
         controllers_read();
         if (g_buttons & (BUTTON_CROSS | BUTTON_START) && can_skip) g_movie_stops = MOVIE_SKIPPED;
         if (g_movie_stops) {
-            set_volumes(g_disc_volumes[0] > SOFTER_EACH_FRAME ? g_disc_volumes[0] - SOFTER_EACH_FRAME : 0);
+            int8_t softer = g_disc_volumes[0] - SOFTER_EACH_FRAME;
+            set_volumes(softer > 0 ? softer : 0);
             if (g_disc_volumes[0] == 0) return;
         }
     }
@@ -284,7 +278,8 @@ void movie_play(const char *file, int32_t frames, int32_t serve_disc, int32_t ca
     g_game_state = GAME_MOVIE;
     DrawSync(0);
     VSync(0);
-    clear_both();
+    make_black(&upper_picture);
+    make_black(&lower_picture);
     describe_movie(frames);
     show(0, 480, 240);
     VSync(0);
@@ -306,14 +301,13 @@ void movie_play(const char *file, int32_t frames, int32_t serve_disc, int32_t ca
 
     DecDCToutCallback(0);
     StUnSetRing();
-    CdControlB(DISC_PAUSES, NULL, NULL);
+    CdControlB(DRIVE_PAUSES, NULL, NULL);
     VSync(0);
     VSync(0);
     DrawSync(0);
     VSync(0);
-    const struct rect upper = {0, 0, 512, 240}, lower = {0, 256, 512, 496};
-    ClearImage(&upper, 0, 0, 0);
-    ClearImage(&lower, 0, 0, 0);
+    ClearImage(&upper_picture, 0, 0, 0);
+    ClearImage(&lower_picture, 0, 0, 0);
     DrawSync(0);
     free_buffers();
     VSync(0);
