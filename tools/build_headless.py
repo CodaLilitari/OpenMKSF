@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_SOURCES = ["cpu.c", "memory.c", "bios.c", "gte.c", "time.c", "irq.c", "timers.c", "gpu.c", "dma.c",
                    "cdrom.c", "spu.c", "audio_pack.c", "sio0.c", "mdec.c", "fiber.c", "card.c", "net.c",
                    "libetc.c", "libapi.c", "libcd_direct.c", "libgpu_direct.c", "libpad.c", "libmcrd.c",
-                   "libpress.c", "libspu.c", "psyq_api.c", "psyq_gpu.c", "psyq_gte.c", "port.c", "headless.c"]
+                   "libpress.c", "libspu.c", "psyq_api.c", "psyq_gpu.c", "psyq_gte.c", "psyq_spu.c", "port.c", "headless.c"]
 
 
 def toolkit() -> Path:

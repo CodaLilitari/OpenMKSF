@@ -51,7 +51,11 @@ void SetGeomScreen(int32_t distance) { psyq_set_geom_screen(distance); }
 int32_t RotTransPers(const struct short_vector *v, uint32_t *place, int32_t *depth_cue, int32_t *flags) { return psyq_rot_trans_pers(THREE(v), place, depth_cue, flags); }
 void RotTrans(const struct short_vector *v, struct vector *result, int32_t *flags) { psyq_rot_trans(THREE(v), VECTOR(result), flags); }
 
-/* What the library keeps in the room while it works, behind the three numbers that it is given, C has in variables. */
+/* What the library keeps in the room while it works, behind the three numbers that it is given, C has in variables. The game asks
+ * for 1 or 3 times. With more than 5 the library writes behind its room. */
+CHECK_WITH(DivideF4, "g_quad_divider.times=1", "g_quad_divider.width=512", "g_quad_divider.height=240")
+CHECK_WITH(DivideF4, "g_quad_divider.times=3", "g_quad_divider.width=512", "g_quad_divider.height=240")
+CHECK_WITH(DivideF4, "g_quad_divider.times=5", "g_quad_divider.width=320", "g_quad_divider.height=200")
 ref DivideF4(const struct short_vector *a, const struct short_vector *b, const struct short_vector *c, const struct short_vector *d, const uint32_t *color, ref packets, ref order, ref room) {
     const int16_t *const corners[4] = {THREE(a), THREE(b), THREE(c), THREE(d)};
     const int32_t *how = AT(const int32_t, room);
@@ -89,3 +93,13 @@ void FntFlush(int32_t stream) { (void)stream; }
 
 int32_t EnterCriticalSection(void) { return psyq_enter_critical_section(); }
 void ExitCriticalSection(void) { psyq_exit_critical_section(); }
+
+/* ---- sound --------------------------------------------------------------------------------------------------------------- */
+
+void SpuInit(void) { _SpuInit(0); }
+int32_t SpuInitMalloc(int32_t blocks, ref list) { return psyq_spu_init_malloc(blocks, AT(uint32_t, list)); }
+int32_t SpuSetTransferMode(int32_t mode) { return psyq_spu_set_transfer_mode(mode); }
+
+/* The library closes the event that its SpuInit has opened for the end of a transfer, and forgets the functions that wait for it.
+ * The runtime's SpuInit opens none: a transfer is over as soon as it is asked for. */
+void SpuQuit(void) {}
