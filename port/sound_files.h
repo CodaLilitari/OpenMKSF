@@ -28,7 +28,9 @@ DATA(8009b6ec, uint8_t g_volume_curve[128])             /* for the driver: how l
 DATA(8009b76c, uint16_t g_pan_curve[128])               /* and each place between left and right: a quarter of a sine */
 DATA(801075b0, uint8_t g_instrument_memory[15808])      /* what the driver keeps of mkmsf.wmd */
 DATA(8010b370, uint8_t g_sequence_table_memory[4400])   /* and of mkmsf.wsd */
-DATA(800b4f00, REF(const char) g_instrument_file)       /* their names */
+DATA(80010dc0, char g_instrument_file_name[12])         /* mkmsf.wmd */
+DATA(80010dcc, char g_sequence_table_file_name[12])     /* mkmsf.wsd */
+DATA(800b4f00, REF(const char) g_instrument_file)       /* where these names are */
 DATA(800b4f04, REF(const char) g_sequence_table_file)
 
 /* 80020d04 */ void sound_start(void);
