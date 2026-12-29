@@ -5,6 +5,7 @@
 #include "vector_math.h"
 
 #include "controllers.h"
+#include "extras.h"
 #include "game.h"
 #include "gte_matrices.h"
 
@@ -158,8 +159,8 @@ enum { VIEW_HALF_WIDTH = 256 + 10, VIEW_HALF_HEIGHT = 120 + 10 };
 int32_t sphere_out_of_view(const struct point *middle, int32_t radius) {
     int32_t end = middle->z + radius, x = middle->x >> 1, y = middle->y >> 1;
     if (end <= 0 || middle->z - radius >= VIEW_DEPTH) return 1;
-    int32_t scale = 0x10000 / end;
-    return (x - radius) * scale > VIEW_HALF_WIDTH * 256 || (x + radius) * scale < -VIEW_HALF_WIDTH * 256
+    int32_t scale = 0x10000 / end, half_width = extra_half_width(VIEW_HALF_WIDTH);
+    return (x - radius) * scale > half_width * 256 || (x + radius) * scale < -half_width * 256
         || (y - radius) * scale > VIEW_HALF_HEIGHT * 256 || (y + radius) * scale < -VIEW_HALF_HEIGHT * 256;
 }
 
@@ -167,8 +168,9 @@ int32_t sphere_in_view(const struct point *middle, int32_t radius) {
     if (sphere_out_of_view(middle, radius)) return NOT_IN_VIEW;
     int32_t front = middle->z - radius;
     if (front <= 0 || middle->z + radius >= VIEW_DEPTH) return PARTLY_IN_VIEW;
-    int crosses_edge = ((middle->x + radius) << 12) / front > VIEW_HALF_WIDTH * 16
-                    || ((middle->x - radius) << 12) / front < -VIEW_HALF_WIDTH * 16
+    const int32_t half_width = extra_half_width(VIEW_HALF_WIDTH);
+    int crosses_edge = ((middle->x + radius) << 12) / front > half_width * 16
+                    || ((middle->x - radius) << 12) / front < -half_width * 16
                     || ((middle->y + radius) << 12) / front > VIEW_HALF_HEIGHT * 16
                     || ((middle->y - radius) << 12) / front < -VIEW_HALF_HEIGHT * 16;
     return crosses_edge ? PARTLY_IN_VIEW : IN_VIEW;

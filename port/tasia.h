@@ -75,7 +75,7 @@ DATA(800b54b0, int32_t g_tasia_orb_count)
 DATA(800b54b4, int32_t g_tasia_orb_flies)               /* 1: only one at a time */
 
 /* 8007a390 */ void tasia_orb_start(REF(struct object) tasia, int16_t number);  // number: 0 to 3
-/* 80079ad0 */ void tasia_orb_process(const struct object *tasia, int32_t number);  /* until she is dead. Holds the player for 20 frames when it gets to him. */  // number: 0 to 3
+/* 80079ad0 */ void tasia_orb_process(const struct object *tasia, int32_t number);  /* until she is dead. Flies off by itself when the player comes near, and holds him for 20 frames when it gets to him. */  // number: 0 to 3
 
 /* ---- dynamite ---------------------------------------------------------------------------------------------------------------- */
 

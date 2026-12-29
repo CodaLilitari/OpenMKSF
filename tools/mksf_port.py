@@ -26,6 +26,7 @@ import port  # noqa: E402
 
 WORK = Path(os.environ.get("MKSF_PORT") or ROOT.parent / "port-work").resolve()
 CONFIG = {"us": "slus_00824", "p1999": "p1999"}
+ADDED = ("bodies", "blood")                             # options for what is ours (src/added): the original knows nothing of it
 
 
 def files(edition: str) -> dict:
@@ -74,7 +75,8 @@ def runs(edition: str):
                              "--disc", files(edition)["disc"], "--disable-device", ",".join(manifest["disable_devices"])]
                 arguments += ["--input", str(ROOT / case["input"])] if case.get("input") else []
                 for name, value in case.get("options", {}).items():
-                    arguments += ["--option", f"{name}={value}"]
+                    if name not in ADDED:
+                        arguments += ["--option", f"{name}={value}"]
                 for poke in case.get("pokes", []):
                     arguments += ["--poke", poke]
                 if case.get("card"):
@@ -88,6 +90,10 @@ def sources() -> list[Path]:
     return [*(KIT / "runtime" / name for name in build_headless.RUNTIME_SOURCES), *sorted((ROOT / "src").glob("*.c"))]
 
 
+def added() -> list[Path]:
+    return sorted((ROOT / "src" / "added").glob("*.c"))
+
+
 def edition(name: str, code: tuple[tuple[int, int], ...], gp: int, switches: tuple[int, ...], shows: int) -> port.Edition:
     disc = json.loads((ROOT / "data" / f"disc-{name}.json").read_text(encoding="utf-8"))
     return port.Edition(name=name, exe_sha256=disc["boot"]["sha256"], config=f"config/{CONFIG[name]}.json", code=code, gp=gp,
@@ -96,7 +102,7 @@ def edition(name: str, code: tuple[tuple[int, int], ...], gp: int, switches: tup
 
 
 GAME = port.Game(
-    name="OpenMKSF", root=ROOT, script="tools/mksf_port.py", work=WORK, sources=sources,
+    name="OpenMKSF", root=ROOT, script="tools/mksf_port.py", work=WORK, sources=sources, added=added,
     # the game, then Midway's sound driver, which has parts of Sony's libspu in between
     editions=(edition("us", ((0x80010000, 0x8007D590), (0x80090E4C, 0x80096C64), (0x80097B24, 0x8009823C),
                              (0x8009866C, 0x8009B188)), 0x800B43CC, (0x800164C0, 0x80016538), 0x8008AE38),

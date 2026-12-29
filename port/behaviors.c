@@ -133,7 +133,6 @@ static int is_woman(int32_t who) {
 }
 
 void alarm_raise(const struct character *by, const struct point *place, uint16_t frames) {
-    enum { SOUND_MAN_CALLS = 88 };
     if (!g_known_of_player.alarm_frames && !is_woman(by->who)) play_sound(SOUND_MAN_CALLS, place_of(by));
     g_known_of_player.seen_at = *place;
     g_known_of_player.alarm_frames = frames;
@@ -385,7 +384,8 @@ void alert_follows(struct character *character) {
         if (sees) behavior_change(character, BEHAVIOR_APPROACHES);
         return;
     }
-    /* First along x and then along z, or the other way round. The original forgets the height of the second corner. */
+    /* First along x and then along z, or the other way round. The original forgets the height of the second corner, so that it
+     * may look at the plan of another storey. */
     const struct point corners[] = {{there->x, here->y, here->z}, {here->x, here->y, there->z}};
     for (int i = 0; i < 2; i++) {
         if (line_is_blocked(here, &corners[i]) || line_is_blocked(&corners[i], there)) continue;
@@ -469,8 +469,9 @@ static void wait_for_way(struct character *character) {
 
 CHECK_WITH(alert_searches, "character->tries=20")
 CHECK_WITH(alert_searches, "character->mind->lost_frames=5", "g_player->object->place.x=100000")
-CHECK_WITH(alert_searches, "character->tries=20", "character->mind->way_length=30", "character->mind->spot_distance=65535",
-           "character->state=2", "g_player->object->place.y=20000", "g_hearing_distance=20000")
+CHECK_WITH(alert_searches, "character->tries=20", "character->mind->spot_distance=65535", "character->state=2",
+           "g_player->object->place.x=character->object->place.x", "g_player->object->place.y=20000",
+           "g_player->object->place.z=character->object->place.z")
 void alert_searches(struct character *character) {
     enum { TRIES_TO_LISTEN = 11 };
     const int32_t distance = characters_apart(character, the_player());

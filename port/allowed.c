@@ -7,18 +7,22 @@
  */
 #include "animation_scripts.h"
 #include "behaviors.h"
+#include "attacks_and_deaths.h"
 #include "character_making.h"
+#include "character_movement.h"
 #include "chip_voices.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
 #include "experience.h"
 #include "follow_camera.h"
+#include "game_sounds.h"
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
 #include "model_objects.h"
 #include "numbered_models.h"
 #include "no_face.h"
+#include "particles.h"
 #include "picture_buffers.h"
 #include "process.h"
 #include "sequence_tracks.h"
@@ -79,6 +83,7 @@ static const struct stretch never_changes[] = {
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
     {0x800B48C0u, 8},                                       /* a line feed and a sign for level_choice_draw */
+    {0x800B4958u, 16},                                      /* "cyl_r" and "fxmaps" for arms_glow_find_textures */
     {0x800B49F8u, 0xB0},                                    /* short texts: of messages and pages, names of kombos and levels, */
     {0x800B4AB0u, 8},                                       /* and what is said about the memory card */
     ALL_OF(g_big_stack),
@@ -89,6 +94,8 @@ static const struct stretch never_changes[] = {
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
     ALL_OF(g_behaviors),
     ALL_OF(g_behaviors_of),
+    ALL_OF(g_sounds),                                       /* The way to play one is a row of the next table. */
+    ALL_OF(g_sound_ways),
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
@@ -97,7 +104,16 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_kombos),
     ALL_OF(g_experience_levels),
     ALL_OF(g_old_fight_specials),
-    {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
+    ALL_OF(g_blow_animations),
+    ALL_OF(g_sidestep_strides),
+    ALL_OF(g_stance_sidestep_strides),
+    ALL_OF(g_ledge_strides),
+    {0x800ADF50u, 0x804},                                   /* The library's tables: sines, */
+    {0x800AE770u, 0x4B24},                                  /* square roots, both together, angles */
+    {0x800B3FE0u, 12},                                      /* constants of its sprintf; ours is that of C */
+    {0x800B4744u, 3},                                       /* "%c", with a number behind it in the same word; */
+    {0x800B4794u, 4},                                       /* the sign for Cross; */
+    {0x800B49DCu, 8},                                       /* and that with " - %s". The check does not see that these are texts. */
     ALL_OF(g_skeleton_body),
     ALL_OF(g_skeleton_body_2),
     ALL_OF(g_skeleton_tasia),
@@ -114,6 +130,8 @@ static const struct stretch never_changes[] = {
     {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
     {ADDRESS_g_tracks_to_look_at, 16},                      /* and where all of that is, as it was noted when the instruments */
     {ADDRESS_g_chip_state, 44},                             /* were loaded */
+    {ADDRESS_g_the_sound_state, offsetof(struct sound_state, sequences)},
+    {ADDRESS_g_the_sound_state + offsetof(struct sound_state, pad), sizeof(struct sound_state) - offsetof(struct sound_state, pad)},
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
@@ -131,21 +149,32 @@ static int is_of_a_model(uint32_t address) {
 }
 
 int port_never_changes(uint32_t address) {
-    /* The tree of a level: which nodes follow a node, and which leaf it is. With other numbers it could lead back to itself, where
-     * the original goes on until its stack is full, or to no leaf at all. */
+    /* The tree of a level: which nodes follow a node, which leaf it is, and the ball around it. With other numbers it could lead
+     * back to itself, where the original goes on until its stack is full, to no leaf at all, or to where no captured call was. */
     enum { MOST_NODES = 256 };                              /* The number that belongs to a captured call is not always there. */
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
+        in_node < offsetof(struct level_node, plane) &&
+        (in_node < offsetof(struct level_node, light_note) || in_node >= offsetof(struct level_node, center))) return 1;
+    /* How many faces a fixture has, which, and its solid. With more than there are, a texture that slides would take along all
+     * that lies behind them. */
+    enum { MOST_FIXTURES = 64 };
+    uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
+    if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) &&
+        (in_fixture < offsetof(struct fixture, angles) || in_fixture == offsetof(struct fixture, solid))) return 1;
         in_node < offsetof(struct level_node, light_note)) return 1;
+    /* Which solids belong to a fixture, and what it and its chunks look like when it breaks: numbers in the level's file */
+    const uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
+    if (in_fixtures < g_fixture_count * sizeof(struct fixture) && in_fixture >= offsetof(struct fixture, solid) &&
+        in_fixture < offsetof(struct fixture, toughness)) return 1;
+    /* A particle that is free has no kind, and no age either. */
+    const uint32_t in_particles = address - ADDRESS_g_particles;
+    if (in_particles < sizeof g_particles && in_particles % sizeof(struct particle) == offsetof(struct particle, kind) &&
+        g_particles[in_particles / sizeof(struct particle)].kind == -1) return 1;
     /* The floor plans of a level: the numbers of each belong to its cells, which are 128 or 256 wide. */
     enum { MOST_FLOOR_PLANS = 3 };
     if (address - g_floor_plans < MOST_FLOOR_PLANS * sizeof(struct floor_plan)) return 1;
     return is_of_a_model(address) || IS_IN(never_changes, address);
-    /* How many columns and rows a floor plan has. With others, a cell would lie behind the end of the plan. */
-    const uint32_t in_plans = address - g_floor_plans;
-    if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
-        in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
-    return IS_IN(never_changes, address);
 }
 
 /* ---- what never comes back ------------------------------------------------------------------------------------------------ */

@@ -494,11 +494,7 @@ static void find_fixture_view(const struct fixture *fixture) {
     g_fixture_place.y = fixture->place.y;
     g_fixture_place.z = fixture->place.z;
     gte_load_rotation(GTE_RT11_12, &g_view);
-    for (int column = 0; column < 3; column++) {
-        for (int row = 0; row < 3; row++) gte_set(GTE_IR1 + row, fixture->placed.m[row][column]);
-        gte_do(GTE_MVMVA(1, 0, 3, 3, 0));
-        for (int row = 0; row < 3; row++) g_fixture_view.m[row][column] = gte_get(GTE_IR1 + row);
-    }
+    gte_turn_columns(&fixture->placed, &g_fixture_view);
     ApplyMatrixLV(&g_view, &g_fixture_place, (struct vector *)g_fixture_view.t);
     for (int i = 0; i < 3; i++) g_fixture_view.t[i] += g_view.t[i];
     gte_load_matrix(&g_fixture_view);

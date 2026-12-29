@@ -65,7 +65,9 @@ enum {
     SHOTS_PROCESS = 113,                                /* rockets and grenades, and what follows a shot or a death: a wait, blood, the points */
     THROWN_THING_PROCESS = 114,                         /* a cigarette, dynamite, a weapon that somebody drops */
     ENEMIES_COME_OUT_PROCESS = 116, WAY_SEARCH_PROCESS = 117,
-    PRESS_PROCESS = 144, PAUSE_PROCESS = 160, INVENTORY_PROCESS = 192, TOLD_TEXT_PROCESS = 193, HOLD_PROCESS = 202,
+    PRESS_PROCESS = 144, PAUSE_PROCESS = 160,
+    PLAYER_DEATH_PROCESS = 161,                         /* he loses a life */
+    INVENTORY_PROCESS = 192, TOLD_TEXT_PROCESS = 193, HOLD_PROCESS = 202,
     TURN_PROCESS = 204, ARMED_BLOW_PROCESS = 205, ENEMIES_AGAIN_PROCESS = 206, COMPUTER_PROCESS = 208, SPEECH_PROCESS = 209
 };
 
@@ -298,6 +300,7 @@ struct character {
         FIELD(0xF0, ref on_death)                       /* a function: (character, what has killed it: a REACTION_...) */
         FIELD(0x108, REF(struct object) last_target)
         FIELD(0x10C, int32_t blows_at_target)           /* how many in a row were meant for the same one */
+        FIELD(0x114, int16_t unused_114)                /* only ever cleared, as the two bytes at 18Ah are */
         FIELD(0x116, int16_t blocks)                    /* how many blows of the player's it blocks, of 100 */
         FIELD(0x118, int16_t has_note)                  /* 1: `enemy` counts, as for all but the player. Nobody reads it. */
         FIELD(0x11A, int16_t behavior)                  /* BEHAVIOR_...: what its mind is at. This and the next four are for the computer's. */
@@ -342,6 +345,7 @@ struct character {
         FIELD(0x180, uint32_t flags2)                   /* FLAG2_...: what goes on with it */
         FIELD(0x184, int32_t hurt_by)                   /* HURT_BY_..., or 0 to 4 for how hard the last blow was */
         FIELD(0x188, int16_t fight_choice)              /* its mind's: which of g_fight_choices it does */
+        FIELD(0x18A, uint8_t unused_18A[2])
         FIELD(0x18C, ref on_hit)                        /* a function: (who is hit, by whom, as hurt_by, health lost). First that of the */
                                                         /* one who hits is called, then that of the one who is hit. */
         FIELD(0x190, struct point goal)                 /* where its mind goes, or the level walks the player: FLAG_GOES_TO_GOAL */
@@ -435,6 +439,7 @@ enum {
     FLAG_SMASH = 0x8000, FLAG_BIG_SMASH = 0x20000000,   /* on the ground: a punch with the turbo button */
     FLAG_BLOCKS = 0x40000,
     FLAG_CAN_BLOCK = 0x80000,                           /* the button for that counts although it cannot act */
+    FLAG_UNUSED = 0x100000,                             /* only ever cleared */
     FLAG_IS_HELD = 0x200000,                            /* somebody holds it: it must not move by itself */
     FLAG_LIES = 0x400000,
     FLAG_ON_BACK = 0x800000,                            /* and not on its face */
@@ -493,7 +498,9 @@ enum {
 
 /* What a character strikes (character.blow). Punches and kicks have even numbers; the other hand or foot is 1 more. */
 enum {
+    BLOW_LOW_PUNCH = 2,
     BLOW_FROM_KNEE = 6,                                 /* of somebody who holds the other */
+    BLOW_HIGH_PUNCH = 8,
     BLOW_BACK_PUNCH = 10,                               /* somebody is behind him */
     BLOW_KICK = 0x100,
     BLOW_RUSH = 0x1100,                                 /* a boss runs into the player */
@@ -502,6 +509,7 @@ enum {
     BLOW_BY_SNIPER = 0x2009,
     BLOW_MEETS_SEVERAL = 0x4000,                        /* it does not end with the first one it meets */
     BLOW_QUAKE = 0x4016,
+    BLOW_SWEEP = 0x4106,
     BLOW_BACK_KICK = 0x410A
 };
 
@@ -510,7 +518,7 @@ enum { PRESENCE_ACTS = 1, PRESENCE_SHOULD_WAIT = 2, PRESENCE_WAITS = 4, PRESENCE
 
 enum { DEATH_BURNING = 1, DEATH_BY_KOMBO = 2, DEATH_OTHER = 3 };                /* character.death; 0 for most. No script asks for the last two. */
 
-/* character.fire. It costs health in every frame, and is over sooner if one runs. Nothing sets the last one. */
+/* character.fire. It costs health in every frame, and lasts longer if one runs. Nothing sets the last one. */
 enum { FIRE_CATCHES = 1, FIRE_BURNS = 2, FIRE_GOES_OUT = 3, FIRE_CONSUMES = 4 };
 
 enum { HURT_BY_SHOT = 5, HURT_BY_BLAST = 6 };           /* character.hurt_by, besides 0 to 4 */
@@ -583,7 +591,7 @@ struct weapon_kind {
     uint16_t range;                                     /* from how far off the computer uses it */
     uint16_t model;                                     /* as it lies about; nobody reads this one */
     uint16_t model_in_hand;                             /* both are rows of g_model_files */
-    uint16_t shot_frames;                               /* between two shots */
+    int16_t shot_frames;                                /* between two shots */
     uint16_t animation;                                 /* once it has gone off: FLAG_HAS_SHOT */
     uint16_t sound;
     uint16_t vibration;                                 /* of the controller, when the player shoots */

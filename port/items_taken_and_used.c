@@ -97,8 +97,9 @@ void weapon_falls_process(struct character *character) {
     body_take_off(character, LIMB_RIGHT_THING);
     character->weapon_wanted = character->weapon_in_hand = 0;
     struct item_object *lying = (struct item_object *)item_place(item_of(weapon), 0, body->place.x, height, body->place.z);
-    lying->flags &= ~LYING_CAN_BE_TAKEN;
     character->weapon = 0;
+    if (!lying) return;                                 /* There are too many objects already. */
+    lying->flags &= ~LYING_CAN_BE_TAKEN;
 
     /* It was to fly away from the player, too: the original works out the way, and then clears it. */
     for (int32_t speed = -UP;; speed += FASTER) {
@@ -208,9 +209,11 @@ void detonator_process(int32_t x, int32_t y, int32_t z) {
     flat_vector(STEP, player->angles[1], &lies);
     lies = (struct point){lies.x + player->place.x, player->place.y - ABOVE_FLOOR, lies.z + player->place.z};
     struct object *detonator = item_place(ITEM_DETONATOR, 0, lies.x, lies.y, lies.z);
-    struct item_object *item = (struct item_object *)detonator;
-    item->flags &= ~LYING_CAN_BE_TAKEN;
-    item->flags |= LYING_STILL;
+    if (detonator) {                                    /* else there are too many objects already */
+        struct item_object *item = (struct item_object *)detonator;
+        item->flags &= ~LYING_CAN_BE_TAKEN;
+        item->flags |= LYING_STILL;
+    }
     process_sleep(15);
     for (int i = 0; i < 3; i++) {
         detonator_blink(&lies);
@@ -227,7 +230,7 @@ void detonator_process(int32_t x, int32_t y, int32_t z) {
     explosion_start(&another, PARTICLE_EXPLOSION);
     another = somewhere_around(middle, 192);
     explosion_start(&another, PARTICLE_EXPLOSION);
-    object_free(detonator);
+    if (detonator) object_free(detonator);
 
     struct shot shot = {0};
     shot.place = (struct vector){lies.x, lies.y, lies.z, 0};
