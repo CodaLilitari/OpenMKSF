@@ -103,7 +103,7 @@ DATA(800b43b4, int32_t g_driver_memory_is_own)          /* it did not come from 
 /* 80099a50 */ int32_t instrument_zone_count(void);
 /* 80099a80 */ int32_t instrument_sample_count(void);
 
-DATA(800b43c4, ref g_instrument_file_on_fault)          /* a function: (argument, FILE_...). 0, as for the other files. */
+DATA(800b43c4, ref g_instrument_file_on_fault)          // 0 to 0: a function, (argument, FILE_...), but nobody sets it, as for the other files
 DATA(800b43c8, uint32_t g_instrument_file_fault_argument)
 /* 80099994 */ void instrument_file_fault(int32_t fault);                       // fault: 1 to 3
 /* 800999f8 */ void instrument_file_set_on_fault(ref function, uint32_t argument);  /* nobody calls it */
@@ -142,7 +142,7 @@ GONE(80098cf8, "nothing calls it; it would load a sequence from the file of all,
 GONE(800990e8, "nothing calls it; it would load several")
 GONE(800987b8, "nothing calls it; it would read a sequence, with the tracks where sequence_use has them")
 
-DATA(80122580, ref g_sequence_table_on_fault)
+DATA(80122580, ref g_sequence_table_on_fault)           // 0 to 0: nobody sets it
 DATA(80122584, uint32_t g_sequence_table_fault_argument)
 /* 8009866c */ void sequence_table_fault(int32_t fault);                        // fault: 1 to 3
 /* 800986a4 */ void sequence_table_set_on_fault(ref function, uint32_t argument);  /* nobody calls it */

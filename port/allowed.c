@@ -18,6 +18,8 @@
 #include "follow_camera.h"
 #include "game_sounds.h"
 #include "heap.h"
+#include "inventory.h"
+#include "inventory_screen.h"
 #include "level_geometry.h"
 #include "library.h"
 #include "model_objects.h"
@@ -119,6 +121,19 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_quad_divider),                                 /* what DivideF4 is given: library.c says what to try */
     ALL_OF(g_pause_menu_steps),                             /* which menu follows which */
     ALL_OF(g_game_over_steps),
+    ALL_OF(g_pause_menu),                                   /* and what is in them */
+    ALL_OF(g_pause_2_menu),
+    ALL_OF(g_sure_menu),
+    ALL_OF(g_game_over_menu),
+    ALL_OF(g_items_page),                                   /* what the pages of the inventory are made of */
+    ALL_OF(g_kombos_page),
+    ALL_OF(g_messages_page),
+    ALL_OF(g_items_page_textures),
+    ALL_OF(g_kombos_page_textures),
+    ALL_OF(g_messages_page_textures),
+    ALL_OF(g_old_inventory_layouts),
+    ALL_OF(g_item_kinds),
+    ALL_OF(g_cell_steps),
     ALL_OF(g_blow_animations),
     ALL_OF(g_sidestep_strides),
     ALL_OF(g_stance_sidestep_strides),
@@ -191,6 +206,9 @@ int port_never_changes(uint32_t address) {
     const uint32_t in_posts = address - g_area_posts, in_post = in_posts % sizeof(struct enemy_post);
     if (in_posts < MOST_POSTS * sizeof(struct enemy_post) &&
         (in_post == offsetof(struct enemy_post, wait) || in_post == offsetof(struct enemy_post, how))) return 1;
+    /* The walls, floors and lights of each leaf: numbers again, and how many there are. The lists follow each other in the file. */
+    enum { LISTS = 0x1800 };
+    if (g_leaf_walls && address - g_leaf_walls < LISTS) return 1;
     /* A particle that is free has no kind, and no age either. */
     const uint32_t in_particles = address - ADDRESS_g_particles;
     if (in_particles < sizeof g_particles && in_particles % sizeof(struct particle) == offsetof(struct particle, kind) &&

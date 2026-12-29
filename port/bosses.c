@@ -96,13 +96,18 @@ void item_lets_go(struct item_object *item) {
     item->companion = 0;
 }
 
-void item_hurts_player(const struct item_object *item, const struct character *by, int32_t ammunition) {
+struct shot item_blast(const struct item_object *item, const struct character *by, int32_t ammunition) {
     struct shot blast = {0};
     blast.place = (struct vector){item->place.x, item->place.y, item->place.z, 0};
     blast.object = ADDRESS(item);
     blast.by = ADDRESS(by);
     blast.ammunition = ammunition;
     blast.frames = 1;
+    return blast;
+}
+
+void item_hurts_player(const struct item_object *item, const struct character *by, int32_t ammunition) {
+    const struct shot blast = item_blast(item, by, ammunition);
     blast_hurts_player(&blast);
 }
 

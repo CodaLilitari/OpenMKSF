@@ -160,6 +160,8 @@ int32_t sample_transfer(int32_t file, uint32_t to, int32_t bytes) {
 
 /* ---- sequences ------------------------------------------------------------------------------------------------------- */
 
+CHECK_CAPTURED(sequence_file_load, "a file that is not there leaves whatever lay in the memory before")
+CHECK_CAPTURED(sequence_set_load, "a file that is not there leaves whatever lay in the memory before")
 int32_t sequence_file_load(const char *file, void *to, uint16_t *count, uint16_t numbers[128], ref tables[128], ref tracks[128],
                            int32_t most) {
     enum { MOST_IN_A_FILE = 121 };

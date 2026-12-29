@@ -10,6 +10,7 @@
 #include "bearings.h"
 #include "blood_and_debris.h"
 #include "blows.h"
+#include "bosses.h"
 #include "controllers.h"
 #include "fight_streaks.h"
 #include "follow_camera.h"
@@ -97,17 +98,9 @@ static void thing_begin(struct object *object, ref process) {
 
 /* An item in the left hand that the player cannot take */
 static struct object *thing_in_hand(struct character *thrower, int32_t item) {
-    const struct point hand = *limb_find(object_of(thrower), LIMB_LEFT_FIST);
-    struct object *thing = item_place(item, 0, hand.x, hand.y, hand.z);
-    if (thing) ((struct item_object *)thing)->flags &= ~LYING_CAN_BE_TAKEN;
-    return thing;
-}
-
-static void companion_free(struct object *thing) {
-    struct item_object *item = (struct item_object *)thing;
-    if (!item->companion) return;
-    object_free(AT(struct object, item->companion));
-    item->companion = 0;
+    struct item_object *thing = item_in_hand(thrower, item);
+    if (thing) thing->flags &= ~LYING_CAN_BE_TAKEN;
+    return (struct object *)thing;
 }
 
 /* One frame of its flight. It answers whether there was a wall in the way: then it is where it met that. */
@@ -138,17 +131,6 @@ static void thing_falls(struct object *thing, struct short_vector speed, int32_t
     thing->place.y = ground;
 }
 
-/* What hurts others is always a shot. */
-static struct shot shot_with(const struct object *thing, const struct character *by, int32_t ammunition) {
-    struct shot shot = {0};
-    shot.place = (struct vector){thing->place.x, thing->place.y, thing->place.z, 0};
-    shot.object = ADDRESS(thing);
-    shot.by = ADDRESS(by);
-    shot.ammunition = ammunition;
-    shot.frames = 1;
-    return shot;
-}
-
 void cue_throw_dynamite(struct object *object) { thing_begin(object, FUNCTION(dynamite_process)); }
 
 void dynamite_process(struct character *thrower) {
@@ -166,9 +148,9 @@ void dynamite_process(struct character *thrower) {
     thing_falls(dynamite, speed, ground, 12);
     process_sleep(30);
     explosion_start(&dynamite->place, PARTICLE_EXPLOSION);
-    const struct shot shot = shot_with(dynamite, thrower, AMMUNITION_SHELLS);
-    blast_hurts_all(&shot);
-    companion_free(dynamite);
+    const struct shot blast = item_blast((struct item_object *)dynamite, thrower, AMMUNITION_SHELLS);
+    blast_hurts_all(&blast);
+    item_lets_go((struct item_object *)dynamite);
     object_free(dynamite);
 }
 
@@ -218,9 +200,8 @@ void three_blade_process(struct character *thrower) {
     if (is_there && !target->down) {
         play_sound(SOUND_OF_HIT, &object_of(target)->place);
         blood_cloud(&object_of(target)->place);
-        const struct shot shot = shot_with(blade, thrower, AMMUNITION_ROCKETS);
-        blast_hurts_player(&shot);
-        companion_free(blade);
+        item_hurts_player((struct item_object *)blade, thrower, AMMUNITION_ROCKETS);
+        item_lets_go((struct item_object *)blade);
         process_sleep(10);
     }
     object_free(blade);
@@ -307,7 +288,7 @@ void cue_drop_cigarette(struct object *object) { thing_begin(object, FUNCTION(ci
 void cigarette_process(struct character *smoker) {
     struct object *body = object_of(smoker), *cigarette = thing_in_hand(smoker, ITEM_DYNAMITE);
     if (!cigarette) return;
-    companion_free(cigarette);
+    item_lets_go((struct item_object *)cigarette);
     const struct point hand = limb_of(body, LIMB_LEFT_FIST)->spot_found;
     const struct point ground = *spot_find(body, LIMB_RIGHT_FOOT, (const int16_t *)&g_cigarette_drop);
     struct short_vector speed = way_between(&hand, &ground);
@@ -316,6 +297,6 @@ void cigarette_process(struct character *smoker) {
     speed.z /= g_cigarette_frames;
     thing_falls(cigarette, speed, ground.y, 3);
     process_sleep(15);
-    companion_free(cigarette);
+    item_lets_go((struct item_object *)cigarette);
     object_free(cigarette);
 }

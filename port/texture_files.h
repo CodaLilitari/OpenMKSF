@@ -38,7 +38,11 @@ struct palette {
 enum { PALETTE_KIND = 0x200, PALETTE_LINES = 64, PALETTES_IN_A_LINE = 16 };
 
 /* Textures have names in the file, often one for a whole row of them. This is the first. */
-struct texture_name { char name[16]; int16_t texture, palette; };
+struct texture_name {
+    char name[16];
+    int16_t texture;                                    // 0 to 1023
+    int16_t palette;                                    // 0 to 511
+};
 
 DATA(800ff478, struct texture g_textures[1024])         /* perhaps 1280: there is room for 1287. The Warehouse has 972. */
 DATA(800fe478, struct palette g_palettes[512])

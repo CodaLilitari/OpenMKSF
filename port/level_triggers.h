@@ -28,7 +28,7 @@ struct trigger {
 /* What a trigger needs to know of a place, and of the door there if there is one */
 struct door {
     uint16_t zone;                                      /* where he has to be: a number in g_level_zones */
-    uint16_t fixture;                                   /* what opens: a number in g_fixtures */
+    uint16_t fixture;                                   // 0 to 20: what opens, a number in g_fixtures
     uint16_t axis;                                      /* of one that slides: 0 the way it faces, 1 up and down, 2 along z */
     uint16_t slides;                                    /* 0: it turns about its hinge, away from the player */
     int16_t step;                                       /* how far it slides in a frame, for 32 frames; or the frames that it turns */

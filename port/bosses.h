@@ -1,8 +1,7 @@
-/* What the bosses do alike: how Tasia, Kano, Jarek and Tremor look for the player, strike and block, what they throw, and the
- * orbs that Tasia and Jarek have.
+/* What the bosses do alike: how they look for the player, strike and block, what they throw, and the orbs that Tasia and Jarek
+ * have.
  *
- * None of these is a function of the game. There each boss has copies of them, one in each of his behaviors. No Face has his
- * own ones in no_face.c.
+ * None of these is a function of the game. There each boss has copies of them, one in each of his behaviors.
  *
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
@@ -13,6 +12,7 @@
 #include "inventory.h"
 #include "level_drawing.h"
 #include "library.h"
+#include "shooting.h"
 
 /* ---- behaviors ---------------------------------------------------------------------------------------------------------- */
 
@@ -46,8 +46,8 @@ void boss_strikes(struct character *boss);              /* stops blocking and pu
 
 struct item_object *item_in_hand(struct character *boss, int32_t item);         /* the left one. NULL if there is no room. */
 void item_lets_go(struct item_object *item);            /* of its companion */
-/* As a blast of that sort of ammunition */
-void item_hurts_player(const struct item_object *item, const struct character *by, int32_t ammunition);
+struct shot item_blast(const struct item_object *item, const struct character *by, int32_t ammunition); /* What hurts others is always a shot. */
+void item_hurts_player(const struct item_object *item, const struct character *by, int32_t ammunition);  /* as such a blast */
 
 struct glow { int16_t red, green, blue, reach, flicker, frames; };              /* as in struct moving_light */
 void light_set(struct moving_light *light, const struct glow *glow, const struct point *place);  /* nothing without a light */

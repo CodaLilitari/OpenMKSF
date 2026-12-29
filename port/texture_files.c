@@ -32,6 +32,7 @@ void textures_reset(void) {
             for (int x = 0; x < 8; x++) g_texture_cells[page][y][x] = page == 5 || page == 11 ? 0 : 2;
 }
 
+CHECK_CAPTURED(textures_load, "a file that the archive does not have leaves whatever lay in the memory before")
 void textures_load(const char *file, int32_t bytes) {
     void *memory = heap_allocate(to_whole_sectors(bytes));
     archive_open("sf.cdf");

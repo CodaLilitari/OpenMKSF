@@ -6,11 +6,11 @@
 
 #include "bearings.h"
 #include "behaviors.h"
+#include "bosses.h"
 #include "process.h"
 #include "script_cues.h"
 #include "shooting.h"
 
-enum { STYLE_OF_ANSWER = 5 << 24 };                     /* FLAG_STYLE of the punch for somebody who has just grabbed him */
 enum { NEAR_ENOUGH = 128 };                             /* to a place that he runs to */
 
 /* ---- No Face ----------------------------------------------------------------------------------------------------------- */
@@ -38,12 +38,6 @@ static void run_off_again(struct character *no_face) {
     no_face_choose_place(no_face);
 }
 
-static void stop_blocking(struct character *no_face) { no_face->flags &= ~(FLAG_BLOCKS | FLAG_CAN_BLOCK); }
-
-static void punch(struct character *no_face) {
-    no_face->flags |= no_face->grabbed ? FLAG_LOW_PUNCH | STYLE_OF_ANSWER : FLAG_LOW_PUNCH;
-}
-
 static void spray(struct character *no_face, int32_t special) {
     character_turn(no_face, character_direction(no_face, the_player()));
     the_player()->hit_by = ADDRESS(no_face);
@@ -55,8 +49,7 @@ static int keeps_player_off(struct character *no_face, int32_t burns_from) {
     int32_t distance = characters_apart(no_face, the_player());
     if (the_player()->spared) return 0;
     if (distance < g_no_face_strikes_from) {
-        stop_blocking(no_face);
-        punch(no_face);
+        boss_strikes(no_face);
     } else if (distance < burns_from) {
         spray(no_face, SPECIAL_AIMED_FLAMES);
     } else {
@@ -67,10 +60,7 @@ static int keeps_player_off(struct character *no_face, int32_t burns_from) {
 
 CHECK_WITH(no_face_begin, "g_boss_delay=3")
 void no_face_begin(struct character *character) {
-    while (g_boss_delay > 0) {
-        g_boss_delay--;
-        process_sleep(1);
-    }
+    boss_waits();
     character->behavior = NO_FACE_RUNS_OFF;
 }
 
@@ -84,15 +74,9 @@ void no_face_run_off(struct character *character) {
     g_boss_throw_wait = 0;
 }
 
-/* How far he has to turn to face the player, to the one side or to the other */
-static int32_t turned_away(const struct character *no_face) {
-    int32_t angle = (object_of(no_face)->angles[1] - character_direction(no_face, the_player())) & 0xFFF;
-    return angle < 2048 ? angle : 4096 - angle;
-}
-
 static void throw_dynamite(struct character *no_face) {
     enum { FRAMES_BETWEEN = 20 };
-    int32_t turned = turned_away(no_face);
+    const int32_t turned = boss_turned_away(no_face, character_direction(no_face, the_player()));
     character_turn(no_face, character_direction(no_face, the_player()));
     g_boss_throw_wait--;
     if (turned >= g_facing_angle || g_boss_throw_wait > 0) return;
@@ -161,17 +145,14 @@ void no_face_fight(struct character *character) {
     }
     alert_fights(character);
     character->flags &= ~(FLAG_BLOCKS | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_STYLE);        /* His own blows instead */
-    if (distance < g_no_face_strikes_from) punch(character);
+    if (distance < g_no_face_strikes_from) boss_punches(character);
     else if (distance < g_no_face_burns_from) spray(character, SPECIAL_AIMED_FLAMES);
 }
 
 void no_face_fight_too(struct character *character) { no_face_fight(character); }
 
 void no_face_stop(struct character *character) {
-    if (characters_apart(character, the_player()) < g_no_face_strikes_from) {
-        stop_blocking(character);
-        punch(character);
-    }
+    if (characters_apart(character, the_player()) < g_no_face_strikes_from) boss_strikes(character);
     character->behavior = NO_FACE_RUNS_OFF;
     character->alert = 0;
     character_turn(character, character_direction(character, the_player()));

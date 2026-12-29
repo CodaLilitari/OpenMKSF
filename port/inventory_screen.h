@@ -14,8 +14,8 @@
 
 /* ---- textures ---------------------------------------------------------------------------------------------------------- */
 
-DATA(800b53a2, uint16_t g_inventory_first_texture)      /* the set "newinv". While it is drawn, g_first_texture is this. */
-DATA(800b539e, uint16_t g_inventory_first_palette)
+DATA(800b53a2, uint16_t g_inventory_first_texture)      // 0 to 900: the set "newinv". While it is drawn, g_first_texture is this.
+DATA(800b539e, uint16_t g_inventory_first_palette)      // 0 to 500
 enum {                                                  /* its textures. Each sign has a left and a right end of its own. */
     INVENTORY_BACKDROP_LEFT, INVENTORY_BACKDROP_RIGHT, INVENTORY_MESSAGES_LEFT, INVENTORY_KOMBOS_RIGHT,
     INVENTORY_SIGN_MIDDLE, INVENTORY_ITEMS_LEFT, INVENTORY_KOMBOS_LEFT, INVENTORY_PIPE_UPRIGHT, INVENTORY_PIPE_ACROSS,

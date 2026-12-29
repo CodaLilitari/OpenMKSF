@@ -110,7 +110,7 @@ DATA(level1:801227d8, char g_lift_key_card_text[14])
 /* The panel in the cabin: he chooses with up and down, and Cross. */
 DATA(level1:80127664, uint32_t g_lift_panel_goes_to)    /* as it was given to lift_panel_ask; nobody reads it */
 DATA(level1:80127668, int16_t g_lift_lamp)              /* the number that is lit: where the cabin is */
-DATA(level1:8012766a, int16_t g_lift_chosen)            /* where the arrow is */
+DATA(level1:8012766a, int16_t g_lift_chosen)            // 0 to 4: where the arrow is
 DATA(level1:80127670, int16_t g_lift_panel_first_palette)                       /* of "elev" */
 DATA(level1:80127672, int16_t g_lift_panel_first_texture)
 /* level1:80124a04 */ int32_t lift_panel_ask(uint32_t goes_to, int32_t now);    /* the number of a stop */  // now: 0 to 4

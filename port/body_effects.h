@@ -25,7 +25,7 @@
 
 /* ---- smoke and others ---------------------------------------------------------------------------------------------------------- */
 
-DATA(800b52a4, int32_t g_kombo_smoke)                   /* 0 to 3: one less than the puffs in a frame */
+DATA(800b52a4, int32_t g_kombo_smoke)                   // 0 to 3: one less than the puffs in a frame
 DATA(800b52c8, int32_t g_kombo_smoke_on)
 
 /* 80050fd8 */ void kombo_smoke_process(void);          /* large puffs around whom the player has in a kombo */

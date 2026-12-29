@@ -97,7 +97,7 @@ struct cut_off_voice {
     REF(struct instrument_sample) sample;
 };
 struct cut_off_voices {
-    int32_t count;
+    int32_t count;                                      // 0 to 32
     uint32_t kinds;                                     /* bit 0: of music, bit 1: of effects */
     struct cut_off_voice list[32];
 };

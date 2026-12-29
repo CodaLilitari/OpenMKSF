@@ -35,7 +35,7 @@ DATA(800abf58, struct vector g_tasia_hall[2])           /* its corners: orbs tur
 
 /* All in frames */
 DATA(800b4b1c, int32_t g_tasia_begins_in)               /* 50 */
-DATA(800b4b30, int32_t g_tasia_comes_in)                /* 100, of which the last five are the explosion */
+DATA(800b4b30, int32_t g_tasia_comes_in)                // 0 to 100: 100, of which the last five are the explosion
 DATA(800b4b38, int32_t g_tasia_stays)                   /* 350 the first time, then 450 */
 DATA(800b4b34, int32_t g_tasia_stays_away)              /* 10 the first time, then 60 */
 DATA(800b4b20, int32_t g_tasia_smokes)                  /* 1 when she stays only g_tasia_smokes_for more */

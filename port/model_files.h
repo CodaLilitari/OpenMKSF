@@ -87,7 +87,7 @@ struct skin_file {
     union {
         SIZE(0x40)
         FIELD(0x04, char textures[16])                  /* the name under which its textures were loaded */
-        FIELD(0x14, int32_t joint_count)
+        FIELD(0x14, int32_t joint_count)                // 0 to 30
         FIELD(0x28, int32_t joint_count_again)          /* filled in once the file is there, like the three addresses */
         FIELD(0x2C, REF(struct joint) joints)
         FIELD(0x30, int32_t point_count)
@@ -99,7 +99,7 @@ struct skin_file {
 
 /* The same again as the first words of the file, over what was there before: this is what is used from then on. */
 struct skin {
-    int32_t joint_count;
+    int32_t joint_count;                                // 0 to 30
     REF(struct joint) joints;
     int32_t point_count;
     REF(struct short_vector) points;                    /* from their joint */
@@ -117,8 +117,8 @@ struct skin_face {
     union {
         SIZE(0x14)
         FIELD(0x00, int16_t points[4])                  /* their numbers in the skin. It is a triangle if the last two are the same. */
-        FIELD(0x08, int16_t texture)
-        FIELD(0x0A, int16_t palette)
+        FIELD(0x08, int16_t texture)                    // 0 to 1023
+        FIELD(0x0A, int16_t palette)                    // 0 to 511
         FIELD(0x0C, uint16_t uv[4])                     /* the place in the texture for each point */
     };
 };
