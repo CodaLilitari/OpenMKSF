@@ -21,8 +21,6 @@
 #include "shooting.h"
 #include "walls_and_floors.h"
 
-static struct object *body_of(const struct character *character) { return AT(struct object, character->object); }
-
 /* ---- the process ------------------------------------------------------------------------------------------------------ */
 
 static void player_begin(struct character *character) {
@@ -49,23 +47,23 @@ static void player_begin(struct character *character) {
     character->weapon_wait = 0;
     character->shot_only = 0;
     const struct script_set *scripts = AT(const struct script_set, character->scripts);
-    animation_start(body_of(character), *AT(const ref, scripts->tables[TRACK_BODY]), TRACK_BODY);
+    animation_start(object_of(character), *AT(const ref, scripts->tables[TRACK_BODY]), TRACK_BODY);
 }
 
 /* Finds the ground below him and puts his shadow there. It answers how many frames later that is to be done again: the longer it
  * has taken, the later. `began` is the line of the picture at which this frame's work was done. */
 static int32_t shadow_finds_ground(struct character *character, int32_t began) {
-    struct object *body = body_of(character);
+    struct object *body = object_of(character), *player = object_of(the_player());
+    int on_ground = character->mode == MODE_GROUND;
     int32_t height = body->place.y;
-    if (character->mode != MODE_GROUND) {
+    if (!on_ground) {
         if (!floor_under(&body->place, &height, -100)) height = body->place.y + 50;
         began = height;                                 /* a mistake of the original, which keeps both in the same place */
     }
     shadow_place(body, height, 0);
     g_player_floor_new = 1;
     g_player_floor = height;
-    struct object *player = body_of(AT(struct character, g_player));
-    if (player->place.y > 20000) character_put_away_itself(player, 0, 0);
+    if (!on_ground && player->place.y > 20000) character_put_away_itself(player, 0, 0);
     int32_t took = (VSync(1) - began) & 0x7FFF;
     return took < 6 ? 1 : took < 20 ? 2 : took < 40 ? 3 : 6;
 }
@@ -76,7 +74,7 @@ void player_process(struct character *character) {
     process_sleep(1);
     memset(character->turning, 0, sizeof character->turning);
     for (int32_t shadow_waits = 0;;) {
-        struct object *body = body_of(character);
+        struct object *body = object_of(character);
         character->last_state = character->state;
         player_reads_controller(character);
         character_move(character);
@@ -107,14 +105,14 @@ void character_take_stance(struct character *character, int32_t time) {
 }
 
 void others_hold_still(int32_t frames) {
-    if (AT(struct character, g_player)->held) return;
+    if (the_player()->held) return;
     processes_end(BLOW_PROCESS);
     for (ref at = g_characters; at; at = AT(struct character, at)->next)
         if (at != g_player) AT(struct character, at)->stunned_frames = frames;
 }
 
 void player_falls_process(void) {
-    play_sound(221, &body_of(AT(struct character, g_player))->place);
+    play_sound(221, &object_of(the_player())->place);
     process_sleep(60);
     player_death_process();
 }
@@ -159,7 +157,7 @@ static void flag_set(struct character *character, uint32_t flag, int on) {
 }
 
 static void stick_is_ahead(struct character *character) {
-    int32_t away = yaw_between(character->heading, body_of(character)->angles[1]);
+    int32_t away = yaw_between(character->heading, object_of(character)->angles[1]);
     flag_set(character, FLAG_STICK_AHEAD, character->pace && abs(away) < 800);
 }
 
@@ -267,7 +265,7 @@ static void player_reads_weapon_button(struct character *character) {
 }
 
 static void player_reads_trigger(struct character *character) {
-    int reloads = ADDRESS(character) == g_player && g_weapon_reloads;
+    int reloads = is_player(character) && g_weapon_reloads;
     int ready = character->weapon_in_hand && character->weapon_in_hand == character->weapon_wanted && !reloads;
     if (ready && g_buttons & g_button_fire) {
         character->flags &= ~(FLAG_LOW_PUNCH | FLAG_LOW_KICK);
@@ -284,7 +282,7 @@ static int32_t side_to_turn_to(const struct character *character) { return chara
 
 /* The stick as he sees it: ahead, back or to a side, whichever is nearest */
 static void sidestep(struct character *character) {
-    int32_t direction = yaw_between(body_of(character)->angles[1], character->heading);
+    int32_t direction = yaw_between(object_of(character)->angles[1], character->heading);
     character->state = STATE_SIDESTEPS;
     character->way = character->side = 0;
     if (abs(direction) <= 512) character->way = WAY_FORWARDS;
@@ -334,7 +332,7 @@ static void player_holds_on(struct character *character) {
 void player_reads_controller(struct character *character) {
     enum { OUT_OF_THE_LEVEL = 3000, NEAR_ENOUGH = 100 };
     enum { NOT_WHEN_DEAD = FLAGS_OF_BLOWS | FLAG_HOLDS_ON | FLAG_STICK_AHEAD | FLAG_SIDESTEPS | FLAG_BLOCKS | 0x20000 };
-    if (body_of(character)->place.y > OUT_OF_THE_LEVEL) {
+    if (object_of(character)->place.y > OUT_OF_THE_LEVEL) {
         if (g_player_falls_out) return;
         g_player_falls_out = 1;
         process_start(LEVEL_PROCESS, FUNCTION(player_falls_process), 124);
@@ -354,7 +352,7 @@ void player_reads_controller(struct character *character) {
     }
 
     player_reads_stick(character);
-    if (character->weapon_in_hand == WEAPON_NONE || ADDRESS(character) != g_player) player_reads_blows(character);
+    if (character->weapon_in_hand == WEAPON_NONE || !is_player(character)) player_reads_blows(character);
     blows_forgotten(character);
     player_reads_weapon_button(character);
     if (player_blocks(character)) {
