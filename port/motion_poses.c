@@ -221,7 +221,6 @@ void pose_between_motions(struct object *object, const struct motion *from, int3
                           int32_t to_frame, int32_t weight, int32_t track, int32_t from_mirrored, int32_t to_mirrored,
                           int32_t travels, int32_t from_scaled, int32_t to_scaled) {
     const struct moment before = {from, from_frame, from_mirrored, from_scaled}, after = {to, to_frame, to_mirrored, to_scaled};
-    if (!to) fault(41);                                 /* there is no such motion */
     int32_t limb = LIMB_PELVIS;
     do {
         struct part *part = AT(struct part, object->limbs[limb]);
@@ -229,7 +228,7 @@ void pose_between_motions(struct object *object, const struct motion *from, int3
         struct quaternion turn_before, turn_after;
         if (limb == LIMB_PELVIS && object->tracks[track].flags & TRACK_TURNED) turn_before = object->tracks[track].hips;
         else limb_at(&before, limb, object->limb_scales[limb], &turn_before);
-        if (limb == LIMB_PELVIS && !to) fault(41);
+        if (!to) fault(41);                             /* there is no such motion */
         limb_at(&after, limb, object->limb_scales[limb], &turn_after);
         quaternion_between(&turn_before, &turn_after, weight, &part->turn);
     } while (++limb <= from->limbs);
