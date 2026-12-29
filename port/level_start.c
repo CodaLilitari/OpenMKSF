@@ -101,14 +101,16 @@ void game_keep(int32_t x, int32_t y, int32_t z, int16_t checkpoint) {
     g_kept.items[count] = -1;
 
     const struct enemy_area *areas = AT(struct enemy_area, AT(struct enemy_posts, level_now()->posts)->areas);
-    for (int32_t i = 0; i < 4; i++) g_kept.enemies_left[i] = i == g_area ? enemies_left_in(&areas[i]) : g_enemies_left_elsewhere[i];
+    for (int32_t i = 0; i < 4; i++)
+        g_kept.enemies_left[i] = i == g_area ? enemies_left_in(&areas[i]) : g_enemies_left_elsewhere[i];
     g_kept.items_left = g_items_left;
     g_kept.experience_level = g_experience_level;
     g_kept.experience = g_experience;
     g_kept.energy = g_energy;
 }
 
-/* The program of the next level is not there yet, so this place is only whatever the old one has there. level_load puts it right. */
+/* The program of the next level is not there yet, so this place is only whatever the old one has there. level_load puts it
+ * right. */
 void game_keep_for_next_level(void) {
     const struct point start = AT(struct level, g_level_files[g_level_number].level)->start;
     g_area = 0;
@@ -122,7 +124,8 @@ void player_take_kept(void) {
     for (int i = 0; i < 6; i++) g_ammunition[i] = g_kept.ammunition[i];
     for (int i = 0; i < 4; i++) g_medipaks[i] = g_kept.medipaks[i];
     int32_t count = 0;
-    for (; g_kept.items[count] != -1; count++) g_carried[count] = (struct carried_item){g_kept.items[count], g_kept.item_marks[count]};
+    for (; g_kept.items[count] != -1; count++)
+        g_carried[count] = (struct carried_item){g_kept.items[count], g_kept.item_marks[count]};
     g_carried_count = count;
     g_experience_level = g_kept.experience_level;
     g_experience = g_kept.experience;

@@ -13,6 +13,7 @@
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
+#include "no_face.h"
 #include "picture_buffers.h"
 #include "process.h"
 
@@ -81,6 +82,7 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_shakes),
     ALL_OF(g_kombos),
     ALL_OF(g_experience_levels),
+    ALL_OF(g_old_fight_specials),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
