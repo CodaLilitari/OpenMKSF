@@ -11,6 +11,9 @@ DATA(800b524c, int32_t g_next_turn)                     /* 0 to 3: character.tur
 
 /* ---- what they hold --------------------------------------------------------------------------------------------------- */
 
+/* Rows of g_model_files */
+enum { SHADOW_MODEL = 0, TASIA_MODEL = 18, SKELETON_MODEL = 24, BAD_WORKER_MODEL = 58, WARRIOR_MODEL = 65 };
+
 /* Things that some have in their hands or on their backs from the beginning */
 struct hung_thing { int16_t limb, on; int32_t model; struct short_vector place, angles; }; /* LIMB_...: what it is, and the one it hangs on */
 DATA(800a829c, struct hung_thing g_swords[3])           /* Tasia's, and the scabbard */
@@ -19,7 +22,7 @@ DATA(800a82fc, int16_t g_limbs_inward[18])              /* from fists and feet o
 
 /* ---- characters ------------------------------------------------------------------------------------------------------- */
 
-enum { SPARE_CHARACTERS = 4, MIND_BYTES = 0x70, MEMORY_BYTES = 0x4000 };
+enum { SPARE_CHARACTERS = 4, MEMORY_BYTES = 0x4000 };
 
 DATA(80114a6c, ref g_before_characters)                 /* 0; g_characters is before it */
 

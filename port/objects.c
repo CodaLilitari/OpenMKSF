@@ -6,9 +6,10 @@
 
 #include "heap.h"
 #include "lists.h"
+#include "picture_buffers.h"
 #include "process.h"
 
-/* ---- lists of objects ------------------------------------------------------------------------------------------------- */
+/* ---- lists of objects -------------------------------------------------------------------------------------------- */
 
 void object_add(struct object *object) { list_insert(object, &g_objects); }
 void object_add_last(struct object *object) { list_append(object, &g_objects); }
@@ -41,7 +42,7 @@ void object_stop_animating(struct object *object) {
     if (previous) AT(struct object, previous)->next_animated = next;
 }
 
-/* ---- making and freeing them ------------------------------------------------------------------------------------------- */
+/* ---- making and freeing them ------------------------------------------------------------------------------------- */
 
 struct object *object_from_pool(REF(struct object) *pool, int32_t bytes) {
     struct object *object = AT(struct object, *pool);
@@ -134,7 +135,19 @@ void objects_free_as_process(uint32_t id) {
 
 void draw_nothing(struct object *object) { (void)object; }
 
-/* ---- parts ------------------------------------------------------------------------------------------------------------------ */
+/* Draws them all, or as many as there is room for. */
+void objects_draw(void) {
+    enum { MOST_BYTES = 117000 };
+    for (ref at = g_objects, next; at; at = next) {
+        struct object *object = AT(struct object, at);
+        next = object->next;
+        if (object->id & g_drawn_ids) CALL(object->draw, at);
+        const struct picture *picture = AT(struct picture, g_picture);
+        if (picture->next_packet > ADDRESS(picture->packets) + MOST_BYTES) return;
+    }
+}
+
+/* ---- parts ------------------------------------------------------------------------------------------------------- */
 
 /* Parts that are freed are kept. When there are none left, a few more are made at once. */
 struct part *part_new(void) {

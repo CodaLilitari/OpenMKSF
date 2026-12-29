@@ -42,6 +42,7 @@ DATA(80114a50, struct blow_report g_blow_report)
 /* Where the thing in a hand meets others: character.left_weapon_spot and right_weapon_spot */
 struct weapon_spot { int16_t unused_0, place[3], unused_8, unused_A; };         /* nobody reads but the place */
 DATA(800a2788, struct weapon_spot g_weapon_spots[5])
+enum { SPOT_OF_NOTHING, SPOT_OF_TASIAS_SWORD, SPOT_OF_SWORD, SPOT_OF_LEFT_HAND, SPOT_OF_WRENCH };      /* its rows */
 
 /* ---- a blow, from the script on --------------------------------------------------------------------------------------- */
 
@@ -54,12 +55,14 @@ DATA(800a2788, struct weapon_spot g_weapon_spots[5])
 /* 8003d718 */ void cue_blow_left_fist(struct object *object, int16_t when, int32_t track);
 /* 8003d7d8 */ void cue_blow_right_foot(struct object *object, int16_t when, int32_t track);
 /* 8003d778 */ void cue_blow_left_foot(struct object *object, int16_t when, int32_t track);
-/* 8003d8a8 */ void blow_process(struct object *object, int32_t when, int32_t animation, int32_t limbs);
+/* 8003d8a8 */ void blow_process(struct object *object, int32_t when, int32_t animation, int32_t limbs);           // limbs: 1 to 29
 /* 8003d5f8 */ void cue_blow_armed_hand(struct object *object, int16_t when, int32_t track);   /* the right one */
 /* 8003d598 */ void cue_blow_right_sword(struct object *object, int16_t when, int32_t track);
 /* 8003d658 */ void cue_blow_left_sword(struct object *object, int16_t when, int32_t track);
-/* 8003c9e8 */ void armed_blow_process(struct object *object, int32_t when, int32_t animation, int32_t limbs);
+/* 8003c9e8 */ void armed_blow_process(struct object *object, int32_t when, int32_t animation, int32_t limb);      // limb: 1 to 29
 /* `limbs`: LIMB_..., one or a second one 8 bits further up. The process ends with the animation. */
+/* The last kicks and punches of three kombos leave nothing whole: character.kombo_step as they land */
+enum { KOMBO_CRUSHES_LEGS = 115, KOMBO_CRUSHES_BODY = 116, KOMBO_CRUSHES_ALL = 117 };
 
 /* 8003eb78 */ int32_t blow_meets_from(struct object *attacker, struct object *victim, int32_t limb, const struct point *limb_was);
 /* 8003e210 */ int32_t blow_meets(struct object *attacker, struct object *victim, int32_t limb, const struct point *limb_was, const struct short_vector *direction);  /* limb_was is not used */
@@ -116,6 +119,12 @@ DATA(800a7768, int16_t g_script_parry[40])
 /* 8003f760 */ void hold_with_right_hand(struct object *object, int32_t distance, int32_t track);
 DATA(800a3774, int16_t g_script_legs_have_caught[42])
 DATA(800a46b0, int16_t g_script_hand_has_caught[50])
+enum {                                                  /* the animation of the one who does it, and that of the other */
+    ANIMATION_THROWS_1 = 69, ANIMATION_THROWN_1 = 90, ANIMATION_THROWS_2 = 70, ANIMATION_THROWN_2 = 93,
+    ANIMATION_THROWS_3 = 71, ANIMATION_THROWN_3 = 94, ANIMATION_LEGS_HOLD = 79, ANIMATION_HELD_BY_LEGS = 95,
+    ANIMATION_LEFT_HAND_HOLDS = 43, ANIMATION_HELD_BY_LEFT_HAND = 96,
+    ANIMATION_RIGHT_HAND_HOLDS = 44, ANIMATION_HELD_BY_RIGHT_HAND = 97
+};
 DATA(800b47b0, int16_t g_legs_that_catch[4])            /* 14, 15, 10, 11 */
 DATA(800b47b8, int16_t g_hands_that_catch[4])           /* 9, 7; 8, 6 */
 

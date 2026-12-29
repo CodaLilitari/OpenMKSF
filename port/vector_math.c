@@ -6,8 +6,9 @@
 
 #include "controllers.h"
 #include "game.h"
+#include "gte_matrices.h"
 
-/* ---- turning vectors ------------------------------------------------------------------------------------------------------ */
+/* ---- turning vectors --------------------------------------------------------------------------------------------- */
 
 /* The vectors of the library have a fourth number, which the game's points do not. */
 static void apply_matrix(const struct matrix *matrix, const struct point *from, struct point *to) {
@@ -77,7 +78,7 @@ void matrix_for_view(const int16_t angles[3], struct matrix *result) {
     RotMatrixZXY(&back, result);
 }
 
-/* ---- directions -------------------------------------------------------------------------------------------------------------- */
+/* ---- directions -------------------------------------------------------------------------------------------------- */
 
 static struct point way_between(const struct point *from, const struct point *to) {
     return (struct point){to->x - from->x, to->y - from->y, to->z - from->z};
@@ -111,7 +112,7 @@ int32_t arc_sine(int32_t of) {
     return (int16_t)(of < 0 ? arc_cosine(-of) - QUARTER : QUARTER - arc_cosine(of));
 }
 
-/* ---- quaternions --------------------------------------------------------------------------------------------------------------- */
+/* ---- quaternions ------------------------------------------------------------------------------------------------- */
 
 void quaternion_between(const struct quaternion *from, const struct quaternion *to, int32_t part, struct quaternion *result) {
     struct quaternion nearer;
@@ -147,7 +148,7 @@ void quaternion_nearer(const struct quaternion *to, const struct quaternion *qua
     *result = negative_away < away ? (struct quaternion){-q.x, -q.y, -q.z, -q.w} : q;
 }
 
-/* ---- what is in the picture -------------------------------------------------------------------------------------------------------- */
+/* ---- what is in the picture -------------------------------------------------------------------------------------- */
 
 /* Half of the picture and a margin of ten points, for something that is 256 away */
 enum { VIEW_HALF_WIDTH = 256 + 10, VIEW_HALF_HEIGHT = 120 + 10 };
@@ -174,14 +175,11 @@ int32_t sphere_in_view(const struct point *middle, int32_t radius) {
 }
 
 int32_t sphere_in_view_from_world(const struct short_vector *middle, int32_t radius) {
-    gte_set(GTE_VXY0, (uint16_t)middle->x | (uint32_t)middle->y << 16);
-    gte_set(GTE_VZ0, middle->z);
-    gte_do(GTE_MVMVA(1, 0, 0, 0, 0));
-    struct point seen = {gte_get(GTE_MAC1), gte_get(GTE_MAC2), gte_get(GTE_MAC3)};
+    const struct point seen = gte_transform(middle);
     return sphere_in_view(&seen, radius);
 }
 
-/* ---- random numbers ----------------------------------------------------------------------------------------------------------------- */
+/* ---- random numbers ---------------------------------------------------------------------------------------------- */
 
 /* The demo has to go the same way each time. */
 static int nothing_is_random(void) { return g_demo == DEMO_PLAYS || g_demo == DEMO_RECORDS; }
