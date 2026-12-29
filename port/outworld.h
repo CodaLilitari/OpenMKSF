@@ -34,7 +34,7 @@ DATA(level5:80122bac, struct door g_outworld_bridge)    /* the last of g_outworl
 /* level5:80122a40 */ void outworld_bridge_turn(void);  /* starts the process. This is what the trigger calls. */
 /* level5:801226f8 */ void outworld_bridge_turn_process(const struct door *bridge);  /* a quarter turn, and the wall is gone that has kept him from falling */
 
-/* level5:80122aa8 */ void outworld_gem_lights_place(void);                     /* nothing calls it: outworld_begin does the same */
+/* level5:80122aa8 */ void outworld_gem_lights_place(void);                     /* nothing calls it in the original: outworld_begin does the same */
 
 /* ---- no functions ------------------------------------------------------------------------------------------------------------------- */
 
