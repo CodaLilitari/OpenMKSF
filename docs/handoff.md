@@ -2,7 +2,27 @@
 
 Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Kombat: Special Forces* supporting **both the June 2000 US retail release (`--target us`, `SLUS-00824`) and Midway's May 11, 1999 prototype (`--target p1999`, playable Jax & Sonya)**. Read [AGENTS.md](../AGENTS.md) before contributing, and [Direction](../AGENTS.md#direction-a-port-not-an-emulation) before anything else.
 
-## Pick up here (29 December 2026)
+## Pick up here (29 December 2026, evening)
+
+**The retail game is a C port.** Andrei asked for it that morning, and Red wrote it over the day with a dozen helpers, each on a part of its own. All of the game's own code is in [port/](../port/) now, 1,855 functions, and nothing of retail is recompiled any more. [The port](port.md) says what is there, how it was compared with the original, and what was not. [What the original gets wrong](mistakes.md) has a page of its own.
+
+- **A build needs no disc.** [build_headless.py](../tools/build_headless.py) and [build_play.py](../tools/build_play.py) compile `port/` for retail. The disc is for running it. `--no-port` recompiles the original instead, to compare the two. The prototype is recompiled as before.
+- **A package has the finished retail game in it**, so its setup only checks and copies the disc. That is in [setup_game.py](../launcher/setup_game.py) (`FINISHED`) and the two packagers.
+- **What OpenMKSF adds** is asked for by the game's C ([extras.h](../port/extras.h)) and answered in `src/`: the first level, bodies and blood that stay, the wide picture. Without an answer the game is as it was.
+- **The game does not slow down any more.** The C takes none of the console's time, so fights go other ways than before, and all 23 recorded runs of retail were recorded again. The scenes are the same a few frames on. The way to the first checkpoint and the first fight were [played again](thirteenth-run.md#the-way-out-of-the-warehouse).
+- **The prototype has captions again** that v0.2.0 lacks, such as HONG KONG before its first level. The library's `SetDrawArea` asks how large video memory is, and nobody had told it. Three of its 19 recorded runs were recorded again for that.
+- **The notes on Sony's libraries** in `config/` are names now. They used to tell step by step what those functions do inside. All of them are replaced, from behaviour, and such notes have no place next to that ([rules](../AGENTS.md#clean-room)).
+
+**v0.2.0 is still what people download.** It recompiles both editions on the player's computer. None of this is in a release yet.
+
+**Next:**
+
+1. **A release**, if Andrei wants one: [try the packages](releasing.md#with-the-real-discs) with both discs on Windows and Linux first. GitHub builds them on every push.
+2. **Play it** from the first level to the last. Nobody has, neither the C nor the recompiled game. The recorded runs start in every level and fight every boss, but many put Jax where they need him.
+3. **The prototype in C**, on the same terms ([roadmap](roadmap.md#phase-7-end-state-a-true-port)).
+4. The [open threads](#open-threads-roughly-in-order), and [what was not checked](#not-checked-yet) of the new picture.
+
+## v0.2.0 (29 December 2026)
 
 **[v0.2.0](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.2.0) is out**, the first release that is not a preview. A player had asked for one launcher with a settings menu in place of two, and for bodies and blood that stay. Red did both, tried the packages with the real discs on Windows and Linux, and published them.
 
@@ -11,11 +31,7 @@ Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Komba
 - **GitHub builds both packages** ([Packages](../.github/workflows/packages.yml)) and publishes them ([how to make a release](releasing.md)).
 - **The pinned toolkit is on its main branch again,** which draws [as a console does](#the-picture-as-a-console-draws-it-29-december-2026). v0.2.0 came from its branch `openmksf-v0.2` and draws by the older rules.
 
-**Next:**
-
-1. The rest of the check of the new toolkit: [the players and the packages](#not-checked-yet).
-2. The [open threads](#open-threads-roughly-in-order): the Warehouse to its boss, and a save made in the game.
-3. Small things that came up in the check of v0.2.0. The player misses a key that is down for less than a frame, as when a program presses it. The game's window has no icon. On Linux the launcher tells other programs nothing.
+Small things that came up in its check are still open. The player misses a key that is down for less than a frame, as when a program presses it. The game's window has no icon. On Linux the launcher tells other programs nothing.
 
 ### The check of v0.2.0
 
@@ -74,8 +90,8 @@ Tried with retail's player, built with the toolkit one commit before the pinned 
 
 ### Not checked yet
 
-- **The players with the pinned toolkit.** The prototype's was built one commit earlier as well, and has not been played.
-- **The packages.** The packagers and the list of runtime files are the same as before, but no package has been built with this toolkit.
+- **The prototype's player** with this toolkit. Retail's, in C, was built and drew the recorded `warehouse-16000` to the byte, with the processor.
+- **The packages with the real discs.** They build, but nobody has set a game up from one yet.
 - **A graphics card.** The hardware renderer drew on the processor here, through Mesa's Vulkan.
 
 ## The toolkit of 26 December (28 December 2026)
@@ -266,12 +282,12 @@ Follow the [disc and build examples](../README.md#use-your-own-disc) from this e
 
 ## Open threads, roughly in order
 
-1. **Play on.** The Warehouse from its first checkpoint to the boss, and a save made in the game, which is still unproven. Then what a level needs to be finished, level by level. [find_way.py](../tools/find_way.py) and [psyq-recomp's Python client](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/agent.md#from-python) are the tools for it, and the [thirteenth run](thirteenth-run.md) shows how far they went.
-2. Continue the [native port](roadmap.md#phase-7-end-state-a-true-port) function by function, comparing behavior against the scripted runs.
+1. **Play on.** The Warehouse from its first checkpoint to the boss, and a save made in the game by a player. (A recorded run saves and loads.) Then what a level needs to be finished, level by level. [find_way.py](../tools/find_way.py) and [psyq-recomp's Python client](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/agent.md#from-python) are the tools for it, and the [thirteenth run](thirteenth-run.md) shows how far they went.
+2. The [native port](roadmap.md#phase-7-end-state-a-true-port) of the prototype, function by function, as retail's was done.
 3. Save states and configurable key bindings remain on the [player roadmap](roadmap.md#phase-4-andreis-goals). [Stryker co-op](roadmap.md#phase-5-co-op-with-stryker-parked) remains parked.
 
 ## Setting up
 
 - Follow [the source instructions](../README.md#use-your-own-disc) for the two editions. The retail checker targets the US disc. The prototype uses `PSX.EXE` with `--target p1999`.
-- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 53 and 300 tests. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
+- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 55 and 315 tests. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
 - Start with the [bounded headless example](../README.md#build-and-run-headless). Pass `--input FILE` to script the pad or use the [reference checker](../README.md#check-a-run-against-its-reference).
