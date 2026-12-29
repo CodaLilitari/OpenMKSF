@@ -4,6 +4,7 @@
  */
 #include "level_drawing.h"
 
+#include "distances_and_directions.h"
 #include "gte_matrices.h"
 #include "heap.h"
 #include "process.h"
@@ -11,11 +12,6 @@
 
 static struct level_node *node_at(int32_t node) { return AT(struct level_node, g_level_nodes) + node; }
 static struct object *player_object(void) { return AT(struct object, AT(struct character, g_player)->object); }
-
-static int32_t distance_squared(const struct point *a, const struct point *b) {
-    int32_t x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-    return x * x + y * y + z * z;
-}
 
 static struct point place_of(const struct moving_light *light) {
     return (struct point){light->place.x, light->place.y, light->place.z};
