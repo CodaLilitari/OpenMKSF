@@ -9,7 +9,7 @@
 
 #include "game.h"
 
-enum { FIGHT_EFFECT_BYTES = 364, FIGHT_EFFECT_PROCESS = 84 };
+enum { FIGHT_EFFECT_BYTES = 364 };
 
 /* These begin like every object. */
 struct swing_streak {

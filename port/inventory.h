@@ -1,10 +1,11 @@
-/* What the player carries: items and weapons, the kombos he knows, his messages. And the menu in which he looks at them.
+/* What the player carries, and the menu in which he looks at that, at the kombos he knows and at his messages.
  *
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
 #ifndef MKSF_INVENTORY_H
 #define MKSF_INVENTORY_H
 
+#include "experience.h"
 #include "game.h"
 
 /* ---- items ------------------------------------------------------------------------------------------------------------ */
@@ -51,25 +52,34 @@ DATA(800b5380, int16_t g_medipaks[4])                   /* how many of each, and
 DATA(800b4970, int16_t g_last_item)                     /* nothing reads it */
 DATA(800b51b0, int16_t g_took_ammunition_instead)       /* a weapon that he had already */
 
-/* An item that lies somewhere (80056F10 draws it, and gives it to the player when he comes near). It begins as every object,
- * and is one of MODEL_ITEM. */
+/* What lies or flies about: an item, a rocket, a piece of somebody, the ring of a shock wave, the sky. It begins as every object
+ * and has these where a character has its limbs. Its model is a MODEL_ITEM or MODEL_SKY. item_draw gives an item to the player
+ * when he comes near. */
 struct item_object {
     union {
         SIZE(0xC8)
+        FIELD(0x0C, uint32_t id)                        /* these first ones as in struct object */
+        FIELD(0x10, ref draw)
         FIELD(0x24, struct point place)
         FIELD(0x58, uint8_t color[3])
+        FIELD(0x64, ref find_matrix)
+        FIELD(0x68, struct point speed)
+        FIELD(0x78, int16_t angles[3])
         FIELD(0x80, int16_t turning[3])
+        FIELD(0x88, int32_t sight_radius)
         FIELD(0x8C, int32_t mesh_count)
         FIELD(0x90, REF(struct mesh) meshes)            /* model_files.h */
         FIELD(0x94, REF(struct object) companion)       /* would be freed with it, but there never is one */
-        FIELD(0x98, uint16_t item)
-        FIELD(0x9A, uint16_t marks)
+        FIELD(0x98, uint16_t item)                      /* what he gets, */
+        FIELD(0x9A, uint16_t marks)                     /* and what comes with it, as in struct carried_item */
         FIELD(0x9C, uint16_t frames_left)               /* 150 at first; counts only with LYING_VANISHES */
         FIELD(0x9E, uint16_t flags)
         FIELD(0xA0, uint16_t frames)                    /* since it is there */
         FIELD(0xA2, int16_t near)                       /* how near the player has to be to take it */
+        FIELD(0xA8, struct color sky_color)             /* of the sky as a whole */
         FIELD(0xB8, int16_t stretch[3])                 /* counts only with object_matrix_stretched: 4096 for as it is */
-        FIELD(0xC0, int32_t translucent)                /* if 800574E4 draws it */
+        FIELD(0xC0, int32_t translucent)                /* if debris_draw draws it */
+        FIELD(0xC4, int32_t shines)                     /* how far the light reaches that goes with something thrown, 0 for none */
     };
 };
 enum { LYING_BLINKS = 1, LYING_VANISHES = 2, LYING_CAN_BE_TAKEN = 4, LYING_STILL = 8, LYING_TRANSLUCENT = 0x20 }; /* item_object.flags */
@@ -85,32 +95,8 @@ enum { LYING_BLINKS = 1, LYING_VANISHES = 2, LYING_CAN_BE_TAKEN = 4, LYING_STILL
 /* 80036320 */ void item_take_key(int32_t item);        /* does nothing: that it is in a line of g_item_kinds makes that a key */
 /* 80036328 */ void item_use_nothing(int32_t place, int32_t item);
 
-/* ---- kombos, experience and messages ----------------------------------------------------------------------------------- */
-
-struct kombo {
-    ref name;
-    int16_t energy;                                     /* what he gets for it */
-    int16_t presses[13];                                /* the buttons in turn as they are set at first, 0 at the end */
-};
-struct experience_level {
-    int32_t next;                                       /* the experience that leads on to the next level */
-    int16_t health, zero_1;                             /* the most he can have */
-    int16_t last_kombo, zero_2;                         /* he knows all up to this one; -1 for none */
-};
-struct message { ref title, text; };                    /* In the text, 1 to 6 stand for the buttons for a low punch, a high punch, a low kick, */
-                                                        /* a high kick, to look, and for the weapon. */
-
-DATA(800ab7e4, struct kombo g_kombos[16])               /* 11 have a name */
-DATA(800ab9f0, struct experience_level g_experience_levels[11])
-DATA(800b5438, uint16_t g_experience_level)             /* 0 to 10; shown as 1 to 11 */
-DATA(800b543c, uint32_t g_experience)
-DATA(80118770, REF(struct message) g_messages[48])
-DATA(800b542c, int16_t g_message_count)
-DATA(800b49f0, int16_t g_message_is_new)                /* 1 until the inventory is opened or some time is over, else -1 */
-
 /* ---- the menu ---------------------------------------------------------------------------------------------------------- */
 
-enum { INVENTORY_PROCESS = 192, INVENTORY_OBJECT = 0x0FF00004 };                /* the status display has that id too */
 enum { PAGE_ITEMS, PAGE_KOMBOS, PAGE_MESSAGES };        /* the three signs of the menu, and the pages behind them */
 enum { INVENTORY_ITEMS, INVENTORY_KOMBOS, INVENTORY_MESSAGES, INVENTORY_SIGNS, INVENTORY_TO_PAGE = 5, INVENTORY_BACK };
 
@@ -126,13 +112,10 @@ DATA(800b46ec, int16_t g_chosen_item)                   /* its place in g_carrie
 DATA(800b51ba, int16_t g_first_shown_item)              /* 9 have room, as on the page of kombos; 6 of messages */
 DATA(800b51bc, int16_t g_chosen_kombo)
 DATA(800b51be, int16_t g_first_shown_kombo)
-DATA(800b49ee, int16_t g_chosen_message)
-DATA(800b49ec, int16_t g_first_shown_message)
 DATA(800b51c0, ref g_message_shown_from)                /* the text of the chosen one, five lines at a time, letter by letter */
 DATA(800b51a8, ref g_message_shown_to)
 DATA(800b51b8, int16_t g_message_lines)
 DATA(800b4704, char g_no_message[2])                    /* a space, shown until one is chosen */
-DATA(800b53ac, ref g_told_text)                         /* what 800684D8 has written letter by letter: here, what the item is */
 DATA(800a0bb0, char g_no_items[12])
 DATA(800b4730, int32_t g_times_inventory_opened)        /* nothing reads this one and the next two */
 DATA(800b46f8, int32_t g_inventory_zero)

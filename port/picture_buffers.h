@@ -65,8 +65,6 @@ DATA(800b43f0, struct rect g_video_memory)              /* all of it */
 
 DATA(800b4bf0, uint8_t g_darkness)                      /* what is taken away from every color: 0 to 255, which is black */
 
-enum { FADE_OBJECT = 0x140010 };
-
 /* 80015f58 */ void fade_draw(struct object *object);
 /* 800160c4 */ void fade_in_process(int32_t wait);      /* begins after so many frames and takes 32 more */
 /* 8001615c */ void fade_out_process(int32_t wait);     /* The picture stays black, until the level goes with all its objects. */

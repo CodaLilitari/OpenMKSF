@@ -8,9 +8,8 @@
 
 #include "game.h"
 #include "inventory.h"                                  /* struct item_object */
-#include "script_cues.h"                                /* THROWN_THING_PROCESS */
 
-enum { BOSS_EFFECT_PROCESS = 86, FLAMES_SOUND = 183 };
+enum { FLAMES_SOUND = 183 };
 
 /* `script` is always the one that started the process: when the object plays another one, the process ends. */
 

@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
+#include "animation_scripts.h"
 #include "heap.h"
 #include "library.h"
 #include "process.h"
@@ -24,6 +25,8 @@ int port_may_differ(uint32_t address) {
     return address == 0x800B4C10u;                          /* g_small_stack */
 }
 
+#define IN(data) (address - ADDRESS(&(data)) < sizeof(data))
+
 /* What is the same for as long as the game runs, so that no trial has another value there */
 int port_never_changes(uint32_t address) {
     /* What the compiler put between the first function and the others: texts, numbers and the tables of switches */
@@ -32,17 +35,19 @@ int port_never_changes(uint32_t address) {
     static const uint32_t names[] = {0x800B43E8u, 0x800B4410u, 0x800B445Cu, 0x800B446Cu, 0x800B4534u, 0x800B4638u, 0x800B4AC0u};
     for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++)
         if (address - names[i] < 8) return 1;
+    if (IN(g_animation_commands) || IN(g_animation_states)) return 1;
+    if (IN(g_motion_banks[9])) return 1;                    /* always 0: there are only nine files */
     return address == 0x800B4C20u;                          /* g_big_stack */
 }
 
-/* What a command for the drive has with it */
+/* What a command for the drive has with it. For those that have nothing it is one byte and not none, since then the check would
+ * compare the pointers themselves. */
 uint32_t port_looks_at(uint32_t function, unsigned argument, uint32_t first, uint32_t bytes) {
     int is_command = function == FUNCTION(CdControl) || function == FUNCTION(CdControlF) || function == FUNCTION(CdControlB);
     if (!is_command || argument != 1) return bytes;
     switch (first) {
     case 2: case 3: case 6: case 21: case 22: case 27: return 3;                /* a place on the disc: to go there, play or read */
     case 13: return 2;                                                          /* a file and a channel */
-    case 14: return 1;                                                          /* a mode */
-    default: return 0;
+    default: return 1;                                                          /* a mode, or nothing */
     }
 }

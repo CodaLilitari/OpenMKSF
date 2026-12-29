@@ -13,8 +13,6 @@
 #include "picture_buffers.h"
 #include "walls_and_floors.h"
 
-enum { CAMERA_PROCESS = 33, CAMERA_SHAKE_PROCESS = 35 };
-
 /* What moves the camera. All other numbers up to 9 become CAMERA_FOLLOWS. */
 enum {
     CAMERA_FOLLOWS = 1, CAMERA_WATCHES_FIGHT = 2,

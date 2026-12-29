@@ -121,11 +121,13 @@ struct fixture {
         FIELD(0x34, struct point place)                 /* the second half of that */
         FIELD(0x44, uint32_t flags)
         FIELD(0x4C, int32_t cleared)                    /* set to 0 when the level is loaded */
-        FIELD(0x54, int32_t wall)                       /* the number of the solid that goes with it, -1 for none */
-        FIELD(0x58, int32_t floor)                      /* the same; if it breaks, the fixture that its large pieces look like */
-        FIELD(0x5C, int32_t small_piece)                /* the one for the small pieces */
+        FIELD(0x54, int32_t solid)                      /* the number of its solid, -1 for none: in g_walls, or in g_floors if it is there to stand on */
+        FIELD(0x58, int32_t other_solid)                /* and of a second one, in the other list: the top of a crate, or the wall that keeps him from */
+                                                        /* falling until a bridge has turned */
+        FIELD(0x058, int32_t rare_chunk)                /* if it can break, the fixture that one in four or fewer of its chunks look like, */
+        FIELD(0x5C, int32_t chunk)                      /* and the one for all others. If both are -1 none are drawn. */
         FIELD(0x60, int32_t broken)                     /* the one that it looks like when it is broken, -1 if nothing is left */
-        FIELD(0x64, uint32_t toughness)                 /* bit 100h: only a blow of 2048 or more counts */
+        FIELD(0x64, uint32_t toughness)                 /* FIXTURE_NEEDS_BLAST */
         FIELD(0x68, int32_t strength)                   /* goes down with each blow. Below -1024 it breaks. */
         FIELD(0x70, int32_t drawn)                      /* it was near enough for the last picture */
         FIELD(0x74, struct short_vector low)            /* how far it can be pushed: it stays between these places */
@@ -133,7 +135,8 @@ struct fixture {
         FIELD(0x84, char name[24])                      /* from the drawing it was made in */
     };
 };
-enum { FIXTURE_HIDDEN = 1 };
+enum { FIXTURE_HIDDEN = 1 };                            /* fixture.flags */
+enum { FIXTURE_NEEDS_BLAST = 0x100 };                   /* fixture.toughness: a force below 2048 does nothing to it */
 
 DATA(800b5070, REF(struct fixture) g_fixtures)
 DATA(800b50e8, int32_t g_fixture_count)
