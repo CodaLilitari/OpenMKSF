@@ -493,6 +493,7 @@ static void lift_choose(int32_t stop) {
     g_lift_chosen = stop;
 }
 
+CHECK_WITH(lift_panel_ask, "goes_to=17", "now=4")
 int32_t lift_panel_ask(uint32_t goes_to, int32_t now) {
     press_is_used();
     the_player()->flags2 |= FLAG2_LED;

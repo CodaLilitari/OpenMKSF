@@ -192,6 +192,7 @@ void camera_follow(void) {
     my.area->surface = ADDRESS(area);
 }
 
+CHECK_WITH(camera_jump, "g_jump_area.surface=g_follow_area.surface", "g_jump_area.is_new=5")
 void camera_jump(void) {
     const struct notes my = {&g_jump_area, &g_jump_room, &g_jump_goal, &g_jump_was, &g_jump_angles};
     const struct surface *area = area_at(&player()->place, my.area);

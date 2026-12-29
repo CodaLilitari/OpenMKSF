@@ -53,6 +53,7 @@ void play_sound(int32_t sound, const struct point *place) {
 
 void stop_sound(int32_t sound) { sequence_stop(g_sounds[sound].sequence); }
 
+CHECK_WITH(sequence_of_level, "sequence=145", "g_level_number=18")
 int32_t sequence_of_level(int32_t sequence) {
     int32_t number = sequence - FIRST_OF_THE_MEN, first = g_level_men[g_level_number];
     if (number < 0 || number >= SEQUENCES_OF_THE_MEN || first == -1) return sequence;
