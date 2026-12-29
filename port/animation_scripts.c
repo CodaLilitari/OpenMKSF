@@ -11,6 +11,8 @@
 #include "fight_moves.h"
 #include "game_sounds.h"
 #include "heap.h"
+#include "lengths_and_blends.h"
+#include "limb_places.h"
 #include "model_objects.h"
 #include "motion_poses.h"
 #include "objects.h"
@@ -18,6 +20,8 @@
 
 /* What a command returns: the next one is read at once, or not before the next tick. */
 enum { RESTS, GOES_ON };
+
+static struct part *limb_of(const struct object *object, int limb) { return AT(struct part, object->limbs[limb]); }
 
 /* ---- motions --------------------------------------------------------------------------------------------------------- */
 
@@ -391,6 +395,85 @@ int32_t animate_climb(struct object *object, int16_t frame, int32_t track) {
     return GOES_ON;
 }
 
+/* ---- commands: motions that take the object along --------------------------------------------------------------------- */
+
+/* The object goes to where its body has got to, and the body back to its middle. From there the motion takes it along: as far as
+ * the hips are from where they are in this frame, travel_start. */
+static void begin_to_travel(struct object *object, int32_t frame, int flat) {
+    const struct animation_track *it = &object->tracks[0];
+    const struct motion *motion = AT(const struct motion, it->motion);
+    const struct motion_key *keys = AT(const struct motion_key, motion->keys[LIMB_ROOT]);
+    if (it->flags & TRACK_MIRRORED) motion_place_at_mirrored(keys, frame, motion->frames, object->travel_start);
+    else motion_place_at(keys, frame, motion->frames, object->travel_start);
+
+    /* The original leaves way.y unset if it is flat. That would only count for an object that is tipped over. */
+    int16_t *body = limb_of(object, LIMB_ROOT)->place;
+    const int16_t *middle = object->hips_place;
+    struct short_vector way = {body[0] - middle[0], flat ? 0 : body[1] - middle[1], body[2] - middle[2], 0};
+    body[0] = middle[0];
+    if (!flat) body[1] = middle[1];
+    body[2] = middle[2];
+    CALL(object->find_matrix, ADDRESS(object), ADDRESS(&g_no_turn), ADDRESS(&g_object_matrix));
+    ApplyMatrixSV(&g_object_matrix, &way, &way);
+    object->place.x += way.x;
+    if (!flat) object->place.y += way.y;
+    object->place.z += way.z;
+    object_place_to_fixed(object);
+    object->travel_place.x = object->place.x;
+    object->travel_place.z = object->place.z;
+    object->travel_angle = object->angles[1];
+}
+
+/* What the commands do once the track has its motion and its frame. Other tracks than the first cannot take the object along. */
+static int32_t travel(struct object *object, int32_t frame, int32_t track, int flat) {
+    struct animation_track *it = &object->tracks[track];
+    it->flags |= flat ? TRACK_TRAVELS | TRACK_TRAVELS_FLAT : TRACK_TRAVELS;
+    go_on(it);
+    if (track == 0) begin_to_travel(object, frame, flat);
+    return GOES_ON;
+}
+
+int32_t animate_travel(struct object *object, int16_t frame, int32_t track) {
+    struct animation_track *it = &object->tracks[track];
+    take_motion(it);
+    go_to_given(it, frame);
+    travel(object, frame, track, 0);
+    if (track == 0) {
+        object->travel_place.y = object->place.y;
+        object->drawn_place = object->fixed_place;
+    }
+    return GOES_ON;
+}
+
+int32_t animate_travel_flat(struct object *object, int16_t frame, int32_t track) {
+    struct animation_track *it = &object->tracks[track];
+    take_motion(it);
+    go_to_given(it, frame);
+    travel(object, frame, track, 1);
+    if (track == 0) object->drawn_place = object->fixed_place;
+    return GOES_ON;
+}
+
+static int32_t travel_end(struct object *object, int32_t track, int flat) {
+    struct animation_track *it = &object->tracks[track];
+    take_motion(it);
+    int32_t frame = before_end(it, MOTION_FRAME);
+    go_to(it, frame);
+    travel(object, frame, track, flat);
+    if (track == 0) object->travel_place.y = object->place.y;
+    return GOES_ON;
+}
+
+int32_t animate_travel_end(struct object *object, int16_t unused, int32_t track) {
+    (void)unused;
+    return travel_end(object, track, 0);
+}
+
+int32_t animate_travel_flat_end(struct object *object, int16_t unused, int32_t track) {
+    (void)unused;
+    return travel_end(object, track, 1);
+}
+
 /* ---- commands: blending ---------------------------------------------------------------------------------------------- */
 
 /* What the track shows now is what the blend begins with. */
@@ -594,8 +677,6 @@ static void turn_with_body(struct object *object, int32_t yaw, int32_t by, const
     it->heading = (object->angles[1] + yaw + by) & 4095;
 }
 
-static struct part *limb_of(const struct object *object, int limb) { return AT(struct part, object->limbs[limb]); }
-
 void cue_turn_to_hips(struct object *object, int16_t by, int32_t track) {
     if (track != 0) return;
     struct part *pelvis = limb_of(object, LIMB_PELVIS);
@@ -603,4 +684,19 @@ void cue_turn_to_hips(struct object *object, int16_t by, int32_t track) {
     object->tracks[0].flags |= TRACK_TURNED;
     CALL_AS(part_matrix_by_quaternion, pelvis->find_matrix, pelvis, &g_no_turn, &lies);
     turn_with_body(object, ratan2(-lies.m[0][2], -lies.m[2][2]), by, &lies);
+}
+
+/* The back points from the head to the pelvis. */
+void cue_turn_to_back(struct object *object, int16_t by, int32_t track) {
+    if (track != 0) return;
+    struct part *pelvis = limb_of(object, LIMB_PELVIS);
+    struct matrix lies;
+    object->tracks[0].flags |= TRACK_TURNED;
+    CALL_AS(part_matrix_by_quaternion, pelvis->find_matrix, pelvis, &g_no_turn, &lies);
+    spots_forget(object);
+    limb_of(object, LIMB_HEAD)->spot_wanted = SPOT_IN_OBJECT;
+    limb_of(object, LIMB_PELVIS)->spot_wanted = SPOT_IN_OBJECT;
+    spots_find_as_process(object);
+    int32_t yaw = yaw_toward(&limb_of(object, LIMB_HEAD)->spot_found, &limb_of(object, LIMB_PELVIS)->spot_found);
+    turn_with_body(object, yaw, by, &lies);
 }
