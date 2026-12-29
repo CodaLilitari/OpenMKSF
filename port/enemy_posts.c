@@ -63,6 +63,7 @@ static void add_to(REF(struct enemy) *list, struct enemy *enemy) {
     }
 }
 
+CHECK_WITH(enemy_free, "g_enemy=enemy")
 void enemy_free(struct enemy *enemy) {
     if (g_enemy == ADDRESS(enemy)) g_enemy = enemy->next;
     if (g_enemies == ADDRESS(enemy)) {
@@ -151,7 +152,7 @@ static void leave_area(void) {
                 if (g_enemy_count) g_enemy_count--;
             }
             const struct character *character = AT(const struct character, enemy->character);
-            if (character) character_put_away_itself(AT(struct object, character->object), 0, 0);
+            if (character) character_put_away_itself(object_of(character), 0, 0);
         }
         enemy->order = 0;
     }
@@ -175,7 +176,7 @@ void enemies_again_process(void) {
 /* ---- conditions ------------------------------------------------------------------------------------------------------ */
 
 static int32_t player_distance(struct point from) {
-    return distance_roughly(&AT(const struct object, AT(const struct character, g_player)->object)->place, &from);
+    return distance_roughly(&object_of(the_player())->place, &from);
 }
 
 static struct point near_place(const struct enemy_post *post) {
@@ -344,6 +345,7 @@ static void read_words(uint32_t *words, int count) {
     for (int i = 0; i < count; i++) words[i] = script_word();
 }
 
+CHECK_WITH(order_call_3, "g_script=&g_enemy_notes[29]", "g_enemy_notes[29].next=fire_start")
 void order_call_3(struct enemy *enemy, int16_t argument) {
     ref function = script_word();
     uint32_t more[3];
@@ -352,6 +354,7 @@ void order_call_3(struct enemy *enemy, int16_t argument) {
     CALL(function, ADDRESS(enemy), argument, more[0], more[1], more[2]);
 }
 
+CHECK_WITH(order_call_6, "g_script=&g_enemy_notes[29]", "g_enemy_notes[29].next=flame_throw_at")
 void order_call_6(struct enemy *enemy, int16_t argument) {
     ref function = script_word();
     uint32_t more[6];
@@ -362,6 +365,9 @@ void order_call_6(struct enemy *enemy, int16_t argument) {
 
 /* ---- events ---------------------------------------------------------------------------------------------------------- */
 
+CHECK_WITH(level_event, "g_level->level->event_count=2", "g_level->level->events=&g_enemy_notes[24]",
+           "g_level->level->events->event=event", "g_level->level->events->condition=post_enemies_few",
+           "g_level->level->events->action=enemies_must_look")
 /* Only the first thing that a level has for the event counts. */
 void level_event(int32_t event, int32_t model) {
     const struct level *level = this_level();

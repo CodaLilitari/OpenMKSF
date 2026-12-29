@@ -7,6 +7,7 @@
 
 #include "disc_files.h"
 #include "heap.h"
+#include "model_files.h"
 #include "process.h"
 
 void numbered_models_reset(void) { memset(g_models, 0, sizeof g_models); }

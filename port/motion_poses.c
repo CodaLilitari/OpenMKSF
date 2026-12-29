@@ -6,6 +6,7 @@
 
 #include "footing.h"
 #include "lengths_and_blends.h"
+#include "process.h"
 #include "walls_and_floors.h"
 
 /* ---- quaternions ------------------------------------------------------------------------------------------------------ */
@@ -229,6 +230,7 @@ void pose_between_motions(struct object *object, const struct motion *from, int3
         struct quaternion turn_before, turn_after;
         if (limb == LIMB_PELVIS && object->tracks[track].flags & TRACK_TURNED) turn_before = object->tracks[track].hips;
         else limb_at(&before, limb, object->limb_scales[limb], &turn_before);
+        if (limb == LIMB_PELVIS && !to) fault(41);
         limb_at(&after, limb, object->limb_scales[limb], &turn_after);
         quaternion_between(&turn_before, &turn_after, weight, &part->turn);
     } while (++limb <= from->limbs);

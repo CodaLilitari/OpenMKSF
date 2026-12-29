@@ -71,6 +71,8 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_running),                                      /* while one process runs, and when it goes on after a sleep */
     ALL_OF(g_animation_commands),
     ALL_OF(g_animation_states),
+    {0x800A0E70u, 0x12F8},                                  /* the scripts of the animations, */
+    {0x800A2F5Cu, 0x5264},                                  /* and more of them */
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
