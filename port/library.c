@@ -3,6 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
+#include "disc_streams.h"
 #include "library.h"
 
 #include "psyq.h"
@@ -90,6 +91,10 @@ void SetLineF3(struct line_f3 *packet) { psyq_set_line_f3(packet); }
  * is no such place, and the other has nothing to draw. */
 int32_t FntPrint(const char *format, uint32_t a, uint32_t b, uint32_t c) { (void)format, (void)a, (void)b, (void)c; return -1; }
 void FntFlush(int32_t stream) { (void)stream; }
+
+/* ---- movies -------------------------------------------------------------------------------------------------------------- */
+
+void DecDCTvlc(ref frame, REF(uint32_t) codes) { psyq_dec_dct_vlc(AT(const uint16_t, frame), AT(uint16_t, codes)); }
 
 /* ---- the BIOS ------------------------------------------------------------------------------------------------------------ */
 

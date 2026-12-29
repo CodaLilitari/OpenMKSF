@@ -25,7 +25,7 @@ The prototype of May 1999 has 1,384. Many are the same but for the addresses in 
 | `port/*.h` | What is known of the game: its functions with their addresses, its data, its structures. The tools read these files too, so their form matters (below). |
 | `port/*.c` | The game's functions in C |
 | `port/library.h` | The libraries the game calls, under the names they are known by |
-| `port/library.c` | Those of their functions that need no device: sines, matrices, packets for the GPU. What they do is in the toolkit's [psyq.h](https://github.com/CodaLilitari/psyq-recomp/blob/main/runtime/psyq.h) |
+| `port/library.c` | Those of their functions that need no device: sines, matrices, packets for the GPU, the unpacking of a movie's frames. What they do is in the toolkit's [psyq.h](https://github.com/CodaLilitari/psyq-recomp/blob/main/runtime/psyq.h) |
 | `port/allowed.c` | Where the C may leave something else in memory than the original does, with the reason |
 | `tools/mksf_port.py` | The tools, told about this game |
 

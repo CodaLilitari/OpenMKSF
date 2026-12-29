@@ -44,6 +44,7 @@ static const struct stretch may_differ[] = {
     {0x800AE760u, 4},                                       /* where InitGeom, of the library, was called from, */
     {0x8011C010u, 4},                                       /* and a function that it calls */
     {ADDRESS_g_quad_divider + sizeof g_quad_divider, 0x32C},        /* what DivideF4 works on, behind what it is given */
+    {0x80010508u, 4},                                       /* where DecDCTvlc notes how far it has to fill up */
     {0x800AC134u, 4},                                       /* What SpuSetTransferMode and SpuInitMalloc note for others of the */
     {0x800AC188u, 4},                                       /* library's functions. Those are native and do not look. */
     {0x800AC1F8u, 12},
