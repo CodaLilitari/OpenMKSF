@@ -11,6 +11,8 @@
 #include "fight_moves.h"
 #include "game_sounds.h"
 #include "heap.h"
+#include "lengths_and_blends.h"
+#include "limb_places.h"
 #include "model_objects.h"
 #include "motion_poses.h"
 #include "objects.h"
@@ -18,6 +20,8 @@
 
 /* What a command returns: the next one is read at once, or not before the next tick. */
 enum { RESTS, GOES_ON };
+
+static struct part *limb_of(const struct object *object, int limb) { return AT(struct part, object->limbs[limb]); }
 
 /* ---- motions --------------------------------------------------------------------------------------------------------- */
 
@@ -110,22 +114,9 @@ void animation_tick(struct object *object) {
     }
 }
 
-/* A halfword or a word of the script, which goes on behind it */
-static int16_t next_half(void) {
-    int16_t half = *AT(const int16_t, g_script);
-    g_script += 2;
-    return half;
-}
-
-static int32_t next_word(void) {
-    int32_t word = *AT(const int32_t, g_script);
-    g_script += 4;
-    return word;
-}
-
 int32_t animation_reads(struct object *object, int32_t track) {
     g_script = object->tracks[track].at;
-    int32_t command = next_half(), argument = next_half();
+    int32_t command = script_half(), argument = script_half();
     return CALL(g_animation_commands[command], ADDRESS(object), argument, track);
 }
 
@@ -267,8 +258,8 @@ int32_t animate_speed(struct object *object, int16_t speed, int32_t track) {
 }
 
 int32_t animate_speed_by_who(struct object *object, int16_t speed, int32_t track) {
-    next_half();                                        /* a number that nobody uses */
-    int16_t speed_of_others = next_half();
+    script_half();                                      /* a number that nobody uses */
+    int16_t speed_of_others = script_half();
     int is_jax = AT(const struct character, object->character)->who == WHO_JAX;
     return animate_speed(object, is_jax ? speed : speed_of_others, track);
 }
@@ -327,7 +318,7 @@ int32_t animate_repeat(struct object *object, int16_t frame, int32_t track) {
 }
 
 static int32_t jump(struct animation_track *track) {
-    track->script = track->at = next_word();
+    track->script = track->at = script_word();
     return GOES_ON;
 }
 
@@ -365,7 +356,7 @@ int32_t animate_default(struct object *object, int16_t unused, int32_t track) {
     return RESTS;
 }
 
-static void take_motion(struct animation_track *track) { track->motion = g_motions[next_word()]; }
+static void take_motion(struct animation_track *track) { track->motion = g_motions[script_word()]; }
 
 int32_t animate_motion(struct object *object, int16_t frame, int32_t track) {
     struct animation_track *it = &object->tracks[track];
@@ -404,6 +395,85 @@ int32_t animate_climb(struct object *object, int16_t frame, int32_t track) {
     return GOES_ON;
 }
 
+/* ---- commands: motions that take the object along --------------------------------------------------------------------- */
+
+/* The object goes to where its body has got to, and the body back to its middle. From there the motion takes it along: as far as
+ * the hips are from where they are in this frame, travel_start. */
+static void begin_to_travel(struct object *object, int32_t frame, int flat) {
+    const struct animation_track *it = &object->tracks[0];
+    const struct motion *motion = AT(const struct motion, it->motion);
+    const struct motion_key *keys = AT(const struct motion_key, motion->keys[LIMB_ROOT]);
+    if (it->flags & TRACK_MIRRORED) motion_place_at_mirrored(keys, frame, motion->frames, object->travel_start);
+    else motion_place_at(keys, frame, motion->frames, object->travel_start);
+
+    /* The original leaves way.y unset if it is flat. That would only count for an object that is tipped over. */
+    int16_t *body = limb_of(object, LIMB_ROOT)->place;
+    const int16_t *middle = object->hips_place;
+    struct short_vector way = {body[0] - middle[0], flat ? 0 : body[1] - middle[1], body[2] - middle[2], 0};
+    body[0] = middle[0];
+    if (!flat) body[1] = middle[1];
+    body[2] = middle[2];
+    CALL(object->find_matrix, ADDRESS(object), ADDRESS(&g_no_turn), ADDRESS(&g_object_matrix));
+    ApplyMatrixSV(&g_object_matrix, &way, &way);
+    object->place.x += way.x;
+    if (!flat) object->place.y += way.y;
+    object->place.z += way.z;
+    object_place_to_fixed(object);
+    object->travel_place.x = object->place.x;
+    object->travel_place.z = object->place.z;
+    object->travel_angle = object->angles[1];
+}
+
+/* What the commands do once the track has its motion and its frame. Other tracks than the first cannot take the object along. */
+static int32_t travel(struct object *object, int32_t frame, int32_t track, int flat) {
+    struct animation_track *it = &object->tracks[track];
+    it->flags |= flat ? TRACK_TRAVELS | TRACK_TRAVELS_FLAT : TRACK_TRAVELS;
+    go_on(it);
+    if (track == 0) begin_to_travel(object, frame, flat);
+    return GOES_ON;
+}
+
+int32_t animate_travel(struct object *object, int16_t frame, int32_t track) {
+    struct animation_track *it = &object->tracks[track];
+    take_motion(it);
+    go_to_given(it, frame);
+    travel(object, frame, track, 0);
+    if (track == 0) {
+        object->travel_place.y = object->place.y;
+        object->drawn_place = object->fixed_place;
+    }
+    return GOES_ON;
+}
+
+int32_t animate_travel_flat(struct object *object, int16_t frame, int32_t track) {
+    struct animation_track *it = &object->tracks[track];
+    take_motion(it);
+    go_to_given(it, frame);
+    travel(object, frame, track, 1);
+    if (track == 0) object->drawn_place = object->fixed_place;
+    return GOES_ON;
+}
+
+static int32_t travel_end(struct object *object, int32_t track, int flat) {
+    struct animation_track *it = &object->tracks[track];
+    take_motion(it);
+    int32_t frame = before_end(it, MOTION_FRAME);
+    go_to(it, frame);
+    travel(object, frame, track, flat);
+    if (track == 0) object->travel_place.y = object->place.y;
+    return GOES_ON;
+}
+
+int32_t animate_travel_end(struct object *object, int16_t unused, int32_t track) {
+    (void)unused;
+    return travel_end(object, track, 0);
+}
+
+int32_t animate_travel_flat_end(struct object *object, int16_t unused, int32_t track) {
+    (void)unused;
+    return travel_end(object, track, 1);
+}
+
 /* ---- commands: blending ---------------------------------------------------------------------------------------------- */
 
 /* What the track shows now is what the blend begins with. */
@@ -423,8 +493,8 @@ static void blend_in(struct animation_track *track, int32_t ticks) {
 static int32_t blend(struct object *object, int32_t track) {
     struct animation_track *it = &object->tracks[track];
     it->last = -1;
-    blend_in(it, next_half());
-    animation_mirror(object, next_half(), track);
+    blend_in(it, script_half());
+    animation_mirror(object, script_half(), track);
     if (it->flags & TRACK_TURNED) {
         struct character *character = AT(struct character, object->character);
         object->angles[1] = it->heading;
@@ -483,7 +553,7 @@ void animation_mirror(struct object *object, int16_t how, int32_t track) {
 int32_t animate_blend_below(struct object *object, int16_t unused, int32_t track) {
     struct animation_track *it = &object->tracks[track];
     const struct animation_track *below = &object->tracks[animation_track_below(object, track)];
-    int32_t ticks = next_word(), frame = below->frame;
+    int32_t ticks = script_word(), frame = below->frame;
     (void)unused;
     if (plays(below)) {
         int32_t last = below->last < 0 ? below->until : below->last;
@@ -517,7 +587,7 @@ int32_t animate_sound(struct object *object, int16_t sound, int32_t track) {
 }
 
 int32_t animate_sound_perhaps(struct object *object, int16_t sound, int32_t track) {
-    int32_t percent = next_word();
+    int32_t percent = script_word();
     if (random_below(100) < percent) make_sound(object, sound);
     return go_on(&object->tracks[track]);
 }
@@ -528,7 +598,7 @@ int32_t animate_voice(struct object *object, int16_t voice, int32_t track) {
 }
 
 int32_t animate_voice_perhaps(struct object *object, int16_t voice, int32_t track) {
-    int32_t percent = next_word();
+    int32_t percent = script_word();
     if (random_below(100) < percent) {
         if (is_mute(object)) play_voice_of_mute(voice, object->voice, &object->place);
         else play_voice(voice, object->voice, &object->place);
@@ -545,7 +615,7 @@ int32_t animate_step(struct object *object, int16_t step, int32_t track) {
 
 /* The function gets what a command gets. It may have the script go on somewhere else. */
 static void call(struct object *object, int32_t argument, int32_t track) {
-    ref function = next_word();
+    ref function = script_word();
     go_on(&object->tracks[track]);
     CALL(function, ADDRESS(object), argument, track);
 }
@@ -607,8 +677,6 @@ static void turn_with_body(struct object *object, int32_t yaw, int32_t by, const
     it->heading = (object->angles[1] + yaw + by) & 4095;
 }
 
-static struct part *limb_of(const struct object *object, int limb) { return AT(struct part, object->limbs[limb]); }
-
 void cue_turn_to_hips(struct object *object, int16_t by, int32_t track) {
     if (track != 0) return;
     struct part *pelvis = limb_of(object, LIMB_PELVIS);
@@ -616,4 +684,19 @@ void cue_turn_to_hips(struct object *object, int16_t by, int32_t track) {
     object->tracks[0].flags |= TRACK_TURNED;
     CALL_AS(part_matrix_by_quaternion, pelvis->find_matrix, pelvis, &g_no_turn, &lies);
     turn_with_body(object, ratan2(-lies.m[0][2], -lies.m[2][2]), by, &lies);
+}
+
+/* The back points from the head to the pelvis. */
+void cue_turn_to_back(struct object *object, int16_t by, int32_t track) {
+    if (track != 0) return;
+    struct part *pelvis = limb_of(object, LIMB_PELVIS);
+    struct matrix lies;
+    object->tracks[0].flags |= TRACK_TURNED;
+    CALL_AS(part_matrix_by_quaternion, pelvis->find_matrix, pelvis, &g_no_turn, &lies);
+    spots_forget(object);
+    limb_of(object, LIMB_HEAD)->spot_wanted = SPOT_IN_OBJECT;
+    limb_of(object, LIMB_PELVIS)->spot_wanted = SPOT_IN_OBJECT;
+    spots_find_as_process(object);
+    int32_t yaw = yaw_toward(&limb_of(object, LIMB_HEAD)->spot_found, &limb_of(object, LIMB_PELVIS)->spot_found);
+    turn_with_body(object, yaw, by, &lies);
 }

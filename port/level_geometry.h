@@ -128,8 +128,9 @@ struct fixture {
         FIELD(0x34, struct point place)                 /* the second half of that */
         FIELD(0x44, uint32_t flags)
         FIELD(0x4C, int32_t cleared)                    /* set to 0 when the level is loaded */
-        FIELD(0x54, int32_t wall)                       /* the number of the solid that goes with it, -1 for none */
-        FIELD(0x58, int32_t floor)                      /* the same */
+        FIELD(0x54, int32_t solid)                      /* the number of its solid, -1 for none: in g_walls, or in g_floors if it is there to stand on */
+        FIELD(0x58, int32_t other_solid)                /* and of a second one, in the other list: the top of a crate, or the wall that keeps him from */
+                                                        /* falling until a bridge has turned */
         FIELD(0x058, int32_t rare_chunk)                /* if it can break, the fixture that one in four or fewer of its chunks look like, */
         FIELD(0x5C, int32_t chunk)                      /* and the one for all others. If both are -1 none are drawn. */
         FIELD(0x60, int32_t broken)                     /* the one that it looks like when it is broken, -1 if nothing is left */

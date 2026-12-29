@@ -7,11 +7,13 @@
 #include "distances_and_directions.h"
 #include "gte_matrices.h"
 #include "heap.h"
+#include "level_geometry.h"
+#include "picture_buffers.h"
 #include "process.h"
 #include "walls_and_floors.h"
 
 static struct level_node *node_at(int32_t node) { return AT(struct level_node, g_level_nodes) + node; }
-static struct object *player_object(void) { return AT(struct object, AT(struct character, g_player)->object); }
+static struct object *player_object(void) { return object_of(the_player()); }
 
 static struct point place_of(const struct moving_light *light) {
     return (struct point){light->place.x, light->place.y, light->place.z};

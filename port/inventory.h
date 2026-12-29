@@ -45,6 +45,7 @@ struct carried_item {
 };
 
 DATA(8009f000, struct item_kind g_item_kinds[40])       /* the last one is empty */
+enum { MOST_CARRIED = 32 };
 DATA(80114840, struct carried_item g_carried[32])       /* by rank. Of several of a kind only one is here. */
 DATA(800b470a, int16_t g_carried_count)
 DATA(80118378, int16_t g_ammunition[6])                 /* how much there is, -1 for no end; weapon_kind.ammunition says for what */
@@ -79,6 +80,7 @@ struct item_object {
         FIELD(0xA8, struct color sky_color)             /* of the sky as a whole */
         FIELD(0xB8, int16_t stretch[3])                 /* counts only with object_matrix_stretched: 4096 for as it is */
         FIELD(0xC0, int32_t translucent)                /* if debris_draw draws it */
+        FIELD(0xC4, int32_t shines)                     /* how far the light reaches that goes with something thrown, 0 for none */
     };
 };
 enum { LYING_BLINKS = 1, LYING_VANISHES = 2, LYING_CAN_BE_TAKEN = 4, LYING_STILL = 8, LYING_TRANSLUCENT = 0x20 }; /* item_object.flags */
@@ -98,6 +100,8 @@ enum { LYING_BLINKS = 1, LYING_VANISHES = 2, LYING_CAN_BE_TAKEN = 4, LYING_STILL
 
 enum { PAGE_ITEMS, PAGE_KOMBOS, PAGE_MESSAGES };        /* the three signs of the menu, and the pages behind them */
 enum { INVENTORY_ITEMS, INVENTORY_KOMBOS, INVENTORY_MESSAGES, INVENTORY_SIGNS, INVENTORY_TO_PAGE = 5, INVENTORY_BACK };
+enum { LINES_OF_ITEMS = 9, LINES_OF_KOMBOS = 9, LINES_OF_MESSAGES = 6 };        /* so many have room on their pages */
+enum { SOUND_NO_USE = 170, SOUND_MENU_SLIDES = 187 };
 
 /* With PAUSE_FOR_PAGE it can be opened too, and puts back what ran and was drawn before. */
 DATA(800b51c4, int32_t g_inventory_state)               /* INVENTORY_... */
@@ -108,7 +112,7 @@ DATA(800b51a0, int32_t g_inventory_closes)
 DATA(800b4706, int16_t g_inventory_x)
 DATA(800b4708, int16_t g_inventory_y)
 DATA(800b46ec, int16_t g_chosen_item)                   /* its place in g_carried */
-DATA(800b51ba, int16_t g_first_shown_item)              /* 9 have room, as on the page of kombos; 6 of messages */
+DATA(800b51ba, int16_t g_first_shown_item)
 DATA(800b51bc, int16_t g_chosen_kombo)
 DATA(800b51be, int16_t g_first_shown_kombo)
 DATA(800b51c0, ref g_message_shown_from)                /* the text of the chosen one, five lines at a time, letter by letter */

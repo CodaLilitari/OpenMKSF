@@ -6,6 +6,9 @@
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
 #include "animation_scripts.h"
+#include "character_making.h"
+#include "enemy_posts.h"
+#include "follow_camera.h"
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
@@ -25,23 +28,30 @@ static int is_in(const struct stretch *list, unsigned count, uint32_t address) {
 
 static const struct stretch may_differ[] = {
     ALL_OF(g_small_stack),
+    {0x800AE760u, 4},                                       /* where InitGeom, of the library, was called from */
 };
 
 int port_may_differ(uint32_t address) {
     /* A process that sleeps keeps its place on its fiber, not in these. */
     uint32_t in_process = address - g_running;
     if (in_process >= offsetof(struct process, entry) && in_process < offsetof(struct process, began)) return 1;
+    /* What a process has as its frame pointer when it begins is whatever lies in that register. */
+    if (*(const uint32_t *)port_ram(address - offsetof(struct process, frame_pointer) + offsetof(struct process, guard)) == PROCESS_GUARD)
+        return 1;
     /* Where in the game's code a block was asked for */
-    if (address - ADDRESS_g_blocks < sizeof g_blocks) return address - ADDRESS_g_blocks & 4;
-    if (address - ADDRESS_g_kept_blocks < sizeof g_kept_blocks) return address - ADDRESS_g_kept_blocks & 4;
+    if (address - ADDRESS_g_blocks < sizeof g_blocks) return (address - ADDRESS_g_blocks) & 4;
+    if (address - ADDRESS_g_kept_blocks < sizeof g_kept_blocks) return (address - ADDRESS_g_kept_blocks) & 4;
     return IS_IN(may_differ, address);
 }
 
 /* The stack that processes with a small one take for a while; and the scratchpad. That is where the original has its stack while it
  * draws, and where quad_split and leaf_set_unpack do their work. Nothing is ever kept there. */
-int port_is_stack(uint32_t address) {
-    return (address >= 0x801044F8u && address < 0x80104D30u) || (address & 0x1FFFFC00u) == 0x1F800000u;
-}
+static const struct stretch stacks[] = {
+    {0x801044F8u, 0x838},
+    {0x1F800000u, 0x400},
+};
+
+int port_is_stack(uint32_t address) { return IS_IN(stacks, address); }
 
 /* ---- what is always the same --------------------------------------------------------------------------------------------- */
 
@@ -58,8 +68,15 @@ static const struct stretch never_changes[] = {
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
     ALL_OF(g_big_stack),
+    ALL_OF(g_running),                                      /* while one process runs, and when it goes on after a sleep */
     ALL_OF(g_animation_commands),
     ALL_OF(g_animation_states),
+    ALL_OF(g_limbs_inward),
+    ALL_OF(g_post_conditions),
+    ALL_OF(g_post_actions),
+    ALL_OF(g_order_commands),
+    ALL_OF(g_shakes),
+    {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
@@ -75,6 +92,10 @@ int port_never_changes(uint32_t address) {
         in_node < offsetof(struct level_node, light_note)) return 1;
     return IS_IN(never_changes, address);
 }
+
+/* ---- what never comes back ------------------------------------------------------------------------------------------------ */
+
+int port_never_returns(uint32_t function) { return function == 0x80017394u; }           /* process_end */
 
 /* ---- how much counts ----------------------------------------------------------------------------------------------------- */
 

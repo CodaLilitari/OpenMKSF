@@ -46,7 +46,8 @@ struct process {
 };
 enum { PROCESS_GUARD = 0x67894321 };
 
-/* What processes are for (process.id). Those with bit 80h go on while the game is paused. Levels have more of their own. */
+/* What processes are for (process.id). Those with bit 80h go on while the game is paused. The scripts of the offices have 90 to 93 for
+ * fires and smoke (patrols.h). */
 enum {
     CAMERA_PROCESS = 33, CAMERA_SHAKE_PROCESS = 35, ENEMY_POSTS_PROCESS = 36, TEXTURE_FILMS_PROCESS = 37,
     SIGHT_CLOSE_PROCESS = 38, PLAYER_PROCESS = 49,
@@ -58,8 +59,9 @@ enum {
     BOSS_EFFECT_PROCESS = 86,                           /* flames and swords */
     DEATH_PROCESS = 88,                                 /* takes away one who is dead or out of sight */
     ARMS_GLOW_PROCESS = 89,
-    LEVEL_PROCESS = 96,                                 /* the title, fades, triggers and what they start: whatever only one thing at a time does */
-    DETONATOR_PROCESS = 104, BREAKING_PROCESS = 105, PARTICLES_PROCESS = 112,
+    LEVEL_PROCESS = 96,                                 /* the title, fades, triggers and what they start */
+    FLICKER_PROCESS = 97,
+    DETONATOR_PROCESS = 104, BREAKING_PROCESS = 105, WAREHOUSE_AREA_PROCESS = 107, PARTICLES_PROCESS = 112,
     SHOTS_PROCESS = 113,                                /* rockets and grenades, and what follows a shot or a death: a wait, blood, the points */
     THROWN_THING_PROCESS = 114,                         /* a cigarette, dynamite, a weapon that somebody drops */
     ENEMIES_COME_OUT_PROCESS = 116, WAY_SEARCH_PROCESS = 117,
@@ -193,14 +195,17 @@ enum {                                                  /* object.flags */
 };
 /* What objects are for (object.id). g_drawn_ids and g_animated_ids are masks for these bits. */
 enum {
-    COMPUTER_OBJECT = 0x10001, MENU_OBJECT = 0x10003, BIG_MESSAGE_OBJECT = 0x10006, MENU_BACKGROUND_OBJECT = 0x10007,
+    COMPUTER_OBJECT = 0x10001, LIFT_PANEL_OBJECT = 0x10002, MENU_OBJECT = 0x10003, BIG_MESSAGE_OBJECT = 0x10006, MENU_BACKGROUND_OBJECT = 0x10007,
     QUESTION_OBJECT = 0x10008,
     NOTE_OBJECT = 0x10009,                              /* and "loading..." */
     SAVE_BACKDROP_OBJECT = 0x1000A,
+    CAMERA_OBJECT = 0x20000,                            /* g_camera, which is on no list */
     CHARACTER_OBJECTS = 0x30000, PLAYER_OBJECT = 0x30001, ENEMY_OBJECT = 0x30021,           /* the first is what the other two share */
     ITEM_OBJECT = 0x40002,                              /* and all else that lies or flies about */
     SIGHT_OBJECT = 0x50002, SHADOW_OBJECT = 0x60011, EFFECT_OBJECT = 0x60012, PARTICLES_OBJECT = 0x70000, PAGE_OBJECT = 0x80000,
-    LEVEL_OBJECT = 0x140002, SPARKS_OBJECT = 0x140008, POSITION_TEXT_OBJECT = 0x140008, CHUNKS_OBJECT = 0x140009,
+    LEVEL_OBJECT = 0x140002,
+    SPARKS_OBJECT = 0x140008, POSITION_TEXT_OBJECT = 0x140008, PROCESS_LIST_OBJECT = 0x140008,              /* nothing makes any of these */
+    CHUNKS_OBJECT = 0x140009,
     FADE_OBJECT = 0x140010,
     SCREEN_MESSAGE_OBJECT = 0x140011,                   /* a text over the game, like the points for an enemy */
     PAUSE_TEXT_OBJECT = 0xF005001, CONTROLLER_TEXT_OBJECT = 0xF005002,
@@ -266,7 +271,7 @@ struct character {
         FIELD(0x58, struct point shove)                 /* added to its place once: what a blow or a special move does */
         FIELD(0x68, int16_t angles[3])
         FIELD(0x70, int16_t turning[3])
-        FIELD(0x78, int16_t animations[3])              /* ANIMATION_...: the number of the script on each track */
+        FIELD(0x78, int16_t animations[5])              /* ANIMATION_...: the number of the script on each track. There are only three. */
         FIELD(0x82, int16_t special)                    /* which of the special moves, for STATE_SPECIAL */
         FIELD(0x84, int32_t thrown_from)                /* the height it fell or was thrown up from */
         FIELD(0x88, int32_t frames_run)                 /* how long it has been running */
@@ -370,6 +375,8 @@ struct character {
     };
 };
 
+enum { PLAYED_BY_PLAYER = 0, PLAYED_BY_COMPUTER = 16 }; /* character.played_by */
+
 /* character.who, named after the files with their models. Some have the same model and other weapons or minds. */
 enum {
     WHO_JAX, WHO_NEW_THUG_2, WHO_THUG, WHO_THUG_2,
@@ -434,7 +441,9 @@ enum {
     FLAG_IN_STANCE = 0x8000000,                         /* ready to fight, while stance_frames last */
     FLAG_GOES_TO_GOAL = 0x10000000,                     /* the player walks to character.goal by himself */
     FLAG_HAS_SHOT = 0x40000000,                         /* its weapon has gone off: it holds it in the weapon's own way */
-    FLAGS_OF_BLOWS = FLAG_HIGH_PUNCH | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_HIGH_KICK
+    FLAGS_OF_BLOWS = FLAG_HIGH_PUNCH | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_HIGH_KICK,
+    FLAGS_OF_BLOW_BUTTONS = FLAGS_OF_BLOWS | FLAG_HIGH_PUNCH_SEEN | FLAG_LOW_PUNCH_SEEN | FLAG_LOW_KICK_SEEN | FLAG_HIGH_KICK_SEEN |
+                            FLAG_WATCHES_STICK
 };
 
 enum {                                                  /* character.flags2 */
@@ -453,6 +462,7 @@ enum {                                                  /* character.flags2 */
     FLAG2_ARM_BUSY = 0x2000,                            /* the move it makes needs the weapon's arm */
     FLAG2_FIRES = 0x4000,
     FLAG2_FIRED = 0x8000,                               /* a frame ago */
+    FLAG2_UNUSED_1 = 0x10000, FLAG2_UNUSED_2 = 0x20000, /* nobody sets these; the second one would show the aim after a shot */
     FLAG2_FLUNG = 0x40000,                              /* something else moves its object */
     FLAG2_CHARGE = 0x80000, FLAG2_BIG_CHARGE = 0x100000,            /* on the ground: a kick with the turbo button */
     FLAG2_MET_WALL = 0x400000,
@@ -594,7 +604,8 @@ enum {                                                  /* places in g_ammunitio
 };
 
 DATA(800b5248, REF(struct character) g_player)
-DATA(80114a68, REF(struct character) g_characters)
+DATA(80114a68, REF(struct character) g_characters)      /* the first of all. The word is the `next` of a whole struct character, the head of */
+                                                        /* the list, whose health is 0: some loops begin with that, and it does not matter. */
 DATA(800b47c8, REF(struct character) g_free_characters_list)
 DATA(800b4924, REF(struct character) g_boss)            /* the last one of WHO_FIRST_BOSS or above that was made */
 
@@ -655,5 +666,12 @@ DATA(800b5490, int16_t g_area)                          /* which of the level's 
 DATA(800b4700, uint32_t g_level_marks)                  /* what is done or found: a bit for each door, key and switch. Each level has its own. */
 DATA(801195d2, int16_t g_difficulty)                    /* DIFFICULTY_... */
 enum { DIFFICULTY_EASY, DIFFICULTY_NORMAL, DIFFICULTY_HARD };
+
+/* ---- what every other line would have to say ----------------------------------------------------------------------------------- */
+
+static inline struct character *the_player(void) { return AT(struct character, g_player); }
+static inline int is_player(const struct character *character) { return ADDRESS(character) == g_player; }
+static inline struct object *object_of(const struct character *character) { return AT(struct object, character->object); }
+static inline struct character *character_of(const struct object *object) { return AT(struct character, object->character); }
 
 #endif
