@@ -15,6 +15,7 @@
 #include "floor_plans.h"
 #include "experience.h"
 #include "follow_camera.h"
+#include "game_sounds.h"
 #include "heap.h"
 #include "level_geometry.h"
 #include "library.h"
@@ -92,6 +93,9 @@ static const struct stretch never_changes[] = {
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
     ALL_OF(g_behaviors),
     ALL_OF(g_behaviors_of),
+    ALL_OF(g_way_out_chances),                              /* rows of a table with four of them */
+    ALL_OF(g_sounds),                                       /* The way to play one is a row of the next table. */
+    ALL_OF(g_sound_ways),
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
