@@ -77,6 +77,25 @@ class Configs(unittest.TestCase):
             for case in cases:
                 self.assertTrue((ROOT / case["input"]).is_file(), case["name"])
 
+    def test_every_run_for_the_port_has_its_script_and_a_name_of_its_own(self):
+        """data/play-us.json: the tools of the port play these beside the pinned ones, and keep what comes of a run by its name"""
+        manifests = {which: json.loads((ROOT / "data" / f"{which}-us.json").read_text(encoding="utf-8"))["cases"]
+                     for which in ("runs", "levels", "play")}
+        names = [case["name"] for cases in manifests.values() for case in cases]
+        self.assertEqual(len(set(names)), len(names))
+        self.assertEqual({case["input"] for case in manifests["play"]},
+                         {path.relative_to(ROOT).as_posix() for path in (ROOT / "runs" / "play").glob("*")})
+        button = "(select|l3|r3|start|up|right|down|left|l2|r2|l1|r1|triangle|circle|cross|square)"
+        entry = rf"^\d+ (poke 0x80[01][0-9a-f]{{5}}=0x[0-9a-f]{{8}}|{button}(\+{button})* \d+)$"
+        for case in manifests["play"]:
+            self.assertTrue(case["note"], case["name"])
+            self.assertNotIn("expected", case)
+            lines = (ROOT / case["input"]).read_text(encoding="utf-8").splitlines()
+            self.assertTrue(lines[0].startswith("# "), case["name"])
+            for line in (line for line in lines if not line.startswith("#")):
+                self.assertRegex(line, entry, case["name"])
+                self.assertLess(int(line.split()[0]), case["frames"], case["name"])
+
     def test_the_wander_scripts_are_the_tools_own(self):
         for target in ("us", "p1999"):
             lines = (ROOT / "runs" / f"wander-{target}.txt").read_text(encoding="utf-8").splitlines(keepends=True)

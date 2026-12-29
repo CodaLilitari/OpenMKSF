@@ -11,6 +11,7 @@
 #include "library.h"
 #include "process.h"
 #include "vector_math.h"
+#include "walls_and_floors.h"
 
 enum { USUAL_DISTANCE = 768 };
 enum { ALONG_X = 1024, STRAIGHT_DOWN = -1024 };         /* angles: a quarter of a turn */
@@ -25,6 +26,8 @@ void camera_start(void) {
     process_start(CAMERA_PROCESS, FUNCTION(camera_process), 2000);
 }
 
+CHECK_WITH(camera_process, "g_camera_mode=4")
+CHECK_WITH(camera_process, "g_camera_mode=9")
 void camera_process(void) {
     g_camera_shake = 0;
     g_shake_rank = 0;
@@ -82,7 +85,7 @@ struct notes {
     struct short_vector *angles;
 };
 
-static struct object *player(void) { return AT(struct object, AT(const struct character, g_player)->object); }
+static struct object *player(void) { return object_of(the_player()); }
 
 static void widen(int32_t *low, int32_t *high, int32_t to) {
     if (to < *low) *low = to;
@@ -216,7 +219,7 @@ static void find_middle_of_fight(void) {
     for (ref at = g_characters; at; at = AT(const struct character, at)->next) {
         const struct character *character = AT(const struct character, at);
         if (at == g_player || character->unseen || character->health <= 0) continue;
-        const struct point *place = &AT(const struct object, character->object)->place;
+        const struct point *place = &object_of(character)->place;
         g_fight_middle.x += place->x;
         g_fight_middle.y += place->y;
         g_fight_middle.z += place->z;

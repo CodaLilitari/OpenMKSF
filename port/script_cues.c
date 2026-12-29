@@ -218,16 +218,15 @@ void step_ahead_process(struct object *object, int32_t how) {
     process_end();
 }
 
-void cue_rise(struct object *object, int16_t how, int32_t track) {
-    if (track == TRACK_BODY) process_start_with(MOVED_BY_CUE_PROCESS, FUNCTION(rise_process), 124, ADDRESS(object), how, 0, 0);
+static void object_moves(struct object *object, ref process, int32_t how, int32_t track) {
+    if (track == TRACK_BODY) process_start_with(MOVED_BY_CUE_PROCESS, process, 124, ADDRESS(object), how, 0, 0);
 }
 
-void cue_sink(struct object *object, int16_t how, int32_t track) {
-    if (track == TRACK_BODY) process_start_with(MOVED_BY_CUE_PROCESS, FUNCTION(sink_process), 124, ADDRESS(object), how, 0, 0);
-}
+void cue_rise(struct object *object, int16_t how, int32_t track) { object_moves(object, FUNCTION(rise_process), how, track); }
+void cue_sink(struct object *object, int16_t how, int32_t track) { object_moves(object, FUNCTION(sink_process), how, track); }
 
 void cue_step_ahead(struct object *object, int16_t how, int32_t track) {
-    if (track == TRACK_BODY) process_start_with(MOVED_BY_CUE_PROCESS, FUNCTION(step_ahead_process), 124, ADDRESS(object), how, 0, 0);
+    object_moves(object, FUNCTION(step_ahead_process), how, track);
 }
 
 /* It has pulled itself up. Where no floor is it goes on as if it stood there: it will fall. */
@@ -289,7 +288,8 @@ void turn_to_target_process(struct object *object, int32_t animation) {
 void cue_turn_to_target(struct object *object, int32_t unused, int32_t track) {
     struct character *character = object ? cued(object, track) : NULL;
     if (!character) return;
-    process_start_with(TURN_PROCESS, FUNCTION(turn_to_target_process), 500, ADDRESS(object), character->animations[TRACK_BODY], 0, 0);
+    process_start_with(TURN_PROCESS, FUNCTION(turn_to_target_process), 500, ADDRESS(object), character->animations[TRACK_BODY],
+                       0, 0);
 }
 
 void cue_face_player(struct object *object, int16_t unused, int32_t track) {
@@ -350,7 +350,8 @@ enum { HEALTH_PORTION = 24 };
 
 void cue_lose_health(struct object *object, int16_t amount) {
     struct character *character = character_of(object);
-    if (character) character->health = character->health < amount * HEALTH_PORTION ? 0 : character->health - amount * HEALTH_PORTION;
+    int32_t loss = amount * HEALTH_PORTION;
+    if (character) character->health = character->health < loss ? 0 : character->health - loss;
     character_may_lose_weapon(character, 0);
 }
 

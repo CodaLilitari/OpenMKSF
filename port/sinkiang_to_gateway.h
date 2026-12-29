@@ -34,6 +34,7 @@ DATA(level9:80122fb0, ref g_tunnels_lift_down_text)
 
 /* Waits for as long as it takes until he pulls it, and only then moves the door out of the way: both are fixtures. */
 /* level9:80122988 */ void tunnels_switch_process(int32_t handle, int32_t door);  // handle: 12 to 13, door: 11 to 23
+DATA(level9:8012274c, char g_tunnels_switch_text[12])   /* PULL SWITCH */
 
 /* ---- at the Gateway -------------------------------------------------------------------------------------------------------------- */
 

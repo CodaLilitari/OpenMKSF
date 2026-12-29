@@ -25,9 +25,9 @@ static inline void *packet_new(void) {
     return packet;
 }
 
-/* What it is, and with that how many words follow the link */
+/* What it is, and with that how many words follow the link. The link itself stays as it is until the packet is hung in. */
 #define PACKET_BEGIN(packet, kind) \
-    ((packet)->tag = (uint32_t)(sizeof *(packet) / 4 - 1) << 24, (packet)->code = (uint8_t)(kind))
+    (((uint8_t *)&(packet)->tag)[3] = sizeof *(packet) / 4 - 1, (packet)->code = (uint8_t)(kind))
 
 /* The corners of a POLY_...4 that is a rectangle: in rows, from left to right */
 #define PACKET_RECTANGLE(packet, left, top, right, bottom)                  \

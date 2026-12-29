@@ -319,22 +319,10 @@ void order_table_skip_empty(uint32_t *table, int32_t entries) {
 
 /* Where a solid is as the camera sees it: `place` and `seen` get that, and the GTE as well. */
 static void solid_see(const struct solid *solid, struct vector *place, struct matrix *seen) {
-    enum { FROM_IR = 3, NOTHING_ADDED = 3 };
     place->x = solid->place.x;
     place->y = solid->place.y;
     place->z = solid->place.z;
-    gte_load_rotation(GTE_RT11_12, &g_view);
-    for (int column = 0; column < 3; column++) {
-        for (int row = 0; row < 3; row++) gte_set(GTE_IR1 + row, solid->placed.m[row][column]);
-        gte_do(GTE_MVMVA(1, 0, FROM_IR, NOTHING_ADDED, 0));
-        for (int row = 0; row < 3; row++) seen->m[row][column] = gte_get(GTE_IR1 + row);
-    }
-    struct vector moved;
-    ApplyMatrixLV(&g_view, place, &moved);
-    seen->t[0] = moved.x + g_view.t[0];
-    seen->t[1] = moved.y + g_view.t[1];
-    seen->t[2] = moved.z + g_view.t[2];
-    gte_load_matrix(seen);
+    gte_see_placed(&g_view, &solid->placed, place, seen);
 }
 
 /* Fills a surface with a color that lets through what is behind it. Near the camera the library cuts it into pieces. */

@@ -43,14 +43,15 @@ struct known_of_player {
 };
 DATA(80114cb0, struct known_of_player g_known_of_player)
 
+enum { SOUND_MAN_CALLS = 88 };
 /* 800528c4 */ void alarm_tick(void);                   /* once a frame */
-/* 800528e8 */ void alarm_raise(const struct character *by, const struct point *place, uint16_t frames);  /* with a cry, if it is new */
+/* 800528e8 */ void alarm_raise(const struct character *by, const struct point *place, uint16_t frames);  /* if it is new, with a cry; but women are silent */
 /* 80052998 */ void alarm_keep_up(const struct point *place, uint16_t frames);
 /* 800529e4 */ uint16_t alarm_left(void);
 /* 800529f4 */ int32_t alarm_is_near(const struct point *place);
 /* 80052a40 */ void alarm_end(void);
 /* 80052ab0 */ void goal_from_alarm(struct character *character);               /* it goes where the player was seen, if that is near */
-/* 80052a5c */ void goal_set(struct character *character, const struct point *place);  /* nothing calls it */
+/* 80052a5c */ void goal_set(struct character *character, const struct point *place);  /* the original does this in place and never calls it */
 
 /* ---- calm -------------------------------------------------------------------------------------------------------------------------- */
 
@@ -98,11 +99,16 @@ DATA(800aaa68, uint32_t g_fight_choices[32])
 
 /* 8005649c */ void enemy_take_stance(struct character *character, int32_t frames);  /* raises its fists, if they are down */
 /* 800562c4 */ void enemy_leave_stance(struct character *character);
-/* 80056510 */ void enemy_does_special_8(struct character *character);          /* nothing calls it */
+
+/* Special moves (script_cues.h) of enemies who are shot at and have no gun. The first one is Quin's, and its motions are only loaded
+ * where he is. */
+enum { SPECIAL_RUNS_AND_SHOOTS = 8, SPECIAL_WAVES = 20, SPECIAL_REELS = 21 };
+/* 80056510 */ void enemy_runs_and_shoots(struct character *character);         /* nothing calls it */
 
 /* Of those with guns only the one shoots that is nearest to the player; of two as near as each other, the one who shot last. */
 DATA(800b5368, REF(struct character) g_last_shooter)
-/* 80056530 */ int32_t gunman_is_nearer(const struct character *than, int32_t distance);  /* 0: none, 1: one is, 2: one is as near */
+enum { NO_GUNMAN_NEARER, GUNMAN_NEARER, GUNMAN_AS_NEAR };
+/* 80056530 */ int32_t gunman_is_nearer(const struct character *than, int32_t distance);  /* one of the three */
 /* 80056610 */ int32_t shooter_may_go_on(const struct character *character);    /* it was the last one, or there was none */
 /* 800565ec */ void shooter_is_gone(const struct character *character);
 

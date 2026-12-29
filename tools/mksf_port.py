@@ -42,20 +42,43 @@ def overlays(edition: str):
     return found
 
 
+class WithCard(list):
+    """The arguments of a run that has a memory card. The run writes to it, so each play gets a new one: whoever takes the
+    arguments from here to play them finds a card with nothing on it, not even formatted."""
+
+    def __init__(self, arguments: list[str], card: Path):
+        super().__init__([*arguments, "--card", str(card)])
+        self.card = card
+
+    def __iter__(self):
+        self.card.parent.mkdir(parents=True, exist_ok=True)
+        blank = self.card.with_suffix(f".{os.getpid()}")
+        blank.write_bytes(bytes(128 * 1024))
+        blank.replace(self.card)                    # a new file: another play may still have the old one open
+        return super().__iter__()
+
+
 def runs(edition: str):
-    """the recorded runs of both sets, as arguments for the headless runner"""
+    """the recorded runs of all sets, as arguments for the headless runner"""
     def found():
         disc = json.loads((ROOT / "data" / f"disc-{edition}.json").read_text(encoding="utf-8"))
         stack = (disc.get("system_cnf") or {}).get("STACK") or f"{int(disc['boot']['s_addr'], 16) - 0xF0:08x}"
         cases = []
-        for which in ("runs", "levels"):
-            manifest = json.loads((ROOT / "data" / f"{which}-{edition}.json").read_text(encoding="utf-8"))
+        for which in ("runs", "levels", "play"):
+            path = ROOT / "data" / f"{which}-{edition}.json"
+            if not path.is_file():
+                continue
+            manifest = json.loads(path.read_text(encoding="utf-8"))
             for case in manifest["cases"]:
                 arguments = [files(edition)["exe"], "--stack", "0x" + stack, "--waits", "0", "--frames", str(case["frames"]),
                              "--disc", files(edition)["disc"], "--disable-device", ",".join(manifest["disable_devices"])]
                 arguments += ["--input", str(ROOT / case["input"])] if case.get("input") else []
                 for name, value in case.get("options", {}).items():
                     arguments += ["--option", f"{name}={value}"]
+                for poke in case.get("pokes", []):
+                    arguments += ["--poke", poke]
+                if case.get("card"):
+                    arguments = WithCard(arguments, WORK / edition / "cards" / f"{case['name']}.mcd")
                 cases.append((case["name"], arguments))
         return cases
     return found

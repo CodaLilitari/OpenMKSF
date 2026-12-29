@@ -35,10 +35,10 @@ DATA(800b4f04, REF(const char) g_sequence_table_file)
 
 /* 80020d04 */ void sound_start(void);
 /* 80020da0 */ void sound_files_load(void);
-/* 80020eec */ void sound_end(void);  /* nobody calls it */
 /* 80020c0c */ uint32_t sound_timer_length(uint32_t ticks);  /* of one of so many ticks a second */  // ticks: 1 to 1000
 /* 80020c3c */ void sound_timer_start(uint32_t ticks);  // ticks: 1 to 1000
-/* 80020cb8 */ void sound_timer_stop(void);
+/* 80020cb8 */ void sound_timer_stop(void);  /* nobody calls it */
+GONE(80020eec, "nothing calls it; it would stop the timer and the driver")
 
 /* ---- samples ---------------------------------------------------------------------------------------------------------------------- */
 
@@ -53,7 +53,7 @@ DATA(800b4f44, uint32_t g_level_samples_at)             /* where in the chip's m
 /* 80021254 */ uint32_t sample_set_load(const char *file, int32_t set, uint32_t at);  // set: 0 to 3
 /* 80021334 */ void sample_set_drop(int32_t set);  /* only for level_samples_change, which nobody calls */  // set: 0 to 3
 /* 800212b0 */ int32_t sample_also_in(const struct sample_set *set, const struct sample_set *other);  /* the last sample of a set is to be taken from another one, if it is there too */
-/* 800213e8 */ void sample_sets_drop(void);  /* nobody calls it */
+GONE(800213e8, "nothing calls it; it would have the driver forget all samples")
 
 /* Two buffers take turns: one is filled from the file while the other goes to the sound chip. */
 DATA(8010e108, uint8_t g_transfer_buffers[2][2048])
@@ -97,7 +97,7 @@ DATA(800b4f20, int32_t g_sound_file_unread)             /* set to 0, but nobody 
 /* ---- the driver, called by number ---------------------------------------------------------------------------------------------------------- */
 
 /* The rest of the game goes through game_sounds.h. Of these only those for all sequences are used, by the pause. */
-/* 80020f14 */ void game_reverb(int32_t mode, int16_t left, int16_t right, int32_t delay, int32_t feedback);
+GONE(80020f14, "nothing calls it; it would give the chip another reverb, as level_reverb does")
 /* 80020f48 */ void game_reverb_depth(int16_t left, int16_t right);
 /* 80020f74 */ void game_sequence_play(int32_t sequence);
 /* 80020f94 */ void game_sequence_play_at(int32_t sequence, int32_t volume, int32_t pan);

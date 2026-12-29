@@ -53,7 +53,7 @@ DATA(800b4852, int16_t g_patrol_command_now)            /* the number of the las
 
 /* ---- what ORDER_CALL calls --------------------------------------------------------------------------------------------- */
 
-enum { POSE_STANDS_ABOUT = 11, POSE_NONE = 12 };
+enum { POSE_SMOKES = 6, POSE_THINKS = 7, POSE_LOOKS_AT_WATCH = 8, POSE_STANDS_ABOUT = 11, POSE_NONE = 12 };           /* some of them */
 
 /* Poses are what somebody does who has nothing to do: 0 to 10 are the animations 138 to 148. POSE_STANDS_ABOUT is animation 137, for
  * which he also begins to wait; with POSE_NONE he only stands, and with any other number he takes one by chance. The behaviors of
@@ -70,29 +70,29 @@ enum { POSE_STANDS_ABOUT = 11, POSE_NONE = 12 };
 /* ---- what ORDER_CALL_3 calls ------------------------------------------------------------------------------------------- */
 
 /* Fire and smoke at a place. Each has a process whose number the script gives, 90 to 93, and takes the place of the one that has the
- * same number. The first argument is character.enemy; none of them looks at it. */
-/* 80076ae8 */ void fire_start(const void *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
+ * same number. The first argument is his note; none of them looks at it. */
+/* 80076ae8 */ void fire_start(const struct enemy *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
 /* 80076830 */ void fire_process(int32_t unused, int32_t x, int32_t y, int32_t z);  /* burns for 17 seconds, smokes for two more */
-/* 80076be0 */ void smoke_start(const void *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
+/* 80076be0 */ void smoke_start(const struct enemy *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
 /* 800768bc */ void smoke_process(int32_t unused, int32_t x, int32_t y, int32_t z);  /* 25 seconds */
-/* 80076b64 */ void smoke_start_short(const void *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
+/* 80076b64 */ void smoke_start_short(const struct enemy *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
 /* 80076914 */ void smoke_short_process(int32_t unused, int32_t x, int32_t y, int32_t z);  /* 2 seconds: so it goes out */
-/* 80076cd8 */ void smoke_start_loud(const void *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
+/* 80076cd8 */ void smoke_start_loud(const struct enemy *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
 /* 8007696c */ void smoke_loud_process(int32_t unused, int32_t x, int32_t y, int32_t z);  /* 25 seconds, thick, with a sound that is the louder the nearer the player is */
-/* 80076c5c */ void smoke_end_loud(const void *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
+/* 80076c5c */ void smoke_end_loud(const struct enemy *enemy, int16_t process_id, int32_t x, int32_t y, int32_t z);
 /* 80076a88 */ void smoke_loud_end_process(int32_t unused, int32_t x, int32_t y, int32_t z);  /* 2 seconds more without the sound */
 enum { SMOKE_SOUND = 210 };
 
 /* No level calls the rest. `number` is a line of level.drops. The item is there with a puff of smoke, and gone with one. */
-/* 8007647c */ void item_appears(const void *enemy, int16_t number, int32_t x, int32_t y, int32_t z);  /* unless it is there already */
-/* 800765c8 */ void item_vanishes(const void *enemy, int16_t number, int32_t x, int32_t y, int32_t z);
-/* 80076d54 */ void patrol_play_sound(const void *enemy, int16_t sound);        /* where he is */
+/* 8007647c */ void item_appears(const struct enemy *enemy, int16_t number, int32_t x, int32_t y, int32_t z);  /* unless it is there already */
+/* 800765c8 */ void item_vanishes(const struct enemy *enemy, int16_t number, int32_t x, int32_t y, int32_t z);
+/* 80076d54 */ void patrol_play_sound(const struct enemy *enemy, int16_t sound);        /* where he is */
 
 /* For a script to call: what the functions of the same names in particles.h do, at a place given in numbers */
-/* 80076704 */ void smoke_puff_at(const void *enemy, int16_t size, int32_t x, int32_t y, int32_t z);
-/* 8007673c */ void flash_put_at(const void *enemy, int16_t kind, int32_t x, int32_t y, int32_t z);
-/* 80076774 */ void flash_put_drifting_at(const void *enemy, int16_t kind, int32_t x, int32_t y, int32_t z);
-/* 800767ac */ void particle_put_at(const void *enemy, int16_t kind, int32_t x, int32_t y, int32_t z);
-/* 800767e4 */ void flame_throw_at(const void *enemy, int32_t unused, int32_t x, int32_t y, int32_t z, int16_t way_x, int16_t way_y, int16_t way_z);
+/* 80076704 */ void smoke_puff_at(const struct enemy *enemy, int16_t size, int32_t x, int32_t y, int32_t z);
+/* 8007673c */ void flash_put_at(const struct enemy *enemy, int16_t kind, int32_t x, int32_t y, int32_t z);
+/* 80076774 */ void flash_put_drifting_at(const struct enemy *enemy, int16_t kind, int32_t x, int32_t y, int32_t z);
+/* 800767ac */ void particle_put_at(const struct enemy *enemy, int16_t kind, int32_t x, int32_t y, int32_t z);
+/* 800767e4 */ void flame_throw_at(const struct enemy *enemy, int32_t unused, int32_t x, int32_t y, int32_t z, int16_t way_x, int16_t way_y, int16_t way_z);
 
 #endif

@@ -6,7 +6,11 @@
  * SPDX-License-Identifier: Apache-2.0 (with the project's AI Attribution Addendum)
  */
 #include "animation_scripts.h"
+#include "behaviors.h"
+#include "attacks_and_deaths.h"
 #include "character_making.h"
+#include "character_movement.h"
+#include "chip_voices.h"
 #include "enemy_posts.h"
 #include "floor_plans.h"
 #include "experience.h"
@@ -81,12 +85,18 @@ static const struct stretch never_changes[] = {
     {0x800B4638u, 8},
     {0x800B4AC0u, 8},
     {0x800B4630u, 8},                                       /* a backslash and ;1 for disc_path */
+    {0x800B48C0u, 8},                                       /* a line feed and a sign for level_choice_draw */
+    {0x800B4958u, 16},                                      /* "cyl_r" and "fxmaps" for arms_glow_find_textures */
     {0x800B49F8u, 0xB0},                                    /* short texts: of messages and pages, names of kombos and levels, */
     {0x800B4AB0u, 8},                                       /* and what is said about the memory card */
     ALL_OF(g_big_stack),
     ALL_OF(g_running),                                      /* while one process runs, and when it goes on after a sleep */
     ALL_OF(g_animation_commands),
     ALL_OF(g_animation_states),
+    {0x800A0E70u, 0x12F8},                                  /* the scripts of the animations, */
+    {0x800A2F5Cu, 0x5264},                                  /* and more of them */
+    ALL_OF(g_behaviors),
+    ALL_OF(g_behaviors_of),
     ALL_OF(g_limbs_inward),
     ALL_OF(g_post_conditions),
     ALL_OF(g_post_actions),
@@ -99,7 +109,14 @@ static const struct stretch never_changes[] = {
                                                             /* is, and whether SpuInit has run (the native one never says so); */
     {0x800ADF50u, 0x6010},                                  /* its sines, arctangents and roots, and how it found the GPU */
     ALL_OF(g_quad_divider),                                 /* what DivideF4 is given: library.c says what to try */
+    ALL_OF(g_blow_animations),
+    ALL_OF(g_sidestep_strides),
+    ALL_OF(g_stance_sidestep_strides),
+    ALL_OF(g_ledge_strides),
     {0x800B3FE0u, 12},                                      /* constants of the library's sprintf; ours is that of C */
+    {0x800B4744u, 3},                                       /* "%c", with a number behind it in the same word; */
+    {0x800B4794u, 4},                                       /* the sign for Cross; */
+    {0x800B49DCu, 8},                                       /* and that with " - %s". The check does not see that these are texts. */
     ALL_OF(g_skeleton_body),
     ALL_OF(g_skeleton_body_2),
     ALL_OF(g_skeleton_tasia),
@@ -110,10 +127,14 @@ static const struct stretch never_changes[] = {
     ALL_OF(g_skeleton_goro),
     {ADDRESS_g_motion_banks + 4 * 9, 4},                    /* always 0: there are only nine files */
     ALL_OF(g_outputs),                                      /* The tables of the sound driver, */
-    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
     ALL_OF(g_quiet_functions),
     ALL_OF(g_chip_functions),
     ALL_OF(g_sound_command_bytes),
+    {ADDRESS_g_most_voices, 32},                            /* how many of everything it has room for, */
+    {ADDRESS_g_tracks_to_look_at, 16},                      /* and where all of that is, as it was noted when the instruments */
+    {ADDRESS_g_chip_state, 44},                             /* were loaded */
+    {ADDRESS_g_the_sound_state, offsetof(struct sound_state, sequences)},
+    {ADDRESS_g_the_sound_state + offsetof(struct sound_state, pad), sizeof(struct sound_state) - offsetof(struct sound_state, pad)},
     ALL_OF(g_picture),                                      /* Packets go into the picture that is made, where it has room for */
     {ADDRESS_g_pictures, offsetof(struct picture, order_table)},                        /* them: never over something else. */
     {ADDRESS_g_pictures + sizeof(struct picture), offsetof(struct picture, order_table)},
@@ -137,12 +158,10 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
+    /* The floor plans of a level: the numbers of each belong to its cells, which are 128 or 256 wide. */
+    enum { MOST_FLOOR_PLANS = 3 };
+    if (address - g_floor_plans < MOST_FLOOR_PLANS * sizeof(struct floor_plan)) return 1;
     return is_of_a_model(address) || IS_IN(never_changes, address);
-    /* How many columns and rows a floor plan has. With others, a cell would lie behind the end of the plan. */
-    const uint32_t in_plans = address - g_floor_plans;
-    if (in_plans < g_floor_plan_count * sizeof(struct floor_plan) &&
-        in_plans % sizeof(struct floor_plan) == offsetof(struct floor_plan, columns)) return 1;
-    return IS_IN(never_changes, address);
 }
 
 /* ---- what never comes back ------------------------------------------------------------------------------------------------ */
@@ -161,4 +180,37 @@ uint32_t port_looks_at(uint32_t function, unsigned argument, uint32_t first, uin
     case 13: return 2;                                                          /* a file and a channel */
     default: return 1;                                                          /* a mode, or nothing */
     }
+}
+
+/* The settings for the sound chip have a word `what` with a bit for every part that is meant; if it is 0, all are. The others
+ * are often never set. */
+struct setting { uint32_t bit; uint8_t at, bytes; };
+
+static uint64_t not_meant(uint32_t what, const struct setting *parts, unsigned count) {
+    uint64_t left_alone = 0;
+    for (unsigned i = 0; what && i < count; i++)
+        if (!(what & parts[i].bit)) left_alone |= ((1ull << parts[i].bytes) - 1) << parts[i].at;
+    return left_alone;
+}
+
+uint64_t port_ignores(uint32_t function, unsigned argument, const void *what) {
+    static const struct setting common[] = {
+        {0x1, 4, 2}, {0x2, 6, 2}, {0x4, 8, 2}, {0x8, 10, 2}, {0x10, 12, 2}, {0x20, 14, 2}, {0x40, 16, 2}, {0x80, 18, 2},
+        {0x100, 20, 4}, {0x200, 24, 4}, {0x400, 28, 2}, {0x800, 30, 2}, {0x1000, 32, 4}, {0x2000, 36, 4}
+    };
+    static const struct setting voice[] = {
+        {0x1, 8, 2}, {0x2, 10, 2}, {0x4, 12, 2}, {0x8, 14, 2}, {0x10, 20, 2}, {0x20, 22, 2}, {0x40, 24, 2}, {0x80, 28, 4},
+        {0x10000, 32, 4}, {0x100, 36, 4}, {0x200, 40, 4}, {0x400, 44, 4}, {0x800, 48, 2}, {0x1000, 50, 2}, {0x2000, 52, 2},
+        {0x4000, 54, 2}, {0x8000, 56, 2}, {0x20000, 58, 2}, {0x40000, 60, 2}
+    };
+    static const struct setting reverb[] = {{0x1, 4, 4}, {0x2, 8, 2}, {0x4, 10, 2}, {0x8, 12, 4}, {0x10, 16, 4}};
+    const uint64_t what_is_now = 0xFull << 16 | 3ull << 26; /* parts of a voice's that are only there for answers */
+    if (argument) return 0;
+    if (function == FUNCTION(SpuSetCommonAttr))
+        return not_meant(((const struct spu_common *)what)->what, common, sizeof common / sizeof common[0]);
+    if (function == FUNCTION(SpuSetReverbModeParam) || function == FUNCTION(SpuSetReverbDepth))
+        return not_meant(((const struct spu_reverb *)what)->what, reverb, sizeof reverb / sizeof reverb[0]);
+    if (function == FUNCTION(SpuSetVoiceAttr) || function == FUNCTION(SpuSetKeyOnWithAttr))
+        return not_meant(((const struct spu_voice *)what)->what, voice, sizeof voice / sizeof voice[0]) | what_is_now;
+    return 0;
 }

@@ -77,10 +77,9 @@ DATA(800b49a4, int32_t g_press_goes_on_frames)          /* at least so many: 2 *
 DATA(800b49d4, struct short_vector g_door_edge)         /* 100, 0, 0: a point on it, seen from its hinge, to tell which way is away from him */
 
 /* 8006b8d8 */ void door_open_process(const struct door *door);
-/* An earlier one: only for doors that slide the way they face. Nothing calls these three. */
-/* 8006c3cc */ void door_slide_process(const struct door *door, int32_t unused);
-/* 8006c38c */ void door_slide_minus_2_process(const struct door *door);
-/* 8006c3ac */ void door_slide_2_process(const struct door *door);
+GONE(8006c3cc, "nothing calls it but the next two; it would do the same, only for doors that slide the way they face")
+GONE(8006c38c, "nothing calls it; it would call that with -2, which it ignores")
+GONE(8006c3ac, "nothing calls it; it would call that with 2")
 
 /* These have sounds of their own: the two that the codes open in Towers, the roof's gate in Office 2, the sewer gate in Sewers. */
 DATA(level11:801233d8, struct door g_towers_code_doors[2])
@@ -103,7 +102,6 @@ DATA(800b5414, int16_t g_computer_palette)
 /* The three computers of Sewers hide the digits of the code in what they say. Once all of a text shows, the letters of the digit
  * are written over it in green: THREE, TWELVE, NINE. */
 DATA(level2:8012347c, ref g_sewer_code_texts[3])
-DATA(800b49a8, char g_code_letters[9][4])               /* a text of one letter each: N I E T H R V L W */
 
 DATA(800b5400, char g_typed_code[8])                    /* the digits that he has typed on a keypad */
 DATA(800b53e6, int16_t g_keypad_there)                  /* it is shown together with a computer's text */
@@ -113,15 +111,14 @@ DATA(800b53e6, int16_t g_keypad_there)                  /* it is shown together 
 
 /* 8006cad4 */ void player_teleport(int32_t spot);      /* 512 above one of g_level_spots */  // spot: 0 to 30
 
-/* Nothing calls these two. */
-/* 80067d5c */ struct object *model_place(int32_t model, int32_t x, int32_t y, int32_t z);  /* as item_place, but not to be taken */  // model: 0 to 94
-/* 8006b120 */ void level_leave_process(void);          /* ends the level, and the next one begins (a guess) */
+/* 8006b120 */ void level_leave_process(void);          /* the next level begins. Nothing starts it. */
+GONE(80067d5c, "nothing calls it; it would place a model by its number like item_place, but not to be taken")
 
 /* ---- gems and altars ------------------------------------------------------------------------------------------------------------------------------------- */
 
 /* In Tunnels the emerald, the amethyst and the ruby, and in Outworld 1 the two dragon eyes, have to be laid on the altars of the
- * queens and kings. Each shines in its color where it lies. While he carries some, a light goes with him, in the color of the last
- * of these that he has: green, red, purple. */
+ * queens and kings. Each shines in its color where it lies. While he carries some, a light goes with him, in the colors of all that
+ * he has. */
 enum {                                                  /* in g_level_marks */
     CARRIES_GREEN_GEM = 0x04, GREEN_GEM_LAID = 0x08,
     CARRIES_PURPLE_GEM = 0x10, PURPLE_GEM_LAID = 0x20,
