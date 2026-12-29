@@ -31,6 +31,18 @@ DATA(800abe50, uint32_t g_old_fight_choices[26])        /* perhaps an earlier g_
 /* 8007755c */ void brawler_approaches(struct character *character);            /* up to 192; there it waits for its patience to end, and fights */
 /* 800776f0 */ void brawler_fights(struct character *character);
 
+/* What brawler_fights and tremor_fight have in common. First it chooses by the distance alone, then by what the player does if he is
+ * near, and then it strikes. */
+int32_t brawl_choose(const struct character *character, int32_t distance);                      /* a row of g_fight_choices */
+int32_t brawl_answer(struct character *character, int32_t distance, int32_t *choice);           /* BRAWL_... */
+void brawl_strike(struct character *character, int32_t choice);
+enum {
+    BRAWL_GOES_ON,
+    BRAWL_STEPS_AHEAD,                                  /* it does not strike, but comes nearer: the player has blocked for long */
+    BRAWL_ENDS                                          /* he lies */
+};
+enum { FLAGS_OF_BRAWL = FLAG_STYLE | FLAG_BLOCKS | FLAG_LOW_PUNCH | FLAG_LOW_KICK | FLAG_LOW_KICK_SEEN };
+
 /* ---- gunmen ----------------------------------------------------------------------------------------------------------- */
 
 /* As long as they see him they call the others. They run to him until he is in range and not above or below them, and then they shoot. */

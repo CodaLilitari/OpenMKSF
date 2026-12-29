@@ -9,6 +9,7 @@
 #include "controllers.h"
 #include "draw_meshes.h"
 #include "experience.h"
+#include "flat_drawing.h"
 #include "game_loop.h"
 #include "gte_matrices.h"
 #include "items_taken_and_used.h"
@@ -19,6 +20,7 @@
 #include "screen_drawing.h"
 #include "screen_messages.h"
 #include "text_fonts.h"
+#include "texture_files.h"
 
 enum { SCREEN_WIDTH = 514, SCREEN_HEIGHT = 240 };       /* as far as anything is drawn */
 enum { DIM = 64, BRIGHT = 128 };                        /* letters: those that are chosen are bright */
@@ -45,7 +47,7 @@ static void text_gray(uint8_t brightness) { text_color(brightness, brightness, b
 
 static void write_help(int32_t x, int32_t y, const char *help) {
     text_gray(BRIGHT);
-    g_text_flags &= ~1;
+    g_text_flags &= ~TEXT_TRANSLUCENT;
     text_at(x, y);
     text_draw_small(help);
 }
@@ -110,7 +112,7 @@ void status_object_add(void) {
     struct object *object = display_new(FUNCTION(status_draw), 28);
     if (!object) return;
     struct backdrop *display = (struct backdrop *)object;
-    display->health = display->shown_health = AT(struct character, g_player)->health;
+    display->health = display->shown_health = the_player()->health;
     object->id = STATUS_OBJECT;
     object_add(object);
 }
@@ -127,7 +129,7 @@ void inventory_draw(struct object *object) {
     (void)object;
     SetGeomScreen(g_inventory_eye >> 2);
     text_style_reset();
-    if (AT(struct character, g_player)->weapon != WEAPON_NONE) inventory_draw_weapon();
+    if (the_player()->weapon != WEAPON_NONE) inventory_draw_weapon();
     if (g_inventory_page == PAGE_ITEMS || g_inventory_state == INVENTORY_ITEMS) inventory_draw_chosen_item();
     inventory_draw_items_sign();
     inventory_draw_kombos_sign();
@@ -273,6 +275,7 @@ static void draw_layout(const struct texture_layout *layout, int32_t x, int32_t 
     use_textures_again(before);
 }
 
+CHECK_WITH(inventory_draw_items_page, "g_inventory_state=0", "g_told_text=&g_no_items", "g_told_text_top=&g_no_items")
 void inventory_draw_items_page(void) {
     inventory_write_items();
     draw_layout(&g_items_page, g_inventory_x - 16, g_inventory_y - 240);
@@ -317,7 +320,7 @@ static void look_from(uint16_t far) {
 enum { MODEL_DEPTH = 64, MODEL_ENTRIES = 512 };
 
 void inventory_draw_weapon(void) {
-    const struct character *player = AT(struct character, g_player);
+    const struct character *player = the_player();
     const struct item_kind *weapon = &g_item_kinds[ITEM_MACHINE_GUN + player->weapon - WEAPON_MACHINE_GUN];
     set_place(weapon);
     const struct short_vector straight = {0, 0, 0, 0};
@@ -385,6 +388,8 @@ static void write_carried(void) {
     text_draw_small(amount != -1 ? g_text_line : "COUNT - 1");
 }
 
+CHECK_WITH(inventory_write_items, "g_inventory_state=0", "g_told_text=&g_no_items", "g_told_text_top=&g_no_items",
+           "g_carried_count=12", "g_carried[0].item=13", "g_chosen_item=0")
 void inventory_write_items(void) {
     if (g_inventory_state == INVENTORY_ITEMS) told_text_draw(g_inventory_x + 64, g_inventory_y - 70);
     if (g_inventory_state == INVENTORY_ITEMS || g_inventory_page == PAGE_ITEMS) write_carried();
@@ -521,6 +526,9 @@ static void write_shown_message(void) {
     text_draw_small(g_text_line);
 }
 
+CHECK_WITH(inventory_write_messages, "g_inventory_page=2", "g_message_count=2", "g_messages[0]=&g_weapon_messages[4]",
+           "g_messages[1]=&g_level_up_message", "g_message_shown_from=g_weapon_messages[4].text",
+           "g_message_shown_to=g_weapon_messages[4].text")
 void inventory_write_messages(void) {
     if (g_inventory_page != PAGE_MESSAGES) return;
     write_help(g_inventory_x + 120, g_inventory_y + 456, HELP_WITHOUT_USE);
@@ -561,8 +569,7 @@ static void draw_bar(int32_t top, int32_t length, const struct color *colors, in
 
 static void draw_lives(void) {
     int32_t left = g_lives - 1;
-    g_text_x = g_text_left = 236;
-    g_text_y = 18;
+    text_at(236, 18);
     int32_t x = 218, y = 17;
     draw(STATUS_LIVES, 44, &x, &y, 128, 1);
     g_text_space_width = 4;
@@ -628,7 +635,7 @@ void status_draw(struct object *object) {
     draw_lives();
     if (g_pause == PAUSE_NOT) change_energy();
     draw_energy();
-    struct character *player = AT(struct character, g_player);
+    struct character *player = the_player();
     if (player->health > 0) draw_health(player);
 }
 

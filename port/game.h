@@ -257,7 +257,7 @@ struct character {
         FIELD(0x0E, int16_t health)
         FIELD(0x10, REF(struct process) process)
         FIELD(0x14, int16_t heading)                    /* where the stick or its mind wants it to go, as a direction in the world */
-        FIELD(0x16, int16_t pace)                       /* and how: 0 not at all, 1 slowly, 2 fast */
+        FIELD(0x16, int16_t pace)                       /* and how: PACE_... */
         FIELD(0x18, uint32_t flags)                     /* FLAG_...: what it can do and wants to do */
         FIELD(0x1C, int32_t mode)                       /* MODE_... */
         FIELD(0x20, int32_t wants_way)                  /* WAY_... and SIDE_...: where it wants to go, */
@@ -302,7 +302,7 @@ struct character {
         FIELD(0x118, int16_t has_note)                  /* 1: `enemy` counts, as for all but the player. Nobody reads it. */
         FIELD(0x11A, int16_t behavior)                  /* BEHAVIOR_...: what its mind is at. This and the next four are for the computer's. */
         FIELD(0x11C, int16_t behavior_frames)           /* how long already, or how long in a part of it */
-        FIELD(0x11E, uint16_t alert)                    /* 1: it knows that there is somebody to fight */
+        FIELD(0x11E, int16_t alert)                     /* 1: it knows that there is somebody to fight */
         FIELD(0x120, int16_t tries)                     /* a counter that means something else in every behavior */
         FIELD(0x122, int16_t decision_frames)           /* it stays so long with what it has decided on. One who is calm counts up with it. */
         FIELD(0x124, REF(struct enemy) enemy)           /* what stays of it when it is out of sight (enemy_posts.h) */
@@ -415,6 +415,7 @@ enum {                                                  /* character.state */
 
 enum { WAY_FORWARDS = 1, WAY_BACKWARDS = 2 };           /* character.way and wants_way. On a ladder they are up and down. */
 enum { SIDE_RIGHT = 1, SIDE_LEFT = 2 };                 /* character.side and wants_side */
+enum { PACE_NONE, PACE_SLOW, PACE_FAST };                /* character.pace */
 
 /* character.flags. Those with a button are set in the frame in which it is pressed; ..._SEEN says that this press is dealt with.
  * The buttons are the usual ones. */

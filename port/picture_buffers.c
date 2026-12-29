@@ -142,10 +142,7 @@ void picture_make(void) {
     objects_draw();
     timing_drawing_end();
 
-    while (g_gpu_draws) {
-        random_stir_while_waiting();
-        port_wait();
-    }
+    while (g_gpu_draws) random_stir_while_waiting();
     g_picture_drawn = g_picture_made;
     g_draw_env = ADDRESS(&g_draw_envs[g_picture_made]);
     PutDrawEnv(AT(struct draw_env, g_draw_env));
