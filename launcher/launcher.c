@@ -178,6 +178,14 @@ static const char *find_places(void) {
 
 /* One launcher at a time: two could build the same files. It ends with this program, or before it starts another. */
 #ifdef _WIN32
+/* The one that is open comes to the front. While the game runs, its window is hidden. */
+static bool show_other(void) {
+    HWND other = FindWindowW(L"SDL_app", L"" GAME_NAME);
+    if (!other || !IsWindowVisible(other)) return false;
+    ShowWindow(other, IsIconic(other) ? SW_RESTORE : SW_SHOW);
+    return SetForegroundWindow(other);
+}
+
 static HANDLE lock;
 static bool lock_launcher(void) {
     lock = CreateMutexW(NULL, TRUE, L"Local\\" GAME_NAME);
@@ -191,6 +199,7 @@ static bool lock_launcher(void) {
     return lock < 0 || !flock(lock, LOCK_EX | LOCK_NB);
 }
 static void unlock_launcher(void) { close(lock); }
+static bool show_other(void) { return false; }
 #endif
 
 /* ---- settings and levels ------------------------------------------------------------------------------------ */
@@ -499,12 +508,13 @@ static void main_page(void) {
     const struct edition *e = &editions[edition];
     int still = busy ? DISABLED : 0;
     for (int i = 0; i < 2; i++)
-        if (button(editions[i].tab, 40 + 388 * (float)i, 222, 380, 42, i == edition ? SELECTED : still) && i != edition) choose_edition(i);
+        if (button(editions[i].tab, 40 + 388 * (float)i, 222, 380, 42, CHOICE | (i == edition ? SELECTED : still)) && i != edition) choose_edition(i);
     write_text(!installed[edition] ? "One-time setup" : changing ? "Set up again" : "Ready to play", 40, 292, 500, 23, 1, GAME_TEXT);
     if (choosing()) {
         char need[300];
         snprintf(need, sizeof need, "%s, as a BIN or a CUE. It is checked and copied, and the game is built from it here. Nothing is uploaded.", e->need);
         write_paragraph(need, 40, 320, 768, 20, 14, GAME_SOFT);
+        named = "Disc image";
         text_field(&disc[edition], "Drop the image here, or paste its path", 40, 356, installed[edition] ? 456 : 610, !busy);
         if (button("Browse\u2026", installed[edition] ? 508 : 662, 356, 146, 46, still)) browse();
         if (installed[edition] && button("Cancel", 662, 356, 146, 46, still)) { changing = false; say("", false); return; }
@@ -558,7 +568,7 @@ static void settings_page(void) {
         const char *name = settings[i].page;
         if (last && !strcmp(last, name)) continue;
         last = name;
-        if (button(name, 40 + 260 * (float)tabs++, 222, 248, 40, strcmp(name, now) ? 0 : SELECTED)) { tab = name; ui.focus = -1; }
+        if (button(name, 40 + 260 * (float)tabs++, 222, 248, 40, CHOICE | (strcmp(name, now) ? 0 : SELECTED))) { tab = name; ui.focus = -1; }
     }
     float y = 272;
     for (int i = 0; i < setting_count; i++) {
@@ -568,8 +578,11 @@ static void settings_page(void) {
         float width = 588 / (float)SDL_max(s->count, 3);
         write_text(s->title, 40, y + 15, 170, 14, 1, on ? GAME_TEXT : 0x707771);
         for (int k = 0; k < s->count; k++) {
+            char whole[80];
+            snprintf(whole, sizeof whole, "%s: %s", s->title, s->choices[k].label);
+            named = whole;
             if (ui.marked && ui.focus == ui.count) help = s->help;
-            if (button(s->choices[k].label, 220 + width * (float)k, y, width - 6, 31, (on ? 0 : DISABLED) | (k == s->now ? SELECTED : 0))) {
+            if (button(s->choices[k].label, 220 + width * (float)k, y, width - 6, 31, CHOICE | (on ? 0 : DISABLED) | (k == s->now ? SELECTED : 0))) {
                 s->now = k;
                 unsaved = !save_settings();
             }
@@ -596,7 +609,7 @@ static void levels_page(void) {
         if (i >= 0 && levels[i].who != edition) continue;
         float x = 40 + 260 * (float)(cell % 3), y = 282 + 32 * (float)(cell / 3);
         cell++;
-        if (button(i < 0 ? "The beginning" : levels[i].title, x, y, 248, 28, i == level[edition] ? SELECTED : 0)) { level[edition] = i; show(MAIN); return; }
+        if (button(i < 0 ? "The beginning" : levels[i].title, x, y, 248, 28, CHOICE | (i == level[edition] ? SELECTED : 0))) { level[edition] = i; show(MAIN); return; }
     }
     if (button("Back", 40, 518, 128, 48, 0)) show(MAIN);
 }
@@ -632,7 +645,11 @@ static void log_page(void) {
         int first = (int)(furthest - log_scroll), i = 0;
         for (const char *p = text; *p && i < first + visible; i++) {
             size_t length = line_length(p, 736, 13, 0);
-            if (i >= first) write_line(p, length, 54, 298 + 19 * (float)(i - first), 0, 13, 0, LEFT, GAME_TEXT);
+            float at = 298 + 19 * (float)(i - first);
+            if (i >= first) {
+                record(IS_TEXT, p, length, 54, at - 9, 736, 18);
+                write_line(p, length, 54, at, 0, 13, 0, LEFT, GAME_TEXT);
+            }
             p += length;
             if (*p) p++;
         }
@@ -664,7 +681,10 @@ static void run_page(void) {
     ui.count = 0;
     ui.typing = false;
     if (drawing) backdrop();
-    bool least = button("\u2212", 764, 20, 28, 26, 0), last = button("\u00d7", 798, 20, 28, 26, installing ? DISABLED : 0);
+    named = "Minimize";
+    bool least = button("\u2212", 764, 20, 28, 26, 0);
+    named = "Close";
+    bool last = button("\u00d7", 798, 20, 28, 26, installing ? DISABLED : 0);
     if (least && window) SDL_MinimizeWindow(window);
     if (last) { SDL_Event e = {.type = SDL_EVENT_QUIT}; SDL_PushEvent(&e); }
     pages[shown]();
@@ -908,7 +928,10 @@ static int run(int argc, char **argv) {
     previewing = file != NULL;
     const char *wrong = find_places();
     if (previewing) wrong = NULL;
-    if (!wrong && !previewing && !lock_launcher()) wrong = GAME_NAME " is already running.";
+    if (!wrong && !previewing && !lock_launcher()) {
+        if (!what && !check && show_other()) return 0;
+        wrong = GAME_NAME " is already running.";
+    }
     if (wrong) {
         fprintf(stderr, "%s\n", wrong);
         if (!what && !check) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, GAME_NAME, wrong, NULL);
