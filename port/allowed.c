@@ -149,6 +149,12 @@ int port_never_changes(uint32_t address) {
     uint32_t in_nodes = address - g_level_nodes, in_node = in_nodes % sizeof(struct level_node);
     if (in_nodes < MOST_NODES * sizeof(struct level_node) && in_node >= offsetof(struct level_node, negative) &&
         in_node < offsetof(struct level_node, light_note)) return 1;
+    /* How many faces a fixture has, which, and its solid. With more than there are, a texture that slides would take along all
+     * that lies behind them. */
+    enum { MOST_FIXTURES = 64 };
+    uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
+    if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) &&
+        (in_fixture < offsetof(struct fixture, angles) || in_fixture == offsetof(struct fixture, solid))) return 1;
     /* The floor plans of a level: the numbers of each belong to its cells, which are 128 or 256 wide. */
     enum { MOST_FLOOR_PLANS = 3 };
     if (address - g_floor_plans < MOST_FLOOR_PLANS * sizeof(struct floor_plan)) return 1;

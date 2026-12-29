@@ -43,8 +43,13 @@ enum {
 /* The names of these tables have the same endings as in level_tables.h. */
 DATA(level1:801275d4, struct level g_warehouse)
 DATA(level1:801261f0, struct message g_warehouse_message)                       /* what he is to do */
-DATA(level1:80126178, struct door g_warehouse_doors[10])                        /* the first one, the power room, the power switch, the fire escape, the same without its mark, the boss's, one that nobody uses, two security doors, the alarm */
+DATA(level1:80126178, struct door g_warehouse_doors[10])
+enum {                                                  /* its rows: not all of them are doors */
+    DOOR_OF_ENTRANCE, DOOR_OF_POWER_ROOM, PLACE_OF_POWER_SWITCH, DOOR_OF_FIRE_ESCAPE, DOOR_OF_FIRE_ESCAPE_UNLOCKED /* nobody uses it */,
+    DOOR_OF_BOSS, DOOR_UNUSED, DOOR_OF_SECURITY, OTHER_DOOR_OF_SECURITY, PLACE_OF_ALARM
+};
 DATA(level1:801261fc, struct trigger g_warehouse_triggers[12])                  /* a list for each area, one behind the other */
+enum { TRIGGER_OF_ENTRANCE = 0, TRIGGER_OF_ALARM = 8 };                         /* their places in it */
 DATA(level1:80125b90, struct placed_item g_warehouse_items[16])                 /* the last one ends the list */
 DATA(level1:80125d10, struct carried_item g_warehouse_drops[1])                 /* what enemies could leave: a small medipak. No post here has it. */
 DATA(level1:80125d34, struct enemy_post g_warehouse_posts[34])                  /* 12, 4, 10 and 8 of them */
@@ -89,7 +94,8 @@ struct lift_stop {
     uint32_t in_area;                                   /* a bit for each stop that is in the same area as this one */
 };
 DATA(level1:80125b18, struct lift_stop g_lift_stops[5])
-DATA(800b53f8, int16_t g_lift_stop_count)               /* 5 */
+enum { LIFT_STOPS = 5 };
+DATA(800b53f8, int16_t g_lift_stop_count)               /* these five */
 DATA(level1:80127660, REF(struct lift_stop) g_lift_stop_table)
 DATA(level1:80127654, int32_t g_lift_stop)              /* the number of the one where the cabin is, */
 DATA(level1:80127658, REF(struct lift_stop) g_lift_at)  /* and the stop itself. warehouse_area_enter sets only this. */
@@ -135,19 +141,19 @@ DATA(level1b:801228fc, int16_t g_warehouse_boss_motion_banks[4])
 /* ---- nothing calls these --------------------------------------------------------------------------------------------------------------------- */
 
 /* For the makers of the game: trying things out */
-/* level1:80122dd8 */ void door_open_and_wait(const struct door *door);         /* until he has gone through */
-/* level1:80122fcc */ void door_put_open(const struct door *door);
+GONE(level1:80122dd8, "nothing calls it; it would open a door and wait until he has gone through")
+GONE(level1:80122fcc, "nothing calls it; it would put a door open at once")
+GONE(level1:80124100, "nothing calls it; it would have chunks of an arm and rockets fall out of the player")
 /* level1:80125818 */ void go_to_area_2_process(void);
 /* level1:80125790 */ void key_card_mark(void);         /* as if he had it */
 /* level1:80125800 */ void sleep_for_ever_process(void);
-/* level1:80124100 */ void chunks_fall_process(void);   /* chunks of an arm and rockets fall out of the player */
 /* level1:801257b8 */ void process_list_add(void);      /* an object that shows all processes, and how long each had the CPU */
 /* level1:80124330 */ void process_list_draw(struct object *object);
 
 /* Textures that change. The first two are processes and work on the texture itself. */
 /* level1:8012445c */ void cylinder_texture_process(void);                      /* eight textures of "fxmaps" in turn on "cyl_r", as arms_glow.h does it */
 /* level1:80124554 */ void fire_texture_process(int32_t unused, int32_t texture);  /* a fire that is worked out dot by dot, for 64 frames, on 32 by 32 dots */
-/* level1:8012595c */ void fixture_slide_texture(int32_t fixture, int32_t by);  /* to the side, on all of its faces. lift_door_move does the same. */  // fixture: 0 to 20
+/* level1:8012595c */ void fixture_slide_texture(int32_t fixture, int32_t by);  /* to the side, on all of its faces. lift_door_move has it in itself. */  // fixture: 0 to 20
 /* level1:80125894 */ int32_t fixture_texture(int32_t fixture);                 /* the number of the one on its first face, but only before level_faces_find_textures */  // fixture: 0 to 20
 
 /* lift_panel_ask has these two in itself: the next stop above or below, or the same one if there is none. */
