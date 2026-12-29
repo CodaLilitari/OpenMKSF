@@ -94,6 +94,7 @@ static const struct stretch never_changes[] = {
     {0x800A2F5Cu, 0x5264},                                  /* and more of them */
     ALL_OF(g_behaviors),
     ALL_OF(g_behaviors_of),
+    ALL_OF(g_way_out_chances),                              /* rows of a table with four of them */
     ALL_OF(g_sounds),                                       /* The way to play one is a row of the next table. */
     ALL_OF(g_sound_ways),
     ALL_OF(g_limbs_inward),
@@ -164,6 +165,17 @@ int port_never_changes(uint32_t address) {
     if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) &&
         (in_fixture < offsetof(struct fixture, angles) ||
          (in_fixture >= offsetof(struct fixture, solid) && in_fixture < offsetof(struct fixture, toughness)))) return 1;
+    /* A fixture's faces and solids, and what it and its chunks look like when it breaks: numbers in the level's file. With more
+     * faces than there are, a texture that slides would take along all that lies behind them. */
+    enum { MOST_FIXTURES = 64 };
+    const uint32_t in_fixtures = address - g_fixtures, in_fixture = in_fixtures % sizeof(struct fixture);
+    if (in_fixtures < MOST_FIXTURES * sizeof(struct fixture) && (in_fixture < offsetof(struct fixture, angles) ||
+        (in_fixture >= offsetof(struct fixture, solid) && in_fixture < offsetof(struct fixture, toughness)))) return 1;
+    /* The posts of an area: the condition of one and its action are numbers of rows of small tables. */
+    enum { MOST_POSTS = 34 };
+    const uint32_t in_posts = address - g_area_posts, in_post = in_posts % sizeof(struct enemy_post);
+    if (in_posts < MOST_POSTS * sizeof(struct enemy_post) &&
+        (in_post == offsetof(struct enemy_post, wait) || in_post == offsetof(struct enemy_post, how))) return 1;
     /* A particle that is free has no kind, and no age either. */
     const uint32_t in_particles = address - ADDRESS_g_particles;
     if (in_particles < sizeof g_particles && in_particles % sizeof(struct particle) == offsetof(struct particle, kind) &&
