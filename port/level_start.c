@@ -40,7 +40,7 @@ static const struct level *level_now(void) { return AT(const struct level, AT(st
 
 /* ---- what is kept of the game ------------------------------------------------------------------------------------------ */
 
-enum { FULL_ENERGY = 180, FADE_FRAMES = 34 };
+enum { FADE_FRAMES = 34 };
 
 void game_new(void) {
     g_lives = g_difficulty == DIFFICULTY_EASY ? 5 : g_difficulty == DIFFICULTY_HARD ? 1 : 3;
@@ -65,8 +65,9 @@ static int is_alive(int32_t post) {
     return 0;
 }
 
-/* A bit for each post of an area whose enemy has not come yet, or is alive. The bits of the others are lost with this. */
-static uint32_t enemies_left_in(const struct enemy_area *area) {
+/* A bit for each post of this area whose enemy has not come yet, or is alive */
+static uint32_t enemies_left_here(void) {
+    const struct enemy_area *area = &AT(struct enemy_area, AT(struct enemy_posts, level_now()->posts)->areas)[g_area];
     const struct enemy_post *posts = AT(struct enemy_post, area->posts);
     uint32_t left = 0;
     for (int32_t i = 0; i < area->post_count; i++)
@@ -100,9 +101,7 @@ void game_keep(int32_t x, int32_t y, int32_t z, int16_t checkpoint) {
     }
     g_kept.items[count] = -1;
 
-    const struct enemy_area *areas = AT(struct enemy_area, AT(struct enemy_posts, level_now()->posts)->areas);
-    for (int32_t i = 0; i < 4; i++)
-        g_kept.enemies_left[i] = i == g_area ? enemies_left_in(&areas[i]) : g_enemies_left_elsewhere[i];
+    for (int32_t i = 0; i < 4; i++) g_kept.enemies_left[i] = i == g_area ? enemies_left_here() : g_enemies_left_elsewhere[i];
     g_kept.items_left = g_items_left;
     g_kept.experience_level = g_experience_level;
     g_kept.experience = g_experience;

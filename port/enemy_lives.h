@@ -26,9 +26,10 @@
 /* 80056214 */ void enemy_dies_with_nothing(struct character *character, int32_t reaction);  /* nobody uses it */
 /* 80056234 */ void enemy_dies_and_another_comes(struct character *character, int32_t reaction);  /* to the same post */
 
-/* The Warehouse's boss: 0 before he is there, 1 while he fights, 2 when he is dead. The word is in the space of level1.ovr;
- * level1b.ovr, his level, waits for the 2. Kano and Tremor set it to 1 as well, and nobody looks. */
+/* The Warehouse's boss: 0 before he is there. The word is in the space of level1.ovr; level1b.ovr, his level, waits for the last
+ * one. Kano and Tremor set the first one as well, and nobody looks. */
 DATA(8012765c, uint16_t g_warehouse_boss)
+enum { BOSS_FIGHTS = 1, BOSS_IS_DEAD = 2 };
 
 /* Nothing calls these two. */
 /* 80055f30 */ void character_switch_off(struct character *character);          /* hidden, and neither its body nor its process goes on */

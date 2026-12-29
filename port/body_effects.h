@@ -50,7 +50,7 @@ DATA(800aa9fc, int16_t g_limbs_that_are_consumed[14])
 
 /* ---- broken bones ------------------------------------------------------------------------------------------------------------------- */
 
-/* Some power moves crush a part of the body: its limbs get shorter, for good. */
+/* Some power moves crush a part of the body: what lies between its limb and the one before gets shorter, for good. */
 enum {
     CRUSH_HEAD, CRUSH_CHEST, CRUSH_WAIST, CRUSH_THIGHS, CRUSH_SHINS, CRUSH_FEET,            /* to half the length */
     CRUSH_LEFT_ARM, CRUSH_RIGHT_ARM, CRUSH_NECK                                             /* to nothing or nearly; unused */

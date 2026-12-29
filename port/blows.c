@@ -40,18 +40,17 @@ static void limbs_find(struct object *object, const int16_t *limbs, int32_t coun
     spots_find(object);
 }
 
-/* The first one that any of them meets; the target comes before all others. `with` says which limb it was. */
+/* The first one that any of them meets, whether that is the target or not. `with` says which limb it was. */
 static struct object *limbs_meet(struct object *object, const int16_t *limbs, int32_t count, int32_t *with) {
     const struct character *character = character_of(object);
     for (*with = 0; *with < count; ++*with) {
-        struct object *met = limb_strikes(object, -limbs[*with], AT(struct object, character->target));
+        struct object *met = limb_meets(object, -limbs[*with], AT(struct object, character->target), 0);
         if (met) return met;
     }
     return NULL;
 }
 
-/* Where one has been found. The original does not ask if the limb is still there, and has some random place then. */
-static const struct point *limb_spot(const struct object *object, int32_t limb) {
+const struct point *limb_spot(const struct object *object, int32_t limb) {
     static const struct point nowhere = {0, 0, 0};
     const struct part *part = limb_of(object, limb);
     return part ? &part->spot_found : &nowhere;
@@ -255,7 +254,7 @@ void armed_blow_process(struct object *object, int32_t when, int32_t animation, 
         if (!limb_of(object, limb)) blow_ends_without_limb(&blow);
         if (blow_can_land(&blow)) {
             flash_put(&place, PARTICLE_FLASH);
-            struct object *met = limb_strikes(object, -limb, AT(struct object, character->target));
+            struct object *met = limb_meets(object, -limb, AT(struct object, character->target), 1);
             if (met) flash_put(&place, PARTICLE_FLASH);
             if (met && may_strike(character, met)) blow_strikes(&blow, met, limb, &was);
         }
@@ -473,39 +472,8 @@ void cue_old_streak_left(struct object *object, int16_t frames, int32_t track) {
     if (cued(object, track)) old_streak_start(object, LIMB_LEFT_FIST, LIMB_LEFT_FOREARM, 1, frames, 3);
 }
 
-static void corner_set(struct short_vector *corner, const struct point *place) {
-    corner->x = place->x;
-    corner->y = place->y;
-    corner->z = place->z;
-}
-
 void old_streak_process(struct object *object, int32_t limbs, int32_t color, int32_t frames) {
-    enum { REMEMBERED = 8, SHOWN = 5 };
-    static const uint8_t colors[4][3] = {{32, 32, 32}, {35, 27, 22}, {12, 22, 35}, {128, 0, 0}};
-    int32_t fist = limbs & 0xFFFF, forearm = limbs >> 16;
-    struct object *shown = object_new(FIGHT_EFFECT_BYTES);
-    if (!shown) process_end();
-    shown->id = EFFECT_OBJECT;
-    shown->draw = shown->draws_as = FUNCTION(swing_streak_draw);
-    if (color < 0 || color > 2) color = 0;
-    if (the_player()->kombo_ends) color = 3;
-    memcpy(shown->color, colors[color], sizeof shown->color);
-    object_add(shown);
-
-    struct swing_streak *streak = (struct swing_streak *)shown;
-    struct point outer[REMEMBERED], inner[REMEMBERED];
-    for (int32_t time = 0; time < (frames & 0xFFFF); time++) {
-        limbs_locate(object, 1, fist, forearm);
-        outer[time % REMEMBERED] = *limb_spot(object, fist);
-        inner[time % REMEMBERED] = *limb_spot(object, forearm);
-        for (int32_t i = 0; i < SHOWN; i++) {
-            int32_t then = time < i ? 0 : (time - i) % REMEMBERED;
-            corner_set(&streak->outer[i], &outer[then]);
-            corner_set(&streak->inner[i], &inner[then]);
-        }
-        process_sleep(1);
-    }
-    object_free(shown);
+    streak_show(object, limbs, color, frames, 128);
 }
 
 void cue_parry(struct object *object, int32_t unused, int32_t track) {

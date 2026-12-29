@@ -64,6 +64,9 @@ enum { SPOT_OF_NOTHING, SPOT_OF_TASIAS_SWORD, SPOT_OF_SWORD, SPOT_OF_LEFT_HAND, 
 /* The last kicks and punches of three kombos leave nothing whole: character.kombo_step as they land */
 enum { KOMBO_CRUSHES_LEGS = 115, KOMBO_CRUSHES_BODY = 116, KOMBO_CRUSHES_ALL = 117 };
 
+/* Where a limb has been found. The original does not ask if it is still there, and has some random place then. */
+const struct point *limb_spot(const struct object *object, int32_t limb);
+
 /* 8003eb78 */ int32_t blow_meets_from(struct object *attacker, struct object *victim, int32_t limb, const struct point *limb_was);
 /* 8003e210 */ int32_t blow_meets(struct object *attacker, struct object *victim, int32_t limb, const struct point *limb_was, const struct short_vector *direction);  /* limb_was is not used */
 /* 8003e278 */ int32_t blow_lands(struct object *attacker, struct object *victim, int32_t limb, const struct short_vector *direction, int32_t blow, int32_t damage);

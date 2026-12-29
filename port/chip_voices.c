@@ -23,6 +23,10 @@ static const struct instrument_zone *zone_of(const struct playing_voice *voice) 
     return AT(const struct instrument_zone, voice->zone);
 }
 
+static struct playing_sequence *sequence_of(const struct playing_track *track) {
+    return AT(struct playing_sequence, g_chip_sequences) + track->sequence;
+}
+
 /* The voices that sound for a track, one after the other */
 struct voice_walk { struct playing_voice *next; const struct playing_track *track; int32_t places; uint8_t left; };
 
@@ -232,18 +236,18 @@ void chip_track_pedal(struct playing_track *track) {
 }
 
 void chip_track_hush(struct playing_track *track) {
-    const struct playing_sequence *sequence = AT(const struct playing_sequence, g_chip_sequences) + track->sequence;
     struct voice_walk walk = voices_of(track);
     for (struct playing_voice *voice; (voice = next_voice(&walk));) {
         if (g_cut_off_voices_now && !(voice->flags & PLAYING_VOICE_FADES) && track->kind == TRACK_OF_MUSIC)
-            cut_off_voice_note(track, sequence->sequence, voice->track, voice->note, voice->velocity, voice->zone, voice->sample);
+            cut_off_voice_note(track, sequence_of(track)->sequence, voice->track, voice->note, voice->velocity, voice->zone,
+                               voice->sample);
         voice_hush(voice);
     }
 }
 
 /* A track that is stopped once more while its voices fade is counted twice. But nobody looks at that count. */
 void chip_track_stop(struct playing_track *track) {
-    struct playing_sequence *sequence = AT(struct playing_sequence, g_chip_sequences) + track->sequence;
+    struct playing_sequence *sequence = sequence_of(track);
     chip_track_hush(track);
     if (!track->voices) {
         track_give_back(track);

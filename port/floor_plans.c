@@ -24,7 +24,7 @@ static uint8_t *cell_at(const struct floor_plan *plan, uint32_t column, uint32_t
 }
 static uint16_t cell_number(const struct floor_plan *plan, uint32_t column, uint32_t row) { return column + row * plan->columns; }
 
-/* ---- the plans --------------------------------------------------------------------------------------------------------- */
+/* ---- the plans ----------------------------------------------------------------------------------------------------- */
 
 void *block_drop(void *block) {
     if (block) heap_free(block);
@@ -100,7 +100,7 @@ void floor_plans_exchange(uint16_t area) {
 
 void floor_plans_nothing(void) {}
 
-/* ---- places and cells -------------------------------------------------------------------------------------------------- */
+/* ---- places and cells ---------------------------------------------------------------------------------------------- */
 
 int32_t storey_at(const struct point *place) {
     const int32_t y = place->y >> 8;
@@ -206,7 +206,7 @@ int32_t place_has_room(const struct point *place) {
     return 1;
 }
 
-/* ---- lines ------------------------------------------------------------------------------------------------------------- */
+/* ---- lines --------------------------------------------------------------------------------------------------------- */
 
 /* Somebody who goes along a line, on the plan of the storey where it begins */
 struct walk {
@@ -250,7 +250,7 @@ static void walk_on(struct walk *walk) {
 static int walk_is_blocked(const struct walk *walk) { return !cell_is_free(walk->storey, walk->cell.column, walk->cell.row); }
 
 /* The end has been reached or passed, by the numbers of the cells. But who goes up by rows and back by columns, or the other way
- * round, is taken to be past it as soon as he comes into its row. So what is in that row is not looked at. */
+ * round, is taken to be past it as soon as he comes into its row. So nobody looks at the rest of that row: a mistake. */
 static int walk_is_over(const struct walk *walk) {
     const uint16_t now = cell_number(plan_of(walk->storey), walk->cell.column, walk->cell.row);
     return walk->first < walk->last ? now >= walk->last : now <= walk->last;
@@ -305,7 +305,7 @@ int32_t step_is_free(const struct point *place, int32_t direction, int32_t headi
     return !line_begins_blocked_too(place, &to);
 }
 
-/* ---- minds ------------------------------------------------------------------------------------------------------------- */
+/* ---- minds --------------------------------------------------------------------------------------------------------- */
 
 static struct mind *mind_of(const struct character *character) { return AT(struct mind, character->mind); }
 static struct plan_cell *cell_of_mind(struct mind *mind) { return (struct plan_cell *)mind; }
@@ -339,8 +339,9 @@ void mind_begin(struct character *character, int32_t x, int32_t z, uint8_t store
     mind->goal = NO_CELL;
     mind->wanted_storey = mind->storey = storey;
     mind->lost_frames = 0;
+    /* But he has none yet. The original writes all the same: to the first bytes of the console's memory. */
     struct enemy *enemy = AT(struct enemy, character->enemy);
-    if (enemy) enemy->order = enemy->count = 0;         /* The original asks nobody, and nobody has one yet. */
+    if (enemy) enemy->order = enemy->count = 0;
 }
 
 void mind_send(struct character *character, uint16_t column, uint16_t row, uint8_t storey) {
@@ -381,7 +382,7 @@ int32_t mind_has_arrived(const struct mind *mind, const struct point *place, con
     return !mind->way_length && distance < cell_width(plan_of(mind->storey)) * 3 / 2;
 }
 
-/* ---- his way ----------------------------------------------------------------------------------------------------------- */
+/* ---- his way ------------------------------------------------------------------------------------------------------- */
 
 void mind_step_to(struct mind *mind, int32_t column, int32_t row) {
     int16_t direction = 0;
@@ -429,7 +430,7 @@ int32_t spot_is_taken(const struct character *character, const struct point *spo
     int32_t is_taken = 0;
     for (ref at = g_characters; at; at = AT(struct character, at)->next) {
         const struct character *other = AT(struct character, at);
-        const struct enemy *enemy = AT(struct enemy, other->enemy);
+        const struct enemy *enemy = AT(struct enemy, other->enemy);             /* NULL for the player */
         if (!enemy || !enemy->character || other == character || other->health <= 0) continue;
         const struct point *place = &object_of(other)->place;
         if ((int32_t)flat_distance_squared(spot->x, spot->z, place->x, place->z) < NEAR) is_taken = 1;
@@ -477,7 +478,7 @@ void mind_stay_on_storey(const struct character *character, const struct point *
     *result = mind->storey == mind->wanted_storey ? *spot : object_of(character)->place;
 }
 
-/* ---- the search for a way ---------------------------------------------------------------------------------------------- */
+/* ---- the search for a way ------------------------------------------------------------------------------------------ */
 
 void way_search(struct mind *mind) {
     enum { STACK = 500 };
