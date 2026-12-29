@@ -10,6 +10,7 @@
 
 /* bearings.h */
 /* 80055538 */ int32_t characters_apart_exactly(const struct character *a, const struct character *b);
+/* 800555e0 */ int32_t characters_apart(const struct character *a, const struct character *b);           /* roughly */
 /* 80055660 */ int32_t character_direction(const struct character *from, const struct character *to);
 
 /* behaviors.h */
