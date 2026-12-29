@@ -65,6 +65,8 @@ static void to_next_place(void) {
     if (++g_next_particle == MOST_PARTICLES) g_next_particle = 0;
 }
 
+/* For the check: at the last place there is one that stays */
+CHECK_WITH(particle_new, "g_next_particle=127", "g_particles[127].kind=27")
 struct particle *particle_new(void) {
     while (g_particles[g_next_particle].kind == PARTICLE_CIRCLING_FLAME) to_next_place();
     struct particle *particle = &g_particles[g_next_particle];
@@ -737,6 +739,8 @@ static void particle_draw(const struct particle *it) {
     world_texture_draw(texture, palette, size, NEARER_NOT, &place, kind->blending, color);
 }
 
+/* For the check: the smoke that nothing makes */
+CHECK_WITH(particles_draw, "g_particles[0].kind=23", "g_particles[0].age=0x0502")
 void particles_draw(void) {
     if (g_game_state == GAME_PLAY) fight_display_draw();
     shots_draw_nothing();

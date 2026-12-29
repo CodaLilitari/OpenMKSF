@@ -82,7 +82,9 @@ void weapon_use(int32_t place) {
 
 void weapon_put_away(void) { the_player()->weapon_wanted = 0; }
 
-/* It goes up from his hand a little and then falls down, until it hangs above the floor like all that can be taken. */
+/* It goes up from his hand a little and then falls down, until it hangs above the floor like all that can be taken. The state for the
+ * check is right beside a wall in the Tunnels. */
+CHECK_WITH(weapon_falls_process, "character->object->place.x=6144", "character->object->place.y=0", "character->object->place.z=3348")
 void weapon_falls_process(struct character *character) {
     enum { ABOVE_FLOOR = 75, UP = 6, FASTER = 2, RADIUS = 32 };
     if (ADDRESS(character) == g_boss || is_player(character)) return;
