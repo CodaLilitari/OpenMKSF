@@ -198,6 +198,7 @@ enum {
     QUESTION_OBJECT = 0x10008,
     NOTE_OBJECT = 0x10009,                              /* and "loading..." */
     SAVE_BACKDROP_OBJECT = 0x1000A,
+    CAMERA_OBJECT = 0x20000,                            /* g_camera, which is on no list */
     CHARACTER_OBJECTS = 0x30000, PLAYER_OBJECT = 0x30001, ENEMY_OBJECT = 0x30021,           /* the first is what the other two share */
     ITEM_OBJECT = 0x40002,                              /* and all else that lies or flies about */
     SIGHT_OBJECT = 0x50002, SHADOW_OBJECT = 0x60011, EFFECT_OBJECT = 0x60012, PARTICLES_OBJECT = 0x70000, PAGE_OBJECT = 0x80000,

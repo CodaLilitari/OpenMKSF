@@ -51,6 +51,7 @@ DATA(800b43f0, struct rect g_video_memory)              /* all of it */
 /* 80014288 */ void loading_picture_show(void);
 /* 80014bb0 */ void pictures_of_512(void);              /* pictures of 512 by 240 points */
 /* 80014c48 */ void pictures_of_320(void);              /* and of 320 by 240, for movies */
+void picture_make(void);                                /* the part of game_tick that makes a picture and has it drawn */
 /* 80014d3c */ void picture_on_vblank(void);            /* called by the interrupt: the clock, and what is on the screen */
 /* 80014e20 */ void picture_on_drawn(void);             /* called by the interrupt when the GPU is done */
 

@@ -16,6 +16,7 @@
 #include "gte_matrices.h"
 #include "gun_sight.h"
 #include "heap.h"
+#include "lengths_and_blends.h"
 #include "objects.h"
 #include "packets.h"
 #include "pause_menus.h"
@@ -99,13 +100,13 @@ static void show_what_waits(void) {
 }
 
 void picture_on_vblank(void) {
-    enum { FARTHEST_AHEAD = 7 };
+    enum { MOST_BEHIND = 7 };
     vibration_on_vblank();
     if (g_picture_callbacks_off) return;
     show_what_waits();
     g_vblanks_this_tick++;
     if (g_vblanks_this_tick > g_most_vblanks) g_most_vblanks = g_vblanks_this_tick;
-    if (g_vblanks - g_ticks < FARTHEST_AHEAD) g_vblanks++;
+    if (g_vblanks - g_ticks < MOST_BEHIND) g_vblanks++;         /* else the clock waits for the game */
     else g_vblanks_lost++;
 }
 
@@ -117,9 +118,52 @@ void picture_on_drawn(void) {
     timing_gpu_end();
 }
 
+/* ---- making one -------------------------------------------------------------------------------------------------- */
+
+/* All of the picture, even if only a part of it is drawn */
+static void background_clear(const struct draw_env *env) {
+    struct rect where = env->clip;
+    if (where.y < 100) where.y = 0;
+    if (where.y > 256) where.y = 256;
+    if (where.h < 240) where.h = 240;
+    ClearImage(&where, g_background_red, g_background_green, g_background_blue);
+}
+
+/* The packets of a new one, and as soon as the GPU is done with the last one, off to it. */
+void picture_make(void) {
+    enum { FOR_ALL_IN_FRONT = 32 };
+    g_picture_made = 1 - g_picture_drawn;
+    g_picture = ADDRESS(g_pictures) + g_picture_made * sizeof g_pictures[0];
+    struct picture *picture = AT(struct picture, g_picture);
+    picture_clear(picture);
+    picture->order = ADDRESS(&picture->order_table[FOR_ALL_IN_FRONT]);
+    timing_drawing_begin();
+    if (!g_view_kept) view_set();
+    objects_draw();
+    timing_drawing_end();
+
+    while (g_gpu_draws) {
+        random_stir_while_waiting();
+        port_wait();
+    }
+    g_picture_drawn = g_picture_made;
+    g_draw_env = ADDRESS(&g_draw_envs[g_picture_made]);
+    PutDrawEnv(AT(struct draw_env, g_draw_env));
+    show_what_waits();
+    if (g_picture_cleared) background_clear(AT(struct draw_env, g_draw_env));
+    g_gpu_draws = 1;
+    timing_gpu_begin();
+    DrawOTag(ADDRESS(&picture->order_table[ORDER_ENTRIES - 1]));
+    g_picture_left_out = 0;
+    g_pictures_drawn++;
+    timing_show();
+    FntFlush(-1);
+}
+
 /* ---- the fades --------------------------------------------------------------------------------------------------- */
 
-/* Takes g_darkness away from all colors, before the text of a pause menu is drawn: a tile as large as the picture. */
+/* A tile as large as the picture that takes g_darkness away from all colors. In a pause it takes nothing, unless the player
+ * leaves the level from there. */
 void fade_draw(struct object *object) {
     enum { SUBTRACT = 2 };
     (void)object;
