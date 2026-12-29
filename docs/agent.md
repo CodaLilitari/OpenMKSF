@@ -4,21 +4,25 @@ The [OpenMKSF MCP server](../tools/mksf_mcp.py) starts a separate, paused player
 
 **Use a trusted client.** The `screenshot` tool sends that client a PNG of the game display. If the client uses a hosted service, it may send the image there. Keep captures private. The server has no desktop capture, general file access tool, shell command or memory editor.
 
-## Windows packages, Preview 2 and later
+## With the download
 
-1. Finish [first-run setup](windows-launcher.md) with your own disc. Close the player. Preview 1 predates these tools.
-2. In a client that supports MCP over stdio, add the edition you want. This example uses an `mcpServers` file. Replace both paths with the absolute paths in your extracted folder. For the prototype, substitute `OpenMKSF-Prototype` for `OpenMKSF-US` and use a distinct server name such as `openmksf-prototype`.
+This is for v0.2.0. Preview 3 has [its own paths](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/agent.md).
+
+1. [Set the edition up](launcher.md) with your own disc.
+2. In a client that supports MCP over stdio, add the edition you want. This example uses an `mcpServers` file. Replace both paths with the absolute paths in your extracted folder. For the prototype, use `p1999` in place of `us` and another server name, such as `openmksf-prototype`.
 
 ```json
 {
   "mcpServers": {
     "openmksf-us": {
-      "command": "C:\\Games\\OpenMKSF-US\\app\\python\\python.exe",
-      "args": ["-I", "-B", "-X", "utf8", "C:\\Games\\OpenMKSF-US\\app\\tools\\mksf_mcp.py"]
+      "command": "C:\\Games\\OpenMKSF\\app\\python\\python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "C:\\Games\\OpenMKSF\\app\\tools\\mksf_mcp.py", "--edition", "us"]
     }
   }
 }
 ```
+
+On Linux the command is `app/python/bin/python3`.
 
 The bundled interpreter needs no pip install. Connecting only lists tools. Call `start` to run the game. Allow up to six minutes for a recorded route, and up to two minutes for a long step. If a client has a shorter timeout, increase it or try `boot` first. Use `stop` before switching routes or updating a package. After an update, run the new launcher once and point the client at that folder.
 
@@ -51,11 +55,11 @@ For work on the port itself, psyq-recomp's [Python client](https://github.com/Co
 
 ## Verify a packaged player
 
-After setup, run the [package check](../tools/check_mcp.py) from the source tree with a trusted extracted Windows build. Omit `--preset` to check every route for that edition. It compares cycle counts and frame hashes, checks that a PNG came back and exercises button press and release. Captures stay in memory on the client side.
+After setup, run the [package check](../tools/check_mcp.py) from the source tree with a trusted extracted download. Omit `--preset` to check every route for that edition. It compares cycle counts and frame hashes, checks that a PNG came back and exercises button press and release. Captures stay in memory on the client side.
 
-```powershell
-python -B tools/check_mcp.py --package C:\Games\OpenMKSF-US --preset movie
-python -B tools/check_mcp.py --package C:\Games\OpenMKSF-Prototype
+```sh
+python -B tools/check_mcp.py --package ../OpenMKSF --preset movie
+python -B tools/check_mcp.py --package ../OpenMKSF --edition p1999
 ```
 
 The [bridge tests](../tests/test_mksf_mcp.py) use a synthetic player. The interface follows [OpenMKGold's agent workflow](https://github.com/CodaLilitari/OpenMKGold/blob/548f171bd0fad78d36c53b8451c3b70ea8171d72/docs/agent.md). OpenMKSF implements the controller timing and CPU captures through the toolkit's `--agent-stdio` mode.

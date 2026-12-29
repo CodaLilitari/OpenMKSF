@@ -2,7 +2,7 @@
 
 OpenMKSF supports **two active build targets on the same engine**: the June 2000 US retail release (`--target us`, [disc-notes.md](disc-notes.md), `SLUS-00824`) and **Midway's May 11, 1999 prototype (`--target p1999`, `PSX.EXE`, featuring playable Jax & Sonya and cut menus/levels)**. Both targets run natively with all eight PS1 hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers`), hardware-accelerated 4x HD Vulkan/Direct3D 12 rendering, true expanded-FOV 16:9 widescreen, HD texture packs, and direct mouse aiming.
 
-[disc-p1999.json](../data/disc-p1999.json) records the disc, boot and archive hashes. See [the overlay table](../data/overlays-p1999.tsv) and [four scripted runs](../data/runs-p1999.json). Players supply their own copy. The [Windows prototype launcher](windows-launcher.md) verifies it before compiling the local player.
+[disc-p1999.json](../data/disc-p1999.json) records the disc, boot and archive hashes. See [the overlay table](../data/overlays-p1999.tsv) and [four scripted runs](../data/runs-p1999.json). Players supply their own copy. [The launcher](launcher.md) checks it before it builds the game.
 
 ## The May 1999 build: one engine, two games
 
@@ -114,7 +114,7 @@ The item list has names and descriptions that retail's lacks: M16A2 assault rifl
 ### Restoring Sonya and the cut levels
 
 - **In the 1999 target**, Sonya comes with the build itself, and so do its fifteen startable levels ([levels.md](levels.md#may-1999-prototype)): nothing to restore, only to run.
-- **In the retail game**, loading prototype characters or levels from the player's own second disc remains a proposal. The retail disc itself kept too little of the cut levels to bring them back alone. The released launchers keep the two editions separate.
+- **In the retail game**, loading prototype characters or levels from the player's own second disc remains a proposal. The retail disc itself kept too little of the cut levels to bring them back alone. The launcher has both editions but keeps them apart.
 - **Co-op with Stryker** ([phase 5](roadmap.md#phase-5-co-op-with-stryker-parked)) may learn from it. The 1999 build's choice of Jax or Sonya is the only place in either build where the engine handles more than one player character, so reading it should help plan a second player (a guess).
 
 ### No game data

@@ -4,7 +4,7 @@ OpenMKSF can start a new game at any level of either edition. This page has the 
 
 ## Start at a level
 
-The [Windows launchers](windows-launcher.md#5-start-at-any-level) have a level list since Preview 3: open **Level select** in the `app` folder, or start the launcher with `--level NAME`. In a source build, add `--option level=NAME` to the [build script](../README.md#or-play-it-in-a-window-retail-or-may-1999-prototype) with `--run`, or to the built player itself:
+[The launcher](launcher.md#start-at-any-level) has them under **New games start**, and takes `--level NAME`. In Preview 3 the list is behind **Level select** in the `app` folder. In a source build, add `--option level=NAME` to the [build script](../README.md#or-play-it-in-a-window-retail-or-may-1999-prototype) with `--run`, or to the built player itself:
 
 ```sh
 python -B tools/build_play.py --exe ../psx-work/extracted/SLUS_008.24 --disc "../psx-work/Mortal Kombat - Special Forces (USA).bin" --sdl ../SDL3 --disable-device sio0,cdrom,gpu,mdec,spu,dma,irq,timers --option level=gateway --run

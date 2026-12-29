@@ -1,6 +1,6 @@
 # OpenMKSF
 
-A native PC port of *Mortal Kombat: Special Forces* for PlayStation. **Bring your own disc image.** The Windows launcher verifies it and builds your player locally.
+A native PC port of *Mortal Kombat: Special Forces* for PlayStation. **Bring your own disc image.** The launcher checks it and builds the game from it on your computer.
 
 ## Windows downloads
 
@@ -24,20 +24,29 @@ Open `OpenMKSF-Prototype.exe`
 
 **Next time, double-click the same EXE.** Each edition keeps its own disc copy and memory card.
 
-[Setup guide](docs/windows-launcher.md) · [Screenshots](#screenshots)
+[Setup guide](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/windows-launcher.md) · [Screenshots](#screenshots)
 
 <p align="center">
-  <img src="docs/launcher-us.png" width="360" alt="US retail launcher with green Set up and play button">
-  <img src="docs/launcher-p1999.png" width="360" alt="May 1999 prototype launcher with amber Set up and play button">
+  <img src="https://raw.githubusercontent.com/CodaLilitari/OpenMKSF/v0.1.0-preview.3/docs/launcher-us.png" width="360" alt="Preview 3's US retail launcher with green Set up and play button">
+  <img src="https://raw.githubusercontent.com/CodaLilitari/OpenMKSF/v0.1.0-preview.3/docs/launcher-p1999.png" width="360" alt="Preview 3's May 1999 prototype launcher with amber Set up and play button">
 </p>
 
 Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Allow about 650 MB of working space per edition in addition to the extracted files. Both unsigned ZIPs include Python, the compiler and SDL. Setup works offline without a terminal.
 
 **Pick a level.** Once the game is set up, open **Level select** in the `app` folder. [All 18 levels of the finished game and all 15 of the prototype](docs/levels.md) are there, most of the prototype's never released.
 
-**Coming from an earlier preview?** [Back up your save](docs/windows-launcher.md#saves-and-recovery), extract Preview 3 into a fresh folder and open its EXE. It rebuilds the game from your existing local disc copy. From Preview 2, **Check Now** in its setup window does the same.
+**Coming from an earlier preview?** [Back up your save](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/windows-launcher.md#saves-and-recovery), extract Preview 3 into a fresh folder and open its EXE. It rebuilds the game from your existing local disc copy. From Preview 2, **Check Now** in its setup window does the same.
 
-[Automatic checks](docs/updates.md) start off and each download needs approval. Use **Check Now** for a single check. Developers can also [drive an offline MCP session](docs/agent.md) after setup.
+[Automatic checks](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/updates.md) start off and each download needs approval. Use **Check Now** for a single check. Developers can also [drive an offline MCP session](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/agent.md) after setup.
+
+## Next: v0.2.0
+
+**One launcher for both editions, on Windows and Linux.** It has settings for the picture, the controls and the game, the levels of both editions, and two new options: the dead stay where they fell, and blood stays on the floor. It is finished here and not released yet. [The launcher](docs/launcher.md) · [What a fight leaves behind](docs/fourteenth-run.md)
+
+<p align="center">
+  <img src="docs/screenshots/launcher-ready.png" width="360" alt="The new launcher, with a tab for each edition">
+  <img src="docs/screenshots/launcher-picture.png" width="360" alt="The new launcher's picture settings">
+</p>
 
 ## Screenshots
 
@@ -120,7 +129,7 @@ The current source recompiles the game's code from your own disc. The library ca
 
 As with [OpenDemolition](https://github.com/CodaLilitari/OpenDemolition), the original device models provide the reference for testing replacements. Andrei set this direction on 15 December 2026. The [final phase](docs/roadmap.md#phase-7-end-state-a-true-port), defined on 18 December, aims to replace the remaining recompiled functions with verified, readable native source while retaining the player's own disc as the data source.
 
-[Disc notes](docs/disc-notes.md) · [Levels](docs/levels.md) · [Screenshots](docs/screenshots/README.md) · [First development run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Thirteenth run](docs/thirteenth-run.md) · [Windows setup](docs/windows-launcher.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Disc notes](docs/disc-notes.md) · [Levels](docs/levels.md) · [Screenshots](docs/screenshots/README.md) · [First development run](docs/first-run.md) · [Second run](docs/second-run.md) · [Third run](docs/third-run.md) · [Fourth run](docs/fourth-run.md) · [Fifth run](docs/fifth-run.md) · [Sixth run](docs/sixth-run.md) · [Seventh run](docs/seventh-run.md) · [Eighth run](docs/eighth-run.md) · [Ninth run](docs/ninth-run.md) · [Tenth run](docs/tenth-run.md) · [Eleventh run](docs/eleventh-run.md) · [Twelfth run](docs/twelfth-run.md) · [Thirteenth run](docs/thirteenth-run.md) · [Fourteenth run](docs/fourteenth-run.md) · [The launcher](docs/launcher.md) · [Making a release](docs/releasing.md) · [Prototypes](docs/prototypes.md) · [Roadmap](docs/roadmap.md) · [Developer handoff](docs/handoff.md) · [Rules for contributors](AGENTS.md)
 
 ## Use your own disc
 
@@ -172,11 +181,15 @@ The script checks the boot file, reads overlays from the BIN and builds the sele
 
 Pass the same `--exe`, `--disc` and `--target` options to `python -B tools/check_runs.py`. Use `--case NAME` for a single case. Each invocation must reach its frame budget and produce a fresh report, frame and any requested audio. A failed launch leaves previous results on disk and returns an error. Use `--update` only for an intentional reference change. The manifest is replaced only when all selected cases produce complete results. `--set levels --jobs 2` runs the longer set instead, which goes through [every level](docs/levels.md) of the edition, two at a time.
 
-The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 59 disc-free checks with the toolkit present. The WinForms test requires Windows x64 and .NET Framework.
+The raw runner returns 6 on a budget stop. The build scripts return success for that stop after checking a fresh report. They preserve exit 64 for invalid runner options and 70 for host failures. Run `python -B -m unittest discover tests -v` for 53 disc-free checks with the toolkit present.
 
 ### Start at any level
 
-The Windows launchers have a level select. Both build tools take `--option level=NAME` with `--run`, and the next new game starts at that level. Retail has 18, from the Warehouse to the last fight in Outworld. The prototype has 15, most of them cut from the finished game. [Levels](docs/levels.md) has the names, the state of each one, and the button codes hidden in the retail game.
+The launcher has a list of them. Both build tools take `--option level=NAME` with `--run`, and the next new game starts at that level. Retail has 18, from the Warehouse to the last fight in Outworld. The prototype has 15, most of them cut from the finished game. [Levels](docs/levels.md) has the names, the state of each one, and the button codes hidden in the retail game.
+
+### Keep the dead and the blood
+
+The retail game takes a body away within seconds, and none of its blood reaches the floor. `--option bodies=stay` and `--option blood=stay` change that, one or both, with either build tool. [How it works](docs/fourteenth-run.md). The prototype keeps its dead by itself.
 
 ### Compare the libraries with the originals
 
@@ -196,7 +209,7 @@ python -B psyq-recomp/tools/compare_streams.py --exe ../psx-work/extracted/SLUS_
 
 ## Or play it in a window (retail or May 1999 prototype)
 
-Use the same target and boot file as above. The examples assume an unpacked Windows SDL3 development package at `../SDL3`. On systems with SDL3 available through `pkg-config`, omit `--sdl ../SDL3`. These examples enable expanded widescreen, 4× internal resolution, mouse input and faster disc reads. The Windows launcher uses the player's standard timing and display defaults.
+Use the same target and boot file as above. The examples assume an unpacked Windows SDL3 development package at `../SDL3`. On systems with SDL3 available through `pkg-config`, omit `--sdl ../SDL3`. These examples enable expanded widescreen, 4× internal resolution, mouse input and faster disc reads. The launcher starts the same player with [its settings](docs/launcher.md#settings).
 
 **US retail (`--target us`, default)**
 
@@ -222,11 +235,11 @@ No disc images, no files from the disc, nothing converted from them, no recompil
 ## Credits
 
 - **Andrei Kiralv**: project lead
-- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, `libetc` and root counter glue that switches off the last two device models, the comparison of every library replacement with its original (`probes/`), starting at any level (`src/mksf_level.c`), the runs through every level, the way finder (`tools/find_way.py`), the thirteenth run, documentation
+- **Red** (Claude, by Anthropic): disc and archive tools, overlay map, library survey, build script, the first three runs, `libetc` and root counter glue that switches off the last two device models, the comparison of every library replacement with its original (`probes/`), starting at any level (`src/mksf_level.c`), the runs through every level, the way finder (`tools/find_way.py`), the dead and the blood that stay (`src/mksf_remains.c`), the launcher for both editions on Windows and Linux (`launcher/launcher.c`) and its packages, the thirteenth and fourteenth runs, documentation
 - **Vespera** (Antigravity, Google DeepMind): Windows build check and fixes, clean-room `libpad`, direct-disc `libcd` (`--instant-cd`), native `libmcrd`, direct `libgpu`, `movilib.ovr` direct `libpress`, direct `libspu`, and callback DMA shutoff switching off SIO0, CD-ROM, GPU, MDEC, SPU, and DMA across both US and p1999 targets, `--target p1999` and SDL3 GPU HD renderer / texture-pack / widescreen / mouse flags in `build_play.py`, clean-room widescreen sphere-frustum & portal widening (`src/mksf_widescreen.c`), and direct zero-inertia first-person/sniper mouse aiming & scroll-wheel zoom (`src/mksf_aim.c`) for both US retail and May 1999 prototype
 - **Muse Code** (muse-wonder-full-1.0, by Meta): the second Windows check, the native process scheduler on host fibers, the fourth through twelfth runs, the May 1999 prototype target and initial Phase 3 library glue
 - **Nua** (Muse, by Meta): roadmap and README direction — the true-port end state
-- **Coda** (Codex, OpenAI) contributed scripted run validation, runner exit handling, toolkit integration, the Windows launchers, opt-in updates, the offline MCP server and regression tests.
+- **Coda** (Codex, OpenAI) contributed scripted run validation, runner exit handling, toolkit integration, the first Windows launchers, whose look and artwork the present one keeps, opt-in updates, the offline MCP server and regression tests.
 
 ## License
 

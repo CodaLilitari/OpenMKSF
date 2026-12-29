@@ -1,0 +1,31 @@
+# Making a release
+
+GitHub builds both packages without a game disc ([Packages](../.github/workflows/packages.yml)). The same files are then tried with the real discs, and published by [Release](../.github/workflows/release.yml). A tester's discs and the games built from them stay outside every checkout.
+
+1. **Prepare.** Pin a pushed [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) commit. Set [release.txt](../launcher/release.txt), and look through [Start here.txt](<../launcher/Start here.txt>), the README and the [launcher's guide](launcher.md). Run `python -B -m unittest discover tests` and the recorded runs of both editions, `--set levels` included ([how](../README.md#check-a-run-against-its-reference)).
+2. **Build.** Push to `main` or a `release-*` branch. The workflow runs the tests, builds both packages on Ubuntu 22.04, and tries them on Windows and six Linux systems with [check_package.py](https://github.com/CodaLilitari/psyq-recomp/blob/main/tests/check_package.py).
+3. **Try them.** Download `windows` and `linux` from that run, and go through the list below on both systems.
+4. **Write it down.** `docs/releases/vX.Y.Z.sha256` starts with the address of the run as a comment, then has a line for each file as `sha256sum` prints it. `docs/releases/vX.Y.Z.md` has the title as its first heading, an empty line, and the text, with complete addresses in its links. Anything that goes into a package and changes after the run means building and trying again.
+5. **Publish.** Start Release from the Actions page with the version. It checks the hashes, adds the source with the toolkit inside, makes the tag and publishes. Then download both files from the release page once and compare.
+
+## With the real discs
+
+- **Setup** of both editions from an empty data folder, one from the BIN and one from the CUE, one of them by dropping it on the window. The prototype's image while retail is chosen, a file that is no disc, and closing the window during setup.
+- **`--smoke-test`** for both, and `python -B tools/check_mcp.py --package FOLDER --edition us` and `p1999`, which replays the recorded routes.
+- **Coming from the last version**, with its data folder and a save in it: the save stays, both editions build again and play.
+- **A session** of each edition from the window: every settings page, a level, the game with the settings chosen, and back.
+- **The update** from the last version, once the release is out.
+
+## Building them yourself
+
+On Ubuntu 22.04 with what the workflow installs. For the Windows package alone any Linux with Python 3.10 will do.
+
+```sh
+python3 -B psyq-recomp/tools/get_build_tools.py linux ../downloads
+python3 -B psyq-recomp/tools/get_build_tools.py windows ../downloads
+psyq-recomp/tools/linux/build_sdl3.sh ../downloads/SDL3-3.4.22.tar.gz ../sdl3
+python3 -B tools/package_linux.py --downloads ../downloads --sdl ../sdl3 --out ../linux
+python3 -B tools/package_windows.py --downloads ../downloads --out ../windows
+```
+
+What is in them, and why it works without a compiler on the player's computer: [psyq-recomp's notes on packages](https://github.com/CodaLilitari/psyq-recomp/blob/main/docs/packaging.md). [launcher.c](../launcher/launcher.c) is the launcher, [settings.tsv](../launcher/settings.tsv) the settings, and [setup_game.py](../launcher/setup_game.py) does what the buttons say. Its artwork is Coda's, drawn by [Art.cs](../launcher/Art.cs), whose first lines say how to run it.

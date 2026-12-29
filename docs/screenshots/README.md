@@ -1,56 +1,37 @@
 # OpenMKSF Screenshots
 
-## Preview 3 · One-time setup
+## The launcher · 29 December 2026
 
-[Download the Windows launchers](https://github.com/CodaLilitari/OpenMKSF/releases/tag/v0.1.0-preview.3) · [Illustrated setup guide](../windows-launcher.md) · [Updates](../updates.md) · [Offline MCP controls](../agent.md)
-
-Extract the complete ZIP and open the EXE beside `app`. Browse for your own matching disc or drop it onto the window. Choose **Set up and play**. Next time, open the same EXE to play.
-
-### 1. Open the launcher for your disc
-
-**US retail** · Green launcher<br>
-`OpenMKSF-US.exe`
-
-**May 1999 prototype** · Amber launcher<br>
-`OpenMKSF-Prototype.exe`
+[The launcher's guide](../launcher.md) · [Updates](../updates.md) · [Offline MCP controls](../agent.md) · [Preview 3's two launchers](https://github.com/CodaLilitari/OpenMKSF/blob/v0.1.0-preview.3/docs/screenshots/README.md)
 
 <p align="center">
-  <img src="../launcher-us.png" width="360" alt="Green US retail launcher on first run">
-  <img src="../launcher-p1999.png" width="360" alt="Amber prototype launcher on first run">
-</p>
-
-### 2. Choose your image
-
-Both launchers accept the matching raw BIN or a supported CUE with its BIN alongside it.
-
-<p align="center">
-  <img src="setup-us-selected.png" width="360" alt="Retail launcher with a CUE selected">
-  <img src="setup-p1999-selected.png" width="360" alt="Prototype launcher with a raw BIN selected">
-</p>
-
-### 3. Wait for the local build
-
-<p align="center">
-  <img src="setup-us-progress.png" width="360" alt="Building the retail player locally">
-  <img src="setup-p1999-progress.png" width="360" alt="Building the prototype player locally">
-</p>
-
-### 4. Open Level select in the `app` folder to pick a level or change settings
-
-<p align="center">
-  <img src="setup-us-installed.png" width="360" alt="Retail settings after installation">
-  <img src="setup-p1999-installed.png" width="360" alt="Prototype settings after installation">
+  <img src="../launcher-us.png" width="360" alt="The launcher with the US retail edition chosen">
+  <img src="../launcher-p1999.png" width="360" alt="The launcher with the prototype chosen">
 </p>
 <p align="center">
-  <img src="setup-us-level.png" width="360" alt="Retail launcher with Sewer 2 picked from the level list">
-  <img src="setup-p1999-level.png" width="360" alt="Prototype launcher with the Hong Kong Techno Club picked from the level list">
+  <img src="launcher-working.png" width="360" alt="Setup compiling the game">
+  <img src="launcher-ready.png" width="360" alt="An edition that is set up">
+</p>
+<p align="center">
+  <img src="launcher-picture.png" width="360" alt="Picture settings">
+  <img src="launcher-controls.png" width="360" alt="Control settings and the keys">
+</p>
+<p align="center">
+  <img src="launcher-game.png" width="360" alt="Game settings">
+  <img src="launcher-levels.png" width="360" alt="The levels of the retail edition">
 </p>
 
-The first two images show [launcher controls](../../launcher/Launcher.cs) rendered offscreen at simulated 300% DPI and reduced to 1472 × 1136. The remaining images are rendered offscreen at 736 × 568. The selected and progress views are the packaged Preview 2 forms, with example filenames and progress messages replayed from each actual build. The forms look the same in Preview 3. The four installed views are Preview 3's, from its test installations. The settings window only appears again when requested or when setup needs attention.
+The launcher drew these itself, from sample values: `OpenMKSF --edition us --preview FILE.png --preview-state PAGE --preview-scale 1.5`, with `setup`, `working`, `ready`, `picture`, `controls`, `game` or `levels` for the page.
+
+## The first fight · 29 December 2026
+
+[us-first-fight.png](us-first-fight.png) · `4:3` (`1280x960`)
+
+The Warehouse with `--option bodies=stay --option blood=stay`, `--input runs/first-fight.txt --frames 17900 --renderer gpu --res-scale 4`, drawn by Vulkan in software on Linux. [What it shows](../fourteenth-run.md).
 
 ## Gameplay captures · 17 December 2026
 
-These examples predate the previews. The Windows launcher starts at 4:3. The widescreen and local texture pack comparisons show optional renderer features. The commands describe the historical source builds. To write a frame, include `--frame frame.ppm` with the specified `--frames` budget and use an output path outside Git. The packaged launchers derive their stack values from the disc manifests.
+These examples predate the previews. The widescreen and local texture pack comparisons show optional renderer features. The commands describe the historical source builds. To write a frame, include `--frame frame.ppm` with the specified `--frames` budget and use an output path outside Git. The packaged launchers derive their stack values from the disc manifests.
 
 The following gameplay images show OpenMKSF running natively on Windows with LLVM clang 20.1.8 and `psyq-recomp`'s SDL3 GPU hardware renderer (`direct3d12` DXIL backend, `4x` internal resolution scale, 24-bit true color) with six of eight PlayStation hardware device models switched off (`--disable-device sio0,cdrom,gpu,mdec,spu,dma`), covering **both** the June 2000 US retail release (`--target us`) and Midway's May 11, 1999 prototype (`--target p1999`).
 

@@ -53,8 +53,10 @@ The OpenDemolition set, implemented cleanly across both US retail (`us`) and the
 - **Done, 17 December:** true expanded-FOV 16:9 widescreen (`--widescreen` / `F3`) with GTE `3/4` horizontal projection, game-specific sphere-frustum & portal widening (`src/mksf_widescreen.c`) preventing edge pop-in, and automatic 4:3 pillarboxing on 24-bit MDEC FMVs and 2D screens.
 - **Done, 17 December:** HD texture packs (`--dump-textures DIR`, `--texture-pack DIR`, `F6` live toggle) via position-independent 64-bit VRAM content hashing and zero-dependency C11 PNG I/O, available on Direct3D 12 (DXIL) and Vulkan (SPIR-V).
 - **Done, 17 December:** keyboard (WASD) + mouse aiming (`--mouse`, `--mouse-sens`, `--mouse-invert-y`, `F5` capture toggle) with direct zero-inertia 1st-person/sniper aim, scroll-wheel sniper zoom, and 3rd-person standing turn (`src/mksf_aim.c`).
-- The [Windows launchers](windows-launcher.md) shipped on 19 December. Retail and prototype each verify the player's disc, build a local player offline and store a separate memory card.
-- **Done, 22 December:** start a new game at any level, from the Windows launchers' level list or with `--option level=NAME` ([levels.md](levels.md)).
+- **Done, 19 December:** a Windows launcher for each edition. It checks the player's disc, builds the game offline and keeps a memory card for the edition.
+- **Done, 29 December, not released yet:** [one launcher](launcher.md) for both editions on Windows and Linux, with everything above as settings.
+- **Done, 29 December:** the dead and the blood of the retail game stay, if the player wants that ([fourteenth-run.md](fourteenth-run.md)).
+- **Done, 22 December:** start a new game at any level, from the launcher or with `--option level=NAME` ([levels.md](levels.md)).
 - Save states and custom key bindings remain open. Memory cards already support in-game saves.
 
 ## Phase 5: co-op with Stryker (parked)
