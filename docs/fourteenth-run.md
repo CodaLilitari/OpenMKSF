@@ -12,7 +12,7 @@ The picture is frame 17,900 of [first-fight.txt](https://github.com/CodaLilitari
 
 A death ends the character's own processes and starts one more (`0x8004D1E0`, process `0x8004D30C`). That looks every eight ticks whether the body is still in view, fifteen times at most. Then it returns the character to its pool, starts the process that counts the points (`0x8006E784`) and frees the object that is drawn. So a body goes after two to four seconds, or at once when Jax turns around.
 
-`bodies=stay` changes the last step only ([mksf_remains.c](../src/mksf_remains.c)). The character is gone for everything that looks for one. Its object stays on the list of what is drawn (`0x801069A0`) and is taken off the list of what moves (`0x80107028`). Drawing it still asks its character two questions, whether to draw it and whether it is alive, so all bodies share one empty character for that.
+`bodies=stay` changes the last step only ([remains.c](../src/added/remains.c)). The character is gone for everything that looks for one. Its object stays on the list of what is drawn (`0x801069A0`) and is taken off the list of what moves (`0x80107028`). Drawing it still asks its character two questions, whether to draw it and whether it is alive, so all bodies share one empty character for that.
 
 Memory sets the limit. When the heap is full, or has 800 blocks out, the game restarts the console (`0x8001C408`), and while 64 objects are out it makes no new ones (`0x8001AEA4`). So at most twelve bodies stay, and the oldest one goes when there are more, when more than 44 objects are out, or when no 24 KB are free in one piece. Sewers has that little to begin with. There the dead go as they always did.
 
