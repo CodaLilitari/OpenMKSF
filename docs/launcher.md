@@ -24,7 +24,7 @@ A graphics card with Vulkan or Direct3D 12 draws the sharp picture. Without one 
 
 1. **Extract the whole download** into a folder of its own. The `app` folder has to stay next to the launcher. Start `OpenMKSF.exe`, or `OpenMKSF` on Linux.
 2. **Give it your image.** Drop it on the window, browse for it, or paste its path. If it is the other edition's, the launcher goes to that one by itself.
-3. **Press Set up and play.** The image is checked and copied, and the game starts. The prototype is translated and compiled from the copy first. That takes one to a few minutes, once. (In v0.2.0 the retail edition is, too. [Its code is in C](port.md) since.)
+3. **Press Set up and play.** The image is checked and copied, and the game starts. For the retail edition that takes seconds, since [its code is in C](port.md). The prototype is translated and compiled from the copy first, once, which takes up to a few minutes.
 
 <p align="center">
   <img src="screenshots/launcher-working.png" width="400" alt="Setup compiling the game, with a progress bar">
@@ -33,7 +33,7 @@ A graphics card with Vulkan or Direct3D 12 draws the sharp picture. Without one 
 
 After that it is **Play**. You can put the original image away. Your own file is never changed, and nothing is uploaded.
 
-**From an earlier version**, start the new launcher from its own folder. It finds the disc copies and saves of the previews and sets each edition up again when you first play it.
+**From an earlier version**, start the new launcher from its own folder. It finds your disc copies, saves and settings and sets each edition up again when you first play it.
 
 ## Settings
 
@@ -46,7 +46,7 @@ They apply to both editions and are kept. Hover over one, or go to it with the k
 </p>
 
 - **Picture:** resolution up to 8×, a 16:9 picture that shows more of the level, smooth textures, the PlayStation's 15-bit colors, full screen. F1 to F4 and F11 change these while you play.
-- **Controls:** WASD with the mouse, WASD alone, or the arrow keys, and how the mouse aims. The page lists the keys. A gamepad works with all of them, by its left stick or its D-pad. It vibrates if the game's own options say so. (In v0.2.0 the finished game knows only the D-pad, and nothing vibrates.)
+- **Controls:** WASD with the mouse, WASD alone, or the arrow keys, and how the mouse aims. The page lists the keys. A gamepad works with all of them, by its left stick or its D-pad. It vibrates if the game's own options say so.
 - **Game:** loading without the time the PlayStation's drive took, and two for the retail edition, [the dead and the blood](fourteenth-run.md), which otherwise vanish after a few seconds.
 
 **Escape** gives the mouse back, and pressed again leaves the game. **F5** takes the mouse or lets it go. A texture pack goes into a folder called `textures` in the edition's [folder](#files-and-saves), and F6 switches it off and on.
@@ -79,7 +79,7 @@ There is a folder for each edition, `us` and `p1999`:
 - `setup.log` has what the last setup or session said. **Log** shows it.
 - `game` is the game built from your disc. Do not pass it on.
 
-If something fails, the launcher says why, and the log has the rest. A damaged game is built again from the copy of your disc by itself. **Set up again** does it from your image. If the download is incomplete, extract it again into a new folder. To remove everything, delete the launcher's folder and this one.
+If something fails, the launcher says why, and the log has the rest. If the game stops by itself, the log's last lines say where that was. Please [report it](https://github.com/CodaLilitari/OpenMKSF/issues) with them. A damaged game is built again from the copy of your disc by itself. **Set up again** does it from your image. If the download is incomplete, extract it again into a new folder. To remove everything, delete the launcher's folder and this one.
 
 ## Updates
 

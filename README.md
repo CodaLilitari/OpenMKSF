@@ -1,6 +1,6 @@
 # OpenMKSF
 
-A native PC port of *Mortal Kombat: Special Forces* for PlayStation. **Bring your own disc image.** The launcher checks it and builds the game from it on your computer.
+A native PC port of *Mortal Kombat: Special Forces* for PlayStation. **Bring your own disc image.** The launcher checks it and sets the game up from it on your computer.
 
 ## Download
 
@@ -10,7 +10,7 @@ One launcher plays both editions: the finished game of **June 2000** (SLUS-00824
 
 1. **Extract the whole download** and open **OpenMKSF**.
 2. **Drop your disc image on it**, an unmodified BIN, or a CUE with its BIN beside it. The launcher sees which edition it is.
-3. **Press Set up and play.** The first time takes a few minutes. Nothing is uploaded, and no network is needed.
+3. **Press Set up and play.** The finished game is ready in seconds. The prototype has to be compiled first, once, which can take a few minutes. Nothing is uploaded, and no network is needed.
 
 <p align="center">
   <img src="docs/launcher-us.png" width="360" alt="The launcher with the US retail edition chosen, in green">
@@ -21,7 +21,7 @@ After that it is **Play**, with [settings](docs/launcher.md#settings) for the pi
 
 It needs 64-bit Windows 10 or 11, or Linux with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36), and 650 MB free while an edition is set up. The packages are not signed, so Windows may ask first.
 
-**Coming from a preview?** Extract this version into a new folder and start it. It finds your disc copies and saves. [The guide](docs/launcher.md) · [Updates](docs/updates.md) · [Offline sessions for agents](docs/agent.md)
+**Coming from an earlier version?** Extract this one into a new folder and start it. It finds your disc copies and saves. [The guide](docs/launcher.md) · [Updates](docs/updates.md) · [Offline sessions for agents](docs/agent.md)
 
 ## Screenshots
 
@@ -98,7 +98,7 @@ Andrei's, set on 15 December 2026, are OpenDemolition's: HD texture packs, keybo
 
 ## Project notes
 
-**The retail game is a C port.** Since 29 December 2026 all of its own code is C written for this project, in [port/](port/): 1,855 functions with names, compared with the original one by one and in 59 whole runs. [The port](docs/port.md) says what was compared and what was not. Nothing of it is recompiled any more, so it builds without a disc. The disc has the data. On the way a good number of [mistakes in the original](docs/mistakes.md) turned up, and the port makes them all the same. The current download, v0.2.0, is from before that and still builds the game from the disc's code.
+**The retail game is a C port.** Since 29 December 2026 all of its own code is C written for this project, in [port/](port/): 1,855 functions with names, compared with the original one by one and in 59 whole runs. [The port](docs/port.md) says what was compared and what was not. Nothing of it is recompiled any more, so it builds without a disc. The disc has the data. On the way a good number of [mistakes in the original](docs/mistakes.md) turned up, and the port makes them all the same. v0.3.0 is the first release with it.
 
 **The prototype is recompiled.** [psyq-recomp](https://github.com/CodaLilitari/psyq-recomp) translates its MIPS R3000A code into C ahead of time, from your own image.
 
@@ -203,7 +203,7 @@ python -B tools/build_play.py --target p1999 --exe ../proto-1999/extracted/PSX.E
 The SDL3 GPU renderer supports Vulkan on Linux and Windows and Direct3D 12 on Windows. Add `--dump-textures ../psx-work/textures` to save unique textures as RGBA PNGs. Use `--texture-pack ../psx-work/hd-pack` to load replacements recursively. Keep any disc-derived textures private.
 
 - **Keyboard + Mouse (`--mouse` / `--kb-layout wasd`)**: `W/A/S/D` move, `LMB` Fire/Attack (Square), `RMB` hold First-Person Aim / Sniper (L1), Mouse Move = direct zero-inertia 1st-person/sniper aim (and 3rd-person standing turn), Scroll Wheel = smooth sniper zoom in/out, `MMB` or `Q` Weapon/Strafe (L2), `E`/`Space` Action/Jump (Cross), `F` Special/Kick (Circle), `C` Triangle, `R` Block (R1), `LShift` Run/Turbo (R2), `Tab` Select, `Enter` Start. Use `--mouse-sens FLOAT` and `--mouse-invert-y` to tune feel (or `--kb-layout classic` for traditional arrow/Z/X/A/S keys).
-- **Gamepad**: the first one that SDL3 finds, beside the keyboard. The left stick or the D-pad walks and aims, and the buttons are where a PlayStation controller has them. The game reads a stick only from a controller in its analog mode, so the retail build has it on from the start, and the gamepad vibrates where the console's did. In v0.2.0 only the D-pad works there, and nothing vibrates.
+- **Gamepad**: the first one that SDL3 finds, beside the keyboard. The left stick or the D-pad walks and aims, and the buttons are where a PlayStation controller has them. The game reads a stick only from a controller in its analog mode, so the retail build has it on from the start, and the gamepad vibrates where the console's did. Sticks and vibration are new in v0.3.0.
 - **Live hotkeys**: `F1` cycles internal HD scale (`1x`/`2x`/`4x`/`8x`), `F2` toggles texture filter (`nearest`/`linear`), `F3` cycles aspect (`4:3` / `16:9-wide` expanded FOV with automatic FMV & 2D pillarboxing / `16:9` / `native`), `F4` toggles 15-bit dithering vs 24-bit true color, `F5` toggles mouse capture, `F6` toggles HD texture pack on/off, `F11` toggles fullscreen, and `Escape` releases mouse capture (or quits when not captured). OpenMKSF is single-player. The toolkit's network protocol locks projection settings online. [Co-op remains a separate roadmap item](docs/roadmap.md#phase-5-co-op-with-stryker-parked).
 
 ## No game data in this repository

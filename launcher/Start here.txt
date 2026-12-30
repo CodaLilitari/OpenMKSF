@@ -25,13 +25,15 @@ Where it goes   Windows  %LOCALAPPDATA%\OpenMKSF
                 Linux    ~/.local/share/OpenMKSF
                 A folder for each edition, us and p1999, with the game, your
                 save (save.mcd) and the last log (setup.log).
-Earlier version The discs and saves of the previews are found there and kept.
-                Each edition is set up again once.
+Earlier version Its discs, saves and settings are found there and kept. Each
+                edition is set up again once.
 Removing it     Delete this folder and the one above. Copy save.mcd first if
                 you want to keep your progress.
 
 The guide       https://github.com/CodaLilitari/OpenMKSF/blob/main/docs/launcher.md
-Questions       https://github.com/CodaLilitari/OpenMKSF/issues
+Problems        https://github.com/CodaLilitari/OpenMKSF/issues
+                If the game stops by itself, please add what the launcher's
+                Log shows. Its last lines say where that was.
 
 An unofficial fan project. The game and its names belong to their owners.
 Please do not share what it builds: that has the game in it.
