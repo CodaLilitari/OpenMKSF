@@ -19,7 +19,7 @@ These 1,916 functions have 125,000 instructions.
 - **1,855 are in C,** each under a name of its own and with its address in front. That makes 30,000 lines in 87 files, and 9,000 lines of headers with 190 structures and 1,400 pieces of data by name.
 - **59 have nothing left to do.** Nothing calls most of them. The others handle registers for the compiler's sake, or draw a kind of object that the finished game does not have. The headers name each with the reason: `GONE(800166cc, "gives the address at which a process goes on after its sleep")`.
 - **Two** switch from one of the game's processes to the next. These are in [process_kernel.c](../src/process_kernel.c), since each process has a thread of the host for itself.
-- **54 functions of the libraries** are in C as well ([library.c](../port/library.c)). The others the game calls reach the console's hardware, and have been native since 21 December.
+- **53 functions of the libraries** are in C as well ([library.c](../port/library.c)), and what runs before the game begins ([start.c](../port/start.c)). The others the game calls reach the console's hardware, and have been native since 21 December.
 
 `python3 -B tools/mksf_port.py coverage` counts them. The prototype has 1,384 functions of its own. Many are the same but for the addresses in them.
 
@@ -40,7 +40,7 @@ One `.c` file and one `.h` file belong to one subject: a thing of the game, not 
 
 **Whole runs.** All 59 recorded runs were played twice, with the C alone and with the original, and are the same: 359,831 frames, a hundred minutes of play. They go through all eighteen levels, fights with each boss, the menus, saving and loading, and the ending, with the buttons and in one of them with the sticks. That means every call of a native function, in the same order and with the same things given to it, the same random numbers, the controller's motors, and all of video memory at every new picture.
 
-**Function by function.** All functions were compared on calls from these runs, and on many more that were made from them: @CALLS@. So the comparison went through @CHECKED@ of the original's instructions, and together with the whole runs through @BOTH@. For the rest, `read --missing` marks the parts. Most are answers to a fault, divisions by 0 that no number leads to, or belong to functions that nothing calls. They were read again, but nothing has compared them.
+**Function by function.** All functions were compared on calls from these runs, and on many more that were made from them: 12,648 calls that were captured, and in three passes with other changes each 2.9 million comparisons. So this went through 96 % of the original's instructions, and together with the whole runs through 97.6 %. For the rest, `read --missing` marks the parts. Most are answers to a fault, divisions by 0 that no number leads to, or belong to functions that nothing calls. They were read again, but nothing has compared them.
 
 **What that does not show:**
 
@@ -160,7 +160,7 @@ python3 -B tools/mksf_port.py seen --missing 80031eb0-80035000 # the functions t
 python3 -B tools/mksf_port.py seen --try -- --input a.txt --option level=gateway --frames 3000   # what another run would add
 ```
 
-The 23 call 1,029 of the 1,918 functions that are watched and go through 7,888 of their 15,756 parts, all together 1,379 and 11,547. These numbers are of the game's own functions; `seen` also counts the 53 of the libraries that the port has its own C for.
+The 23 call 993 of the 1,914 functions of the game's own that are watched, and go through 7,560 of their 15,743 parts, all together 1,360 and 11,438. `seen` also counts the 53 of the libraries that the port has its own C for.
 
 The new scripts were found by a search: from one moment of the game several short pieces of play were tried, and the one that came to the most new parts was kept. Their pokes put Jax somewhere, refill his health or his ammunition, or point the sight. They write to objects where these are in memory at that moment, so **a change of the game's timing or of its heap can lead a script astray**. Then `seen` shows fewer parts, and the run has to be made anew. A run with a memory card gets a new one each time it is played, since it writes to it.
 
@@ -170,6 +170,6 @@ What no run reaches, as far as is known:
 - **Moves that nobody makes.** No row of `g_move_rules` leads to the three throws (animations 69 to 71), the hold with the legs (79) or the catch with the other hand (44), and only functions that nobody calls start the special moves 6, 7, 22 and 23.
 - **Hanging from an edge.** He can catch one as he falls, if Cross and R2 with Square are pressed in the same tick. But he only holds on while Cross is pressed anew, so in the next tick he lets go.
 - **What the levels do not have**: the jaxhammer (item 12), the thug who comes again (`who` 4), posts with action 1.
-- About 330 functions that are only called by others of these, or by nobody.
+- That makes 554 functions, with the 50 that C has no use for. 250 of the others nobody calls, and 49 are only called by some of these. Of 179 the game keeps the address somewhere, but no run has come to it.
 
 A function that no run ever calls is only compared with made-up calls. They use memory from the recorded runs and arguments that other functions were given there: the better the types in the headers, the better they fit.

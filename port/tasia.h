@@ -71,7 +71,7 @@ struct tasia_orb {
 enum { ORB_AWAY, ORB_CIRCLES, ORB_FLIES };              /* An orb that is away is still an item, high above her. */
 
 DATA(800abeb8, struct tasia_orb g_tasia_orbs[4])
-DATA(800b54b0, int32_t g_tasia_orb_count)
+DATA(800b54b0, int32_t g_tasia_orb_count)               // 0 to 4
 DATA(800b54b4, int32_t g_tasia_orb_flies)               /* 1: only one at a time */
 
 /* 8007a390 */ void tasia_orb_start(REF(struct object) tasia, int16_t number);  // number: 0 to 3

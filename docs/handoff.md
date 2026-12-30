@@ -10,6 +10,7 @@ Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Komba
 - **A package has the finished retail game in it**, so its setup only checks and copies the disc. That is in [setup_game.py](../launcher/setup_game.py) (`FINISHED`) and the two packagers.
 - **What OpenMKSF adds** is asked for by the game's C ([extras.h](../port/extras.h)) and answered in `src/`: the first level, bodies and blood that stay, the wide picture. Without an answer the game is as it was.
 - **The game does not slow down any more.** The C takes none of the console's time, so fights go other ways than before, and all 23 recorded runs of retail were recorded again. The scenes are the same a few frames on. The way to the first checkpoint and the first fight were [played again](thirteenth-run.md#the-way-out-of-the-warehouse).
+- **The mouse and the gamepad.** Aiming with the mouse went by the register that points to the game's variables. Only recompiled code sets that one, so in the C the mouse did nothing, and no comparison could show it. [mksf_aim.c](../src/mksf_aim.c) goes by the edition now. Retail reads a stick only from a controller whose ANALOG button has been pressed, which no gamepad of today has. So in v0.2.0 a gamepad's sticks do nothing there. The controller is an analog one from the start now ([mksf_game.c](../src/mksf_game.c)), and a gamepad vibrates as the game has its motors turn. Recorded inputs can push the sticks and pull the controller out, and [one run](../runs/play/play-warehouse-sticks.txt) does both. All this was tried with scripts and with SDL's made-up gamepads. Nobody has held a real one.
 - **The prototype has captions again** that v0.2.0 lacks, such as HONG KONG before its first level. The library's `SetDrawArea` asks how large video memory is, and nobody had told it. Three of its 19 recorded runs were recorded again for that.
 - **The notes on Sony's libraries** in `config/` are names now. They used to tell step by step what those functions do inside. All of them are replaced, from behaviour, and such notes have no place next to that ([rules](../AGENTS.md#clean-room)).
 
@@ -17,7 +18,7 @@ Andrei started OpenMKSF on 15 December 2026 as a native PC port of *Mortal Komba
 
 **Next:**
 
-1. **A release**, if Andrei wants one: [try the packages](releasing.md#with-the-real-discs) with both discs on Windows and Linux first. GitHub builds them on every push.
+1. **A release**, if Andrei wants one. GitHub builds the packages on every push. They were [tried with both discs](releasing.md#with-the-real-discs) on Linux: setup from nothing, setup over v0.2.0 with a saved game, the check of the launcher, the agents' recorded routes. The Windows package was tried under Wine. What is left is a real Windows PC, with a graphics card and with sound.
 2. **Play it** from the first level to the last. Nobody has, neither the C nor the recompiled game. The recorded runs start in every level and fight every boss, but many put Jax where they need him.
 3. **The prototype in C**, on the same terms ([roadmap](roadmap.md#phase-7-end-state-a-true-port)).
 4. The [open threads](#open-threads-roughly-in-order), and [what was not checked](#not-checked-yet) of the new picture.
@@ -289,5 +290,5 @@ Follow the [disc and build examples](../README.md#use-your-own-disc) from this e
 ## Setting up
 
 - Follow [the source instructions](../README.md#use-your-own-disc) for the two editions. The retail checker targets the US disc. The prototype uses `PSX.EXE` with `--target p1999`.
-- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 55 and 315 tests. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
+- Run `python -B -m unittest discover tests -v` for the port and `python -B -m unittest discover psyq-recomp/tests -v` for the toolkit. The full suites have 55 and 319 tests. See the [toolkit prerequisites](https://github.com/CodaLilitari/psyq-recomp#try-the-tools-without-a-disc).
 - Start with the [bounded headless example](../README.md#build-and-run-headless). Pass `--input FILE` to script the pad or use the [reference checker](../README.md#check-a-run-against-its-reference).

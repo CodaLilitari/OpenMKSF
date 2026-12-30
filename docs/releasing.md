@@ -17,6 +17,8 @@ GitHub builds both packages without a game disc ([Packages](../.github/workflows
 - **On a real Windows PC:** started with a double-click, and once more while it is open. One sharp window without a console, its buttons, a file dropped on it, both games with Direct3D 12 and sound, the mouse in first person, F11, and Escape twice back to the launcher.
 - **The update** from the last version, once the release is out.
 
+Wine 9 runs the Windows package as well, without a screen: with `SDL_VIDEO_DRIVER=dummy` and `SDL_AUDIO_DRIVER=dummy` the launcher takes `--setup-only` and `--smoke-test`, and `play.exe --renderer cpu` the recorded runs. That shows whether the game does the same there. It says nothing about the window, Direct3D or the sound.
+
 ## Building them yourself
 
 On Ubuntu 22.04 with what the workflow installs. For the Windows package alone any Linux with Python 3.10 will do.
